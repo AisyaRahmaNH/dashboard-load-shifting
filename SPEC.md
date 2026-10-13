@@ -1,0 +1,218 @@
+# SPEC — Dashboard Smart Energy Load Shifter (Capstone A-02)
+
+> **Untuk manusia dan AI yang membaca file ini.** Ini adalah sumber kebenaran tunggal proyek.
+> Siapa pun (anggota tim, Claude, Cursor, atau AI lain) yang mulai bekerja di repo ini **wajib
+> membaca file ini dulu**, dan **wajib memperbarui** bagian *Status & Progres* serta *Log
+> Perubahan* setiap kali ada pekerjaan yang selesai atau ada keputusan baru.
+>
+> **Jangan pernah menulis password, API key rahasia, atau isi file `.env` di sini.** Repo ini
+> bisa dibaca anggota tim dan AI. Cukup tulis *nama* variabelnya.
+
+Terakhir diperbarui: **13 Okt 2026**
+
+---
+
+## 1. Identitas proyek
+
+| | |
+|---|---|
+| Judul | Sistem Load Shifting Otomatis (Smart Energy Load Shifter) |
+| Kelompok | A-02 · DTETI FT UGM |
+| Anggota | Zhafran (firmware), Heikmal (PCB), Aisya (data + frontend), Ivan (frontend + backend MQTT) |
+| Pembimbing | Dr. Rian Fatah Mochamad |
+| Tujuan dashboard | Ditampilkan di monitor/TV saat **expo**, juga bisa dibuka dari HP lewat satu URL |
+| Repo | GitHub [`AisyaRahmaNH/dashboard-load-shifting`](https://github.com/AisyaRahmaNH/dashboard-load-shifting) (private), cabang `main` |
+
+## 2. Masalah dan solusi (ringkas)
+
+Produksi PLTS memuncak siang hari, konsumsi rumah memuncak malam. Saat aki sudah penuh siang
+hari, charge controller membatasi arus sehingga energi surya **terbuang (curtailment)**. Studi
+kasus rumah PLTS hybrid 4,95 kWp: ±7,8 kWh/hari terbuang (±Rp1.352.239/tahun).
+
+Solusi: ESP32 membaca kondisi aki secara realtime. Saat aki penuh dan ada surplus, relai
+menyalakan **beban fleksibel** secara berurutan (kaskade) sesuai prioritas. Ini disebut
+**CSTC (Cascaded SoC-Surplus Threshold Control)**. Ada mode AUTO, MANUAL, dan proteksi.
+
+## 3. Hardware purwarupa (PLTS mini 12 V)
+
+| Bagian | Komponen | Catatan penting |
+|---|---|---|
+| Panel | ST Solar SP050W-36-M, 50 Wp | Vmp 18,24 V, Imp 2,75 A, Voc 21,8 V |
+| SCC | Mitsuyama MS-SC30A, 12/24 V 30 A | Terminal LOAD tidak dipakai. Nilai float dicatat untuk firmware |
+| Aki | 3 × BAOLE 6-DFM-8 12 V 9 Ah paralel | 27 Ah ≈ 324 Wh. Float ±13,5–13,8 V |
+| Inverter | VOZ 300 W modified sine | F3 20 A → jangan dibebani penuh. Pompa bisa berdengung |
+| MCU | ESP32 DevKitC (WROOM-32D) di PCB baseboard | Catu PCB LM7805 (5 V) + LM1117 (3,3 V) |
+| Sensor | INA226 (I²C 0x40) + shunt 50 A/75 mV | R100 bawaan dilepas. Shunt di kabel negatif aki |
+| Meter layar | PZEM-015 | Hanya layar di pintu box, **tidak dibaca ESP32** |
+| Relai | SONGLE SRD-05VDC-SL-C 4 kanal | Aktif-LOW, memutus L, pakai terminal NO (fail-safe) |
+| Beban | CH1 pompa 25 W · CH2 pemanas 25 W · CH3 LED 10 W | Total 60 W > daya panel 50 W |
+
+Pin ESP32: SDA GPIO 21, SCL GPIO 22, relai IN1/IN2/IN3 = GPIO 26/25/33. IN4 cadangan.
+
+Fuse: F1 5 A (panel→SCC), F2 10 A (SCC→BUS), F3 20 A (aki→BUS, utama), F4 3 A (BUS→PCB),
+F5 3 A (BUS→INA226/PZEM sense).
+
+## 4. Logika kendali (harus sama di firmware dan simulator dashboard)
+
+| # | Kondisi | Aksi |
+|---|---|---|
+| 1 | V aki ≥ (float − 0,1 V) dan I aki ≈ 0 → SCC membatasi (`limit`) | Coba nyalakan CH1 |
+| 2 | Setelah CH1 nyala, I aki tetap ≥ 0 | Pertahankan, coba CH2 lalu CH3 bergiliran dengan waktu tunggu |
+| 3 | I aki < −0,5 A (`kuras`) | Lepas kanal prioritas terendah yang sedang nyala |
+| 4 | V aki ≤ 11,9 V | **Semua OFF (proteksi)**, juga menimpa MANUAL |
+
+- Prioritas default: CH1 pompa → CH2 pemanas → CH3 LED.
+- MANUAL per kanal: kanal MANUAL tidak diubah CSTC; kanal lain tetap AUTO.
+- Waktu tunggu antar-keputusan default 600 detik; dipercepat saat firmware `DEMO 1`.
+- Jendela operasi rumah riil: 09.00–15.30 (dari analisis curtailment).
+- Tanda arus: **+ mengisi, − terkuras**. Daya `p = v × i`.
+
+## 5. Arsitektur software
+
+```
+ESP32 ──MQTT (TLS)──► HiveMQ Cloud ◄──MQTT (WebSocket)──► Dashboard (browser, di Vercel)
+  │                                                          │
+  └──tiap 1 menit──► Firebase (Auth + Realtime Database) ◄───┘
+                     akun, telemetri, log kejadian, pengaturan
+Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dashboard
+```
+
+| Lapisan | Pilihan | Alasan |
+|---|---|---|
+| Frontend | React + Vite + Tailwind CSS v4 + Recharts (dari Figma Make) | Desain sudah jadi |
+| Realtime | HiveMQ Cloud Serverless (gratis) | Firmware memakai MQTT |
+| Login + data tersimpan | Firebase Auth + **Realtime Database** (paket Spark, Singapore) | Bukan Firestore: batas baca harian Firestore cepat habis untuk grafik 24 jam |
+| Data historis | File CSV di repo | Data statis, tidak perlu database |
+| Hosting | Vercel (deploy otomatis dari GitHub) | |
+
+### 5.1 Topik MQTT (prefix `lsh/a02-demo`, masih usulan, samakan dengan firmware)
+
+| Topik | Arah | Payload |
+|---|---|---|
+| `lsh/a02-demo/telemetri` | ESP32 → web | `{"v":13.42,"i":0.84,"p":11.3,"limit":false,"kuras":false,"ts":...}` |
+| `lsh/a02-demo/status` | ESP32 → web | `{"ch1":{"mode":"AUTO","on":false},"ch2":{...},"ch3":{...},"proteksi":false}` |
+| `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` |
+| `lsh/a02-demo/online` | ESP32 → web | Pesan LWT untuk deteksi alat terputus |
+
+### 5.2 Struktur Firebase Realtime Database
+
+```
+pengguna/<uid>/rumah: "rumah1"
+rumah/rumah1/
+  nama, anggota/<uid>: {nama, peran: admin|anggota|tamu|perangkat}
+  rahasia/mqtt: {url, username, password, prefix}     ← hanya admin/anggota yang bisa baca
+  pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
+               tarif_rp_kwh, prioritas, mode_demo}
+  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3}
+  kejadian/<push-id>: {ts, kanal, jenis, sumber, uid}
+```
+
+### 5.3 Data historis Dess Monitor
+
+- Sumber: inverter hybrid rumah **48 V / 5 kVA** (bukan purwarupa), dipakai untuk simulator dan analisis parameter.
+- Skrip: `bersihkan_dess.py file.xlsx -o dess-bersih.csv` (butuh `pandas`, `openpyxl`).
+- Kolom CSV: `ts, pv_w, pv_v, bat_v, bat_i, soc, load_w, mppt, grid_input`.
+- Catatan: sampel 5–6 Okt 2026 belum memuat hari aki penuh (SoC maks 69%). Interval tidak selalu 5 menit, jadi integrasi energi pakai selisih waktu asli.
+
+## 6. Dashboard
+
+### 6.1 Halaman
+1. **Beranda**: kartu status (panel, baterai, arus aki, beban), alur energi beranimasi, grafik produksi vs konsumsi 24 jam, kontrol perangkat, ringkasan energi dialihkan & rupiah.
+2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal, konfirmasi untuk pemanas.
+3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
+4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
+5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
+
+Keadaan khusus wajib: banner proteksi merah, overlay "Alat terputus", skeleton loading.
+
+### 6.2 Gaya
+Sidebar navy `#0B2545 → #13315C`, konten `#F4F7FB`, kartu putih radius 16 px. Aksen: biru
+`#1E88E5`, hijau `#22C55E`, kuning `#F59E0B`, merah `#EF4444`. Font Inter/Poppins. Ikon lucide.
+Target 1920×1080, responsif ke ponsel. Semua teks Bahasa Indonesia.
+
+### 6.3 Data tiruan
+Semua data tiruan dikumpulkan di satu modul layanan (`src/services/`) dengan bentuk data sama
+seperti payload MQTT di 5.1, supaya bisa diganti data asli tanpa mengubah komponen.
+
+### 6.4 Menjalankan di laptop
+```powershell
+cd C:\capstone\dashboard-load-shifting
+npm install      # sekali, atau setelah package.json berubah
+npm run dev      # buka http://localhost:8443
+```
+Port 8443 adalah bawaan proyek Figma Make. Tutorial (`docs/tutorial-dari-nol.md` 2.3 dan Titik cek 2)
+masih menulis `localhost:5173`; untuk proyek ini **yang benar 8443**. Peringatan
+`VITE_CONFIG_NATIVE_IGNORE_WARNING` aman diabaikan.
+
+### 6.5 Variabel lingkungan (`.env`, tidak diunggah ke GitHub)
+Nama variabel akan diisi di sini setelah Bagian 3–4 selesai. Contoh pola: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_DATABASE_URL`, dst. **Isi nilainya jangan ditulis di file ini.**
+
+## 7. Status & Progres
+
+Acuan langkah: `docs/tutorial-dari-nol.md` (Bagian 1–8).
+
+| Bagian | Isi | Status |
+|---|---|---|
+| 1 | Akun & alat (GitHub, Firebase, HiveMQ, Vercel, Node, VS Code, Git, Python) | ✅ Selesai |
+| 2 | Kode Figma ke laptop & GitHub | 🔄 Berjalan, lihat rincian 7.1 |
+| 3 | Firebase (Auth + Realtime Database + Rules) | ⏳ |
+| 4 | HiveMQ Cloud (broker, uji tanpa ESP32) | ⏳ |
+| 5 | Halaman login | ⏳ |
+| 6 | Ganti data tiruan dengan MQTT/Firebase | ⏳ |
+| 7 | Firmware ESP32 (Zhafran) | ⏳ |
+| 8 | Deploy Vercel | ⏳ |
+
+### 7.1 Rincian Bagian 2
+
+| Langkah | Isi | Status |
+|---|---|---|
+| 2.1–2.2 | Unduh kode Figma Make, ekstrak ke `C:\capstone\dashboard-load-shifting` | ✅ |
+| 2.3 | `npm install` + `npm run dev` | ✅ Dashboard tampil di **http://localhost:8443** |
+| 2.4 | `.gitignore` | ✅ Dirapikan (node_modules, dist, `.env*`, file internal Figma/AI) |
+| 2.5 | Repo GitHub | ✅ `AisyaRahmaNH/dashboard-load-shifting`, private |
+| 2.6 | Commit & push pertama | ✅ Commit `a1214c2` "Kode awal dari Figma Make" sudah di GitHub |
+| 2.7 | Kebiasaan commit harian | ✅ `SPEC.md`, `docs/` (tanpa `Progress.pdf`), `data/`, `CLAUDE.md`/`AGENTS.md` di-commit & push 13 Okt 2026 |
+| 2.8 | Undang tim (Ivan, Zhafran, Heikmal) sebagai collaborator | ⏳ |
+
+Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
+
+## 8. Keputusan penting
+
+- Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
+- Tanpa Supabase. Firebase Realtime Database, bukan Firestore.
+- `docs/Progress.pdf` (±25 MB) tidak diunggah ke GitHub; dibagikan lewat Google Drive (13 Okt 2026).
+- MQTT untuk realtime, Firebase untuk yang harus tersimpan.
+
+## 9. Belum diputuskan / perlu dikonfirmasi
+
+- **Daya panel (`pv_w`) dan beban (`load_w`)** belum terukur karena INA226 hanya membaca arus aki. Opsi: tambah sensor, atau taksir beban dari rating × status relai dan ganti kartu "Panel Surya" menjadi "Arus/Daya Aki".
+- Nama topik dan payload MQTT final (samakan dengan Zhafran).
+- Nilai float SCC aktual (diukur saat instalasi langkah 3.4).
+- Tanggal expo.
+- `docs/wiring_esp32.jpeg` masih rancangan lama (PZEM-004T di GPIO 16/17, IN3 = "EV", IN4 = GPIO 32
+  "manual"). Yang berlaku adalah bagian 3 file ini (Rangkuman 2): tanpa PZEM-004T, IN3 = LED,
+  IN4 cadangan. Perlu diagram wiring baru dari Zhafran/Heikmal.
+- `docs/panduan-membangun-dashboard.md` menyebut contoh `data/dess-2026-10-05_06.csv`, tapi file itu
+  belum ada di repo (baru skripnya). Jalankan `bersihkan_dess.py` pada Excel 5–6 Okt untuk membuatnya.
+
+## 10. Lokasi dokumen pendukung (simpan di folder `docs/`)
+
+`Rangkuman 2 - Sistem Load Shifting Otomatis.pdf`, `panduan-membangun-dashboard.md`,
+`tutorial-dari-nol.md`, `analisis-data-logger.md`, `prompt-figma-make.md`, daftar komponen
+(`Progress.pdf`, ±25 MB, **tidak ada di repo** karena masuk `.gitignore`; minta ke Aisya / Google
+Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
+`wiring_esp32.jpeg` (rancangan lama, lihat bagian 9). Skrip: `data/bersihkan_dess.py`.
+
+## 11. Aturan memperbarui file ini
+
+1. Setiap bagian tutorial selesai → ubah status di bagian 7.
+2. Setiap keputusan baru → tulis di bagian 8, hapus dari bagian 9 bila terjawab.
+3. Setiap perubahan bentuk data (MQTT, Firebase, CSV) → perbarui bagian 5 **dulu**, baru kode.
+4. Tambah satu baris di Log Perubahan, lalu commit bersama perubahan kodenya.
+
+## 12. Log perubahan
+
+| Tanggal | Oleh | Perubahan |
+|---|---|---|
+| 13 Okt 2026 | Claude | SPEC.md dibuat dari Rangkuman 2, panduan v2, tutorial, analisis data logger, prompt Figma Make |
+| 13 Okt 2026 | Claude | Instruksi "baca & perbarui SPEC.md" ditambahkan di atas CLAUDE.md dan AGENTS.md. Bagian 2: localhost 8443 berjalan, repo GitHub private sudah ada dan commit pertama sudah ter-push (rincian 7.1). Catatan wiring lama dan CSV contoh yang belum ada |

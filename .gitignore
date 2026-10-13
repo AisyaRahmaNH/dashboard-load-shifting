@@ -26,3 +26,6 @@ desktop.ini
 /.figma/design-context/
 /.plugins/
 /.opencode-skills/
+
+# Dokumen besar (±25 MB), dibagikan ke tim lewat Google Drive, bukan lewat repo
+docs/Progress.pdf
