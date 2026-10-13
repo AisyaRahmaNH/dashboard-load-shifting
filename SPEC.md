@@ -192,6 +192,9 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 - `docs/wiring_esp32.jpeg` masih rancangan lama (PZEM-004T di GPIO 16/17, IN3 = "EV", IN4 = GPIO 32
   "manual"). Yang berlaku adalah bagian 3 file ini (Rangkuman 2): tanpa PZEM-004T, IN3 = LED,
   IN4 cadangan. Perlu diagram wiring baru dari Zhafran/Heikmal.
+- **Git LFS:** `.gitattributes` bawaan Figma Make menyimpan `*.png/jpg/jpeg/pdf` (dan aset biner
+  lain) lewat Git LFS. Saat ini tidak ada gambar yang dipakai kode `src/`. Kalau nanti ada, aktifkan
+  **Git LFS** di pengaturan proyek Vercel (Bagian 8), kalau tidak gambar tampil rusak.
 - `docs/panduan-membangun-dashboard.md` menyebut contoh `data/dess-2026-10-05_06.csv`, tapi file itu
   belum ada di repo (baru skripnya). Jalankan `bersihkan_dess.py` pada Excel 5–6 Okt untuk membuatnya.
 
