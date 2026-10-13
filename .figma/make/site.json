@@ -1,0 +1,10 @@
+{
+  "description": "Monitor and control your smart home and aquarium systems with real-time energy management, ensuring efficient load shifting and optimal performance.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

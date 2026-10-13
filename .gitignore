@@ -1,0 +1,28 @@
+# Paket dan hasil build (besar, bisa dibuat ulang dengan npm install / npm run build)
+node_modules/
+dist/
+build/
+.cache/
+.vite/
+vite.config.*.timestamp-*
+*.tsbuildinfo
+
+# File rahasia (password MQTT, kunci, dll.) - JANGAN pernah diunggah
+.env*
+
+# Log
+*-debug.log*
+logs/
+*.log
+
+# File sampah sistem operasi
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# File internal Figma Make / AI, bukan bagian kode proyek
+.claude-replay.*
+.tmp-*
+/.figma/design-context/
+/.plugins/
+/.opencode-skills/

@@ -1,0 +1,68 @@
+import { useEffect, useState } from "react";
+import { sendCommand, setScenario, useSystem, type Command } from "./services/dataService";
+import { Sidebar, type PageKey } from "./components/Sidebar";
+import { Header } from "./components/Header";
+import { ProtectionBanner } from "./components/ProtectionBanner";
+import { CommandContext, Modal, btnGhost, cx } from "./components/ui";
+import { Beranda } from "./pages/Beranda";
+import { KontrolManual } from "./pages/KontrolManual";
+import { Otomatis } from "./pages/Otomatis";
+import { RiwayatData } from "./pages/RiwayatData";
+import { Pengaturan } from "./pages/Pengaturan";
+
+export default function App() {
+  const sys = useSystem();
+  const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
+  const [pending, setPending] = useState<Command | null>(null);
+
+  useEffect(() => {
+    const k = new URLSearchParams(location.search).get("skenario");
+    if (k === "proteksi" || k === "offline") setScenario(k);
+  }, []);
+
+  const request = (c: Command) => {
+    if (c.channel === "ch2" && c.mode === "MANUAL" && c.on) setPending(c);
+    else sendCommand(c);
+  };
+
+  return (
+    <CommandContext.Provider value={request}>
+      <div className="min-h-screen bg-canvas">
+        <Sidebar page={page} onNavigate={setPage} />
+        <main className="px-4 pt-4 pb-24 md:ml-[15rem] md:px-7 md:py-5">
+          <div className="mx-auto flex max-w-[110rem] flex-col gap-5">
+            <Header online={sys.online} />
+            {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
+            <div key={page} className={cx("pop")}>
+              {page === "beranda" && <Beranda sys={sys} />}
+              {page === "manual" && <KontrolManual sys={sys} />}
+              {page === "otomatis" && <Otomatis sys={sys} />}
+              {page === "riwayat" && <RiwayatData sys={sys} />}
+              {page === "pengaturan" && <Pengaturan sys={sys} />}
+            </div>
+          </div>
+        </main>
+      </div>
+      <Modal
+        open={!!pending}
+        title="Nyalakan pemanas akuarium?"
+        actions={
+          <>
+            <button className={btnGhost} onClick={() => setPending(null)}>Batal</button>
+            <button
+              className="rounded-xl bg-warn px-4 py-2.5 font-semibold text-white hover:bg-[#d97706]"
+              onClick={() => {
+                if (pending) sendCommand(pending);
+                setPending(null);
+              }}
+            >
+              Ya, nyalakan
+            </button>
+          </>
+        }
+      >
+        Pemanas (25 W) adalah beban terbesar dan akan keluar dari logika otomatis. Pantau suhu air dan kondisi aki selama mode MANUAL.
+      </Modal>
+    </CommandContext.Provider>
+  );
+}

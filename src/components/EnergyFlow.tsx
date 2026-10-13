@@ -1,0 +1,120 @@
+import type { ReactNode } from "react";
+import { BatteryCharging, Cpu, Sun, TriangleAlert, Zap, House } from "lucide-react";
+import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClock, type Status, type Telemetry } from "../services/dataService";
+import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
+
+function Node({ icon, label, watt, color, extra }: { icon: ReactNode; label: string; watt: string; color: string; extra?: ReactNode }) {
+  return (
+    <div className="flex w-28 shrink-0 flex-col items-center gap-1.5 text-center">
+      <div
+        className="flex h-[4.5rem] w-[4.5rem] items-center justify-center rounded-full border-[3px] bg-white [&_svg]:h-8 [&_svg]:w-8"
+        style={{ borderColor: color, color, boxShadow: `0 0 0 6px ${color}1a` }}
+      >
+        {icon}
+      </div>
+      <p className="text-sm font-semibold text-slate-500">{label}</p>
+      <p className="text-xl leading-none font-extrabold">{watt}</p>
+      {extra}
+    </div>
+  );
+}
+
+function Link({ active, reverse, color, label, labelColor, speed = 1.6 }: { active: boolean; reverse?: boolean; color: string; label?: string; labelColor?: string; speed?: number }) {
+  return (
+    <div className="relative mx-1 mt-[2.2rem] flex min-w-10 flex-1 flex-col items-center">
+      <div className="relative h-1 w-full rounded-full bg-slate-200">
+        {active && (
+          <>
+            <span className="absolute inset-y-0 left-0 w-full rounded-full opacity-30" style={{ background: color }} />
+            {[0, 1, 2, 3].map((k) => (
+              <span
+                key={k}
+                className={cx("flow-dot", reverse && "flow-rev")}
+                style={{ background: color, ["--dur" as string]: `${speed}s`, animationDelay: `${-(k * speed) / 4}s` }}
+              />
+            ))}
+          </>
+        )}
+      </div>
+      {label && (
+        <span className="absolute top-4 w-max max-w-[9rem] text-center text-xs leading-tight font-bold" style={{ color: labelColor ?? color }}>
+          {label}
+        </span>
+      )}
+    </div>
+  );
+}
+
+export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status; offline: boolean; loading: boolean }) {
+  const charging = t.i > 0.08;
+  const discharging = t.i < -0.08;
+  const pvActive = t.pv_w > 1;
+  const speed = Math.max(0.7, 2.2 - t.pv_w / 30);
+  return (
+    <Card offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(t.ts)}`} className="flex h-full flex-col">
+      <CardTitle
+        right={
+          t.limit && !s.proteksi ? (
+            <span className="pop inline-flex items-center gap-2 rounded-full bg-warn/15 px-3.5 py-1.5 text-sm font-bold text-[#b45309]">
+              <Zap className="h-4 w-4" /> Surplus terdeteksi – dialihkan ke beban
+            </span>
+          ) : (
+            <span className="flex items-center gap-2 text-sm font-semibold text-slate-500">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-ok" /> Realtime
+            </span>
+          )
+        }
+      >
+        Alur Energi (Realtime)
+      </CardTitle>
+      {loading ? (
+        <Skeleton className="h-44 w-full" />
+      ) : (
+        <div className="my-auto overflow-x-auto pb-1">
+          <div className="flex min-w-[48rem] items-start justify-between pt-2">
+            <Node icon={<Sun />} label="Panel Surya" watt={`${fmt(t.pv_w, 0)} W`} color="#22C55E" />
+            <Link active={pvActive} color="#22C55E" speed={speed} />
+            <Node icon={<Cpu />} label="MPPT / SCC" watt={`${fmt(t.pv_w * 0.97, 0)} W`} color="#1E88E5" extra={t.limit && <span className="rounded bg-warn/15 px-1.5 text-[0.65rem] font-bold text-[#b45309]">MEMBATASI</span>} />
+            <Link
+              active={charging || discharging}
+              reverse={discharging}
+              color={discharging ? "#F59E0B" : "#22C55E"}
+              label={charging ? "Mengisi Baterai" : discharging ? "Baterai Menyuplai" : "Float – arus ≈ 0"}
+              labelColor={charging ? "#16a34a" : discharging ? "#d97706" : "#64748b"}
+              speed={Math.max(0.8, 2.4 - Math.abs(t.i))}
+            />
+            <Node
+              icon={<BatteryCharging />}
+              label="Baterai"
+              watt={`${t.i >= 0 ? "+" : "−"}${fmt(Math.abs(t.v * t.i), 0)} W`}
+              color={discharging ? "#F59E0B" : "#22C55E"}
+            />
+            <Link active={t.load_w > 0} color="#1E88E5" speed={Math.max(0.7, 2.2 - t.load_w / 30)} />
+            <div className="flex w-52 shrink-0 flex-col gap-2 rounded-2xl border-2 border-brand/25 bg-brand/5 p-3">
+              <div className="flex items-center justify-between">
+                <span className="flex items-center gap-2 font-bold text-brand">
+                  <House className="h-5 w-5" /> Beban Rumah
+                </span>
+              </div>
+              <p className="text-2xl leading-none font-extrabold">{fmt(t.load_w, 0)} W</p>
+              <div className="flex flex-col gap-1.5">
+                {CHANNEL_IDS.map((id) => (
+                  <div key={id} className={cx("flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold transition", s[id].on ? "bg-white text-ink shadow-sm" : "text-slate-400")}>
+                    <ChannelIcon id={id} className={cx("h-4 w-4", s[id].on ? "text-brand" : "")} />
+                    <span className="flex-1">{CHANNEL_META[id].short}</span>
+                    <span className="whitespace-nowrap tabular-nums">{s[id].on ? CHANNEL_META[id].watt : 0} W</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {!loading && s.proteksi && (
+        <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-danger">
+          <TriangleAlert className="h-4 w-4" /> Beban diputus oleh proteksi aki.
+        </p>
+      )}
+    </Card>
+  );
+}
