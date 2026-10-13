@@ -107,6 +107,12 @@ rumah/rumah1/
   kejadian/<push-id>: {ts, kanal, jenis, sumber, uid}
 ```
 
+- Rules: `firebase/database.rules.json` (salinan dari yang di-Publish di console; ubah file ini dulu,
+  lalu tempel ulang ke console).
+- Peran **tidak** disimpan di Firebase Authentication, tapi di `rumah/rumah1/anggota/<uid>/peran`.
+- Data awal: `firebase/data-awal.template.json` → salin jadi `firebase/data-awal.json` (di-gitignore),
+  ganti `UID_*` dengan UID asli, lalu Import JSON. Import **menimpa seluruh database**, cukup sekali.
+
 ### 5.3 Data historis Dess Monitor
 
 - Sumber: inverter hybrid rumah **48 V / 5 kVA** (bukan purwarupa), dipakai untuk simulator dan analisis parameter.
@@ -145,7 +151,17 @@ masih menulis `localhost:5173`; untuk proyek ini **yang benar 8443**. Peringatan
 `VITE_CONFIG_NATIVE_IGNORE_WARNING` aman diabaikan.
 
 ### 6.5 Variabel lingkungan (`.env`, tidak diunggah ke GitHub)
-Nama variabel akan diisi di sini setelah Bagian 3–4 selesai. Contoh pola: `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_DATABASE_URL`, dst. **Isi nilainya jangan ditulis di file ini.**
+File `.env.local` di folder paling atas proyek (tutorial 3.8). **Isi nilainya jangan ditulis di file ini.**
+
+| Variabel | Dari `firebaseConfig` |
+|---|---|
+| `VITE_FB_API_KEY` | `apiKey` |
+| `VITE_FB_AUTH_DOMAIN` | `authDomain` |
+| `VITE_FB_DATABASE_URL` | `databaseURL` |
+| `VITE_FB_PROJECT_ID` | `projectId` |
+| `VITE_FB_APP_ID` | `appId` |
+
+Akun MQTT dashboard **tidak** ditaruh di `.env`, tapi di Firebase `rumah/rumah1/rahasia/mqtt`.
 
 ## 7. Status & Progres
 
@@ -155,7 +171,7 @@ Acuan langkah: `docs/tutorial-dari-nol.md` (Bagian 1–8).
 |---|---|---|
 | 1 | Akun & alat (GitHub, Firebase, HiveMQ, Vercel, Node, VS Code, Git, Python) | ✅ Selesai |
 | 2 | Kode Figma ke laptop & GitHub | 🔄 Berjalan, lihat rincian 7.1 |
-| 3 | Firebase (Auth + Realtime Database + Rules) | ⏳ |
+| 3 | Firebase (Auth + Realtime Database + Rules) | 🔄 3.1–3.4 ✅ (proyek `dashboard-load-shifting`, Rules dari `firebase/database.rules.json` sudah Publish). 3.5 ✅ 4 akun dibuat (admin Aisya, anggota Ivan, tamu Juri Expo, perangkat ESP32). 3.6 ✅ `firebase/data-awal.json` di-Import. Paket Spark. 3.7 ✅ web app `dashboard` terdaftar (tanpa Firebase Hosting). 3.8 ✅ `.env.local` dibuat (di-gitignore). Sisa: konfirmasi uji Rules Playground |
 | 4 | HiveMQ Cloud (broker, uji tanpa ESP32) | ⏳ |
 | 5 | Halaman login | ⏳ |
 | 6 | Ganti data tiruan dengan MQTT/Firebase | ⏳ |
@@ -219,3 +235,5 @@ Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 |---|---|---|
 | 13 Okt 2026 | Claude | SPEC.md dibuat dari Rangkuman 2, panduan v2, tutorial, analisis data logger, prompt Figma Make |
 | 13 Okt 2026 | Claude | Instruksi "baca & perbarui SPEC.md" ditambahkan di atas CLAUDE.md dan AGENTS.md. Bagian 2: localhost 8443 berjalan, repo GitHub private sudah ada dan commit pertama sudah ter-push (rincian 7.1). Catatan wiring lama dan CSV contoh yang belum ada |
+| 13 Okt 2026 | Claude | Bagian 3.1–3.4 selesai. Tambah `firebase/database.rules.json` dan `firebase/data-awal.template.json`; catatan bahwa peran disimpan di Realtime Database, bukan Authentication |
+| 13 Okt 2026 | Claude | Bagian 3.5–3.8 selesai (4 akun, Import data awal, web app terdaftar, `.env.local`). Nama variabel di 6.5 disamakan dengan tutorial (`VITE_FB_*`) |

@@ -29,3 +29,6 @@ desktop.ini
 
 # Dokumen besar (±25 MB), dibagikan ke tim lewat Google Drive, bukan lewat repo
 docs/Progress.pdf
+
+# Data awal Firebase yang sudah berisi UID asli (template-nya boleh di-commit)
+firebase/data-awal.json

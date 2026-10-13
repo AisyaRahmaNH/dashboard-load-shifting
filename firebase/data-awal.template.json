@@ -1,0 +1,38 @@
+{
+  "pengguna": {
+    "UID_ADMIN": { "rumah": "rumah1" },
+    "UID_ANGGOTA": { "rumah": "rumah1" },
+    "UID_TAMU": { "rumah": "rumah1" },
+    "UID_ESP32": { "rumah": "rumah1" }
+  },
+  "rumah": {
+    "rumah1": {
+      "nama": "Rumah Demo A-02",
+      "anggota": {
+        "UID_ADMIN": { "nama": "Aisya", "peran": "admin" },
+        "UID_ANGGOTA": { "nama": "Ibu", "peran": "anggota" },
+        "UID_TAMU": { "nama": "Juri Expo", "peran": "tamu" },
+        "UID_ESP32": { "nama": "ESP32", "peran": "perangkat" }
+      },
+      "rahasia": {
+        "mqtt": {
+          "url": "wss://xxxx.s1.eu.hivemq.cloud:8884/mqtt",
+          "username": "dashboard-a02",
+          "password": "DIISI_DI_BAGIAN_4",
+          "prefix": "lsh/a02-demo"
+        }
+      },
+      "pengaturan": {
+        "float_v": 13.6,
+        "ambang_kuras_a": 0.5,
+        "v_proteksi": 11.9,
+        "tunggu_detik": 600,
+        "jam_mulai": "09:00",
+        "jam_selesai": "15:30",
+        "tarif_rp_kwh": 1444.7,
+        "prioritas": ["ch1", "ch2", "ch3"],
+        "mode_demo": false
+      }
+    }
+  }
+}

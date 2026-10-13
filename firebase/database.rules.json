@@ -1,0 +1,35 @@
+{
+  "rules": {
+    "pengguna": {
+      "$uid": { ".read": "auth != null && auth.uid === $uid" }
+    },
+    "rumah": {
+      "$r": {
+        "nama": {
+          ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()"
+        },
+        "anggota": {
+          ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()"
+        },
+        "pengaturan": {
+          ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()",
+          ".write": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin'"
+        },
+        "rahasia": {
+          ".read": "auth != null && (root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin' || root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'anggota')"
+        },
+        "telemetri": {
+          ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()",
+          ".write": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'perangkat'"
+        },
+        "kejadian": {
+          ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()",
+          "$id": {
+            ".write": "auth != null && !data.exists() && (root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'perangkat' || ((root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin' || root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'anggota') && newData.child('uid').val() === auth.uid))",
+            ".validate": "newData.hasChildren(['ts', 'jenis', 'sumber'])"
+          }
+        }
+      }
+    }
+  }
+}
