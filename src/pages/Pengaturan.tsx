@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Check, Radio, Save } from "lucide-react";
+import { Check, Lock, Radio, Save } from "lucide-react";
 import { fmtClock, saveSettings, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
+import { useAkses } from "../services/sesi";
 import { Card, CardTitle, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
 
 function Field({ label, hint, unit, children }: { label: string; hint?: string; unit?: string; children: ReactNode }) {
@@ -15,11 +16,12 @@ function Field({ label, hint, unit, children }: { label: string; hint?: string; 
     </label>
   );
 }
-const input = "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-bold tabular-nums outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15";
+const input = "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-bold tabular-nums outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15 disabled:cursor-not-allowed disabled:text-slate-500";
 
 export function Pengaturan({ sys }: { sys: SystemState }) {
   const [d, setD] = useState<Settings>(sys.settings);
   const [saved, setSaved] = useState(false);
+  const { bisaAtur } = useAkses();
   const num = (k: keyof Settings) => (e: React.ChangeEvent<HTMLInputElement>) => {
     setD({ ...d, [k]: parseFloat(e.target.value.replace(",", ".")) || 0 });
     setSaved(false);
@@ -43,7 +45,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
         right={
           <button
             className={btnPrimary}
-            disabled={!dirty}
+            disabled={!dirty || !bisaAtur}
             onClick={() => {
               saveSettings(d);
               setSaved(true);
@@ -53,7 +55,12 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
           </button>
         }
       />
-      <div className="grid grid-cols-1 gap-5 xl:grid-cols-5">
+      {!bisaAtur && (
+        <p className="-mt-2 flex items-center gap-2 rounded-xl bg-slate-200/60 px-4 py-3 font-semibold text-slate-600">
+          <Lock className="h-5 w-5 shrink-0" /> Hanya admin yang bisa mengubah pengaturan. Kamu bisa melihat nilai yang sedang aktif.
+        </p>
+      )}
+      <fieldset disabled={!bisaAtur} className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-5">
         <Card className="xl:col-span-3">
           <CardTitle>Parameter Logika</CardTitle>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
@@ -117,7 +124,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
             </Card>
           )}
         </div>
-      </div>
+      </fieldset>
     </div>
   );
 }

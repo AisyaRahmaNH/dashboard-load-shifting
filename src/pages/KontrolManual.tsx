@@ -1,5 +1,6 @@
-import { Info, RotateCcw } from "lucide-react";
+import { Eye, Info, RotateCcw } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, allToAuto, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
+import { useAkses } from "../services/sesi";
 import { Card, ChannelIcon, PageHeading, RelayDot, btnGhost, cx, useCommand } from "../components/ui";
 
 const OPTS = ["AUTO", "MANUAL ON", "MANUAL OFF"] as const;
@@ -7,6 +8,7 @@ const OPTS = ["AUTO", "MANUAL ON", "MANUAL OFF"] as const;
 export function KontrolManual({ sys }: { sys: SystemState }) {
   const send = useCommand();
   const offline = !sys.online;
+  const { bisaKontrol } = useAkses();
   const pick = (id: ChannelId, o: (typeof OPTS)[number]) =>
     send(o === "AUTO" ? { channel: id, mode: "AUTO" } : { channel: id, mode: "MANUAL", on: o === "MANUAL ON" });
   return (
@@ -15,11 +17,16 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
         title="Kontrol Manual"
         desc="Ambil alih tiap kanal secara langsung, atau serahkan kembali ke logika otomatis."
         right={
-          <button className={btnGhost} onClick={allToAuto} disabled={offline}>
+          <button className={btnGhost} onClick={allToAuto} disabled={offline || !bisaKontrol}>
             <RotateCcw className="h-4 w-4" /> Kembalikan semua ke AUTO
           </button>
         }
       />
+      {!bisaKontrol && (
+        <p className="mb-5 flex items-center gap-2 rounded-xl bg-warn/10 px-4 py-3 font-semibold text-[#92400e]">
+          <Eye className="h-5 w-5 shrink-0" /> Mode lihat saja: akun tamu tidak bisa mengubah kanal.
+        </p>
+      )}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {CHANNEL_IDS.map((id) => {
           const c = sys.status[id];
@@ -49,16 +56,17 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
                     key={o}
                     role="radio"
                     aria-checked={current === o}
+                    disabled={!bisaKontrol}
                     onClick={() => pick(id, o)}
                     className={cx(
-                      "rounded-lg px-1 py-3 text-sm font-bold transition",
+                      "rounded-lg px-1 py-3 text-sm font-bold transition disabled:cursor-not-allowed",
                       current === o
                         ? o === "AUTO"
                           ? "bg-brand text-white shadow"
                           : o === "MANUAL ON"
                             ? "bg-ok text-white shadow"
                             : "bg-slate-600 text-white shadow"
-                        : "text-slate-500 hover:bg-white",
+                        : "text-slate-500 enabled:hover:bg-white",
                     )}
                   >
                     {o}

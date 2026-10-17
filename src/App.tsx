@@ -9,9 +9,26 @@ import { KontrolManual } from "./pages/KontrolManual";
 import { Otomatis } from "./pages/Otomatis";
 import { RiwayatData } from "./pages/RiwayatData";
 import { Pengaturan } from "./pages/Pengaturan";
+import Login from "./pages/Login";
+import SesiProvider, { useAkses, useRumah } from "./services/sesi";
 
 export default function App() {
+  return (
+    <SesiProvider>
+      <Gerbang />
+    </SesiProvider>
+  );
+}
+
+/** Dashboard hanya tampil setelah login sebagai admin/anggota/tamu. */
+function Gerbang() {
+  const sesi = useRumah();
+  return sesi.status === "masuk" ? <Dashboard /> : <Login sesi={sesi} />;
+}
+
+function Dashboard() {
   const sys = useSystem();
+  const { bisaKontrol } = useAkses();
   const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
   const [pending, setPending] = useState<Command | null>(null);
 
@@ -21,6 +38,7 @@ export default function App() {
   }, []);
 
   const request = (c: Command) => {
+    if (!bisaKontrol) return; // tamu: mode lihat saja
     if (c.channel === "ch2" && c.mode === "MANUAL" && c.on) setPending(c);
     else sendCommand(c);
   };

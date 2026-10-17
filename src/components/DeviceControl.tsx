@@ -1,13 +1,16 @@
 import { RotateCcw } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, allToAuto, allToManual, fmtClock, type Status } from "../services/dataService";
+import { useAkses } from "../services/sesi";
 import { Card, CardTitle, ChannelIcon, ModeChip, RelayDot, Skeleton, Toggle, btnGhost, cx, useCommand } from "./ui";
 
 export function DeviceControl({ s, offline, loading, lastSeen }: { s: Status; offline: boolean; loading: boolean; lastSeen: number }) {
   const send = useCommand();
+  const { bisaKontrol } = useAkses();
+  const kunci = offline || !bisaKontrol;
   const allAuto = CHANNEL_IDS.every((id) => s[id].mode === "AUTO");
   return (
     <Card offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(lastSeen)}`} className="flex h-full flex-col">
-      <CardTitle>Kontrol Perangkat</CardTitle>
+      <CardTitle right={!bisaKontrol && <span className="text-sm font-semibold text-slate-400">Mode lihat saja</span>}>Kontrol Perangkat</CardTitle>
       <div className="flex flex-1 flex-col gap-2.5">
         {CHANNEL_IDS.map((id) => {
           const c = s[id];
@@ -29,7 +32,7 @@ export function DeviceControl({ s, offline, loading, lastSeen }: { s: Status; of
                 </p>
               </div>
               <RelayDot on={c.on} blocked={blocked} />
-              <Toggle label={`Nyalakan ${CHANNEL_META[id].name}`} on={want} disabled={offline} onChange={(v) => send({ channel: id, mode: "MANUAL", on: v })} />
+              <Toggle label={`Nyalakan ${CHANNEL_META[id].name}`} on={want} disabled={kunci} onChange={(v) => send({ channel: id, mode: "MANUAL", on: v })} />
             </div>
           );
         })}
@@ -39,9 +42,9 @@ export function DeviceControl({ s, offline, loading, lastSeen }: { s: Status; of
           <p className="font-bold">Mode Otomatis</p>
           <p className="text-xs text-slate-500">{allAuto ? "Logika CSTC mengatur semua kanal" : "Sebagian kanal manual"}</p>
         </div>
-        <Toggle size="lg" label="Mode Otomatis" on={allAuto} disabled={offline} onChange={(v) => (v ? allToAuto() : allToManual())} />
+        <Toggle size="lg" label="Mode Otomatis" on={allAuto} disabled={kunci} onChange={(v) => (v ? allToAuto() : allToManual())} />
       </div>
-      <button className={cx(btnGhost, "mt-3")} disabled={offline || allAuto} onClick={allToAuto}>
+      <button className={cx(btnGhost, "mt-3")} disabled={kunci || allAuto} onClick={allToAuto}>
         <RotateCcw className="h-4 w-4" /> Semua ke AUTO
       </button>
     </Card>

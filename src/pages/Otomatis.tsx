@@ -16,6 +16,7 @@ import {
   type SystemState,
   type TwinRow,
 } from "../services/dataService";
+import { useAkses } from "../services/sesi";
 import { Card, CardTitle, ChannelIcon, Countdown, PageHeading, btnGhost, btnPrimary, cx } from "../components/ui";
 
 const LAMP = {
@@ -90,20 +91,21 @@ export function Otomatis({ sys }: { sys: SystemState }) {
 
 function PriorityCard({ priority }: { priority: ChannelId[] }) {
   const [drag, setDrag] = useState<number | null>(null);
+  const { bisaAtur } = useAkses();
   const move = (from: number, to: number) => {
-    if (to < 0 || to >= priority.length || from === to) return;
+    if (!bisaAtur || to < 0 || to >= priority.length || from === to) return;
     const next = [...priority];
     next.splice(to, 0, next.splice(from, 1)[0]);
     setPriority(next);
   };
   return (
     <Card>
-      <CardTitle right={<span className="text-sm text-slate-500">Seret untuk mengurutkan</span>}>Prioritas Kanal</CardTitle>
+      <CardTitle right={<span className="text-sm text-slate-500">{bisaAtur ? "Seret untuk mengurutkan" : "Hanya admin yang bisa mengubah urutan"}</span>}>Prioritas Kanal</CardTitle>
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {priority.map((id, k) => (
           <li
             key={id}
-            draggable
+            draggable={bisaAtur}
             onDragStart={() => setDrag(k)}
             onDragOver={(e) => e.preventDefault()}
             onDrop={() => {
@@ -111,16 +113,20 @@ function PriorityCard({ priority }: { priority: ChannelId[] }) {
               setDrag(null);
             }}
             onDragEnd={() => setDrag(null)}
-            className={cx("flex cursor-grab items-center gap-3 rounded-xl border-2 border-dashed border-slate-200 bg-white p-3 transition active:cursor-grabbing", drag === k && "opacity-40")}
+            className={cx(
+              "flex items-center gap-3 rounded-xl border-2 border-dashed border-slate-200 bg-white p-3 transition",
+              bisaAtur && "cursor-grab active:cursor-grabbing",
+              drag === k && "opacity-40",
+            )}
           >
-            <GripVertical className="h-5 w-5 text-slate-400" />
+            {bisaAtur && <GripVertical className="h-5 w-5 text-slate-400" />}
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand font-extrabold text-white">{k + 1}</span>
             <ChannelIcon id={id} className="h-5 w-5 text-slate-500" />
             <div className="flex-1 leading-tight">
               <p className="font-bold">{CHANNEL_META[id].name}</p>
               <p className="text-xs text-slate-500">{CHANNEL_META[id].code} · {CHANNEL_META[id].watt} W · {k === 0 ? "dinyalakan pertama" : k === 2 ? "dilepas pertama" : "tengah"}</p>
             </div>
-            <div className="flex flex-col">
+            <div className={cx("flex flex-col", !bisaAtur && "hidden")}>
               <button aria-label="Naikkan" onClick={() => move(k, k - 1)} disabled={k === 0} className="rounded p-0.5 text-slate-500 hover:bg-slate-100 disabled:opacity-25"><ChevronUp className="h-4 w-4" /></button>
               <button aria-label="Turunkan" onClick={() => move(k, k + 1)} disabled={k === 2} className="rounded p-0.5 text-slate-500 hover:bg-slate-100 disabled:opacity-25"><ChevronDown className="h-4 w-4" /></button>
             </div>

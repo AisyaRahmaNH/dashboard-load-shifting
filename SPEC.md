@@ -179,9 +179,9 @@ Acuan langkah: `docs/tutorial-dari-nol.md` (Bagian 1–8).
 |---|---|---|
 | 1 | Akun & alat (GitHub, Firebase, HiveMQ, Vercel, Node, VS Code, Git, Python) | ✅ Selesai |
 | 2 | Kode Figma ke laptop & GitHub | 🔄 Berjalan, lihat rincian 7.1 |
-| 3 | Firebase (Auth + Realtime Database + Rules) | 🔄 3.1–3.4 ✅ (proyek `dashboard-load-shifting`, Rules dari `firebase/database.rules.json` sudah Publish). 3.5 ✅ 4 akun dibuat (admin Aisya, anggota Ivan, tamu Juri Expo, perangkat ESP32). 3.6 ✅ `firebase/data-awal.json` di-Import. Paket Spark. 3.7 ✅ web app `dashboard` terdaftar (tanpa Firebase Hosting). 3.8 ✅ `.env.local` dibuat (di-gitignore). Sisa: konfirmasi uji Rules Playground |
+| 3 | Firebase (Auth + Realtime Database + Rules) | ✅ Titik cek Rules Playground lulus (tamu baca telemetri Allowed, tamu baca rahasia Denied, admin baca rahasia Allowed). 3.1–3.4 ✅ (proyek `dashboard-load-shifting`, Rules dari `firebase/database.rules.json` sudah Publish). 3.5 ✅ 4 akun dibuat (admin Aisya, anggota Ivan, tamu Juri Expo, perangkat ESP32). 3.6 ✅ `firebase/data-awal.json` di-Import. Paket Spark. 3.7 ✅ web app `dashboard` terdaftar (tanpa Firebase Hosting). 3.8 ✅ `.env.local` dibuat (di-gitignore) |
 | 4 | Broker MQTT EMQX (uji tanpa ESP32) | ✅ 17 Okt 2026: broker `lsh-a02` Running, akun `esp32-a02` + `dashboard-a02`, `rahasia/mqtt` di Firebase terisi, uji kirim/terima di MQTTX Web berhasil. Tutorial: `docs/tutorial-bagian-4-emqx.md` |
-| 5 | Halaman login | ⏳ |
+| 5 | Halaman login | 🔄 17 Okt 2026: kode selesai, `tsc` + `npm run build` lulus, halaman login tampil di localhost:8443. **Menunggu uji login** oleh Aisya (admin, anggota, tamu, perangkat). Rincian 7.2 |
 | 6 | Ganti data tiruan dengan MQTT/Firebase | ⏳ |
 | 7 | Firmware ESP32 (Zhafran) | ⏳ |
 | 8 | Deploy Vercel | ⏳ |
@@ -218,6 +218,23 @@ perlu pemetaan. `Telemetry` di kode mewajibkan `pv_w`/`load_w`, padahal ESP32 be
 | 2.7 | Kebiasaan commit harian | ✅ `SPEC.md`, `docs/` (tanpa `Progress.pdf`), `data/`, `CLAUDE.md`/`AGENTS.md` di-commit & push 13 Okt 2026 |
 | 2.8 | Undang tim (Ivan, Zhafran, Heikmal) sebagai collaborator | ⏳ |
 
+### 7.2 Rincian Bagian 5 (login)
+
+| File | Isi |
+|---|---|
+| `src/lib/firebase.ts` | Inisialisasi Firebase dari `VITE_FB_*`; `firebaseSiap` = false kalau `.env.local` belum ada |
+| `src/services/sesi.tsx` | `SesiProvider` (onAuthStateChanged → baca `pengguna/{uid}/rumah` lalu `rumah/{id}/anggota/{uid}`), `useRumah()`, `useAkses()` (`bisaKontrol` = admin/anggota, `bisaAtur` = admin), `masuk()`, `lupaPassword()`, `keluar()`, pesan galat Bahasa Indonesia |
+| `src/pages/Login.tsx` | Layar memuat, "konfigurasi belum ada", "akun ditolak" (bukan anggota / peran perangkat), dan form masuk + lupa password |
+| `src/App.tsx` | `App` → `SesiProvider` → `Gerbang`: dashboard hanya tampil kalau status `masuk`; perintah kanal diabaikan untuk tamu |
+| `Header`, `DeviceControl`, `KontrolManual`, `Otomatis` (prioritas), `Pengaturan` | Nama + peran + tombol Keluar; tamu "Mode lihat saja"; prioritas & pengaturan hanya admin |
+
+Paket baru: `firebase@^13`. `npm audit` melaporkan 4 high di `@grpc/grpc-js` (bagian Firestore untuk server
+Node), tidak dipakai di browser maupun oleh proyek ini. **Jangan** `npm audit fix --force` (menurunkan
+firebase ke 9.x). Dev server bisa dijalankan dari `.claude/launch.json` (nama `dashboard`).
+
+Batasan saat ini: kontrol dan pengaturan masih memakai data tiruan (`MockTransport`); pengaturan
+belum tersimpan ke Firebase. Itu dikerjakan di Bagian 6.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -234,6 +251,18 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
+- **Data Dess Monitor untuk simulator:** file Excel ada di laptop Aisya, tapi **bulan, interval, dan
+  parameter belum ditentukan tim** (akan diputuskan bersama nanti). Menurut Aisya, **semua sampel
+  Dess Monitor tidak pernah mencapai aki penuh**, jadi pemicu CSTC rumah (SoC ≥ 95%) tidak pernah
+  terjadi di data asli. Simulator kemungkinan perlu ambang yang disesuaikan atau skenario buatan.
+  Interval: pakai apa adanya dari logger (±5 menit), simulator memakai selisih waktu asli.
+- **TUGAS TERTUNDA (diminta Aisya, 17 Okt 2026):** jalankan `data/bersihkan_dess.py` pada Excel Dess
+  Monitor di laptop Aisya (jangan masuk repo), lalu buat ringkasan per bulan: jumlah hari, SoC
+  maksimum harian, jumlah hari SoC ≥ 95% / ≥ 90% / ≥ 85%, dan energi PV harian. Tujuannya membantu tim
+  memilih bulan dan parameter simulator berdasarkan angka. Kerjakan saat Aisya memintanya lagi.
+- **Dua lockfile** (`package-lock.json` dan `pnpm-lock.yaml` bawaan Figma Make). Tim memakai `npm`, jadi
+  `pnpm-lock.yaml` sudah tidak sinkron sejak `firebase` dipasang. Sebelum deploy Vercel (Bagian 8),
+  usul hapus `pnpm-lock.yaml` supaya Vercel memakai npm. Perlu persetujuan Aisya.
 - **Interval telemetri (usulan, samakan dengan Zhafran):** MQTT tiap **5 detik**, riwayat Firebase
   tiap **60 detik** (boleh rata-rata 12 pembacaan). Estimasi: ±104 MB/bulan lalu lintas EMQX untuk
   ESP32 + ±104 MB per layar yang terbuka 24 jam (kuota 1 GB); Firebase ±8,6 MB/bulan (kuota 1 GB
@@ -279,3 +308,5 @@ Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 | 13 Okt 2026 | Claude | HiveMQ diganti EMQX Cloud Serverless (HiveMQ Serverless Free pensiun). Tambah `docs/tutorial-bagian-4-emqx.md`, tandai Bagian 4 lama sebagai arsip. Usulan interval telemetri 5 s (MQTT) / 60 s (Firebase) |
 | 17 Okt 2026 | Claude | Bagian 4.1–4.3 selesai (project EMQX `capstone-a02`, broker `lsh-a02`, alamat broker di bagian 5). Tutorial 4.2 disesuaikan dengan console EMQX baru (menu EMQX Brokers) |
 | 17 Okt 2026 | Claude | Bagian 4 selesai. Tambah rencana kerja tanpa ESP32 (bagian 7.0) |
+| 17 Okt 2026 | Claude | Bagian 3 selesai (Rules Playground lulus). Pilihan bulan/interval data Dess dicatat sebagai belum diputuskan |
+| 17 Okt 2026 | Claude | Bagian 5: login Firebase + peran (rincian 7.2), pasang `firebase@^13`. Catat tugas tertunda analisis Dess dan masalah dua lockfile |
