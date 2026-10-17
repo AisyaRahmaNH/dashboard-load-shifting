@@ -425,6 +425,10 @@ ke anggota tim lewat chat pribadi, bukan lewat repo.
 
 # BAGIAN 4. HiveMQ Cloud (broker MQTT)
 
+> **⚠️ Tidak berlaku lagi (13 Okt 2026).** Paket gratis HiveMQ Serverless sudah tidak bisa dibuat.
+> Ikuti [`tutorial-bagian-4-emqx.md`](tutorial-bagian-4-emqx.md) (EMQX Cloud Serverless).
+> Teks di bawah disimpan hanya sebagai arsip.
+
 ## 4.1 Buat cluster gratis
 1. https://console.hivemq.cloud → **Create New Cluster** (atau "Manage Cluster" kalau sudah ada).
 2. Pilih **Serverless** → paket **Free**. **Jangan pilih Starter**: itu uji coba 15 hari dan

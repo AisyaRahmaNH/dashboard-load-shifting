@@ -70,7 +70,7 @@ F5 3 A (BUS→INA226/PZEM sense).
 ## 5. Arsitektur software
 
 ```
-ESP32 ──MQTT (TLS)──► HiveMQ Cloud ◄──MQTT (WebSocket)──► Dashboard (browser, di Vercel)
+ESP32 ──MQTT (TLS :8883)──► EMQX Cloud ◄──MQTT (WSS :8084/mqtt)──► Dashboard (browser, di Vercel)
   │                                                          │
   └──tiap 1 menit──► Firebase (Auth + Realtime Database) ◄───┘
                      akun, telemetri, log kejadian, pengaturan
@@ -80,7 +80,15 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | Lapisan | Pilihan | Alasan |
 |---|---|---|
 | Frontend | React + Vite + Tailwind CSS v4 + Recharts (dari Figma Make) | Desain sudah jadi |
-| Realtime | HiveMQ Cloud Serverless (gratis) | Firmware memakai MQTT |
+| Realtime | EMQX Cloud Serverless (gratis, Spend Limit 0), project `capstone-a02`, broker `lsh-a02` | Firmware memakai MQTT. HiveMQ Serverless gratis sudah pensiun (bagian 8) |
+
+**Alamat broker EMQX** (bukan rahasia; username/password MQTT tetap jangan ditulis di sini):
+
+| Dipakai oleh | Alamat |
+|---|---|
+| ESP32 | host `m77ed2b6.ala.asia-southeast1.emqxsl.com`, port **8883** (MQTT over TLS, wajib SNI) |
+| Browser/dashboard | `wss://m77ed2b6.ala.asia-southeast1.emqxsl.com:8084/mqtt` |
+| Sertifikat CA (ESP32) | Unduh dari Deployment Overview, atau https://assets.emqx.com/data/emqxsl-ca.crt. Berlaku sampai **10 Nov 2031** |
 | Login + data tersimpan | Firebase Auth + **Realtime Database** (paket Spark, Singapore) | Bukan Firestore: batas baca harian Firestore cepat habis untuk grafik 24 jam |
 | Data historis | File CSV di repo | Data statis, tidak perlu database |
 | Hosting | Vercel (deploy otomatis dari GitHub) | |
@@ -172,11 +180,31 @@ Acuan langkah: `docs/tutorial-dari-nol.md` (Bagian 1–8).
 | 1 | Akun & alat (GitHub, Firebase, HiveMQ, Vercel, Node, VS Code, Git, Python) | ✅ Selesai |
 | 2 | Kode Figma ke laptop & GitHub | 🔄 Berjalan, lihat rincian 7.1 |
 | 3 | Firebase (Auth + Realtime Database + Rules) | 🔄 3.1–3.4 ✅ (proyek `dashboard-load-shifting`, Rules dari `firebase/database.rules.json` sudah Publish). 3.5 ✅ 4 akun dibuat (admin Aisya, anggota Ivan, tamu Juri Expo, perangkat ESP32). 3.6 ✅ `firebase/data-awal.json` di-Import. Paket Spark. 3.7 ✅ web app `dashboard` terdaftar (tanpa Firebase Hosting). 3.8 ✅ `.env.local` dibuat (di-gitignore). Sisa: konfirmasi uji Rules Playground |
-| 4 | HiveMQ Cloud (broker, uji tanpa ESP32) | ⏳ |
+| 4 | Broker MQTT EMQX (uji tanpa ESP32) | ✅ 17 Okt 2026: broker `lsh-a02` Running, akun `esp32-a02` + `dashboard-a02`, `rahasia/mqtt` di Firebase terisi, uji kirim/terima di MQTTX Web berhasil. Tutorial: `docs/tutorial-bagian-4-emqx.md` |
 | 5 | Halaman login | ⏳ |
 | 6 | Ganti data tiruan dengan MQTT/Firebase | ⏳ |
 | 7 | Firmware ESP32 (Zhafran) | ⏳ |
 | 8 | Deploy Vercel | ⏳ |
+
+### 7.0 Rencana kerja tanpa ESP32 (mulai 17 Okt 2026)
+
+Hardware dan pertemuan tim belum bisa dalam waktu dekat. Semua di bawah ini bisa dikerjakan Aisya
+sendiri; "ESP32 palsu" (MQTTX Web atau skrip simulator di laptop) menggantikan alat sungguhan.
+
+| Urutan | Pekerjaan | Butuh ESP32? |
+|---|---|---|
+| 1 | Bagian 5: halaman login Firebase + peran (admin/anggota/tamu) | Tidak |
+| 2 | Skrip **ESP32 palsu** di laptop: kirim telemetri MQTT tiap 5 s, balas perintah `cmd/ch*` dengan `status`, LWT `online`, tulis riwayat ke Firebase tiap 60 s dengan akun perangkat | Tidak |
+| 3 | Bagian 6: ganti `MockTransport` di `src/services/dataService.ts` dengan transport MQTT (EMQX) + Firebase (riwayat, kejadian, pengaturan). Mode DEMO tetap memakai mock | Tidak |
+| 4 | Bagian 8: deploy Vercel lebih awal, supaya tim bisa mencoba dari HP | Tidak |
+| 5 | Simulator Dess Monitor: butuh CSV hasil `bersihkan_dess.py` dari file Excel | Tidak (butuh file Excel) |
+| — | Lewat chat (tanpa bertemu): kirim kontrak topik/payload (bagian 5.1), alamat EMQX, dan password `esp32-a02` ke Zhafran | — |
+
+Catatan kode (untuk Bagian 6): `dataService.ts` sudah punya antarmuka `Transport` (`connect`,
+`publish`, `configure`), jadi cukup menambah transport baru. Nama kunci `Settings` di kode
+(`floatV`, `kurasA`, ...) berbeda dengan Firebase `pengaturan` (`float_v`, `ambang_kuras_a`, ...),
+perlu pemetaan. `Telemetry` di kode mewajibkan `pv_w`/`load_w`, padahal ESP32 belum mengukurnya
+(bagian 9).
 
 ### 7.1 Rincian Bagian 2
 
@@ -198,9 +226,20 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 - Tanpa Supabase. Firebase Realtime Database, bukan Firestore.
 - `docs/Progress.pdf` (±25 MB) tidak diunggah ke GitHub; dibagikan lewat Google Drive (13 Okt 2026).
 - MQTT untuk realtime, Firebase untuk yang harus tersimpan.
+- **Broker MQTT: EMQX Cloud Serverless, bukan HiveMQ** (13 Okt 2026, dipilih Aisya). Alasan: HiveMQ
+  Serverless Free pensiun 31 Des 2026 dan cluster baru tidak bisa dibuat; yang tersisa hanya Starter
+  (uji coba 15 hari, lalu berbayar). EMQX gratis 1 juta session-menit + 1 GB lalu lintas per bulan,
+  tanpa kartu kredit, Spend Limit 0. Desain topik MQTT tidak berubah. Tutorial:
+  `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
 
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
+- **Interval telemetri (usulan, samakan dengan Zhafran):** MQTT tiap **5 detik**, riwayat Firebase
+  tiap **60 detik** (boleh rata-rata 12 pembacaan). Estimasi: ±104 MB/bulan lalu lintas EMQX untuk
+  ESP32 + ±104 MB per layar yang terbuka 24 jam (kuota 1 GB); Firebase ±8,6 MB/bulan (kuota 1 GB
+  tersimpan → ±9 tahun). Simpan tiap 5 detik ke Firebase akan penuh dalam ±10 bulan, jadi jangan.
+- Dokumen lama (`panduan-membangun-dashboard.md`, Rangkuman 2) masih menyebut HiveMQ. Baca sebagai
+  EMQX: browser `wss://<Address>:8084/mqtt` (bukan 8884), ESP32 tetap port 8883.
 - **Daya panel (`pv_w`) dan beban (`load_w`)** belum terukur karena INA226 hanya membaca arus aki. Opsi: tambah sensor, atau taksir beban dari rating × status relai dan ganti kartu "Panel Surya" menjadi "Arus/Daya Aki".
 - Nama topik dan payload MQTT final (samakan dengan Zhafran).
 - Nilai float SCC aktual (diukur saat instalasi langkah 3.4).
@@ -217,7 +256,7 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 ## 10. Lokasi dokumen pendukung (simpan di folder `docs/`)
 
 `Rangkuman 2 - Sistem Load Shifting Otomatis.pdf`, `panduan-membangun-dashboard.md`,
-`tutorial-dari-nol.md`, `analisis-data-logger.md`, `prompt-figma-make.md`, daftar komponen
+`tutorial-dari-nol.md` (Bagian 4 diganti `tutorial-bagian-4-emqx.md`), `analisis-data-logger.md`, `prompt-figma-make.md`, daftar komponen
 (`Progress.pdf`, ±25 MB, **tidak ada di repo** karena masuk `.gitignore`; minta ke Aisya / Google
 Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9). Skrip: `data/bersihkan_dess.py`.
@@ -237,3 +276,6 @@ Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 | 13 Okt 2026 | Claude | Instruksi "baca & perbarui SPEC.md" ditambahkan di atas CLAUDE.md dan AGENTS.md. Bagian 2: localhost 8443 berjalan, repo GitHub private sudah ada dan commit pertama sudah ter-push (rincian 7.1). Catatan wiring lama dan CSV contoh yang belum ada |
 | 13 Okt 2026 | Claude | Bagian 3.1–3.4 selesai. Tambah `firebase/database.rules.json` dan `firebase/data-awal.template.json`; catatan bahwa peran disimpan di Realtime Database, bukan Authentication |
 | 13 Okt 2026 | Claude | Bagian 3.5–3.8 selesai (4 akun, Import data awal, web app terdaftar, `.env.local`). Nama variabel di 6.5 disamakan dengan tutorial (`VITE_FB_*`) |
+| 13 Okt 2026 | Claude | HiveMQ diganti EMQX Cloud Serverless (HiveMQ Serverless Free pensiun). Tambah `docs/tutorial-bagian-4-emqx.md`, tandai Bagian 4 lama sebagai arsip. Usulan interval telemetri 5 s (MQTT) / 60 s (Firebase) |
+| 17 Okt 2026 | Claude | Bagian 4.1–4.3 selesai (project EMQX `capstone-a02`, broker `lsh-a02`, alamat broker di bagian 5). Tutorial 4.2 disesuaikan dengan console EMQX baru (menu EMQX Brokers) |
+| 17 Okt 2026 | Claude | Bagian 4 selesai. Tambah rencana kerja tanpa ESP32 (bagian 7.0) |
