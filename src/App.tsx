@@ -52,7 +52,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
         <Sidebar page={page} onNavigate={setPage} />
         <main className="px-4 pt-4 pb-24 md:ml-[15rem] md:px-7 md:py-5">
           <div className="mx-auto flex max-w-[110rem] flex-col gap-5">
-            <Header online={sys.online} />
+            <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} />
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
             <div key={page} className={cx("pop")}>
               {page === "beranda" && <Beranda sys={sys} />}

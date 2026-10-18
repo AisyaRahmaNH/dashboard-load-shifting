@@ -8,7 +8,7 @@
 > **Jangan pernah menulis password, API key rahasia, atau isi file `.env` di sini.** Repo ini
 > bisa dibaca anggota tim dan AI. Cukup tulis *nama* variabelnya.
 
-Terakhir diperbarui: **18 Okt 2026**
+Terakhir diperbarui: **19 Okt 2026**
 
 ---
 
@@ -188,7 +188,7 @@ Acuan langkah: `docs/tutorial-dari-nol.md` (Bagian 1–8).
 | 3 | Firebase (Auth + Realtime Database + Rules) | ✅ Titik cek Rules Playground lulus (tamu baca telemetri Allowed, tamu baca rahasia Denied, admin baca rahasia Allowed). 3.1–3.4 ✅ (proyek `dashboard-load-shifting`, Rules dari `firebase/database.rules.json` sudah Publish). 3.5 ✅ 4 akun dibuat (admin Aisya, anggota Ivan, tamu Juri Expo, perangkat ESP32). 3.6 ✅ `firebase/data-awal.json` di-Import. Paket Spark. 3.7 ✅ web app `dashboard` terdaftar (tanpa Firebase Hosting). 3.8 ✅ `.env.local` dibuat (di-gitignore) |
 | 4 | Broker MQTT EMQX (uji tanpa ESP32) | ✅ 17 Okt 2026: broker `lsh-a02` Running, akun `esp32-a02` + `dashboard-a02`, `rahasia/mqtt` di Firebase terisi, uji kirim/terima di MQTTX Web berhasil. Tutorial: `docs/tutorial-bagian-4-emqx.md` |
 | 5 | Halaman login | ✅ 17 Okt 2026: 6 uji lulus (password salah, admin, anggota, tamu "Mode lihat saja", akun ESP32 ditolak, sesi tetap setelah tab ditutup). Rincian 7.2 |
-| 6 | Ganti data tiruan dengan MQTT/Firebase | 🔄 **6A ✅** 18 Okt 2026, diuji Aisya bersama ESP32 palsu: admin realtime MQTT, perintah MANUAL/AUTO + log Pengguna, simpan pengaturan (ESP32 palsu ikut berubah), Alat terputus, tamu via Firebase. **6B** (grafik Riwayat & grafik 24 jam dari Firebase, jam terpusat WIB) belum. Rincian 7.3 |
+| 6 | Ganti data tiruan dengan MQTT/Firebase | ✅ **6A ✅** 18 Okt 2026, diuji Aisya bersama ESP32 palsu: admin realtime MQTT, perintah MANUAL/AUTO + log Pengguna, simpan pengaturan (ESP32 palsu ikut berubah), Alat terputus, tamu via Firebase. **6B ✅** 19 Okt 2026 diuji Aisya: jam WIB + umur data, grafik Beranda & Riwayat Data (hari ini, 7 hari, kustom) dari Firebase, pita jendela ikut Pengaturan, tamu bisa membaca. Rincian 7.3, 7.4 |
 | 7 | Firmware ESP32 (Zhafran) | ⏳ |
 | 8 | Deploy Vercel | ⏳ |
 
@@ -201,7 +201,7 @@ sendiri; "ESP32 palsu" (MQTTX Web atau skrip simulator di laptop) menggantikan a
 |---|---|---|
 | 1 | Bagian 5: halaman login Firebase + peran (admin/anggota/tamu) | Tidak |
 | 2 | Skrip **ESP32 palsu** di laptop: kirim telemetri MQTT tiap 5 s, balas perintah `cmd/ch*` dengan `status`, LWT `online`, tulis riwayat ke Firebase tiap 60 s dengan akun perangkat. ✅ 18 Okt 2026 uji online lulus (Firebase OK, MQTT OK, riwayat tersimpan, CSTC, proteksi, LWT). `.env.esp32` sudah dibuat di laptop Aisya. Sekarang juga mengikuti perubahan `pengaturan` tanpa restart | Tidak |
-| 3 | Bagian 6: ganti `MockTransport` di `src/services/dataService.ts` dengan transport MQTT (EMQX) + Firebase (riwayat, kejadian, pengaturan). Mode DEMO tetap memakai mock. 🔄 6A selesai (rincian 7.3), 6B grafik riwayat belum | Tidak |
+| 3 | Bagian 6: ganti `MockTransport` di `src/services/dataService.ts` dengan transport MQTT (EMQX) + Firebase (riwayat, kejadian, pengaturan). Mode DEMO tetap memakai mock. ✅ 19 Okt 2026 (rincian 7.3, 7.4) | Tidak |
 | 4 | Bagian 8: deploy Vercel lebih awal, supaya tim bisa mencoba dari HP | Tidak |
 | 5 | Simulator Dess Monitor: butuh CSV hasil `bersihkan_dess.py` dari file Excel | Tidak (butuh file Excel) |
 | — | Lewat chat (tanpa bertemu): kirim kontrak topik/payload (bagian 5.1), alamat EMQX, dan password `esp32-a02` ke Zhafran | — |
@@ -259,11 +259,25 @@ Aturan yang dipakai:
 - "Keputusan berikutnya" (halaman Otomatis) ditaksir dari perubahan relai terakhir + `tunggu_detik`.
 - Tamu: ESP32 menulis baris riwayat pertama 60 s setelah menyala, jadi layar tamu "Alat terputus" ±1 menit pertama.
 
-Temuan untuk 6B (belum dikerjakan): grafik "Produksi & Konsumsi Energi" di Beranda masih rumus `buildDayCurve()`
-(bukan data); pita jendela operasi masih tetap `09.00–15.30` (tidak mengikuti Pengaturan); jam header memakai
-zona waktu perangkat. Rencana: grafik dari `telemetri/<tanggal>` dirata-rata per 5–15 menit dengan celah saat
-offline, satu detak jam terpusat berlabel WIB dikoreksi `.info/serverTimeOffset`, "data terakhir X detik lalu",
-garis "sekarang", pita jendela dari Pengaturan.
+### 7.4 Rincian Bagian 6B (grafik & jam)
+
+| File | Isi |
+|---|---|
+| `src/services/jam.ts` | `sekarang()` = jam perangkat + `.info/serverTimeOffset`; `useJam()` satu detak per detik (selaras awal detik) untuk header & hitung mundur; `bagianWIB`, `awalHariWIB`, `jamDesimalWIB` |
+| `src/services/riwayat.ts` | `useHariIni` (onValue `telemetri/<hari ini>`), `useRiwayat` (unduh per tanggal, hari lampau disimpan di memori, hari ini dimuat ulang tiap 60 s; kejadian per rentang), `kurvaHarian`, `susunRiwayat` |
+| `EnergyChart` (Beranda) | Sumbu 00–24 WIB, rata-rata 15 menit, slot tanpa data kosong, garis "Sekarang", pita jendela dari Pengaturan, keterangan taksiran |
+| `RiwayatData` | V & I rata-rata 5 menit (1 hari) / 30 menit (≤ 7 hari) / 2 jam; timeline kanal dipotong bila jeda > 3 menit; batang Wh per hari (≥ 7 hari); log kejadian rentang dari Firebase + "Alat online/offline" lokal |
+| `Header` | Jam `HH:MM:SS WIB` + tanggal, "data X dtk lalu" |
+
+- Semua format jam/tanggal (`fmtClock`, `fmtDate`, ...) memakai WIB, bukan zona waktu perangkat.
+- Kejadian per rentang dipotong lewat kunci push-id (8 huruf awal = waktu dibuat), jadi **tidak perlu `.indexOn`**.
+- Kuota: satu hari riwayat ±200 KB; rentang Kustom data asli dibatasi 31 hari.
+- Mode DEMO tetap memakai `buildDayCurve()` / `buildHistory()` dengan label "data contoh".
+- Riwayat 1 baris/menit merekam keadaan relai **saat baris ditulis**, jadi nyala < 1 menit (mis. pemanas yang
+  nyala-mati tiap ±15 s di ESP32 palsu) bisa tidak tampil di timeline; tetap tercatat lengkap di log kejadian.
+- Ide belum dikerjakan: zoom grafik Riwayat (penggeser / "fokus ke data").
+- ESP32 palsu memakai jam simulasi (mulai 10.30, ×20), tapi riwayatnya disimpan dengan jam asli. Jadi bentuk
+  "matahari" di grafik tidak cocok dengan jam asli saat menguji dengan ESP32 palsu. Itu wajar, lihat rencana simulator di bagian 9.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -365,3 +379,5 @@ sesi baru, 18 Okt 2026). Skrip: `data/bersihkan_dess.py`.
 | 18 Okt 2026 | Claude | ESP32 palsu lulus uji online. Bagian 6A: `src/services/sumberAsli.ts` (MQTT EMQX + Firebase), `mulaiData()`, Mode DEMO per browser, kejadian pengguna ditulis dashboard (5.1), rincian 7.3. ESP32 palsu mengikuti perubahan pengaturan |
 | 18 Okt 2026 | Claude | Kontrak `status` (5.1) ditambah `want` opsional untuk kanal MANUAL; tanpa itu tombol Kontrol Manual menyorot MANUAL OFF padahal relai ON. ESP32 palsu mengirim `want`, dashboard cadangan `want = on` |
 | 18 Okt 2026 | Claude | Bagian 6A ✅ diuji Aisya. Perbaikan isian angka Pengaturan (koma hilang) + pemeriksaan nilai sebelum simpan. Catat temuan grafik/jam untuk 6B dan rencana simulator matahari & musim (bagian 9) |
+| 19 Okt 2026 | Claude | Bagian 6B kode: `jam.ts` (jam terpusat WIB + koreksi server), `riwayat.ts`, grafik Beranda & Riwayat Data dari Firebase, header jam berdetik + umur data. Rincian 7.4 |
+| 19 Okt 2026 | Claude | Bagian 6 ✅ (6B diuji Aisya). Catatan keterbatasan timeline 1 baris/menit |

@@ -9,6 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { get, onValue, ref } from "firebase/database";
 import { db } from "../lib/firebase";
+import { bagianWIB } from "./jam";
 import type { Peran } from "./sesi";
 import {
   FirebaseTransport,
@@ -577,19 +578,29 @@ export const fmt = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
 export const fmtInt = (n: number) => Math.round(n).toLocaleString("id-ID");
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const p2 = (n: number) => String(n).padStart(2, "0");
+// Semua format jam & tanggal memakai WIB (jam.ts), bukan zona waktu perangkat.
 export const fmtClock = (ts: number) => {
-  const d = new Date(ts);
-  return `${p2(d.getHours())}:${p2(d.getMinutes())}`;
+  const b = bagianWIB(ts);
+  return `${p2(b.jam)}:${p2(b.menit)}`;
 };
+export const fmtClockDetik = (ts: number) => `${fmtClock(ts)}:${p2(bagianWIB(ts).detik)}`;
 export const fmtDateTime = (ts: number) => {
-  const d = new Date(ts);
-  return `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()} ${fmtClock(ts)}`;
+  const b = bagianWIB(ts);
+  return `${b.tanggal} ${BULAN[b.bulan - 1]} ${b.tahun} ${fmtClock(ts)}`;
 };
 export const fmtDate = (ts: number) => {
-  const d = new Date(ts);
-  return `${d.getDate()} ${BULAN[d.getMonth()]}`;
+  const b = bagianWIB(ts);
+  return `${b.tanggal} ${BULAN[b.bulan - 1]}`;
 };
-export const fmtHour = (h: number) => `${p2(Math.floor(h))}.${p2(Math.round((h % 1) * 60))}`;
+export const fmtHour = (h: number) => {
+  const m = Math.round(h * 60);
+  return `${p2(Math.floor(m / 60))}.${p2(m % 60)}`;
+};
+/** "3 dtk lalu", "5 mnt lalu", "2 jam lalu" */
+export const fmtUmur = (ms: number) => {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return s < 60 ? `${s} dtk lalu` : s < 3600 ? `${Math.floor(s / 60)} mnt lalu` : `${Math.floor(s / 3600)} jam lalu`;
+};
 export const fmtDuration = (sec: number) => {
   const m = Math.floor(sec / 60);
   return `${Math.floor(m / 60)} j ${p2(m % 60)} m`;
@@ -614,19 +625,18 @@ export function buildDayCurve(): DayPoint[] {
   return out;
 }
 export const DAY_CURVE = buildDayCurve();
-export const WINDOW_START_LABEL = "09.00";
-export const WINDOW_END_LABEL = "15.30";
 
 /* ------------------------- Data tiruan: riwayat data ------------------------- */
 export type RangeKey = "today" | "7" | "30" | "custom";
 export interface HistorySample {
   t: number;
-  v: number;
-  i: number;
+  v: number | null; // null = tidak ada data (alat mati) → grafik bolong
+  i: number | null;
 }
 export type Segments = Record<ChannelId, [number, number][]>;
 export interface History {
   days: number;
+  startTs?: number; // data asli: pukul 00.00 WIB hari pertama (x = hari sejak startTs)
   domain: [number, number];
   samples: HistorySample[];
   segments: Segments;

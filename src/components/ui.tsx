@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { Droplets, Lightbulb, Thermometer, WifiOff } from "lucide-react";
 import clsx from "clsx";
 import { CHANNEL_META, type ChannelId, type Command } from "../services/dataService";
+import { useJam } from "../services/jam";
 
 export const cx = clsx;
 
@@ -129,12 +130,9 @@ export function RelayDot({ on, blocked }: { on: boolean; blocked?: boolean }) {
   );
 }
 
+/** Selalu dihitung dari "target − sekarang" (tidak bergeser walau tab sempat tidak aktif); berdetak bersama jam header. */
 export function Countdown({ target }: { target: number }) {
-  const [, tick] = useState(0);
-  useEffect(() => {
-    const id = setInterval(() => tick((x) => x + 1), 250);
-    return () => clearInterval(id);
-  }, []);
+  useJam();
   return <>{Math.max(0, Math.ceil((target - Date.now()) / 1000))}</>;
 }
 

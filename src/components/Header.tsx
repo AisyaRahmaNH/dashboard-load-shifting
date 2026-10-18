@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
 import { Eye, House, LogOut, UserRound, Wifi, WifiOff } from "lucide-react";
-import { fmtDateTime } from "../services/dataService";
+import { fmtClockDetik, fmtDate, fmtUmur } from "../services/dataService";
+import { bagianWIB, useJam } from "../services/jam";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
 import { cx } from "./ui";
 
@@ -30,12 +30,8 @@ function Pengguna() {
   );
 }
 
-export function Header({ online }: { online: boolean }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    const id = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(id);
-  }, []);
+export function Header({ online, lastSeen, ready }: { online: boolean; lastSeen: number; ready: boolean }) {
+  const now = useJam();
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex items-center gap-3">
@@ -53,10 +49,16 @@ export function Header({ online }: { online: boolean }) {
           <div className="flex items-center gap-2">
             {online ? <Wifi className="h-5 w-5 text-slate-500" /> : <WifiOff className="h-5 w-5 text-danger" />}
             <span className={cx("h-2.5 w-2.5 rounded-full", online ? "pulse-ring bg-ok" : "bg-danger")} />
-            <span className={cx("font-bold", online ? "text-ok" : "text-danger")}>{online ? "Online" : "Offline"}</span>
+            <div className="leading-tight">
+              <p className={cx("font-bold", online ? "text-ok" : "text-danger")}>{online ? "Online" : "Offline"}</p>
+              {ready && <p className="text-xs font-semibold text-slate-400 tabular-nums">data {fmtUmur(now - lastSeen)}</p>}
+            </div>
           </div>
           <span className="h-6 w-px bg-slate-200" />
-          <span className="font-bold tabular-nums">{fmtDateTime(now)}</span>
+          <div className="text-right leading-tight">
+            <p className="font-bold tabular-nums">{fmtClockDetik(now)} <span className="text-xs text-slate-400">WIB</span></p>
+            <p className="text-xs font-semibold text-slate-400">{fmtDate(now)} {bagianWIB(now).tahun}</p>
+          </div>
         </div>
       </div>
     </header>

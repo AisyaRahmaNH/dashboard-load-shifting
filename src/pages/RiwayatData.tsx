@@ -8,10 +8,14 @@ import {
   fmtClock,
   fmtDate,
   fmtHour,
+  type History,
   type LogEvent,
   type RangeKey,
   type SystemState,
 } from "../services/dataService";
+import { awalHariWIB, sekarang } from "../services/jam";
+import { susunRiwayat, useRiwayat } from "../services/riwayat";
+import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
 
 const RANGES: { key: RangeKey; label: string }[] = [
@@ -22,7 +26,12 @@ const RANGES: { key: RangeKey; label: string }[] = [
 ];
 const DAY = 86400000;
 const AXIS_W = 52;
-const isoDay = (ts: number) => new Date(ts - new Date(ts).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+/** "YYYY-MM-DD" (tanggal WIB) → pukul 00.00 WIB hari itu */
+const awalTanggal = (iso: string) => {
+  const [y, m, d] = iso.split("-").map(Number);
+  return Date.UTC(y, m - 1, d) - 7 * 3600_000;
+};
+const KOSONG = (days: number): History => ({ days, domain: [0, 1], samples: [], segments: { ch1: [], ch2: [], ch3: [] }, bars: [], logs: [] });
 const stamp = (ts: number) => `${fmtDate(ts)} ${fmtClock(ts)}`;
 const EVENT_STYLE: Record<string, string> = {
   "AUTO ON": "bg-ok/12 text-[#15803d]",
@@ -38,30 +47,46 @@ const EVENT_STYLE: Record<string, string> = {
 
 export function RiwayatData({ sys }: { sys: SystemState }) {
   const [range, setRange] = useState<RangeKey>("today");
-  const [from, setFrom] = useState(isoDay(Date.now() - 13 * DAY));
-  const [to, setTo] = useState(isoDay(Date.now()));
+  const [from, setFrom] = useState(() => tanggalWIB(sekarang() - 13 * DAY));
+  const [to, setTo] = useState(() => tanggalWIB(sekarang()));
   const [shown, setShown] = useState(12);
-  const now = useMemo(() => Date.now(), []);
+  const now = useMemo(() => sekarang(), []);
+  const demo = sys.sumber === "demo";
 
-  const days = range === "today" ? 1 : range === "7" ? 7 : range === "30" ? 30 : Math.min(90, Math.max(2, Math.round((new Date(to).getTime() - new Date(from).getTime()) / DAY) + 1));
-  const h = useMemo(() => buildHistory(days, range === "custom" ? new Date(to).getTime() + 18 * 3600000 : now), [days, range, to, now]);
+  // Data asli dibatasi 31 hari supaya unduhan Firebase tidak terlalu besar (±200 KB per hari)
+  const days = range === "today" ? 1 : range === "7" ? 7 : range === "30" ? 30 : Math.min(demo ? 90 : 31, Math.max(1, Math.round((awalTanggal(to) - awalTanggal(from)) / DAY) + 1));
+  const awal = (range === "custom" ? awalTanggal(to) : awalHariWIB(now)) - (days - 1) * DAY;
+  const riwayat = useRiwayat(!demo, awal, days);
+  const hDemo = useMemo(() => (demo ? buildHistory(days, range === "custom" ? new Date(to).getTime() + 18 * 3600000 : now) : null), [demo, days, range, to, now]);
+  const hAsli = useMemo(() => {
+    if (demo || !riwayat.baris || !riwayat.log) return null;
+    // "Alat online/offline" hanya dicatat di layar ini (tidak di Firebase), gabungkan dengan kejadian Firebase
+    const lokal = sys.events.filter((l) => (l.event === "Alat online" || l.event === "Alat offline") && l.ts >= awal && l.ts < awal + days * DAY);
+    return susunRiwayat(riwayat.baris, awal, days, [...lokal, ...riwayat.log].sort((a, b) => b.ts - a.ts));
+  }, [demo, riwayat.baris, riwayat.log, sys.events, awal, days]);
+  const h = hDemo ?? hAsli ?? KOSONG(days);
+  const memuat = !sys.ready || (!demo && !hAsli);
+
   const single = days === 1;
   const [d0, d1] = h.domain;
   const span = d1 - d0;
   const endTs = range === "custom" ? new Date(to).getTime() : now;
-  const xFmt = (x: number) => (single ? fmtHour(x) : fmtDate(endTs - (days - x) * DAY));
-  const ticks = single ? [6, 8, 10, 12, 14, 16, 18, 20, 22] : Array.from({ length: Math.min(days, 10) + 1 }, (_, k) => (k * days) / Math.min(days, 10));
+  const keTs = (x: number) => (h.startTs ?? 0) + x * DAY;
+  const xFmt = (x: number) => (single ? fmtHour(x) : h.startTs !== undefined ? fmtDate(keTs(x)) : fmtDate(endTs - (days - x) * DAY));
+  const tipLabel = (x: number) => (single ? `${fmtHour(x)} WIB` : h.startTs !== undefined ? `${fmtDate(keTs(x))} ${fmtClock(keTs(x))} WIB` : xFmt(x));
+  const ticks = single ? (h.startTs !== undefined ? [0, 3, 6, 9, 12, 15, 18, 21, 24] : [6, 8, 10, 12, 14, 16, 18, 20, 22]) : Array.from({ length: Math.min(days, 10) + 1 }, (_, k) => (k * days) / Math.min(days, 10));
 
   const logs: LogEvent[] = useMemo(() => {
+    if (!demo) return h.logs;
     const live = range === "today" || range === "7" || range === "30" ? sys.events : [];
-    return sys.sumber === "demo" ? [...live, ...h.logs] : live;
-  }, [h, sys.events, sys.sumber, range]);
+    return [...live, ...h.logs];
+  }, [h, sys.events, demo, range]);
 
   const download = () => {
     const csv = ["waktu,kanal,kejadian,sumber", ...logs.map((l) => `${new Date(l.ts).toISOString()},${l.channel},${l.event},${l.source}`)].join("\n");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `log-lsh-a02-${isoDay(Date.now())}.csv`;
+    a.download = `log-lsh-a02-${tanggalWIB(sekarang())}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   };
@@ -70,14 +95,14 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Riwayat Data"
-        desc={sys.sumber === "demo" ? "Tegangan dan arus aki, status kanal, dan energi yang berhasil dialihkan." : "Log kejadian sudah data asli (200 terakhir). Grafik masih data contoh sampai Bagian 6B selesai."}
+        desc={demo ? "Mode DEMO: data contoh, bukan data alat." : "Dari riwayat Firebase (satu baris per menit, waktu WIB). Bagian grafik yang kosong = alat mati."}
         right={
           <div className="flex flex-wrap items-center gap-2">
             {range === "custom" && (
               <div className="flex items-center gap-2 text-sm font-semibold">
                 <input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-2" />
                 <span className="text-slate-400">–</span>
-                <input type="date" value={to} min={from} max={isoDay(Date.now())} onChange={(e) => setTo(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-2" />
+                <input type="date" value={to} min={from} max={tanggalWIB(sekarang())} onChange={(e) => setTo(e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2.5 py-2" />
               </div>
             )}
             <div className="flex rounded-xl bg-white p-1 shadow-card">
@@ -102,7 +127,7 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
         >
           Tegangan &amp; Arus Aki
         </CardTitle>
-        {!sys.ready ? (
+        {memuat ? (
           <Skeleton className="h-72 w-full" />
         ) : (
           <>
@@ -114,8 +139,8 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
                   <YAxis yAxisId="v" width={AXIS_W} domain={[11.5, 14.5]} tickFormatter={(x) => String(x).replace(".", ",")} tick={{ fontSize: 12, fill: "#1E88E5" }} tickLine={false} axisLine={false} />
                   <YAxis yAxisId="i" orientation="right" width={AXIS_W} domain={[-3, 3]} tick={{ fontSize: 12, fill: "#d97706" }} tickLine={false} axisLine={false} />
                   <Tooltip
-                    labelFormatter={(x) => xFmt(Number(x))}
-                    formatter={(v, n) => [`${Number(v).toFixed(2).replace(".", ",")} ${n === "v" ? "V" : "A"}`, n === "v" ? "Tegangan" : "Arus"]}
+                    labelFormatter={(x) => tipLabel(Number(x))}
+                    formatter={(v, n) => [v === null || v === undefined ? "– (tidak ada data)" : `${Number(v).toFixed(2).replace(".", ",")} ${n === "v" ? "V" : "A"}`, n === "v" ? "Tegangan" : "Arus"]}
                   />
                   <Line yAxisId="v" dataKey="v" stroke="#1E88E5" strokeWidth={2.5} dot={false} isAnimationActive={false} />
                   <Line yAxisId="i" dataKey="i" stroke="#F59E0B" strokeWidth={2.5} dot={false} isAnimationActive={false} />
@@ -147,6 +172,9 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
 
       <Card>
         <CardTitle>Energi Teralihkan per Kanal per Hari (Wh)</CardTitle>
+        {memuat ? (
+          <Skeleton className="h-64 w-full" />
+        ) : (
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={h.bars} margin={{ top: 6, right: 8, left: 0, bottom: 0 }}>
@@ -161,6 +189,8 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
             </BarChart>
           </ResponsiveContainer>
         </div>
+        )}
+        {!demo && !memuat && <p className="mt-2 text-xs text-slate-400">Energi dialihkan = rating kanal × lama menyala dalam mode AUTO (dinyalakan CSTC saat surplus).</p>}
       </Card>
 
       <Card>
@@ -173,6 +203,7 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
         >
           Log Kejadian
         </CardTitle>
+        {!demo && !memuat && !logs.length && <p className="py-6 text-center font-semibold text-slate-400">Tidak ada kejadian pada rentang ini.</p>}
         <div className="overflow-x-auto">
           <table className="w-full min-w-[32rem] text-left">
             <thead>

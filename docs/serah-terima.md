@@ -35,7 +35,7 @@ Zhafran (firmware), Heikmal (PCB).
 | 4 Broker MQTT | ✅ **EMQX Cloud Serverless** (HiveMQ gratis sudah pensiun). Tutorial: `docs/tutorial-bagian-4-emqx.md` |
 | 5 Halaman login + hak akses per peran | ✅ 6 uji lulus, commit `720c312` |
 | **ESP32 palsu** (`tools/esp32-palsu.mjs`) | ✅ uji online lulus 18 Okt 2026 |
-| 6 Dashboard pakai data asli (MQTT + Firebase) | 🔄 6A ✅ diuji; 6B grafik riwayat & jam belum |
+| 6 Dashboard pakai data asli (MQTT + Firebase) | ✅ 6A + 6B diuji 19 Okt 2026 |
 | 7 Firmware ESP32 (Zhafran) | ⏳ menunggu tim |
 | 8 Deploy Vercel | ⏳ (bisa lebih awal) |
 
@@ -43,7 +43,7 @@ Zhafran (firmware), Heikmal (PCB).
 1. ✅ `.env.esp32` dibuat, ESP32 palsu lulus uji online.
 2. ✅ Bagian 6A ditulis (SPEC 7.3): dashboard memakai MQTT/Firebase asli setelah login.
 3. ✅ Aisya menguji 6A (admin + tamu) — semua sesuai. Commit oleh Aisya.
-4. Lalu **Bagian 6B** (rencana di SPEC 7.3 "Temuan untuk 6B"): halaman Riwayat Data (grafik V/I, gantt kanal, energi per hari) dan grafik
+4. ✅ **Bagian 6B** diuji 19 Okt 2026 (SPEC 7.4). Isinya: halaman Riwayat Data (grafik V/I, gantt kanal, energi per hari) dan grafik
    produksi vs konsumsi 24 jam di Beranda dari `rumah/rumah1/telemetri/<tanggal>`.
 
 ## 4. Isi folder `C:\capstone`

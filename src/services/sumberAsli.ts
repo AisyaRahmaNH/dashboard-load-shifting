@@ -128,7 +128,7 @@ export class MqttTransport implements Transport {
 }
 
 /* ------------------------- Firebase (tamu, lihat saja) ------------------------- */
-interface BarisRiwayat {
+export interface BarisRiwayat {
   v: number;
   i: number;
   p: number;
@@ -143,7 +143,7 @@ interface BarisRiwayat {
   m3?: string;
 }
 
-function dariBaris(detik: string, b: BarisRiwayat) {
+export function dariBaris(detik: string, b: BarisRiwayat) {
   const kanal = (on?: boolean, m?: string): ChannelState => (m === "MANUAL" ? { mode: "MANUAL", on: !!on, want: !!on } : { mode: "AUTO", on: !!on });
   const status: Status = { ch1: kanal(b.ch1, b.m1), ch2: kanal(b.ch2, b.m2), ch3: kanal(b.ch3, b.m3), proteksi: !!b.proteksi };
   const telemetri = lengkapi({ v: b.v, i: b.i, p: b.p, limit: !!b.limit, kuras: !!b.kuras, ts: Number(detik) * 1000 }, status);

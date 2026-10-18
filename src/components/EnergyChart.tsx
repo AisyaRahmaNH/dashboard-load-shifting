@@ -1,23 +1,54 @@
-import { Area, AreaChart, CartesianGrid, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DAY_CURVE, WINDOW_END_LABEL, WINDOW_START_LABEL } from "../services/dataService";
+import { useEffect, useState } from "react";
+import { Area, AreaChart, CartesianGrid, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { DAY_CURVE, fmtHour, type SystemState } from "../services/dataService";
+import { jamDesimalWIB, keJamDesimal, sekarang } from "../services/jam";
+import { kurvaHarian, useHariIni } from "../services/riwayat";
 import { Card, CardTitle, Skeleton } from "./ui";
 
-function Tip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number; color: string }[]; label?: string }) {
-  if (!active || !payload?.length) return null;
+const MENIT_SLOT = 15;
+const TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+
+function Tip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number | null; color: string }[]; label?: number }) {
+  if (!active || !payload?.length || label === undefined) return null;
+  const isi = payload.filter((p) => p.value !== null);
+  // label = titik tengah slot; tampilkan rentang slotnya
+  const awal = label - MENIT_SLOT / 120;
   return (
     <div className="rounded-xl bg-ink px-3.5 py-2.5 text-sm text-white shadow-xl">
-      <p className="mb-1 font-bold">{label}</p>
-      {payload.map((p) => (
-        <p key={p.name} className="flex items-center gap-2">
-          <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
-          {p.name}: <b>{String(p.value).replace(".", ",")} W</b>
-        </p>
-      ))}
+      <p className="mb-1 font-bold">{fmtHour(awal)}–{fmtHour(awal + MENIT_SLOT / 60)} WIB</p>
+      {isi.length ? (
+        isi.map((p) => (
+          <p key={p.name} className="flex items-center gap-2">
+            <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
+            {p.name}: <b>{String(p.value).replace(".", ",")} W</b>
+          </p>
+        ))
+      ) : (
+        <p className="text-slate-300">Tidak ada data (alat mati)</p>
+      )}
     </div>
   );
 }
 
-export function EnergyChart({ loading }: { loading: boolean }) {
+/** Jam desimal WIB sekarang, diperbarui tiap menit (garis "sekarang" tidak perlu berdetak tiap detik). */
+function useJamMenit() {
+  const [jam, setJam] = useState(() => jamDesimalWIB(sekarang()));
+  useEffect(() => {
+    const id = setInterval(() => setJam(jamDesimalWIB(sekarang())), 60_000);
+    return () => clearInterval(id);
+  }, []);
+  return jam;
+}
+
+export function EnergyChart({ sys }: { sys: SystemState }) {
+  const demo = sys.sumber === "demo";
+  const { awal, baris } = useHariIni(!demo);
+  const jamSekarang = useJamMenit();
+  const data = demo ? DAY_CURVE : baris ? kurvaHarian(baris, awal, MENIT_SLOT) : [];
+  const loading = !sys.ready || (!demo && !baris);
+  const kosong = !demo && baris?.length === 0;
+  const maks = Math.max(60, ...data.map((d) => Math.max(d.produksi ?? 0, d.konsumsi ?? 0)));
+
   return (
     <Card className="flex h-full flex-col">
       <CardTitle
@@ -34,29 +65,42 @@ export function EnergyChart({ loading }: { loading: boolean }) {
       {loading ? (
         <Skeleton className="h-72 w-full flex-1" />
       ) : (
-        <div className="min-h-64 w-full flex-1">
-          <ResponsiveContainer width="100%" height="100%">
-            <AreaChart data={DAY_CURVE} margin={{ top: 8, right: 28, left: 0, bottom: 0 }}>
-              <defs>
-                <linearGradient id="gProd" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#22C55E" stopOpacity={0.45} />
-                  <stop offset="100%" stopColor="#22C55E" stopOpacity={0.03} />
-                </linearGradient>
-                <linearGradient id="gCons" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#1E88E5" stopOpacity={0.4} />
-                  <stop offset="100%" stopColor="#1E88E5" stopOpacity={0.03} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
-              <ReferenceArea x1={WINDOW_START_LABEL} x2={WINDOW_END_LABEL} fill="#F59E0B" fillOpacity={0.12} stroke="#F59E0B" strokeOpacity={0.35} strokeDasharray="4 4" />
-              <XAxis dataKey="label" interval={3} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} />
-              <YAxis domain={[0, 60]} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={48} label={{ value: "Watt", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }} />
-              <Tooltip content={<Tip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
-              <Area type="monotone" dataKey="produksi" name="Produksi" stroke="#22C55E" strokeWidth={2.5} fill="url(#gProd)" isAnimationActive={false} />
-              <Area type="stepAfter" dataKey="konsumsi" name="Konsumsi" stroke="#1E88E5" strokeWidth={2.5} fill="url(#gCons)" isAnimationActive={false} />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
+        <>
+          <div className="relative min-h-64 w-full flex-1">
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={data} margin={{ top: 8, right: 28, left: 0, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="gProd" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#22C55E" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#22C55E" stopOpacity={0.03} />
+                  </linearGradient>
+                  <linearGradient id="gCons" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="#1E88E5" stopOpacity={0.4} />
+                    <stop offset="100%" stopColor="#1E88E5" stopOpacity={0.03} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
+                <ReferenceArea x1={keJamDesimal(sys.settings.windowStart)} x2={keJamDesimal(sys.settings.windowEnd)} fill="#F59E0B" fillOpacity={0.12} stroke="#F59E0B" strokeOpacity={0.35} strokeDasharray="4 4" />
+                <XAxis dataKey="hour" type="number" domain={[0, 24]} ticks={TICKS} tickFormatter={fmtHour} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} />
+                <YAxis domain={[0, Math.ceil(maks / 10) * 10]} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={48} label={{ value: "Watt", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }} />
+                <Tooltip content={<Tip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
+                <Area type="monotone" dataKey="produksi" name="Produksi" stroke="#22C55E" strokeWidth={2.5} fill="url(#gProd)" isAnimationActive={false} connectNulls={false} />
+                <Area type="stepAfter" dataKey="konsumsi" name="Konsumsi" stroke="#1E88E5" strokeWidth={2.5} fill="url(#gCons)" isAnimationActive={false} connectNulls={false} />
+                {!demo && <ReferenceLine x={jamSekarang} stroke="#0B2545" strokeDasharray="4 3" label={{ value: `Sekarang ${fmtHour(jamSekarang)}`, position: "insideTopRight", fill: "#0B2545", fontSize: 11, fontWeight: 700 }} />}
+              </AreaChart>
+            </ResponsiveContainer>
+            {kosong && (
+              <p className="absolute inset-0 flex items-center justify-center text-center font-semibold text-slate-400">
+                Belum ada riwayat hari ini.<br />ESP32 menulis satu baris tiap ±60 detik.
+              </p>
+            )}
+          </div>
+          <p className="mt-2 text-xs text-slate-400">
+            {demo
+              ? "Mode DEMO: kurva contoh, bukan data alat."
+              : `Hari ini (WIB), rata-rata tiap ${MENIT_SLOT} menit dari riwayat Firebase. Produksi = daya aki + beban, konsumsi = rating kanal yang menyala (taksiran). Bagian kosong = alat mati.`}
+          </p>
+        </>
       )}
     </Card>
   );

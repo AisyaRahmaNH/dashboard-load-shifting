@@ -112,7 +112,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="xl:col-span-8">
-          <EnergyChart loading={loading} />
+          <EnergyChart sys={sys} />
         </div>
         <div className="xl:col-span-4">
           <DeviceControl s={s} offline={offline} loading={loading} lastSeen={sys.lastSeen} />
