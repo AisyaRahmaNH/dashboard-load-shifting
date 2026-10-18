@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { sendCommand, setScenario, useSystem, type Command } from "./services/dataService";
+import { mulaiData, sendCommand, setScenario, useSystem, type Command } from "./services/dataService";
 import { Sidebar, type PageKey } from "./components/Sidebar";
 import { Header } from "./components/Header";
 import { ProtectionBanner } from "./components/ProtectionBanner";
@@ -10,7 +10,7 @@ import { Otomatis } from "./pages/Otomatis";
 import { RiwayatData } from "./pages/RiwayatData";
 import { Pengaturan } from "./pages/Pengaturan";
 import Login from "./pages/Login";
-import SesiProvider, { useAkses, useRumah } from "./services/sesi";
+import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
 
 export default function App() {
   return (
@@ -23,14 +23,17 @@ export default function App() {
 /** Dashboard hanya tampil setelah login sebagai admin/anggota/tamu. */
 function Gerbang() {
   const sesi = useRumah();
-  return sesi.status === "masuk" ? <Dashboard /> : <Login sesi={sesi} />;
+  return sesi.status === "masuk" ? <Dashboard sesi={sesi} /> : <Login sesi={sesi} />;
 }
 
-function Dashboard() {
+function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const sys = useSystem();
   const { bisaKontrol } = useAkses();
   const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
   const [pending, setPending] = useState<Command | null>(null);
+
+  // Sumber data (MQTT / Firebase / DEMO) berjalan selama login; berhenti saat keluar.
+  useEffect(() => mulaiData({ rumahId: sesi.rumahId, uid: sesi.uid, peran: sesi.peran }), [sesi.rumahId, sesi.uid, sesi.peran]);
 
   useEffect(() => {
     const k = new URLSearchParams(location.search).get("skenario");

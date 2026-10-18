@@ -25,7 +25,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
           title="Panel Surya"
           value={fmt(t.pv_w, 0)}
           unit="W"
-          sub={<>dari 50 Wp · {Math.round((t.pv_w / 50) * 100)}% kapasitas</>}
+          sub={sys.sumber === "demo" ? <>dari 50 Wp · {Math.round((t.pv_w / 50) * 100)}% kapasitas</> : <span className="text-xs">taksiran: daya aki + beban</span>}
         />
         <StatCard
           loading={loading}
@@ -68,7 +68,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
           title="Beban Saat Ini"
           value={fmt(t.load_w, 0)}
           unit="W"
-          sub={<>{chOn} dari 3 kanal menyala</>}
+          sub={<>{chOn} dari 3 kanal menyala{sys.sumber !== "demo" && <span className="text-xs"> · taksiran rating</span>}</>}
         />
       </div>
 

@@ -54,8 +54,8 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
 
   const logs: LogEvent[] = useMemo(() => {
     const live = range === "today" || range === "7" || range === "30" ? sys.events : [];
-    return [...live, ...h.logs];
-  }, [h, sys.events, range]);
+    return sys.sumber === "demo" ? [...live, ...h.logs] : live;
+  }, [h, sys.events, sys.sumber, range]);
 
   const download = () => {
     const csv = ["waktu,kanal,kejadian,sumber", ...logs.map((l) => `${new Date(l.ts).toISOString()},${l.channel},${l.event},${l.source}`)].join("\n");
@@ -70,7 +70,7 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Riwayat Data"
-        desc="Tegangan dan arus aki, status kanal, dan energi yang berhasil dialihkan."
+        desc={sys.sumber === "demo" ? "Tegangan dan arus aki, status kanal, dan energi yang berhasil dialihkan." : "Log kejadian sudah data asli (200 terakhir). Grafik masih data contoh sampai Bagian 6B selesai."}
         right={
           <div className="flex flex-wrap items-center gap-2">
             {range === "custom" && (

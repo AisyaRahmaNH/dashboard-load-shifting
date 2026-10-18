@@ -6,7 +6,7 @@
 import mqtt from "mqtt";
 import { initializeApp } from "firebase/app";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import { get, getDatabase, push, ref, serverTimestamp, set } from "firebase/database";
+import { get, getDatabase, onValue, push, ref, serverTimestamp, set } from "firebase/database";
 
 const UJI = process.argv.includes("--uji");
 for (const f of [".env.local", ".env.esp32"]) {
@@ -137,7 +137,8 @@ function cstc(t) {
 }
 
 const statusPayload = () => ({
-  ...Object.fromEntries(KANAL.map((k) => [k, { mode: s.kanal[k].mode, on: s.kanal[k].on }])),
+  // want = perintah MANUAL terakhir (bisa beda dengan on saat proteksi), SPEC 5.1
+  ...Object.fromEntries(KANAL.map((k) => [k, { mode: s.kanal[k].mode, on: s.kanal[k].on, ...(s.kanal[k].mode === "MANUAL" && { want: s.kanal[k].want }) }])),
   proteksi: s.proteksi,
 });
 
@@ -190,6 +191,14 @@ try {
   console.error(`Firebase gagal: ${e.code ?? e.message}. Cek ESP32_FB_EMAIL/ESP32_FB_PASSWORD di .env.esp32.`);
   process.exit(1);
 }
+// Pengaturan yang disimpan admin dari dashboard langsung dipakai (tanpa restart).
+let pengaturanAwal = true;
+onValue(ref(db, `rumah/${rumah}/pengaturan`), (snap) => {
+  if (pengaturanAwal) return void (pengaturanAwal = false);
+  P = { ...P, ...(snap.val() ?? {}) };
+  if (!env.TUNGGU_DETIK) tunggu = P.tunggu_detik;
+  console.log(`  ⟳ pengaturan berubah: float ${P.float_v} V, kuras ${P.ambang_kuras_a} A, proteksi ${P.v_proteksi} V, tunggu ${tunggu} s, prioritas ${P.prioritas.join(" → ")}`);
+});
 
 const catatKejadian = (kanal, jenis) =>
   push(ref(db, `rumah/${rumah}/kejadian`), { ts: serverTimestamp(), kanal, jenis, sumber: "Otomatis" }).catch((e) =>

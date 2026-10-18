@@ -8,7 +8,7 @@
 > **Jangan pernah menulis password, API key rahasia, atau isi file `.env` di sini.** Repo ini
 > bisa dibaca anggota tim dan AI. Cukup tulis *nama* variabelnya.
 
-Terakhir diperbarui: **13 Okt 2026**
+Terakhir diperbarui: **18 Okt 2026**
 
 ---
 
@@ -98,13 +98,15 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | Topik | Arah | Payload | Retain / QoS |
 |---|---|---|---|
 | `lsh/a02-demo/telemetri` | ESP32 → web, tiap 5 s | `{"v":13.42,"i":0.84,"p":11.3,"limit":false,"kuras":false,"ts":1760668800000}` (`ts` = milidetik Unix) | tidak / 0 |
-| `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{...},"ch3":{...},"proteksi":false}` (`on` = relai aktual) | **ya** / 1 |
+| `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 
 Contoh perilaku lengkap (acuan untuk firmware): `tools/esp32-palsu.mjs`. Kejadian otomatis yang ditulis
 ESP32 ke Firebase `kejadian`: `jenis` = `AUTO ON` / `AUTO OFF` / `Proteksi aktif` / `Proteksi selesai`,
-`sumber` = `Otomatis`, `kanal` = `ch1..ch3` atau `semua`.
+`sumber` = `Otomatis`, `kanal` = `ch1..ch3` atau `semua`. Kejadian dari pengguna ditulis **dashboard** (bukan ESP32)
+setelah perintah MQTT terkirim: `jenis` = `MANUAL ON` / `MANUAL OFF` / `Kembali ke AUTO`, `sumber` = `Pengguna`,
+`uid` = pengirim. "Alat online/offline" hanya tampil di layar, tidak disimpan.
 
 ### 5.2 Struktur Firebase Realtime Database
 
@@ -186,7 +188,7 @@ Acuan langkah: `docs/tutorial-dari-nol.md` (Bagian 1–8).
 | 3 | Firebase (Auth + Realtime Database + Rules) | ✅ Titik cek Rules Playground lulus (tamu baca telemetri Allowed, tamu baca rahasia Denied, admin baca rahasia Allowed). 3.1–3.4 ✅ (proyek `dashboard-load-shifting`, Rules dari `firebase/database.rules.json` sudah Publish). 3.5 ✅ 4 akun dibuat (admin Aisya, anggota Ivan, tamu Juri Expo, perangkat ESP32). 3.6 ✅ `firebase/data-awal.json` di-Import. Paket Spark. 3.7 ✅ web app `dashboard` terdaftar (tanpa Firebase Hosting). 3.8 ✅ `.env.local` dibuat (di-gitignore) |
 | 4 | Broker MQTT EMQX (uji tanpa ESP32) | ✅ 17 Okt 2026: broker `lsh-a02` Running, akun `esp32-a02` + `dashboard-a02`, `rahasia/mqtt` di Firebase terisi, uji kirim/terima di MQTTX Web berhasil. Tutorial: `docs/tutorial-bagian-4-emqx.md` |
 | 5 | Halaman login | ✅ 17 Okt 2026: 6 uji lulus (password salah, admin, anggota, tamu "Mode lihat saja", akun ESP32 ditolak, sesi tetap setelah tab ditutup). Rincian 7.2 |
-| 6 | Ganti data tiruan dengan MQTT/Firebase | ⏳ |
+| 6 | Ganti data tiruan dengan MQTT/Firebase | 🔄 **6A ✅** 18 Okt 2026, diuji Aisya bersama ESP32 palsu: admin realtime MQTT, perintah MANUAL/AUTO + log Pengguna, simpan pengaturan (ESP32 palsu ikut berubah), Alat terputus, tamu via Firebase. **6B** (grafik Riwayat & grafik 24 jam dari Firebase, jam terpusat WIB) belum. Rincian 7.3 |
 | 7 | Firmware ESP32 (Zhafran) | ⏳ |
 | 8 | Deploy Vercel | ⏳ |
 
@@ -198,8 +200,8 @@ sendiri; "ESP32 palsu" (MQTTX Web atau skrip simulator di laptop) menggantikan a
 | Urutan | Pekerjaan | Butuh ESP32? |
 |---|---|---|
 | 1 | Bagian 5: halaman login Firebase + peran (admin/anggota/tamu) | Tidak |
-| 2 | Skrip **ESP32 palsu** di laptop: kirim telemetri MQTT tiap 5 s, balas perintah `cmd/ch*` dengan `status`, LWT `online`, tulis riwayat ke Firebase tiap 60 s dengan akun perangkat. 🔄 Kode `tools/esp32-palsu.mjs` + `npm run esp32-palsu` selesai, `--uji` (offline) lulus; menunggu Aisya isi `.env.esp32` (template `tools/esp32-palsu.env.example`) dan uji online | Tidak |
-| 3 | Bagian 6: ganti `MockTransport` di `src/services/dataService.ts` dengan transport MQTT (EMQX) + Firebase (riwayat, kejadian, pengaturan). Mode DEMO tetap memakai mock | Tidak |
+| 2 | Skrip **ESP32 palsu** di laptop: kirim telemetri MQTT tiap 5 s, balas perintah `cmd/ch*` dengan `status`, LWT `online`, tulis riwayat ke Firebase tiap 60 s dengan akun perangkat. ✅ 18 Okt 2026 uji online lulus (Firebase OK, MQTT OK, riwayat tersimpan, CSTC, proteksi, LWT). `.env.esp32` sudah dibuat di laptop Aisya. Sekarang juga mengikuti perubahan `pengaturan` tanpa restart | Tidak |
+| 3 | Bagian 6: ganti `MockTransport` di `src/services/dataService.ts` dengan transport MQTT (EMQX) + Firebase (riwayat, kejadian, pengaturan). Mode DEMO tetap memakai mock. 🔄 6A selesai (rincian 7.3), 6B grafik riwayat belum | Tidak |
 | 4 | Bagian 8: deploy Vercel lebih awal, supaya tim bisa mencoba dari HP | Tidak |
 | 5 | Simulator Dess Monitor: butuh CSV hasil `bersihkan_dess.py` dari file Excel | Tidak (butuh file Excel) |
 | — | Lewat chat (tanpa bertemu): kirim kontrak topik/payload (bagian 5.1), alamat EMQX, dan password `esp32-a02` ke Zhafran | — |
@@ -238,6 +240,30 @@ firebase ke 9.x). Dev server bisa dijalankan dari `.claude/launch.json` (nama `d
 
 Batasan saat ini: kontrol dan pengaturan masih memakai data tiruan (`MockTransport`); pengaturan
 belum tersimpan ke Firebase. Itu dikerjakan di Bagian 6.
+
+### 7.3 Rincian Bagian 6 (data asli)
+
+| File | Isi |
+|---|---|
+| `src/services/sumberAsli.ts` | `MqttTransport` (admin/anggota, akun dari `rahasia/mqtt`), `FirebaseTransport` (tamu: baris telemetri terbaru, ±60 s, tanpa kontrol), baca/tulis `pengaturan` & `prioritas`, `dengarKejadian` (200 terakhir), `catatPerintah`, `ringkasanHariIni` |
+| `src/services/dataService.ts` | `mulaiData()` dipanggil `App.tsx` setelah login; `pasangTransport()` memilih DEMO / MQTT / Firebase; `SystemState.sumber`; `saveSettings` kini async + simpan ke Firebase |
+| Halaman | Pengaturan: broker & prefix hanya-baca (dari `rahasia/mqtt`), isian angka menerima koma/titik, nilai diperiksa sebelum disimpan (float 12,5–15 V, proteksi 10,5–12,5 V dan < float − 0,5, kuras 0,05–5 A, tunggu 5–3600 s, tarif > 0, jam mulai < selesai). Beranda: label "taksiran". Riwayat: mode asli hanya log asli, grafik masih contoh |
+
+Aturan yang dipakai:
+- **Mode DEMO** = data tiruan, disimpan per browser (`localStorage` `lsh-demo`), **bukan** `pengaturan/mode_demo`
+  (itu untuk firmware `DEMO 1`). Bawaan: mati (data asli). Waktu tunggu tiruan dibatasi maks 15 s.
+- **Online** (MQTT) = browser tersambung + `online` = `"1"` + telemetri < 20 s. Tamu: baris riwayat < 150 s.
+- **Taksiran**: `load_w` = jumlah rating kanal yang menyala; `pv_w` = `p + load_w` (bagian 9).
+- **Energi dialihkan** = rating kanal yang menyala dalam mode AUTO × durasi. Hari ini = baris
+  `telemetri/<tanggal WIB>` (60 s/baris) + tambahan realtime sejak halaman dibuka.
+- "Keputusan berikutnya" (halaman Otomatis) ditaksir dari perubahan relai terakhir + `tunggu_detik`.
+- Tamu: ESP32 menulis baris riwayat pertama 60 s setelah menyala, jadi layar tamu "Alat terputus" ±1 menit pertama.
+
+Temuan untuk 6B (belum dikerjakan): grafik "Produksi & Konsumsi Energi" di Beranda masih rumus `buildDayCurve()`
+(bukan data); pita jendela operasi masih tetap `09.00–15.30` (tidak mengikuti Pengaturan); jam header memakai
+zona waktu perangkat. Rencana: grafik dari `telemetri/<tanggal>` dirata-rata per 5–15 menit dengan celah saat
+offline, satu detak jam terpusat berlabel WIB dikoreksi `.info/serverTimeOffset`, "data terakhir X detik lalu",
+garis "sekarang", pita jendela dari Pengaturan.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -279,7 +305,20 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   tersimpan → ±9 tahun). Simpan tiap 5 detik ke Firebase akan penuh dalam ±10 bulan, jadi jangan.
 - Dokumen lama (`panduan-membangun-dashboard.md`, Rangkuman 2) masih menyebut HiveMQ. Baca sebagai
   EMQX: browser `wss://<Address>:8084/mqtt` (bukan 8884), ESP32 tetap port 8883.
-- **Daya panel (`pv_w`) dan beban (`load_w`)** belum terukur karena INA226 hanya membaca arus aki. Opsi: tambah sensor, atau taksir beban dari rating × status relai dan ganti kartu "Panel Surya" menjadi "Arus/Daya Aki".
+- **Daya panel (`pv_w`) dan beban (`load_w`)** belum terukur karena INA226 hanya membaca arus aki. Sementara
+  dashboard menaksir (7.3) dan memberi label "taksiran". Opsi permanen: tambah sensor, atau ganti kartu
+  "Panel Surya" menjadi "Arus/Daya Aki".
+- **Tamu melihat data tiap ±60 detik** (dari Firebase), karena tamu tidak boleh membaca `rahasia/mqtt`. Kalau juri
+  perlu realtime: buat akun MQTT ketiga khusus baca (ACL subscribe saja di EMQX) yang boleh dibaca tamu. Perlu keputusan.
+- **Simulator matahari & musim (diminta Aisya, 18 Okt 2026):** ESP32 palsu memakai tanggal + jam simulasi,
+  daya panel = model posisi matahari (lintang ±7,8° LS) × "profil langit" (PV asli ÷ PV langit cerah) dari
+  hari-hari Dess yang dipilih tim × 50 Wp; SoC bersambung antar-hari. Menunggu: (1) hari Dess yang dipilih
+  (lihat tugas tertunda analisis per bulan), (2) riwayat simulasi disimpan di **CSV repo** (usulan Claude) atau
+  Firebase jalur terpisah `simulasi/` (perlu ubah Rules), jangan dicampur dengan `telemetri` asli, (3) dashboard
+  menampilkan badge "SIMULASI · tanggal jam (×20)" terpisah dari jam asli.
+- **Firmware membaca pengaturan dari Firebase?** Dashboard menyimpan pengaturan & prioritas ke Firebase
+  `pengaturan`. ESP32 palsu mendengarkan perubahannya; firmware asli perlu cara yang sama (stream Firebase) atau
+  topik MQTT retained tambahan. Samakan dengan Zhafran.
 - Nama topik dan payload MQTT final (samakan dengan Zhafran).
 - Nilai float SCC aktual (diukur saat instalasi langkah 3.4).
 - Tanggal expo.
@@ -323,3 +362,6 @@ sesi baru, 18 Okt 2026). Skrip: `data/bersihkan_dess.py`.
 | 17 Okt 2026 | Claude | Bagian 5: login Firebase + peran (rincian 7.2), pasang `firebase@^13`. Catat tugas tertunda analisis Dess dan masalah dua lockfile |
 | 17 Okt 2026 | Claude | Bagian 5 ✅. Tambah ESP32 palsu (`tools/esp32-palsu.mjs`, paket `mqtt`), rincian retain/QoS/`ts` di 5.1, temuan nyala-mati berulang CSTC di bagian 9 |
 | 18 Okt 2026 | Claude | Tambah `docs/serah-terima.md` untuk migrasi ke akun Claude Code lain. ESP32 palsu belum di-commit dan belum diuji online (`.env.esp32` belum dibuat) |
+| 18 Okt 2026 | Claude | ESP32 palsu lulus uji online. Bagian 6A: `src/services/sumberAsli.ts` (MQTT EMQX + Firebase), `mulaiData()`, Mode DEMO per browser, kejadian pengguna ditulis dashboard (5.1), rincian 7.3. ESP32 palsu mengikuti perubahan pengaturan |
+| 18 Okt 2026 | Claude | Kontrak `status` (5.1) ditambah `want` opsional untuk kanal MANUAL; tanpa itu tombol Kontrol Manual menyorot MANUAL OFF padahal relai ON. ESP32 palsu mengirim `want`, dashboard cadangan `want = on` |
+| 18 Okt 2026 | Claude | Bagian 6A ✅ diuji Aisya. Perbaikan isian angka Pengaturan (koma hilang) + pemeriksaan nilai sebelum simpan. Catat temuan grafik/jam untuk 6B dan rencana simulator matahari & musim (bagian 9) |

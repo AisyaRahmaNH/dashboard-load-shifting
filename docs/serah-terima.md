@@ -34,20 +34,17 @@ Zhafran (firmware), Heikmal (PCB).
 | 3 Firebase (Auth, Realtime DB, Rules, 4 akun, data awal, `.env.local`) | ✅ Rules Playground lulus |
 | 4 Broker MQTT | ✅ **EMQX Cloud Serverless** (HiveMQ gratis sudah pensiun). Tutorial: `docs/tutorial-bagian-4-emqx.md` |
 | 5 Halaman login + hak akses per peran | ✅ 6 uji lulus, commit `720c312` |
-| **ESP32 palsu** (`tools/esp32-palsu.mjs`) | 🔄 kode selesai, uji `--uji` lulus, **belum di-commit, belum diuji online** |
-| 6 Dashboard pakai data asli (MQTT + Firebase) | ⏳ berikutnya |
+| **ESP32 palsu** (`tools/esp32-palsu.mjs`) | ✅ uji online lulus 18 Okt 2026 |
+| 6 Dashboard pakai data asli (MQTT + Firebase) | 🔄 6A ✅ diuji; 6B grafik riwayat & jam belum |
 | 7 Firmware ESP32 (Zhafran) | ⏳ menunggu tim |
 | 8 Deploy Vercel | ⏳ (bisa lebih awal) |
 
-### Posisi terakhir (18 Okt 2026)
-1. Aisya perlu membuat `.env.esp32`: `Copy-Item tools\esp32-palsu.env.example .env.esp32`, lalu isi
-   `ESP32_MQTT_PASSWORD` dan `ESP32_FB_PASSWORD` dari catatan pribadinya.
-2. Jalankan `npm run esp32-palsu`, cek di MQTTX Web (`https://mqttx.app/web-client`, langganan
-   `lsh/a02-demo/#`) dan di Firebase `rumah/rumah1/telemetri` + `kejadian`. Tombol uji: a/p/f/o/q.
-3. Commit: `tools/`, `package.json`, `package-lock.json` (paket `mqtt`), `SPEC.md`, file ini.
-4. Lanjut **Bagian 6**: tambah transport MQTT di `src/services/dataService.ts` (sudah ada antarmuka
-   `Transport`; `MockTransport` tetap untuk mode DEMO), baca/tulis Firebase (riwayat, kejadian,
-   pengaturan). Catatan teknis ada di SPEC bagian 7.0.
+### Posisi terakhir (18 Okt 2026, sesi kedua)
+1. ✅ `.env.esp32` dibuat, ESP32 palsu lulus uji online.
+2. ✅ Bagian 6A ditulis (SPEC 7.3): dashboard memakai MQTT/Firebase asli setelah login.
+3. ✅ Aisya menguji 6A (admin + tamu) — semua sesuai. Commit oleh Aisya.
+4. Lalu **Bagian 6B** (rencana di SPEC 7.3 "Temuan untuk 6B"): halaman Riwayat Data (grafik V/I, gantt kanal, energi per hari) dan grafik
+   produksi vs konsumsi 24 jam di Beranda dari `rumah/rumah1/telemetri/<tanggal>`.
 
 ## 4. Isi folder `C:\capstone`
 
@@ -68,7 +65,8 @@ C:\capstone\
 | `firebase/database.rules.json` | Rules Realtime Database (sama dengan yang di-Publish) |
 | `firebase/data-awal.template.json` | Template Import JSON (UID diganti `UID_*`) |
 | `src/` | Kode dashboard. Baru dari sesi ini: `lib/firebase.ts`, `services/sesi.tsx`, `pages/Login.tsx` |
-| `tools/esp32-palsu.mjs`, `tools/esp32-palsu.env.example` | ESP32 palsu + template konfigurasinya (**belum di-commit**) |
+| `tools/esp32-palsu.mjs`, `tools/esp32-palsu.env.example` | ESP32 palsu + template konfigurasinya |
+| `src/services/sumberAsli.ts` | Koneksi MQTT (EMQX) + Firebase untuk data asli (Bagian 6A) |
 | `.claude/launch.json` | Menjalankan dev server (`npm run dev`, port **8443**) dari aplikasi Claude |
 
 ### Hanya di laptop (di-`.gitignore`, harus disalin manual kalau pindah laptop)
@@ -76,7 +74,7 @@ C:\capstone\
 | File | Isi | Rahasia? |
 |---|---|---|
 | `.env.local` | 5 variabel `VITE_FB_*` (konfigurasi Firebase web) | Tidak terlalu, tapi jangan di repo |
-| `.env.esp32` | Belum dibuat. Akan berisi password `esp32-a02` (EMQX) dan akun ESP32 (Firebase) | **Ya** |
+| `.env.esp32` | Password `esp32-a02` (EMQX) dan akun ESP32 (Firebase) untuk ESP32 palsu | **Ya** |
 | `firebase/data-awal.json` | Data awal dengan UID asli (sudah di-Import, hanya arsip) | Tidak |
 | `docs/Progress.pdf` | Daftar komponen ±25 MB, dibagikan lewat Google Drive | Tidak |
 | `node_modules/`, `dist/` | Dibuat ulang dengan `npm install` / `npm run build` | — |
@@ -100,7 +98,10 @@ C:\capstone\
   aki penuh. **Tugas tertunda**: analisis SoC per bulan dari Excel di laptop Aisya (saat diminta).
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
 - Password admin Firebase sebaiknya diganti ke password acak (pola sekarang mudah ditebak).
-- Kirim ke Zhafran lewat chat: alamat EMQX, password `esp32-a02`, kontrak MQTT, interval 5 s / 60 s.
+- Kirim ke Zhafran lewat chat: alamat EMQX, password `esp32-a02`, kontrak MQTT (termasuk `want` baru di
+  `status`, dan NTP supaya `ts` benar), interval 5 s / 60 s, cara firmware membaca `pengaturan` dari Firebase.
+- **Simulator matahari & musim**: menunggu pilihan hari Dess, tempat simpan riwayat simulasi, tampilan jam
+  simulasi (SPEC bagian 9).
 
 ## 7. Cara kerja yang disukai Aisya
 

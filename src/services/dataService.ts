@@ -1,11 +1,27 @@
 /**
- * dataService.ts — satu-satunya modul sumber data.
- * Semua data tiruan ada di sini. Untuk beralih ke MQTT over WebSocket (mqtt.js),
- * cukup buat class baru yang mengimplementasikan `Transport` lalu ganti `new MockTransport()`.
- *   - subscribe  `${prefix}/telemetri`, `${prefix}/status`, `${prefix}/online`
- *   - publish    `${prefix}/perintah`  (payload = Command)
+ * dataService.ts — satu-satunya pintu sumber data untuk komponen.
+ * Sumber dipilih di `pasangTransport()`:
+ *   - Mode DEMO        → MockTransport (data tiruan, di file ini)
+ *   - admin / anggota  → MqttTransport (EMQX, realtime) — sumberAsli.ts
+ *   - tamu             → FirebaseTransport (riwayat terbaru tiap ±60 s) — sumberAsli.ts
+ * Pengaturan, prioritas, dan log kejadian disimpan di Firebase (SPEC.md bagian 5.2).
  */
 import { useSyncExternalStore } from "react";
+import { get, onValue, ref } from "firebase/database";
+import { db } from "../lib/firebase";
+import type { Peran } from "./sesi";
+import {
+  FirebaseTransport,
+  MqttTransport,
+  catatPerintah,
+  dengarKejadian,
+  pengaturanKeSettings,
+  prioritasValid,
+  ringkasanHariIni,
+  simpanPengaturan,
+  simpanPrioritas,
+  type AkunMqtt,
+} from "./sumberAsli";
 
 /* ------------------------------ Tipe data ------------------------------ */
 export type ChannelId = "ch1" | "ch2" | "ch3";
@@ -73,7 +89,7 @@ export interface Handlers {
 }
 export interface Transport {
   connect(h: Handlers): () => void;
-  publish(cmd: Command): void;
+  publish(cmd: Command, selesai?: (galat?: Error) => void): void;
   configure(p: { settings: Settings; priority: ChannelId[] }): void;
   setScenario?(s: Scenario): void;
 }
@@ -100,14 +116,22 @@ class MockTransport implements Transport {
   connect(h: Handlers) {
     this.h = h;
     this.timer = setInterval(() => this.tick(), 2000);
-    setTimeout(() => this.tick(), 600);
-    return () => clearInterval(this.timer);
+    const awal = setTimeout(() => this.tick(), 600);
+    return () => {
+      clearInterval(this.timer);
+      clearTimeout(awal);
+    };
   }
 
   configure(p: { settings: Settings; priority: ChannelId[] }) {
     this.settings = p.settings;
     this.priority = p.priority;
-    this.nextAt = Date.now() + p.settings.waitSec * 1000;
+    this.nextAt = Date.now() + this.tungguMs();
+  }
+
+  /** Mode DEMO dipercepat: paling lama 15 detik, walau pengaturan asli 600 detik. */
+  private tungguMs() {
+    return Math.min(this.settings.waitSec, 15) * 1000;
   }
 
   setScenario(s: Scenario) {
@@ -207,7 +231,7 @@ class MockTransport implements Transport {
         const off = auto.find((id) => !this.status[id].on);
         if (off) this.setRelay(off, true);
       }
-      this.nextAt = Date.now() + s.waitSec * 1000;
+      this.nextAt = Date.now() + this.tungguMs();
     }
 
     this.h.onMeta({ nextDecisionAt: this.nextAt });
@@ -227,10 +251,12 @@ class MockTransport implements Transport {
 }
 
 /* ------------------------------- Store ------------------------------- */
+export type Sumber = "demo" | "mqtt" | "firebase";
 export interface SystemState {
   ready: boolean;
   online: boolean;
   lastSeen: number;
+  sumber: Sumber;
   telemetry: Telemetry;
   status: Status;
   settings: Settings;
@@ -245,11 +271,40 @@ export interface SystemState {
   };
 }
 
+// Pilihan Mode DEMO disimpan per browser (bukan Firebase), supaya layar lain tidak ikut berubah.
+const DEMO_KEY = "lsh-demo";
+function bacaDemo() {
+  try {
+    return localStorage.getItem(DEMO_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function simpanDemo(v: boolean) {
+  try {
+    localStorage.setItem(DEMO_KEY, v ? "1" : "0");
+  } catch {
+    /* mode privat: pilihan tidak diingat */
+  }
+}
+
+const hariTiruan = (now: number): SystemState["today"] => ({
+  divertedWh: 128.4,
+  runtimeSec: { ch1: 3 * 3600 + 20 * 60, ch2: 1 * 3600 + 45 * 60, ch3: 2 * 3600 + 5 * 60 },
+  lastChange: { ch1: now - 42 * 60000, ch2: now - 9 * 60000, ch3: now - 27 * 60000 },
+});
+const hariKosong = (): SystemState["today"] => ({
+  divertedWh: 0,
+  runtimeSec: { ch1: 0, ch2: 0, ch3: 0 },
+  lastChange: { ch1: 0, ch2: 0, ch3: 0 },
+});
+
 const now0 = Date.now();
 let state: SystemState = {
   ready: false,
-  online: true,
+  online: false,
   lastSeen: now0,
+  sumber: "demo",
   telemetry: { v: 13.2, i: 1.2, p: 15.8, pv_w: 38, load_w: 35, limit: false, kuras: false, ts: now0 },
   status: {
     ch1: { mode: "AUTO", on: true },
@@ -265,19 +320,15 @@ let state: SystemState = {
     windowStart: "09:00",
     windowEnd: "15:30",
     tarif: 1444.7,
-    demo: true,
-    broker: "wss://broker.emqx.io:8084/mqtt",
+    demo: bacaDemo(),
+    broker: "",
     topicPrefix: "lsh/a02-demo",
   },
   priority: ["ch1", "ch2", "ch3"],
   scenario: "normal",
-  nextDecisionAt: now0 + 10000,
+  nextDecisionAt: 0,
   events: [],
-  today: {
-    divertedWh: 128.4,
-    runtimeSec: { ch1: 3 * 3600 + 20 * 60, ch2: 1 * 3600 + 45 * 60, ch3: 2 * 3600 + 5 * 60 },
-    lastChange: { ch1: now0 - 42 * 60000, ch2: now0 - 9 * 60000, ch3: now0 - 27 * 60000 },
-  },
+  today: hariKosong(),
 };
 const listeners = new Set<() => void>();
 function set(patch: Partial<SystemState>) {
@@ -285,22 +336,34 @@ function set(patch: Partial<SystemState>) {
   listeners.forEach((l) => l());
 }
 
-const transport: Transport = new MockTransport();
+let transport: Transport | null = null;
+let hentikanTransport: (() => void) | null = null;
+let giliran = 0; // naik tiap ganti transport; hasil async dari transport lama diabaikan
+let sesiAktif: { rumahId: string; uid: string; peran: Peran } | null = null;
 let prevStatus: Status | null = null;
-transport.configure({ settings: state.settings, priority: state.priority });
-transport.connect({
+let tsSebelum = 0;
+let mulaiPada = 0;
+let logLokal: LogEvent[] = []; // dari MockTransport, atau "Alat online/offline" (tidak disimpan)
+let logFirebase: LogEvent[] = []; // rumah/<id>/kejadian
+
+function gabungLog() {
+  set({ events: [...logLokal, ...logFirebase].sort((a, b) => b.ts - a.ts).slice(0, 200) });
+}
+
+const penanganan: Handlers = {
   onTelemetry(t) {
+    // Energi dialihkan = rating kanal yang dinyalakan CSTC (mode AUTO) × durasi (SPEC bagian 7.3)
     const td = state.today;
+    const dt = tsSebelum ? clamp((t.ts - tsSebelum) / 1000, 0, 90) : 0;
+    tsSebelum = t.ts;
     const runtimeSec = { ...td.runtimeSec };
+    let divertedWh = td.divertedWh;
     CHANNEL_IDS.forEach((id) => {
-      if (state.status[id].on) runtimeSec[id] += 2;
+      if (!state.status[id].on) return;
+      runtimeSec[id] += dt;
+      if (state.status[id].mode === "AUTO") divertedWh += (CHANNEL_META[id].watt * dt) / 3600;
     });
-    set({
-      ready: true,
-      telemetry: t,
-      lastSeen: t.ts,
-      today: { ...td, runtimeSec, divertedWh: td.divertedWh + (t.limit ? (t.load_w * 2) / 3600 : 0) },
-    });
+    set({ ready: true, telemetry: t, lastSeen: t.ts, today: { ...td, runtimeSec, divertedWh } });
   },
   onStatus(s) {
     if (prevStatus) {
@@ -318,40 +381,165 @@ transport.connect({
     set({ status: s });
   },
   onOnline(o) {
-    if (o !== state.online) set({ online: o });
+    if (o === state.online) return;
+    // Data asli: catat putus/sambung di log (hanya di layar ini), kecuali saat baru membuka halaman.
+    if (state.sumber !== "demo" && Date.now() - mulaiPada > 10_000) {
+      logLokal = [{ ts: Date.now(), channel: "Sistem", event: o ? "Alat online" : "Alat offline", source: "Otomatis" as const }, ...logLokal];
+      state = { ...state, online: o };
+      gabungLog();
+    } else set({ online: o });
   },
   onEvent(e) {
-    set({ events: [e, ...state.events].slice(0, 200) });
+    logLokal = [e, ...logLokal].slice(0, 200);
+    gabungLog();
   },
   onMeta(m) {
     state = { ...state, nextDecisionAt: m.nextDecisionAt };
   },
-});
-setTimeout(() => !state.ready && set({ ready: true }), 1400);
+};
+
+function lepasTransport() {
+  giliran++;
+  hentikanTransport?.();
+  hentikanTransport = null;
+  transport = null;
+}
+
+async function pasangTransport() {
+  lepasTransport();
+  const ini = giliran;
+  const lepas: (() => void)[] = [];
+  hentikanTransport = () => lepas.forEach((f) => f());
+  const demo = state.settings.demo;
+  const now = Date.now();
+  prevStatus = null;
+  tsSebelum = 0;
+  mulaiPada = now;
+  logLokal = [];
+  logFirebase = [];
+  set({ ready: false, online: demo, sumber: "demo", scenario: "normal", events: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
+
+  let t: Transport = new MockTransport();
+  const sesi = sesiAktif;
+  if (!demo && db && sesi) {
+    const database = db;
+    let akun: AkunMqtt | null = null;
+    if (sesi.peran !== "tamu") {
+      try {
+        akun = (await get(ref(database, `rumah/${sesi.rumahId}/rahasia/mqtt`))).val();
+      } catch (e) {
+        console.warn("Gagal membaca akun MQTT, memakai riwayat Firebase:", e);
+      }
+      if (ini !== giliran) return;
+    }
+    t = akun?.url ? new MqttTransport(akun) : new FirebaseTransport(database, sesi.rumahId);
+    set({
+      sumber: akun?.url ? "mqtt" : "firebase",
+      settings: { ...state.settings, broker: akun?.url ?? "", topicPrefix: akun?.prefix ?? state.settings.topicPrefix },
+    });
+    lepas.push(
+      dengarKejadian(database, sesi.rumahId, (log) => {
+        logFirebase = log;
+        const lastChange = { ...state.today.lastChange };
+        CHANNEL_IDS.forEach((id) => {
+          const l = log.find((x) => x.channel === CHANNEL_META[id].code);
+          if (l && l.ts > lastChange[id]) lastChange[id] = l.ts;
+        });
+        state = { ...state, today: { ...state.today, lastChange } };
+        gabungLog();
+      }),
+    );
+    ringkasanHariIni(database, sesi.rumahId)
+      .then((r) => {
+        if (ini !== giliran) return;
+        const td = state.today;
+        const runtimeSec = { ...td.runtimeSec };
+        CHANNEL_IDS.forEach((id) => (runtimeSec[id] += r.runtimeSec[id]));
+        set({ today: { ...td, runtimeSec, divertedWh: td.divertedWh + r.divertedWh } });
+      })
+      .catch((e) => console.warn("Gagal membaca ringkasan hari ini:", e.message));
+  }
+  transport = t;
+  t.configure({ settings: state.settings, priority: state.priority });
+  lepas.push(t.connect(penanganan));
+  const id = setTimeout(() => !state.ready && set({ ready: true }), demo ? 1400 : 4000);
+  lepas.push(() => clearTimeout(id));
+}
+
+/**
+ * Dipanggil sekali setelah login (App.tsx). Mendengarkan pengaturan di Firebase dan memasang
+ * sumber data. Mengembalikan fungsi untuk berhenti (saat keluar).
+ */
+export function mulaiData(sesi: { rumahId: string; uid: string; peran: Peran }) {
+  sesiAktif = sesi;
+  const lepas: (() => void)[] = [];
+  if (db) {
+    lepas.push(
+      onValue(
+        ref(db, `rumah/${sesi.rumahId}/pengaturan`),
+        (snap) => {
+          const p = snap.val() ?? {};
+          const settings = pengaturanKeSettings(p, state.settings);
+          const priority = prioritasValid(p.prioritas) ? p.prioritas : state.priority;
+          set({ settings, priority });
+          transport?.configure({ settings, priority });
+        },
+        (e) => console.warn("Gagal membaca pengaturan:", e.message),
+      ),
+    );
+  }
+  void pasangTransport();
+  return () => {
+    lepas.forEach((f) => f());
+    lepasTransport();
+    sesiAktif = null;
+  };
+}
 
 /* ------------------------------- API publik ------------------------------- */
 export function sendCommand(cmd: Command) {
-  transport.publish(cmd);
+  const sesi = sesiAktif;
+  transport?.publish(cmd, (galat) => {
+    if (galat) return console.warn("Perintah tidak terkirim:", galat.message);
+    if (state.sumber !== "demo" && db && sesi)
+      catatPerintah(db, sesi.rumahId, sesi.uid, cmd).catch((e) => console.warn("Gagal mencatat kejadian:", e.message));
+  });
 }
 export function allToAuto() {
-  CHANNEL_IDS.forEach((channel) => transport.publish({ channel, mode: "AUTO" }));
+  CHANNEL_IDS.forEach((channel) => state.status[channel].mode !== "AUTO" && sendCommand({ channel, mode: "AUTO" }));
 }
 export function allToManual() {
-  CHANNEL_IDS.forEach((channel) => transport.publish({ channel, mode: "MANUAL", on: state.status[channel].on }));
+  CHANNEL_IDS.forEach((channel) => state.status[channel].mode !== "MANUAL" && sendCommand({ channel, mode: "MANUAL", on: state.status[channel].on }));
 }
-export function saveSettings(s: Settings) {
-  const demoChanged = s.demo !== state.settings.demo;
-  set({ settings: s });
-  transport.configure({ settings: s, priority: state.priority });
-  if (demoChanged) setScenario(s.demo ? "normal" : "offline");
+/** Simpan ke Firebase (admin). Mengembalikan pesan galat, atau null kalau berhasil. */
+export async function saveSettings(s: Settings): Promise<string | null> {
+  const sesi = sesiAktif;
+  if (db && sesi) {
+    try {
+      await simpanPengaturan(db, sesi.rumahId, s);
+    } catch (e) {
+      return `Gagal menyimpan ke Firebase: ${e instanceof Error ? e.message : String(e)}`;
+    }
+  }
+  const demoBerubah = s.demo !== state.settings.demo;
+  set({ settings: { ...s, broker: state.settings.broker, topicPrefix: state.settings.topicPrefix } });
+  transport?.configure({ settings: state.settings, priority: state.priority });
+  if (demoBerubah) {
+    simpanDemo(s.demo);
+    void pasangTransport();
+  }
+  return null;
 }
 export function setPriority(priority: ChannelId[]) {
   set({ priority });
-  transport.configure({ settings: state.settings, priority });
+  transport?.configure({ settings: state.settings, priority });
+  if (db && sesiAktif) simpanPrioritas(db, sesiAktif.rumahId, priority).catch((e) => console.warn("Gagal menyimpan prioritas:", e.message));
 }
+/** Skenario khusus hanya ada di Mode DEMO. */
 export function setScenario(s: Scenario) {
+  if (!transport?.setScenario) return;
   set({ scenario: s });
-  transport.setScenario?.(s);
+  transport.setScenario(s);
 }
 export function useSystem(): SystemState {
   return useSyncExternalStore(

@@ -92,7 +92,7 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
                 </div>
                 <div>
                   <dt className="text-xs font-semibold text-slate-400">Perubahan terakhir</dt>
-                  <dd className="text-2xl font-extrabold">{fmtClock(sys.today.lastChange[id])}</dd>
+                  <dd className="text-2xl font-extrabold">{sys.today.lastChange[id] ? fmtClock(sys.today.lastChange[id]) : "–"}</dd>
                 </div>
               </dl>
             </Card>
