@@ -1,5 +1,7 @@
 {
-  "description": "Monitor and control your smart home and aquarium systems with real-time energy management, ensuring efficient load shifting and optimal performance.",
+  "title": "LSH-02 • Sistem Load Shifting Otomatis untuk Mitigasi Excess Energy pada PLTS Atap",
+  "description": "Dashboard pemantauan dan kendali load shifting otomatis (CSTC) pada PLTS mini 12 V, Capstone A-02 DTETI FT UGM.",
+  "language": "id",
   "robots": {
     "index": false
   },
