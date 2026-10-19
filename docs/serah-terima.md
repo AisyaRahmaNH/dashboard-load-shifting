@@ -101,8 +101,11 @@ C:\capstone\
 - **Histeresis CSTC / beban ringan vs berat**: aturan sekarang membuat pemanas nyala-mati berulang. Usulan
   `ATURAN=muat` + tabel perbandingan ada di SPEC bagian 9 (`npm run esp32-palsu -- --bandingkan`). Menunggu
   keputusan tim, terutama Zhafran.
-- **Data Dess Monitor**: bulan/interval/parameter belum diputuskan tim; semua sampel tidak pernah
-  aki penuh. **Tugas tertunda**: analisis SoC per bulan dari Excel di laptop Aisya (saat diminta).
+- **Data Dess Monitor**: dipakai 1 Agu 2025 – 31 Agu 2026 (ZIP di laptop Aisya, jangan ke repo). Analisis 1 tahun
+  ada di `analisis-data-dess.pdf`: "Battery Capacity %" bukan SoC, aki penuh 44 hari, kurtailmen ≤ 180 kWh/th
+  (angka proposal ±5× terlalu besar). Menunggu keputusan tim: landasan masalah, jam selesai jendela (SPEC 9).
+  Profil langit (matahari, musim, awan) untuk simulator sudah jadi di `data/` + validasi satelit (SPEC 5.3).
+  Data mentah: `C:\capstone\data-dess\` (13 Excel, `dess-bersih.csv`, `pembanding/` NASA & Open-Meteo), di luar repo.
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
 - **Zhafran**: panduan lengkap sudah di `docs/kontrak-firmware.md` + folder `firmware/`. Tersisa: Aisya mengundang
   Zhafran (dan Ivan, Heikmal) sebagai collaborator GitHub (2.8), lalu mengirim lewat chat pribadi password

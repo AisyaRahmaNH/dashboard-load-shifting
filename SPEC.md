@@ -29,6 +29,10 @@ Produksi PLTS memuncak siang hari, konsumsi rumah memuncak malam. Saat aki sudah
 hari, charge controller membatasi arus sehingga energi surya **terbuang (curtailment)**. Studi
 kasus rumah PLTS hybrid 4,95 kWp: ±7,8 kWh/hari terbuang (±Rp1.352.239/tahun).
 
+> **Koreksi 19 Okt 2026** (`analisis-data-dess.pdf`, data 1 tahun): kurtailmen rumah ini hanya **≤ ±180 kWh/tahun**
+> (≤ 0,49 kWh/hari, ≤ 2,3 % produksi), ±5× lebih kecil dari angka di atas, yang diambil dari Juli 2026 (bulan
+> atipikal). Angka proposal dan analisis ekonomi perlu dikoreksi tim (bagian 9).
+
 Solusi: ESP32 membaca kondisi aki secara realtime. Saat aki penuh dan ada surplus, relai
 menyalakan **beban fleksibel** secara berurutan (kaskade) sesuai prioritas. Ini disebut
 **CSTC (Cascaded SoC-Surplus Threshold Control)**. Ada mode AUTO, MANUAL, dan proteksi.
@@ -144,7 +148,40 @@ rumah/rumah1/
 - Sumber: inverter hybrid rumah **48 V / 5 kVA** (bukan purwarupa), dipakai untuk simulator dan analisis parameter.
 - Skrip: `bersihkan_dess.py file.xlsx -o dess-bersih.csv` (butuh `pandas`, `openpyxl`).
 - Kolom CSV: `ts, pv_w, pv_v, bat_v, bat_i, soc, load_w, mppt, grid_input`.
-- Catatan: sampel 5–6 Okt 2026 belum memuat hari aki penuh (SoC maks 69%). Interval tidak selalu 5 menit, jadi integrasi energi pakai selisih waktu asli.
+- Data yang dipakai (Aisya, 19 Okt 2026): **1 Agu 2025 – 31 Agu 2026**, 13 file Excel bulanan (ZIP di laptop Aisya,
+  **jangan masuk repo**: nama file memuat nomor seri inverter), ±97.303 sampel ±5 menit. Analisis lengkap:
+  `analisis-data-dess.pdf` (19 Okt 2026). Interval tidak selalu 5 menit, jadi integrasi energi pakai selisih waktu asli.
+- **"Battery Capacity (%)" Dess BUKAN SoC**: peta linear tegangan (≈ 10 %/V; 0 % ≈ 45,7 V, 100 % ≈ 55,7 V). Aki LFP
+  rumah **penuh di 52,5 V**, yang tampil hanya ±68–71 %. Jadi "SoC maks 69 %" bukan berarti aki tidak penuh.
+  Deteksi aki penuh/kurtailmen: tegangan aki ≥ 52,3 V di siang hari.
+- Anomali penting: Agu–Sep 2025 hampir tanpa data siang (keluarkan dari statistik); jam inverter bergeser
+  ±4,7 menit/bulan (disetel ulang ±Okt 2025 dan ±Jun 2026); sampel saat aki penuh dayanya dibatasi SCC, jadi
+  **bukan potensi** PV (keluarkan saat menghitung awan).
+
+**Profil langit untuk simulator (19 Okt 2026).** Data mentah di `C:\capstone\data-dess\` (di luar repo). Urutan:
+
+```
+python data/bersihkan_dess.py "C:/capstone/data-dess/Data DESS-monitor terbaru"/*.xlsx -o C:/capstone/data-dess/dess-bersih.csv   # Git Bash
+python data/profil_langit.py C:/capstone/data-dess/dess-bersih.csv -o data
+python data/bandingkan_satelit.py data/ringkasan-harian.csv <nasa-power-jam.csv> <open-meteo-jam.csv> -o data/pembanding-harian.csv
+```
+
+| File (di repo, per kWp, tanpa nomor seri) | Isi |
+|---|---|
+| `data/profil-langit-bulanan.csv` | bulan, jam (slot 15 menit), `potensi_w_per_kwp` (langit cerah = persentil-90 tanpa sampel aki penuh), `elevasi_deg` (rumus NOAA, kota Yogyakarta −7,80; 110,37), `n_hari` |
+| `data/indeks-langit-15menit.csv` | tanggal, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
+| `data/ringkasan-harian.csv` | tanggal, `lengkap` (≥ 22 jam), `pv_kwh_per_kwp`, `k_harian`, `kategori` (cerah ≥ 0,8 / berawan / mendung < 0,5), `aki_penuh`, `jam_penuh_pertama`, `jam_terbatas` |
+| `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar) |
+
+Hasil cocok dengan `analisis-data-dess.pdf`: 97.303 sampel, 299 hari lengkap, 21,35 kWh/hari (4,31 kWh/kWp),
+44 hari penuh, 100 jam terbatas (PDF 99), aki mulai penuh 12.41–16.43 median 14.43. Validasi satelit (hari
+lengkap): **k vs rasio cerah NASA r = +0,82**, PV vs radiasi NASA +0,72, PV vs ERA5 +0,62, k vs awan ERA5 −0,61.
+Musim terlihat: k rata-rata 0,57–0,62 (Nov–Feb, awan ERA5 86–95 %) vs 0,79–0,83 (Jun–Agu, 36–42 %). NASA belum
+merilis Agu 2026 (CERES terbit beberapa bulan kemudian).
+
+**Sumber untuk juri:** elevasi = algoritma NOAA/NREL SPA (cek di NOAA Solar Calculator); musim = BMKG (prakiraan
+musim per ZOM) + data per bulan; awan = indeks langit cerah dari data inverter, divalidasi NASA POWER (CERES) dan
+ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 
 ## 6. Dashboard
 
@@ -338,15 +375,21 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
-- **Data Dess Monitor untuk simulator:** file Excel ada di laptop Aisya, tapi **bulan, interval, dan
-  parameter belum ditentukan tim** (akan diputuskan bersama nanti). Menurut Aisya, **semua sampel
-  Dess Monitor tidak pernah mencapai aki penuh**, jadi pemicu CSTC rumah (SoC ≥ 95%) tidak pernah
-  terjadi di data asli. Simulator kemungkinan perlu ambang yang disesuaikan atau skenario buatan.
-  Interval: pakai apa adanya dari logger (±5 menit), simulator memakai selisih waktu asli.
-- **TUGAS TERTUNDA (diminta Aisya, 17 Okt 2026):** jalankan `data/bersihkan_dess.py` pada Excel Dess
-  Monitor di laptop Aisya (jangan masuk repo), lalu buat ringkasan per bulan: jumlah hari, SoC
-  maksimum harian, jumlah hari SoC ≥ 95% / ≥ 90% / ≥ 85%, dan energi PV harian. Tujuannya membantu tim
-  memilih bulan dan parameter simulator berdasarkan angka. Kerjakan saat Aisya memintanya lagi.
+- **Data Dess untuk simulator:** rentang data **1 Agu 2025 – 31 Agu 2026** (Aisya, 19 Okt 2026). Catatan lama
+  "Dess tidak pernah mencapai aki penuh" **keliru** (salah membaca "Battery Capacity %", lihat 5.3): menurut
+  `analisis-data-dess.pdf` aki penuh pada **44 dari 299 hari lengkap (15 %)**, total 99 jam; **Juli 2026** paling
+  banyak (12 hari penuh, 27 % kurtailmen setahun). Aki mulai penuh pukul **12.41–16.43 (median 14.43)**: jendela
+  surplus ±2 jam sore. Untuk simulator purwarupa, yang diambil dari Dess adalah **bentuk kurva PV/awan per bulan**,
+  bukan SoC rumah. Grafik 18 Okt 2026: daya PV berarti ±08.30–15.30, tegangan PV ±120 V sejak 04.44 adalah cahaya
+  fajar (daya ≈ 0) → **jangan menilai jendela dari tegangan PV**.
+- **Jam selesai jendela operasi (PERLU KEPUTUSAN TIM, 19 Okt 2026):** jendela 09.00–15.30 cocok dengan jam PV kuat,
+  tetapi data 1 tahun menunjukkan kurtailmen **baru dimulai median 14.43, kadang sampai 16.43**, sehingga 15.30
+  memotong sebagian besar kurtailmen. Usul Claude: pertimbangkan `jam_selesai` ±16.30–17.00 (CSTC tetap hanya
+  menyala saat `limit`, jadi risiko menguras aki kecil). Bisa diubah di Pengaturan tanpa flash ulang.
+- **Landasan masalah & angka proposal (PERLU KEPUTUSAN TIM):** `analisis-data-dess.pdf` menyarankan landasan masalah
+  diganti ke sistem dengan rasio produksi/beban ≥ 1,2 (kelas off-grid seperti purwarupa 12 V), Juli 2026 sebagai
+  contoh nyata, dan angka kurtailmen 936 kWh/th, "BMS 68 %", cut-off, serta ekonomi (payback, NPV, IRR) dikoreksi.
+- ~~TUGAS TERTUNDA ringkasan per bulan~~: **sebagian besar sudah dijawab `analisis-data-dess.pdf`** (19 Okt 2026).
 - **Temuan simulasi CSTC (17 Okt 2026, untuk Zhafran):** aturan 2 ("I ≥ 0 → coba kanal berikutnya")
   membuat kanal **nyala-mati berulang** tiap waktu tunggu bila daya kanal berikutnya lebih besar dari
   sisa surplus (mis. pemanas 25 W saat surplus ±10 W): ON → kuras → OFF → I ≥ 0 → ON lagi. Usulan
@@ -416,8 +459,9 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 (`Progress.pdf`, ±25 MB, **tidak ada di repo** karena masuk `.gitignore`; minta ke Aisya / Google
 Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
-sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo). Skrip:
-`data/bersihkan_dess.py`. Firmware: folder `firmware/`.
+sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo).
+`analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026). Skrip:
+`data/bersihkan_dess.py`, `data/profil_langit.py`, `data/bandingkan_satelit.py` (lihat 5.3). Firmware: folder `firmware/`.
 
 ## 11. Aturan memperbarui file ini
 
@@ -454,3 +498,5 @@ sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 
 | 19 Okt 2026 | Claude | Persiapan expo laptop (7.6): `docs/checklist-expo.md`, fitur "Layar tetap menyala" (`src/services/layar.ts`, sakelar di Pengaturan dengan status) |
 | 19 Okt 2026 | Claude | "Layar tetap menyala" terbukti Aktif di Chrome laptop Aisya (7.6) |
 | 19 Okt 2026 | Claude | Zoom grafik Riwayat (7.4). Keputusan: password admin tidak diganti, QR dibuat Aisya sendiri, undangan GitHub ke 3 anggota (bagian 8, 2.8) |
+| 19 Okt 2026 | Claude | Temuan `analisis-data-dess.pdf` (data 1 Agu 2025–31 Agu 2026) masuk SPEC 2, 5.3, 9: "Battery Capacity %" bukan SoC, aki penuh 44 hari, kurtailmen ≤180 kWh/th; catatan lama "tidak pernah penuh" dikoreksi; jam selesai jendela & landasan masalah perlu keputusan tim |
+| 19 Okt 2026 | Claude | Profil langit dari data Dess 1 tahun (`data/profil_langit.py` → 3 CSV) + validasi NASA POWER/ERA5 (`data/bandingkan_satelit.py`, r = +0,82). `docs/analisis-data-dess.pdf` masuk repo. Data mentah di `C:\capstone\data-dess\` (luar repo) |
