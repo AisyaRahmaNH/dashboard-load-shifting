@@ -102,6 +102,11 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 
+Panduan untuk firmware: `docs/kontrak-firmware.md`; kode firmware di folder `firmware/` (rahasia di
+`firmware/**/rahasia.h`, di-gitignore). **ESP32 asli dan ESP32 palsu tidak boleh jalan bersamaan dengan prefix
+yang sama**: telemetri, balasan perintah, dan riwayat Firebase akan tercampur; ESP32 palsu pakai
+`MQTT_PREFIX=lsh/a02-palsu` setelah alat asli terpasang.
+
 Contoh perilaku lengkap (acuan untuk firmware): `tools/esp32-palsu.mjs`. Kejadian otomatis yang ditulis
 ESP32 ke Firebase `kejadian`: `jenis` = `AUTO ON` / `AUTO OFF` / `Proteksi aktif` / `Proteksi selesai`,
 `sumber` = `Otomatis`, `kanal` = `ch1..ch3` atau `semua`. Kejadian dari pengguna ditulis **dashboard** (bukan ESP32)
@@ -204,7 +209,7 @@ sendiri; "ESP32 palsu" (MQTTX Web atau skrip simulator di laptop) menggantikan a
 | 3 | Bagian 6: ganti `MockTransport` di `src/services/dataService.ts` dengan transport MQTT (EMQX) + Firebase (riwayat, kejadian, pengaturan). Mode DEMO tetap memakai mock. ✅ 19 Okt 2026 (rincian 7.3, 7.4) | Tidak |
 | 4 | Bagian 8: deploy Vercel lebih awal, supaya tim bisa mencoba dari HP. ✅ 19 Okt 2026 | Tidak |
 | 5 | Simulator Dess Monitor: butuh CSV hasil `bersihkan_dess.py` dari file Excel | Tidak (butuh file Excel) |
-| — | Lewat chat (tanpa bertemu): kirim kontrak topik/payload (bagian 5.1), alamat EMQX, dan password `esp32-a02` ke Zhafran | — |
+| — | Lewat chat (tanpa bertemu): undang Zhafran ke repo (2.8), lalu kirim lewat chat pribadi password `esp32-a02` (MQTT), password akun perangkat Firebase, `apiKey` + `databaseURL`. Panduan: `docs/kontrak-firmware.md` ✅ dibuat 19 Okt 2026 | — |
 
 Catatan kode (untuk Bagian 6): `dataService.ts` sudah punya antarmuka `Transport` (`connect`,
 `publish`, `configure`), jadi cukup menambah transport baru. Nama kunci `Settings` di kode
@@ -388,7 +393,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 (`Progress.pdf`, ±25 MB, **tidak ada di repo** karena masuk `.gitignore`; minta ke Aisya / Google
 Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
-sesi baru, 18 Okt 2026). Skrip: `data/bersihkan_dess.py`.
+sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026). Skrip:
+`data/bersihkan_dess.py`. Firmware: folder `firmware/`.
 
 ## 11. Aturan memperbarui file ini
 
@@ -419,3 +425,4 @@ sesi baru, 18 Okt 2026). Skrip: `data/bersihkan_dess.py`.
 | 19 Okt 2026 | Claude | Bagian 6 ✅ (6B diuji Aisya). Catatan keterbatasan timeline 1 baris/menit |
 | 19 Okt 2026 | Claude | Bagian 8 ✅: Vercel Hobby `lsh-a02` (https://lsh-a02.vercel.app), `pnpm-lock.yaml` dihapus (disetujui Aisya), judul tab, domain di Firebase Auth, rincian 7.5. Keterangan kartu MANUAL diperjelas |
 | 19 Okt 2026 | Claude | ESP32 palsu: `ATURAN=lama/muat` dan mode `--bandingkan` (tabel 3 skenario, cuaca berbenih). Analisis beban ringan vs berat + hasil di bagian 9, menunggu keputusan tim |
+| 19 Okt 2026 | Claude | Tambah `docs/kontrak-firmware.md` dan folder `firmware/` (README, `rahasia.example.h`; `rahasia.h` & `.pio/` di-gitignore). Catatan ESP32 palsu vs asli tidak boleh bersamaan (5.1) |

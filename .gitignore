@@ -9,6 +9,10 @@ vite.config.*.timestamp-*
 
 # File rahasia (password MQTT, kunci, dll.) - JANGAN pernah diunggah
 .env*
+firmware/**/rahasia.h
+
+# Hasil build firmware (PlatformIO)
+firmware/**/.pio/
 
 # Log
 *-debug.log*

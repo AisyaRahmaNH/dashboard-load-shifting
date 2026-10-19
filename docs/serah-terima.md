@@ -103,8 +103,9 @@ C:\capstone\
   aki penuh. **Tugas tertunda**: analisis SoC per bulan dari Excel di laptop Aisya (saat diminta).
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
 - Password admin Firebase sebaiknya diganti ke password acak (pola sekarang mudah ditebak).
-- Kirim ke Zhafran lewat chat: alamat EMQX, password `esp32-a02`, kontrak MQTT (termasuk `want` baru di
-  `status`, dan NTP supaya `ts` benar), interval 5 s / 60 s, cara firmware membaca `pengaturan` dari Firebase.
+- **Zhafran**: panduan lengkap sudah di `docs/kontrak-firmware.md` + folder `firmware/`. Tersisa: Aisya mengundang
+  Zhafran (dan Ivan, Heikmal) sebagai collaborator GitHub (2.8), lalu mengirim lewat chat pribadi password
+  `esp32-a02`, password akun perangkat Firebase, `apiKey`, `databaseURL`.
 - **Simulator matahari & musim**: menunggu pilihan hari Dess, tempat simpan riwayat simulasi, tampilan jam
   simulasi (SPEC bagian 9).
 
