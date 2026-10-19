@@ -48,7 +48,8 @@ Zhafran (firmware), Heikmal (PCB).
 5. ✅ **Bagian 8** Vercel online 19 Okt 2026, diuji dari HP lewat 4G.
 6. Pilihan berikutnya (tanpa ESP32 asli / data Dess): paket kontrak untuk Zhafran
    (`docs/kontrak-firmware.md`), opsi histeresis di ESP32 palsu untuk diskusi tim, validasi pengaturan di
-   Firebase Rules, Mode Expo untuk layar TV, ganti password admin + undang tim (2.8), zoom grafik Riwayat.
+   Firebase Rules ✅, persiapan expo dari laptop ✅ (`docs/checklist-expo.md`, Layar tetap menyala), ganti password
+   admin + undang Ivan/Heikmal (2.8; Zhafran sudah diundang, belum menerima), zoom grafik Riwayat, QR "Buka di HP".
 
 ## 4. Isi folder `C:\capstone`
 

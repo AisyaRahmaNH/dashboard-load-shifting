@@ -1,7 +1,8 @@
 import { useState, type ReactNode } from "react";
-import { Check, Lock, Radio, Save } from "lucide-react";
+import { Check, Lock, Monitor, Radio, Save } from "lucide-react";
 import { fmtClock, saveSettings, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
+import { layarDidukung, setLayarMenyala, useLayarMenyala, useStatusLayar } from "../services/layar";
 import { Card, CardTitle, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
 
 function Field({ label, hint, unit, children }: { label: string; hint?: string; unit?: string; children: ReactNode }) {
@@ -50,6 +51,8 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
   const [menyimpan, setMenyimpan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const { bisaAtur } = useAkses();
+  const layarMenyala = useLayarMenyala();
+  const statusLayar = useStatusLayar();
   // Teks isian angka disimpan apa adanya selama mengetik, supaya "0," tidak langsung berubah jadi "0".
   const [teks, setTeks] = useState<Record<KunciAngka, string>>(() => ({
     floatV: keTeks(sys.settings.floatV),
@@ -177,6 +180,26 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
           )}
         </div>
       </fieldset>
+
+      {/* Di luar fieldset: hanya mengatur perangkat ini, jadi boleh untuk semua peran */}
+      <Card>
+        <CardTitle right={<Monitor className="h-5 w-5 text-slate-400" />}>Layar Perangkat Ini</CardTitle>
+        <div className="flex items-center justify-between gap-4 rounded-xl bg-canvas p-4">
+          <div>
+            <p className="font-bold">Layar tetap menyala</p>
+            <p className="text-sm text-slate-500">
+              Untuk laptop expo: layar tidak meredup atau terkunci selama dashboard terbuka di depan. Hanya berlaku di browser ini.
+            </p>
+            {!layarDidukung && <p className="mt-1 text-sm font-semibold text-danger">Browser ini tidak mendukung fitur ini. Pakai Chrome atau Edge terbaru.</p>}
+            {layarMenyala && statusLayar === "aktif" && <p className="mt-1 text-sm font-semibold text-[#15803d]">Aktif: layar tidak akan meredup selama tab ini terlihat.</p>}
+            {layarMenyala && statusLayar === "menunggu" && <p className="mt-1 text-sm font-semibold text-[#b45309]">Menunggu: aktif lagi saat tab dashboard terlihat.</p>}
+            {layarMenyala && statusLayar === "ditolak" && (
+              <p className="mt-1 text-sm font-semibold text-danger">Ditolak browser. Buka dashboard di Chrome/Edge biasa (bukan jendela tertanam), lalu matikan dan nyalakan lagi sakelar ini.</p>
+            )}
+          </div>
+          <Toggle size="lg" label="Layar tetap menyala" on={layarMenyala} disabled={!layarDidukung} onChange={setLayarMenyala} />
+        </div>
+      </Card>
     </div>
   );
 }

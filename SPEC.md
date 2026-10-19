@@ -20,7 +20,7 @@ Terakhir diperbarui: **19 Okt 2026**
 | Kelompok | A-02 · DTETI FT UGM |
 | Anggota | Zhafran (firmware), Heikmal (PCB), Aisya (data + frontend), Ivan (frontend + backend MQTT) |
 | Pembimbing | Dr. Rian Fatah Mochamad |
-| Tujuan dashboard | Ditampilkan di monitor/TV saat **expo**, juga bisa dibuka dari HP lewat satu URL |
+| Tujuan dashboard | Ditampilkan dari **laptop** saat expo (bukan TV, dikonfirmasi Aisya 19 Okt 2026), juga bisa dibuka juri/pengunjung dari HP lewat satu URL |
 | Repo | GitHub [`AisyaRahmaNH/dashboard-load-shifting`](https://github.com/AisyaRahmaNH/dashboard-load-shifting) (private), cabang `main` |
 
 ## 2. Masalah dan solusi (ringkas)
@@ -160,7 +160,9 @@ Keadaan khusus wajib: banner proteksi merah, overlay "Alat terputus", skeleton l
 ### 6.2 Gaya
 Sidebar navy `#0B2545 → #13315C`, konten `#F4F7FB`, kartu putih radius 16 px. Aksen: biru
 `#1E88E5`, hijau `#22C55E`, kuning `#F59E0B`, merah `#EF4444`. Font Inter/Poppins. Ikon lucide.
-Target 1920×1080, responsif ke ponsel. Semua teks Bahasa Indonesia.
+Target layar laptop (1366×768 s.d. 1920×1080, termasuk skala Windows 125–150% ≈ lebar 1280–1536 px), responsif ke ponsel.
+Dicek 19 Okt 2026 di 1366×768 dan 1536×730: tidak ada yang meluber ke samping; Beranda setinggi ±856 px, jadi
+perlu sedikit gulir. Saat expo: layar penuh **F11** + zoom browser **90%** (Ctrl −) supaya Beranda muat satu layar. Semua teks Bahasa Indonesia.
 
 ### 6.3 Data tiruan
 Semua data tiruan dikumpulkan di satu modul layanan (`src/services/`) dengan bentuk data sama
@@ -303,6 +305,16 @@ Aturan yang dipakai:
 
 Build gagal → situs tetap memakai versi terakhir yang berhasil. Cek log di Vercel → Deployments.
 
+### 7.6 Persiapan expo (laptop)
+
+- Checklist hari-H: `docs/checklist-expo.md` (internet lewat **hotspot HP** untuk laptop + ESP32 karena captive
+  portal acara tidak bisa dipakai ESP32; urutan nyala; F11 + zoom 90%; urutan presentasi; tabel masalah).
+- **Layar tetap menyala** (`src/services/layar.ts`, Screen Wake Lock API): sakelar di Pengaturan → "Layar Perangkat
+  Ini", per browser (`localStorage` `lsh-layar-menyala`), boleh untuk semua peran. Kunci diminta ulang tiap tab
+  terlihat lagi. Status tampil: Aktif / Menunggu / **Ditolak browser** (panel browser tertanam aplikasi Claude
+  menolak; Chrome/Edge biasa mengizinkan tanpa pertanyaan). Diuji 19 Okt 2026 (asli: ditolak di panel; tiruan:
+  aktif lalu dilepas saat dimatikan).
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -400,7 +412,7 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 (`Progress.pdf`, ±25 MB, **tidak ada di repo** karena masuk `.gitignore`; minta ke Aisya / Google
 Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
-sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026). Skrip:
+sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo). Skrip:
 `data/bersihkan_dess.py`. Firmware: folder `firmware/`.
 
 ## 11. Aturan memperbarui file ini
@@ -434,3 +446,5 @@ sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 
 | 19 Okt 2026 | Claude | ESP32 palsu: `ATURAN=lama/muat` dan mode `--bandingkan` (tabel 3 skenario, cuaca berbenih). Analisis beban ringan vs berat + hasil di bagian 9, menunggu keputusan tim |
 | 19 Okt 2026 | Claude | Tambah `docs/kontrak-firmware.md` dan folder `firmware/` (README, `rahasia.example.h`; `rahasia.h` & `.pio/` di-gitignore). Catatan ESP32 palsu vs asli tidak boleh bersamaan (5.1) |
 | 19 Okt 2026 | Claude | Rules Firebase: validasi nilai `pengaturan` dan `kejadian` di server (5.2). Penjelasan sederhana CSTC di `kontrak-firmware.md`. Lulus uji REST (7/7) |
+| 19 Okt 2026 | Claude | Expo memakai laptop, bukan TV (bagian 1, 6.2). Cek tata letak 1366×768 / 1536×730 |
+| 19 Okt 2026 | Claude | Persiapan expo laptop (7.6): `docs/checklist-expo.md`, fitur "Layar tetap menyala" (`src/services/layar.ts`, sakelar di Pengaturan dengan status) |

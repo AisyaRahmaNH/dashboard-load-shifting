@@ -11,6 +11,7 @@ import { RiwayatData } from "./pages/RiwayatData";
 import { Pengaturan } from "./pages/Pengaturan";
 import Login from "./pages/Login";
 import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
+import { useJagaLayar } from "./services/layar";
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
 
   // Sumber data (MQTT / Firebase / DEMO) berjalan selama login; berhenti saat keluar.
   useEffect(() => mulaiData({ rumahId: sesi.rumahId, uid: sesi.uid, peran: sesi.peran }), [sesi.rumahId, sesi.uid, sesi.peran]);
+  useJagaLayar(); // "Layar tetap menyala" (Pengaturan → Layar Perangkat Ini)
 
   useEffect(() => {
     const k = new URLSearchParams(location.search).get("skenario");
