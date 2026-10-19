@@ -1,5 +1,5 @@
 import { Eye, Info, RotateCcw } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, allToAuto, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, allToAuto, fmt, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { Card, ChannelIcon, PageHeading, RelayDot, btnGhost, cx, useCommand } from "../components/ui";
 
@@ -77,7 +77,8 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
               {c.mode === "MANUAL" && (
                 <p className="flex items-start gap-2 rounded-xl bg-warn/10 px-3.5 py-2.5 text-sm font-semibold text-[#92400e]">
                   <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  {blocked ? "Proteksi aki aktif – perintah ON sementara ditimpa. " : ""}Kanal ini tidak diatur logika otomatis.
+                  {blocked ? "Proteksi aki aktif – perintah ON sementara ditimpa. " : ""}
+                  Mode manual: kanal ini tidak akan dinyalakan atau dimatikan otomatis. Hanya proteksi aki (≤ {fmt(sys.settings.protV, 1)} V) yang tetap bisa mematikannya.
                 </p>
               )}
 

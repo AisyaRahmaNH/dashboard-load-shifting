@@ -91,7 +91,7 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | Sertifikat CA (ESP32) | Unduh dari Deployment Overview, atau https://assets.emqx.com/data/emqxsl-ca.crt. Berlaku sampai **10 Nov 2031** |
 | Login + data tersimpan | Firebase Auth + **Realtime Database** (paket Spark, Singapore) | Bukan Firestore: batas baca harian Firestore cepat habis untuk grafik 24 jam |
 | Data historis | File CSV di repo | Data statis, tidak perlu database |
-| Hosting | Vercel (deploy otomatis dari GitHub) | |
+| Hosting | Vercel paket **Hobby** (gratis), proyek `lsh-a02` → **https://lsh-a02.vercel.app**, deploy otomatis tiap push ke `main` | Rincian 7.5 |
 
 ### 5.1 Topik MQTT (prefix `lsh/a02-demo`, masih usulan, samakan dengan firmware)
 
@@ -190,7 +190,7 @@ Acuan langkah: `docs/tutorial-dari-nol.md` (Bagian 1–8).
 | 5 | Halaman login | ✅ 17 Okt 2026: 6 uji lulus (password salah, admin, anggota, tamu "Mode lihat saja", akun ESP32 ditolak, sesi tetap setelah tab ditutup). Rincian 7.2 |
 | 6 | Ganti data tiruan dengan MQTT/Firebase | ✅ **6A ✅** 18 Okt 2026, diuji Aisya bersama ESP32 palsu: admin realtime MQTT, perintah MANUAL/AUTO + log Pengguna, simpan pengaturan (ESP32 palsu ikut berubah), Alat terputus, tamu via Firebase. **6B ✅** 19 Okt 2026 diuji Aisya: jam WIB + umur data, grafik Beranda & Riwayat Data (hari ini, 7 hari, kustom) dari Firebase, pita jendela ikut Pengaturan, tamu bisa membaca. Rincian 7.3, 7.4 |
 | 7 | Firmware ESP32 (Zhafran) | ⏳ |
-| 8 | Deploy Vercel | ⏳ |
+| 8 | Deploy Vercel | ✅ 19 Okt 2026: https://lsh-a02.vercel.app, diuji Aisya dari HP lewat 4G (login, data realtime, perintah CH3). Rincian 7.5 |
 
 ### 7.0 Rencana kerja tanpa ESP32 (mulai 17 Okt 2026)
 
@@ -202,7 +202,7 @@ sendiri; "ESP32 palsu" (MQTTX Web atau skrip simulator di laptop) menggantikan a
 | 1 | Bagian 5: halaman login Firebase + peran (admin/anggota/tamu) | Tidak |
 | 2 | Skrip **ESP32 palsu** di laptop: kirim telemetri MQTT tiap 5 s, balas perintah `cmd/ch*` dengan `status`, LWT `online`, tulis riwayat ke Firebase tiap 60 s dengan akun perangkat. ✅ 18 Okt 2026 uji online lulus (Firebase OK, MQTT OK, riwayat tersimpan, CSTC, proteksi, LWT). `.env.esp32` sudah dibuat di laptop Aisya. Sekarang juga mengikuti perubahan `pengaturan` tanpa restart | Tidak |
 | 3 | Bagian 6: ganti `MockTransport` di `src/services/dataService.ts` dengan transport MQTT (EMQX) + Firebase (riwayat, kejadian, pengaturan). Mode DEMO tetap memakai mock. ✅ 19 Okt 2026 (rincian 7.3, 7.4) | Tidak |
-| 4 | Bagian 8: deploy Vercel lebih awal, supaya tim bisa mencoba dari HP | Tidak |
+| 4 | Bagian 8: deploy Vercel lebih awal, supaya tim bisa mencoba dari HP. ✅ 19 Okt 2026 | Tidak |
 | 5 | Simulator Dess Monitor: butuh CSV hasil `bersihkan_dess.py` dari file Excel | Tidak (butuh file Excel) |
 | — | Lewat chat (tanpa bertemu): kirim kontrak topik/payload (bagian 5.1), alamat EMQX, dan password `esp32-a02` ke Zhafran | — |
 
@@ -279,6 +279,18 @@ Aturan yang dipakai:
 - ESP32 palsu memakai jam simulasi (mulai 10.30, ×20), tapi riwayatnya disimpan dengan jam asli. Jadi bentuk
   "matahari" di grafik tidak cocok dengan jam asli saat menguji dengan ESP32 palsu. Itu wajar, lihat rencana simulator di bagian 9.
 
+### 7.5 Rincian Bagian 8 (Vercel)
+
+| Hal | Isi |
+|---|---|
+| Akun | Vercel paket Hobby milik Aisya (nama tampilan "Aisya's Projects"). **Jangan** pilih Pro / Pro Trial (berbayar) |
+| Proyek | `lsh-a02`, impor dari GitHub `AisyaRahmaNH/dashboard-load-shifting` cabang `main`, preset Vite, `npm run build` → `dist` |
+| Environment Variables | 5 `VITE_FB_*` (sama dengan `.env.local`, bagian 6.5). Diubah di Vercel → Settings → Environment Variables, lalu **Redeploy** |
+| Firebase | `lsh-a02.vercel.app` ditambahkan di Authentication → Settings → Authorized domains |
+| Lain | `pnpm-lock.yaml` dihapus (Vercel memakai npm). Judul tab & bahasa diatur di `.figma/make/site.json`; `robots.txt` melarang indeks mesin pencari |
+
+Build gagal → situs tetap memakai versi terakhir yang berhasil. Cek log di Vercel → Deployments.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -292,6 +304,9 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   (uji coba 15 hari, lalu berbayar). EMQX gratis 1 juta session-menit + 1 GB lalu lintas per bulan,
   tanpa kartu kredit, Spend Limit 0. Desain topik MQTT tidak berubah. Tutorial:
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
+- **Hosting: Vercel Hobby (gratis)**, tim memakai **npm**; `pnpm-lock.yaml` dihapus 19 Okt 2026 (disetujui Aisya).
+- Keterangan kartu MANUAL (19 Okt 2026): "Mode manual: kanal ini tidak akan dinyalakan atau dimatikan otomatis.
+  Hanya proteksi aki (≤ v_proteksi) yang tetap bisa mematikannya." Sengaja dipertahankan sebagai pengingat.
 
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
@@ -310,9 +325,6 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   histeresis: coba kanal berikutnya hanya bila `I × V ≥ watt kanal berikutnya` (atau masih `limit`),
   dan/atau kanal yang baru dilepas karena `kuras` dikunci lebih lama (mis. 3× waktu tunggu). ESP32
   palsu sengaja tetap mengikuti aturan SPEC apa adanya sampai tim memutuskan.
-- **Dua lockfile** (`package-lock.json` dan `pnpm-lock.yaml` bawaan Figma Make). Tim memakai `npm`, jadi
-  `pnpm-lock.yaml` sudah tidak sinkron sejak `firebase` dipasang. Sebelum deploy Vercel (Bagian 8),
-  usul hapus `pnpm-lock.yaml` supaya Vercel memakai npm. Perlu persetujuan Aisya.
 - **Interval telemetri (usulan, samakan dengan Zhafran):** MQTT tiap **5 detik**, riwayat Firebase
   tiap **60 detik** (boleh rata-rata 12 pembacaan). Estimasi: ±104 MB/bulan lalu lintas EMQX untuk
   ESP32 + ±104 MB per layar yang terbuka 24 jam (kuota 1 GB); Firebase ±8,6 MB/bulan (kuota 1 GB
@@ -381,3 +393,4 @@ sesi baru, 18 Okt 2026). Skrip: `data/bersihkan_dess.py`.
 | 18 Okt 2026 | Claude | Bagian 6A ✅ diuji Aisya. Perbaikan isian angka Pengaturan (koma hilang) + pemeriksaan nilai sebelum simpan. Catat temuan grafik/jam untuk 6B dan rencana simulator matahari & musim (bagian 9) |
 | 19 Okt 2026 | Claude | Bagian 6B kode: `jam.ts` (jam terpusat WIB + koreksi server), `riwayat.ts`, grafik Beranda & Riwayat Data dari Firebase, header jam berdetik + umur data. Rincian 7.4 |
 | 19 Okt 2026 | Claude | Bagian 6 ✅ (6B diuji Aisya). Catatan keterbatasan timeline 1 baris/menit |
+| 19 Okt 2026 | Claude | Bagian 8 ✅: Vercel Hobby `lsh-a02` (https://lsh-a02.vercel.app), `pnpm-lock.yaml` dihapus (disetujui Aisya), judul tab, domain di Firebase Auth, rincian 7.5. Keterangan kartu MANUAL diperjelas |

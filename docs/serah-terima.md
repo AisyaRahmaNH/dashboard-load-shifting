@@ -22,7 +22,7 @@ Capstone A-02 DTETI UGM: **Sistem Load Shifting Otomatis** pada PLTS mini 12 V (
 beban akuarium bergiliran (CH1 pompa 25 W → CH2 pemanas 25 W → CH3 LED 10 W) dengan logika **CSTC**.
 Dashboard web (React + Vite + Tailwind dari Figma Make) menampilkan data realtime lewat **MQTT
 (EMQX Cloud)** dan menyimpan akun/riwayat/log/pengaturan di **Firebase** (Auth + Realtime Database).
-Nanti di-deploy ke **Vercel**. Pengguna: Aisya (data + frontend), Ivan (frontend + backend MQTT),
+Sudah online di **https://lsh-a02.vercel.app** (Vercel Hobby). Pengguna: Aisya (data + frontend), Ivan (frontend + backend MQTT),
 Zhafran (firmware), Heikmal (PCB).
 
 ## 3. Progres
@@ -37,7 +37,7 @@ Zhafran (firmware), Heikmal (PCB).
 | **ESP32 palsu** (`tools/esp32-palsu.mjs`) | ✅ uji online lulus 18 Okt 2026 |
 | 6 Dashboard pakai data asli (MQTT + Firebase) | ✅ 6A + 6B diuji 19 Okt 2026 |
 | 7 Firmware ESP32 (Zhafran) | ⏳ menunggu tim |
-| 8 Deploy Vercel | ⏳ (bisa lebih awal) |
+| 8 Deploy Vercel | ✅ 19 Okt 2026, https://lsh-a02.vercel.app (SPEC 7.5) |
 
 ### Posisi terakhir (18 Okt 2026, sesi kedua)
 1. ✅ `.env.esp32` dibuat, ESP32 palsu lulus uji online.
@@ -45,6 +45,10 @@ Zhafran (firmware), Heikmal (PCB).
 3. ✅ Aisya menguji 6A (admin + tamu) — semua sesuai. Commit oleh Aisya.
 4. ✅ **Bagian 6B** diuji 19 Okt 2026 (SPEC 7.4). Isinya: halaman Riwayat Data (grafik V/I, gantt kanal, energi per hari) dan grafik
    produksi vs konsumsi 24 jam di Beranda dari `rumah/rumah1/telemetri/<tanggal>`.
+5. ✅ **Bagian 8** Vercel online 19 Okt 2026, diuji dari HP lewat 4G.
+6. Pilihan berikutnya (tanpa ESP32 asli / data Dess): paket kontrak untuk Zhafran
+   (`docs/kontrak-firmware.md`), opsi histeresis di ESP32 palsu untuk diskusi tim, validasi pengaturan di
+   Firebase Rules, Mode Expo untuk layar TV, ganti password admin + undang tim (2.8), zoom grafik Riwayat.
 
 ## 4. Isi folder `C:\capstone`
 
@@ -88,12 +92,11 @@ C:\capstone\
 | Akun Firebase Auth | admin (Aisya), anggota (Ivan), tamu (`juri.expo@rumah.local`), perangkat (`esp32-a02@rumah.local`). Peran ada di `rumah/rumah1/anggota/<uid>/peran` |
 | EMQX Cloud | project `capstone-a02`, broker Serverless `lsh-a02` (Singapore, Spend Limit 0). Alamat di SPEC bagian 5 |
 | Akun MQTT | `esp32-a02` (firmware), `dashboard-a02` (website; password-nya disimpan di Firebase `rahasia/mqtt`) |
-| Vercel | akun sudah ada, proyek belum dibuat |
+| Vercel | paket Hobby ("Aisya's Projects"), proyek `lsh-a02`, env `VITE_FB_*` diisi, deploy otomatis dari `main` |
 
 ## 6. Hal terbuka (detail di SPEC bagian 9)
 
 - **Histeresis CSTC**: aturan sekarang membuat pemanas nyala-mati berulang. Perlu dibahas dengan Zhafran.
-- **Hapus `pnpm-lock.yaml`** sebelum deploy Vercel (tim pakai npm). Menunggu persetujuan Aisya.
 - **Data Dess Monitor**: bulan/interval/parameter belum diputuskan tim; semua sampel tidak pernah
   aki penuh. **Tugas tertunda**: analisis SoC per bulan dari Excel di laptop Aisya (saat diminta).
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
