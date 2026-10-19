@@ -325,6 +325,30 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   histeresis: coba kanal berikutnya hanya bila `I × V ≥ watt kanal berikutnya` (atau masih `limit`),
   dan/atau kanal yang baru dilepas karena `kuras` dikunci lebih lama (mis. 3× waktu tunggu). ESP32
   palsu sengaja tetap mengikuti aturan SPEC apa adanya sampai tim memutuskan.
+- **Beban ringan atau berat dulu? (pertanyaan Aisya, 19 Okt 2026, PERLU KEPUTUSAN TIM):** saat `limit`, arus aki
+  ≈ 0 sehingga **besar surplus tidak terukur**; menyalakan beban besar lebih dulu sering tidak muat → kuras →
+  nyala-mati. Bukti uji 18 Okt: setelah pompa nyala, sisa surplus terukur hanya ±8–15 W, pemanas (25 W) selalu
+  menguras ±20 W. ESP32 palsu kini punya `ATURAN=lama` (bagian 4 apa adanya, bawaan) dan `ATURAN=muat` (usulan):
+  1. `limit` → nyalakan kanal AUTO **terkecil** yang belum menyala (seri → ikut prioritas);
+  2. sudah ada yang menyala dan `I > 0` → kanal prioritas tertinggi yang **muat**: `V × I ≥ watt ÷ 0,9`;
+  3. `kuras` → lepas prioritas terendah (sama), lalu kunci kanal itu **dan semua kanal ≥ wattnya** 3 × waktu tunggu.
+
+  Hasil `npm run esp32-palsu -- --bandingkan` (model kasar, rata-rata 5 hari 08.30–16.00, SoC awal 80%, tunggu
+  600 s, cuaca sama):
+
+  | | Tanpa CSTC | Lama (SPEC) | Muat (usulan) |
+  |---|---|---|---|
+  | Energi surya terbuang (Wh/hari) | 167 | 6 | 17 |
+  | Energi dipakai beban AUTO (Wh/hari) | 0 | 143 | 123 |
+  | Energi diambil dari aki (Wh/hari) | 0 | 40,5 | 16,4 |
+  | Relai nyala/mati otomatis (kali/hari) | 0 | 23,2 | 15,0 |
+  | SoC aki pukul 16.00 (%) | 100 | 98 | 100 |
+
+  Bacaan: **lama** menyerap surplus paling banyak (terbuang −96%) tapi pemanas nyala 10 menit / mati 10 menit
+  sepanjang siang dan aki ikut menyuplai ±40 Wh/hari (siklus kecil aki). **Muat** sedikit kurang menyerap
+  (terbuang −90%) tapi nyala-mati −35% dan pengambilan dari aki −60%; pemanas tidak dicoba lagi setelah terbukti
+  tidak muat. Pilihan bergantung pada prioritas tim: serapan maksimum vs umur aki/beban dan perilaku yang tenang
+  saat demo. Bagian 4 **belum diubah**.
 - **Interval telemetri (usulan, samakan dengan Zhafran):** MQTT tiap **5 detik**, riwayat Firebase
   tiap **60 detik** (boleh rata-rata 12 pembacaan). Estimasi: ±104 MB/bulan lalu lintas EMQX untuk
   ESP32 + ±104 MB per layar yang terbuka 24 jam (kuota 1 GB); Firebase ±8,6 MB/bulan (kuota 1 GB
@@ -394,3 +418,4 @@ sesi baru, 18 Okt 2026). Skrip: `data/bersihkan_dess.py`.
 | 19 Okt 2026 | Claude | Bagian 6B kode: `jam.ts` (jam terpusat WIB + koreksi server), `riwayat.ts`, grafik Beranda & Riwayat Data dari Firebase, header jam berdetik + umur data. Rincian 7.4 |
 | 19 Okt 2026 | Claude | Bagian 6 ✅ (6B diuji Aisya). Catatan keterbatasan timeline 1 baris/menit |
 | 19 Okt 2026 | Claude | Bagian 8 ✅: Vercel Hobby `lsh-a02` (https://lsh-a02.vercel.app), `pnpm-lock.yaml` dihapus (disetujui Aisya), judul tab, domain di Firebase Auth, rincian 7.5. Keterangan kartu MANUAL diperjelas |
+| 19 Okt 2026 | Claude | ESP32 palsu: `ATURAN=lama/muat` dan mode `--bandingkan` (tabel 3 skenario, cuaca berbenih). Analisis beban ringan vs berat + hasil di bagian 9, menunggu keputusan tim |

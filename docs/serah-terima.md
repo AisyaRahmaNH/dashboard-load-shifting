@@ -96,7 +96,9 @@ C:\capstone\
 
 ## 6. Hal terbuka (detail di SPEC bagian 9)
 
-- **Histeresis CSTC**: aturan sekarang membuat pemanas nyala-mati berulang. Perlu dibahas dengan Zhafran.
+- **Histeresis CSTC / beban ringan vs berat**: aturan sekarang membuat pemanas nyala-mati berulang. Usulan
+  `ATURAN=muat` + tabel perbandingan ada di SPEC bagian 9 (`npm run esp32-palsu -- --bandingkan`). Menunggu
+  keputusan tim, terutama Zhafran.
 - **Data Dess Monitor**: bulan/interval/parameter belum diputuskan tim; semua sampel tidak pernah
   aki penuh. **Tugas tertunda**: analisis SoC per bulan dari Excel di laptop Aisya (saat diminta).
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.

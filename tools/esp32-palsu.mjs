@@ -3,12 +3,18 @@
 //
 // Jalankan:  npm run esp32-palsu          (butuh .env.local + .env.esp32, lihat tools/esp32-palsu.env.example)
 // Uji cepat: npm run esp32-palsu -- --uji (tanpa internet, hanya mencetak simulasi 80 langkah)
+// Bandingkan aturan CSTC: npm run esp32-palsu -- --bandingkan  (tanpa internet, tabel angka, SPEC bagian 9)
+//
+// ATURAN (di .env.esp32): "lama" = SPEC bagian 4 apa adanya (bawaan); "muat" = usulan histeresis:
+//   limit → coba kanal TERKECIL dulu; I > 0 → nyalakan kanal prioritas tertinggi yang muat di V × I;
+//   kanal yang dilepas karena kuras, dan semua kanal yang sama besar atau lebih besar, dikunci 3 × waktu tunggu.
 import mqtt from "mqtt";
 import { initializeApp } from "firebase/app";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { get, getDatabase, onValue, push, ref, serverTimestamp, set } from "firebase/database";
 
 const UJI = process.argv.includes("--uji");
+const BANDINGKAN = process.argv.includes("--bandingkan");
 for (const f of [".env.local", ".env.esp32"]) {
   try {
     process.loadEnvFile(f);
@@ -30,17 +36,23 @@ const PERCEPAT = angka("PERCEPAT", 20); // 1 detik nyata = 20 detik simulasi (ak
 // Nilai bawaan; ditimpa rumah/<id>/pengaturan dari Firebase saat online.
 let P = { float_v: 13.6, ambang_kuras_a: 0.5, v_proteksi: 11.9, tunggu_detik: 600, jam_mulai: "09:00", jam_selesai: "15:30", prioritas: KANAL };
 let tunggu = angka("TUNGGU_DETIK", 15);
+let ATURAN = env.ATURAN === "muat" ? "muat" : "lama";
+let jamSimulasi = !!env.JAM_SIMULASI;
+let acak = Math.random; // diganti generator berbenih di --bandingkan supaya cuaca sama untuk semua aturan
 
-const s = {
+const keadaanAwal = (jam, soc) => ({
   waktu: Date.now(),
-  jam: env.JAM_SIMULASI ? angka("JAM_SIMULASI", 11) : jamWIB(Date.now()),
-  soc: angka("SOC_AWAL", 0.97),
+  jam,
+  soc,
   awan: 1,
   paksaAwan: false,
   proteksi: false,
   keputusanBerikut: 0,
   kanal: Object.fromEntries(KANAL.map((k) => [k, { mode: "AUTO", on: false, want: false }])),
-};
+  kunciSampai: { ch1: 0, ch2: 0, ch3: 0 }, // aturan "muat": kanal yang baru dilepas karena kuras
+  stat: { terbuangWh: 0, bebanWh: 0, dariAkiWh: 0, saklar: 0 },
+});
+let s = keadaanAwal(jamSimulasi ? angka("JAM_SIMULASI", 11) : jamWIB(Date.now()), angka("SOC_AWAL", 0.97));
 
 /* ------------------------------- utilitas ------------------------------- */
 function clamp(x, a, b) {
@@ -65,8 +77,8 @@ const r2 = (x) => Math.round(x * 100) / 100;
 /* ------------------------- fisika PLTS mini 12 V ------------------------- */
 function langkahFisika() {
   const dtJam = (LANGKAH_S * PERCEPAT) / 3600;
-  s.jam = env.JAM_SIMULASI ? (s.jam + dtJam) % 24 : jamWIB(s.waktu);
-  s.awan = s.paksaAwan ? 0.25 : clamp(s.awan + (Math.random() - 0.5) * 0.08, 0.7, 1);
+  s.jam = jamSimulasi ? (s.jam + dtJam) % 24 : jamWIB(s.waktu);
+  s.awan = s.paksaAwan ? 0.25 : clamp(s.awan + (acak() - 0.5) * 0.08, 0.7, 1);
 
   const matahari = Math.max(0, Math.sin((Math.PI * (s.jam - 6)) / 12));
   const pv = 47 * matahari ** 1.2 * s.awan; // panel 50 Wp, di lapangan ±35–45 W
@@ -78,13 +90,16 @@ function langkahFisika() {
   let v, i;
   if (s.soc >= 0.999 && surplus >= 0) {
     // Aki penuh: SCC membatasi, arus aki ≈ 0 di tegangan float (kondisi "limit")
-    i = (Math.random() - 0.5) * 0.08;
-    v = P.float_v + (Math.random() - 0.5) * 0.03;
+    i = (acak() - 0.5) * 0.08;
+    v = P.float_v + (acak() - 0.5) * 0.03;
+    s.stat.terbuangWh += surplus * dtJam; // energi surya yang tidak tertampung (curtailment)
   } else {
     i = surplus / ocv;
     v = i > 0 ? Math.min(P.float_v, ocv + 0.55 + 0.1 * i) : ocv + 0.08 * i;
     s.soc = clamp(s.soc + (i * v * dtJam) / KAPASITAS_WH, 0, 1);
+    if (i < 0) s.stat.dariAkiWh += -i * v * dtJam;
   }
+  s.stat.bebanWh += nyala.filter((k) => s.kanal[k].mode === "AUTO").reduce((a, k) => a + WATT[k], 0) * dtJam;
   v = r2(v);
   i = r2(i);
   return {
@@ -123,15 +138,32 @@ function cstc(t) {
     if (k) {
       s.kanal[k].on = false;
       kejadian.push([k, "AUTO OFF"]);
+      // Beban X W baru saja membuat aki terkuras → beban ≥ X W juga tidak akan muat; kunci 3 × waktu tunggu
+      if (ATURAN === "muat") KANAL.filter((x) => WATT[x] >= WATT[k]).forEach((x) => (s.kunciSampai[x] = s.waktu + 3 * tunggu * 1000));
     }
-  } else if (dalamJendela && (t.limit || (auto.some((k) => s.kanal[k].on) && t.i >= 0))) {
+  } else if (dalamJendela && ATURAN === "lama" && (t.limit || (auto.some((k) => s.kanal[k].on) && t.i >= 0))) {
     // Aturan 1–2: SCC membatasi, atau sudah ada yang nyala dan aki tidak terkuras → coba kanal berikutnya
     const k = auto.find((k) => !s.kanal[k].on);
     if (k) {
       s.kanal[k].on = true;
       kejadian.push([k, "AUTO ON"]);
     }
+  } else if (dalamJendela && ATURAN === "muat") {
+    const calon = auto.filter((k) => !s.kanal[k].on && s.waktu >= s.kunciSampai[k]);
+    let k;
+    if (t.limit) {
+      // Surplus tidak terukur (arus ≈ 0): coba sedikit dulu → kanal terkecil (seri: ikut prioritas)
+      k = [...calon].sort((a, b) => WATT[a] - WATT[b])[0];
+    } else if (auto.some((x) => s.kanal[x].on) && t.i > 0) {
+      // Surplus terukur = V × I: kanal prioritas tertinggi yang muat (rating ÷ efisiensi inverter 0,9)
+      k = calon.find((x) => t.v * t.i >= WATT[x] / 0.9);
+    }
+    if (k) {
+      s.kanal[k].on = true;
+      kejadian.push([k, "AUTO ON"]);
+    }
   }
+  s.stat.saklar += kejadian.filter((e) => e[1].startsWith("AUTO")).length;
   if (kejadian.length) s.keputusanBerikut = s.waktu + tunggu * 1000;
   return kejadian;
 }
@@ -147,6 +179,55 @@ function cetak(t, extra = "") {
   console.log(
     `[jam ${fmtJam(s.jam)}] V=${t.v.toFixed(2)} I=${t.i >= 0 ? "+" : ""}${t.i.toFixed(2)} | limit=${t.limit ? "ya" : "tidak"} kuras=${t.kuras ? "ya" : "tidak"}${s.proteksi ? " PROTEKSI" : ""} | ${ch} | SoC ${Math.round(s.soc * 100)}%${extra}`,
   );
+}
+
+/* ------------------------------ mode --bandingkan ------------------------------ */
+if (BANDINGKAN) {
+  const HARI = 5;
+  const JAM_MULAI = 8.5;
+  const JAM_AKHIR = 16;
+  // mulberry32: angka acak yang bisa diulang persis, supaya cuaca sama untuk tiap aturan
+  const benih = (n) => () => {
+    n = (n + 0x6d2b79f5) | 0;
+    let t = Math.imul(n ^ (n >>> 15), 1 | n);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  jamSimulasi = true;
+  tunggu = P.tunggu_detik / PERCEPAT; // 600 detik waktu simulasi, sama dengan firmware
+  const skenario = { tanpa: "Tanpa CSTC", lama: "Lama (SPEC)", muat: "Muat (usulan)" };
+  const hasil = {};
+  for (const nama of Object.keys(skenario)) {
+    const rata = { terbuangWh: 0, bebanWh: 0, dariAkiWh: 0, saklar: 0, socAkhir: 0 };
+    for (let h = 1; h <= HARI; h++) {
+      acak = benih(h * 7919);
+      ATURAN = nama;
+      s = keadaanAwal(JAM_MULAI, 0.8);
+      while (s.jam < JAM_AKHIR) {
+        s.waktu += LANGKAH_S * 1000;
+        s.paksaAwan = h % 2 === 1 && s.jam >= 12 && s.jam < 12.75; // hari ganjil: awan tebal 12.00–12.45
+        const t = langkahFisika();
+        if (nama !== "tanpa") cstc(t);
+      }
+      for (const k of ["terbuangWh", "bebanWh", "dariAkiWh", "saklar"]) rata[k] += s.stat[k] / HARI;
+      rata.socAkhir += (s.soc * 100) / HARI;
+    }
+    hasil[nama] = rata;
+  }
+  const baris = [
+    ["Energi surya terbuang (Wh/hari)", "terbuangWh", 0],
+    ["Energi dipakai beban AUTO (Wh/hari)", "bebanWh", 0],
+    ["Energi diambil dari aki (Wh/hari)", "dariAkiWh", 1],
+    ["Relai nyala/mati otomatis (kali/hari)", "saklar", 1],
+    ["SoC aki pukul 16.00 (%)", "socAkhir", 0],
+  ];
+  const kol = (x) => String(x).padStart(15);
+  console.log(`Perbandingan aturan CSTC: rata-rata ${HARI} hari simulasi ${fmtJam(JAM_MULAI)}–${fmtJam(JAM_AKHIR)}, SoC awal 80%,`);
+  console.log(`waktu tunggu ${P.tunggu_detik} s, jendela ${P.jam_mulai}–${P.jam_selesai}. Cuaca sama untuk semua aturan (hari ganjil berawan 12.00–12.45).\n`);
+  console.log("".padEnd(40) + Object.values(skenario).map(kol).join(""));
+  for (const [label, k, d] of baris) console.log(label.padEnd(40) + Object.keys(skenario).map((n) => kol(hasil[n][k].toFixed(d).replace(".", ","))).join(""));
+  console.log("\nCatatan: model fisika kasar (tools/esp32-palsu.mjs), untuk membandingkan aturan, bukan angka mutlak alat.");
+  process.exit(0);
 }
 
 /* ------------------------------ mode --uji ------------------------------ */
@@ -283,6 +364,7 @@ setInterval(() => {
 }, SIMPAN_S * 1000);
 
 // 4) Tombol keyboard untuk skenario uji
+console.log(`Aturan CSTC: ${ATURAN === "muat" ? "muat (usulan histeresis)" : "lama (SPEC bagian 4)"}`);
 console.log("Tombol: [a] awan tebal on/off  [p] aki hampir habis (proteksi)  [f] aki penuh  [o] putus 40 detik (uji LWT)  [q] keluar\n");
 function keluar() {
   console.log("Mematikan ESP32 palsu…");
