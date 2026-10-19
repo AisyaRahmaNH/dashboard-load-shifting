@@ -171,6 +171,30 @@ Rules Firebase hanya mengizinkan akun perangkat **menulis** `telemetri` dan `kej
 **CSTC** = *Cascaded SoC-Surplus Threshold Control*: saat aki penuh dan ada surplus surya, beban fleksibel
 dinyalakan **satu per satu** sesuai prioritas, dan dilepas lagi bila aki mulai terkuras.
 
+### Penjelasan sederhana
+
+| Kata | Arti | Di proyek ini |
+|---|---|---|
+| **Cascaded** | bertingkat, berurutan | beban dinyalakan satu per satu (pompa → pemanas → LED), tidak sekaligus |
+| **SoC** (*State of Charge*) | tingkat isi aki (%) | syarat pertama: aki sudah penuh |
+| **Surplus** | kelebihan energi surya | energi panel yang tersisa setelah aki penuh, yang tadinya terbuang |
+| **Threshold** | ambang batas | angka patokan: tegangan float, ambang kuras, tegangan proteksi |
+| **Control** | kendali | ESP32 menyalakan/mematikan relai |
+
+Bayangkan **ember (aki)** yang diisi **keran (panel surya)**:
+
+1. Ember penuh dan air mulai tumpah (aki penuh, SCC membatasi) → nyalakan beban pertama untuk memakai air yang tumpah.
+2. Masih ada sisa (aki tidak terkuras) → tunggu `tunggu_detik`, lalu coba beban berikutnya.
+3. Ember mulai berkurang (aki terkuras) → matikan beban terakhir yang dinyalakan.
+4. Ember hampir kosong (tegangan aki ≤ `v_proteksi`) → matikan **semua** beban, termasuk yang MANUAL.
+
+Semua hanya berjalan di jendela operasi (`jam_mulai`–`jam_selesai`).
+
+**Catatan purwarupa:** INA226 tidak bisa membaca SoC langsung, jadi "aki penuh" ditebak dari dua tanda:
+tegangan aki mencapai tegangan float SCC **dan** arus aki hampir nol (SCC berhenti mengisi). Nama "SoC"
+berasal dari konsep sistem rumah (Dess Monitor) yang memang bisa membaca SoC. Akibatnya, saat aki penuh
+**besar surplus tidak terukur** (arus ≈ 0), dan itulah alasan usulan aturan "muat" di bawah.
+
 ### Ambang
 
 | # | Nama | Kondisi |

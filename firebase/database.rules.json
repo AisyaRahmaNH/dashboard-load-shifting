@@ -13,7 +13,41 @@
         },
         "pengaturan": {
           ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()",
-          ".write": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin'"
+          ".write": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin'",
+          ".validate": "newData.hasChildren(['float_v', 'ambang_kuras_a', 'v_proteksi', 'tunggu_detik', 'jam_mulai', 'jam_selesai', 'prioritas'])",
+          "float_v": {
+            ".validate": "newData.isNumber() && newData.val() >= 12.5 && newData.val() <= 15 && newData.val() > newData.parent().child('v_proteksi').val() + 0.5"
+          },
+          "ambang_kuras_a": {
+            ".validate": "newData.isNumber() && newData.val() >= 0.05 && newData.val() <= 5"
+          },
+          "v_proteksi": {
+            ".validate": "newData.isNumber() && newData.val() >= 10.5 && newData.val() <= 12.5 && newData.val() < newData.parent().child('float_v').val() - 0.5"
+          },
+          "tunggu_detik": {
+            ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 5 && newData.val() <= 3600"
+          },
+          "jam_mulai": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-2][0-9]:[0-5][0-9]$/)"
+          },
+          "jam_selesai": {
+            ".validate": "newData.isString() && newData.val().matches(/^[0-2][0-9]:[0-5][0-9]$/)"
+          },
+          "tarif_rp_kwh": {
+            ".validate": "newData.isNumber() && newData.val() > 0"
+          },
+          "prioritas": {
+            ".validate": "newData.hasChildren(['0', '1', '2']) && !newData.hasChild('3') && newData.child('0').val() !== newData.child('1').val() && newData.child('0').val() !== newData.child('2').val() && newData.child('1').val() !== newData.child('2').val()",
+            "$i": {
+              ".validate": "newData.isString() && newData.val().matches(/^ch[123]$/)"
+            }
+          },
+          "mode_demo": {
+            ".validate": "newData.isBoolean()"
+          },
+          "$lain": {
+            ".validate": false
+          }
         },
         "rahasia": {
           ".read": "auth != null && (root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin' || root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'anggota')"
@@ -26,7 +60,7 @@
           ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()",
           "$id": {
             ".write": "auth != null && !data.exists() && (root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'perangkat' || ((root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin' || root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'anggota') && newData.child('uid').val() === auth.uid))",
-            ".validate": "newData.hasChildren(['ts', 'jenis', 'sumber'])"
+            ".validate": "newData.hasChildren(['ts', 'jenis', 'sumber']) && newData.child('ts').isNumber() && newData.child('jenis').isString() && (newData.child('sumber').val() === 'Otomatis' || newData.child('sumber').val() === 'Pengguna')"
           }
         }
       }

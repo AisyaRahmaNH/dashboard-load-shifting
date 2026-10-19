@@ -127,7 +127,14 @@ rumah/rumah1/
 ```
 
 - Rules: `firebase/database.rules.json` (salinan dari yang di-Publish di console; ubah file ini dulu,
-  lalu tempel ulang ke console).
+  lalu tempel ulang ke console). Sejak 19 Okt 2026 Rules juga **memvalidasi `pengaturan`** dengan batas yang
+  sama dengan halaman Pengaturan (float 12,5–15 V dan > proteksi + 0,5; kuras 0,05–5 A; proteksi 10,5–12,5 V;
+  tunggu bilangan bulat 5–3600 s; jam `HH:MM`; tarif > 0; prioritas 3 kanal `ch1..ch3` berbeda; `mode_demo`
+  boolean; kolom lain ditolak) dan `kejadian` (`ts` angka, `sumber` = `Otomatis`/`Pengguna`).
+  Diuji 19 Okt 2026 lewat REST API dengan akun admin: 6 nilai salah ditolak (HTTP 401), nilai benar diizinkan
+  (HTTP 200), data server tidak berubah. **Rules Playground di console gagal** ("Failed to parse payload") untuk
+  Rules ini walau Publish berhasil, jadi uji lewat REST/dashboard. Ingat: edit langsung di tab **Data** console
+  **melewati Rules** (hak pemilik proyek).
 - Peran **tidak** disimpan di Firebase Authentication, tapi di `rumah/rumah1/anggota/<uid>/peran`.
 - Data awal: `firebase/data-awal.template.json` → salin jadi `firebase/data-awal.json` (di-gitignore),
   ganti `UID_*` dengan UID asli, lalu Import JSON. Import **menimpa seluruh database**, cukup sekali.
@@ -426,3 +433,4 @@ sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 
 | 19 Okt 2026 | Claude | Bagian 8 ✅: Vercel Hobby `lsh-a02` (https://lsh-a02.vercel.app), `pnpm-lock.yaml` dihapus (disetujui Aisya), judul tab, domain di Firebase Auth, rincian 7.5. Keterangan kartu MANUAL diperjelas |
 | 19 Okt 2026 | Claude | ESP32 palsu: `ATURAN=lama/muat` dan mode `--bandingkan` (tabel 3 skenario, cuaca berbenih). Analisis beban ringan vs berat + hasil di bagian 9, menunggu keputusan tim |
 | 19 Okt 2026 | Claude | Tambah `docs/kontrak-firmware.md` dan folder `firmware/` (README, `rahasia.example.h`; `rahasia.h` & `.pio/` di-gitignore). Catatan ESP32 palsu vs asli tidak boleh bersamaan (5.1) |
+| 19 Okt 2026 | Claude | Rules Firebase: validasi nilai `pengaturan` dan `kejadian` di server (5.2). Penjelasan sederhana CSTC di `kontrak-firmware.md`. Lulus uji REST (7/7) |
