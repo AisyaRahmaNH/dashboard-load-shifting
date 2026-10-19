@@ -48,8 +48,9 @@ Zhafran (firmware), Heikmal (PCB).
 5. ✅ **Bagian 8** Vercel online 19 Okt 2026, diuji dari HP lewat 4G.
 6. Pilihan berikutnya (tanpa ESP32 asli / data Dess): paket kontrak untuk Zhafran
    (`docs/kontrak-firmware.md`), opsi histeresis di ESP32 palsu untuk diskusi tim, validasi pengaturan di
-   Firebase Rules ✅, persiapan expo dari laptop ✅ (`docs/checklist-expo.md`, Layar tetap menyala), ganti password
-   admin + undang Ivan/Heikmal (2.8; Zhafran sudah diundang, belum menerima), zoom grafik Riwayat, QR "Buka di HP".
+   Firebase Rules ✅, persiapan expo dari laptop ✅ (`docs/checklist-expo.md`, Layar tetap menyala), undangan GitHub
+   ke Zhafran, Ivan, Heikmal terkirim (menunggu diterima), zoom grafik Riwayat. Password admin sengaja tidak diganti;
+   QR dibuat Aisya sendiri (SPEC bagian 8).
 
 ## 4. Isi folder `C:\capstone`
 
@@ -103,7 +104,6 @@ C:\capstone\
 - **Data Dess Monitor**: bulan/interval/parameter belum diputuskan tim; semua sampel tidak pernah
   aki penuh. **Tugas tertunda**: analisis SoC per bulan dari Excel di laptop Aisya (saat diminta).
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
-- Password admin Firebase sebaiknya diganti ke password acak (pola sekarang mudah ditebak).
 - **Zhafran**: panduan lengkap sudah di `docs/kontrak-firmware.md` + folder `firmware/`. Tersisa: Aisya mengundang
   Zhafran (dan Ivan, Heikmal) sebagai collaborator GitHub (2.8), lalu mengirim lewat chat pribadi password
   `esp32-a02`, password akun perangkat Firebase, `apiKey`, `databaseURL`.

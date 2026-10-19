@@ -236,7 +236,7 @@ perlu pemetaan. `Telemetry` di kode mewajibkan `pv_w`/`load_w`, padahal ESP32 be
 | 2.5 | Repo GitHub | ✅ `AisyaRahmaNH/dashboard-load-shifting`, private |
 | 2.6 | Commit & push pertama | ✅ Commit `a1214c2` "Kode awal dari Figma Make" sudah di GitHub |
 | 2.7 | Kebiasaan commit harian | ✅ `SPEC.md`, `docs/` (tanpa `Progress.pdf`), `data/`, `CLAUDE.md`/`AGENTS.md` di-commit & push 13 Okt 2026 |
-| 2.8 | Undang tim (Ivan, Zhafran, Heikmal) sebagai collaborator | ⏳ |
+| 2.8 | Undang tim (Ivan, Zhafran, Heikmal) sebagai collaborator | 🔄 19 Okt 2026 undangan terkirim ke ketiganya, menunggu diterima |
 
 ### 7.2 Rincian Bagian 5 (login)
 
@@ -289,7 +289,9 @@ Aturan yang dipakai:
 - Mode DEMO tetap memakai `buildDayCurve()` / `buildHistory()` dengan label "data contoh".
 - Riwayat 1 baris/menit merekam keadaan relai **saat baris ditulis**, jadi nyala < 1 menit (mis. pemanas yang
   nyala-mati tiap ±15 s di ESP32 palsu) bisa tidak tampil di timeline; tetap tercatat lengkap di log kejadian.
-- Ide belum dikerjakan: zoom grafik Riwayat (penggeser / "fokus ke data").
+- **Zoom grafik Riwayat** (19 Okt 2026): seret di grafik V & I, atau tombol Fokus ke data / Perbesar / Perkecil /
+  Tampilkan semua; timeline kanal ikut; data asli dihitung ulang lebih rapat (`sampelVI`, ±300 titik, slot ≥ 2 menit);
+  sumbu menyesuaikan (5 menit–6 jam / 1 jam–10 hari). Zoom kembali ke semua saat rentang diganti.
 - ESP32 palsu memakai jam simulasi (mulai 10.30, ×20), tapi riwayatnya disimpan dengan jam asli. Jadi bentuk
   "matahari" di grafik tidak cocok dengan jam asli saat menguji dengan ESP32 palsu. Itu wajar, lihat rencana simulator di bagian 9.
 
@@ -312,8 +314,8 @@ Build gagal → situs tetap memakai versi terakhir yang berhasil. Cek log di Ver
 - **Layar tetap menyala** (`src/services/layar.ts`, Screen Wake Lock API): sakelar di Pengaturan → "Layar Perangkat
   Ini", per browser (`localStorage` `lsh-layar-menyala`), boleh untuk semua peran. Kunci diminta ulang tiap tab
   terlihat lagi. Status tampil: Aktif / Menunggu / **Ditolak browser** (panel browser tertanam aplikasi Claude
-  menolak; Chrome/Edge biasa mengizinkan tanpa pertanyaan). Diuji 19 Okt 2026 (asli: ditolak di panel; tiruan:
-  aktif lalu dilepas saat dimatikan).
+  menolak; Chrome/Edge biasa mengizinkan tanpa pertanyaan). Diuji 19 Okt 2026: panel tertanam → ditolak;
+  **Chrome laptop Aisya di lsh-a02.vercel.app → Aktif** ✅.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -328,6 +330,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   (uji coba 15 hari, lalu berbayar). EMQX gratis 1 juta session-menit + 1 GB lalu lintas per bulan,
   tanpa kartu kredit, Spend Limit 0. Desain topik MQTT tidak berubah. Tutorial:
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
+- **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
+- **QR "Buka di HP"** dibuat Aisya sendiri dari situs QR gratis yang mengarah ke https://lsh-a02.vercel.app; tidak dibuat di dashboard.
 - **Hosting: Vercel Hobby (gratis)**, tim memakai **npm**; `pnpm-lock.yaml` dihapus 19 Okt 2026 (disetujui Aisya).
 - Keterangan kartu MANUAL (19 Okt 2026): "Mode manual: kanal ini tidak akan dinyalakan atau dimatikan otomatis.
   Hanya proteksi aki (≤ v_proteksi) yang tetap bisa mematikannya." Sengaja dipertahankan sebagai pengingat.
@@ -448,3 +452,5 @@ sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 
 | 19 Okt 2026 | Claude | Rules Firebase: validasi nilai `pengaturan` dan `kejadian` di server (5.2). Penjelasan sederhana CSTC di `kontrak-firmware.md`. Lulus uji REST (7/7) |
 | 19 Okt 2026 | Claude | Expo memakai laptop, bukan TV (bagian 1, 6.2). Cek tata letak 1366×768 / 1536×730 |
 | 19 Okt 2026 | Claude | Persiapan expo laptop (7.6): `docs/checklist-expo.md`, fitur "Layar tetap menyala" (`src/services/layar.ts`, sakelar di Pengaturan dengan status) |
+| 19 Okt 2026 | Claude | "Layar tetap menyala" terbukti Aktif di Chrome laptop Aisya (7.6) |
+| 19 Okt 2026 | Claude | Zoom grafik Riwayat (7.4). Keputusan: password admin tidak diganti, QR dibuat Aisya sendiri, undangan GitHub ke 3 anggota (bagian 8, 2.8) |

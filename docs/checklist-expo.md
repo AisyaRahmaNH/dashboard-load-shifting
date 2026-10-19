@@ -19,7 +19,6 @@ alamat yang sama dari HP. Tanggal expo: *belum ditentukan* (SPEC bagian 9).
       tombol MANUAL menggerakkan relai, grafik Riwayat terisi.
 - [ ] **ESP32 palsu tidak dijalankan** selama ESP32 asli dipakai (SPEC 5.1). Kalau tetap perlu, `MQTT_PREFIX=lsh/a02-palsu`.
 - [ ] Nilai kalibrasi alat (tegangan float SCC, dll.) sudah diisi admin di **Pengaturan**.
-- [ ] Password admin Firebase sudah diganti ke password acak (bukan pola yang mudah ditebak).
 - [ ] Akun **tamu** (`juri.expo@rumah.local`) bisa login dari HP lain. Catatan: tamu melihat data yang diperbarui tiap **±60 detik**, bukan realtime.
 - [ ] Windows: **Pause updates** 1 minggu (Settings → Windows Update) supaya laptop tidak restart sendiri saat expo.
 
@@ -52,7 +51,7 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 2. **Otomatis**: langkah CSTC yang sedang aktif, prioritas kanal, hitung mundur keputusan berikutnya.
 3. **Kontrol Manual**: nyalakan **LED (CH3)** secara MANUAL → relai berbunyi "klik" (bukti kendali dua arah) → kembalikan ke **AUTO**.
 4. **Riwayat Data**: grafik hari ini, timeline kanal, log kejadian.
-5. Juri yang ingin mencoba di HP: buka https://lsh-a02.vercel.app, login akun tamu ("Mode lihat saja").
+5. Juri yang ingin mencoba di HP: pindai **QR** (dibuat Aisya) atau buka https://lsh-a02.vercel.app, login akun tamu ("Mode lihat saja").
 
 ## Kalau ada masalah
 

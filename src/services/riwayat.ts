@@ -182,6 +182,19 @@ export function kurvaHarian(baris: Baris[], awal: number, menitSlot = 15): Titik
   }));
 }
 
+/**
+ * Rata-rata V & I untuk rentang [mulai, akhir) sekitar `titik` titik, dipakai saat grafik Riwayat diperbesar.
+ * Slot minimal 2 menit: baris ESP32 tiap ±60 s tidak selalu tepat, slot 1 menit bisa kosong dan grafik putus-putus.
+ */
+export function sampelVI(baris: Baris[], mulai: number, akhir: number, keX: (ts: number) => number, titik = 300): HistorySample[] {
+  const slotMs = Math.max(2 * MENIT, Math.ceil((akhir - mulai) / titik / MENIT) * MENIT);
+  return rataSlot(baris, mulai, slotMs, Math.ceil((akhir - mulai) / slotMs), (b) => ({ v: b.v, i: b.i })).map((s, k) => ({
+    t: keX(mulai + (k + 0.5) * slotMs),
+    v: s ? r2(s.v) : null,
+    i: s ? r2(s.i) : null,
+  }));
+}
+
 /** Energi (Wh) yang dialihkan CSTC per kanal: rating kanal × menit menyala dalam mode AUTO. */
 const whBaris = (b: Baris, k: ChannelId) => (b.on[k] && b.auto[k] ? CHANNEL_META[k].watt / 60 : 0);
 

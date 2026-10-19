@@ -1,6 +1,6 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Download } from "lucide-react";
+import { Crosshair, Download, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import {
   CHANNEL_IDS,
   CHANNEL_META,
@@ -14,7 +14,7 @@ import {
   type SystemState,
 } from "../services/dataService";
 import { awalHariWIB, sekarang } from "../services/jam";
-import { susunRiwayat, useRiwayat } from "../services/riwayat";
+import { sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
 
@@ -33,6 +33,16 @@ const awalTanggal = (iso: string) => {
 };
 const KOSONG = (days: number): History => ({ days, domain: [0, 1], samples: [], segments: { ch1: [], ch2: [], ch3: [] }, bars: [], logs: [] });
 const stamp = (ts: number) => `${fmtDate(ts)} ${fmtClock(ts)}`;
+const btnZoom = cx(btnGhost, "!rounded-lg !px-3 !py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-40");
+
+/** Titik sumbu waktu yang "rapi" (±6–9 titik) untuk rentang [d0, d1]; x dalam jam (1 hari) atau hari. */
+function buatTicks(d0: number, d1: number, single: boolean) {
+  const langkah = single ? [5 / 60, 0.25, 0.5, 1, 2, 3, 6] : [1 / 24, 2 / 24, 3 / 24, 6 / 24, 12 / 24, 1, 2, 3, 5, 7, 10];
+  const s = langkah.find((x) => (d1 - d0) / x <= 9) ?? langkah[langkah.length - 1];
+  const hasil: number[] = [];
+  for (let k = Math.ceil(d0 / s - 1e-9); k * s <= d1 + 1e-9; k++) hasil.push(Math.round(k * s * 1e6) / 1e6);
+  return hasil;
+}
 const EVENT_STYLE: Record<string, string> = {
   "AUTO ON": "bg-ok/12 text-[#15803d]",
   "AUTO OFF": "bg-slate-100 text-slate-600",
@@ -68,13 +78,61 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
   const memuat = !sys.ready || (!demo && !hAsli);
 
   const single = days === 1;
-  const [d0, d1] = h.domain;
+  const satuan = single ? 3600_000 : DAY; // x dalam jam (1 hari) atau hari (beberapa hari)
+
+  // Zoom: [x0, x1] pada sumbu yang sama dengan h.domain; null = tampilkan semua. Seret = pilihan saat drag.
+  const [zoom, setZoom] = useState<[number, number] | null>(null);
+  const [seret, setSeret] = useState<{ a: number; b: number } | null>(null);
+  const seretRef = useRef<{ a: number; b: number; kotak: DOMRect } | null>(null); // nilai terbaru untuk handler mouse
+  useEffect(() => setZoom(null), [range, from, to, demo]);
+  const [D0, D1] = h.domain;
+  const [d0, d1] = zoom ?? h.domain;
   const span = d1 - d0;
+  const minSpan = single ? 0.25 : 1 / 24; // paling dekat 15 menit / 1 jam
+  /** Rentang [a, b] dijaga di dalam h.domain dan tidak lebih sempit dari minSpan; null bila sudah semua. */
+  const batasi = (a: number, b: number): [number, number] | null => {
+    const w = Math.max(b - a, minSpan);
+    if (w >= D1 - D0) return null;
+    const x0 = Math.max(D0, Math.min(a, D1 - w));
+    return [x0, x0 + w];
+  };
+  const tengah = (d0 + d1) / 2;
+  /** Posisi mouse → nilai sumbu-x. Area plot = lebar kotak grafik dikurangi dua sumbu-y (masing-masing AXIS_W). */
+  const xDari = (clientX: number, kotak: DOMRect) => {
+    const r = Math.min(1, Math.max(0, (clientX - kotak.left - AXIS_W) / Math.max(1, kotak.width - 2 * AXIS_W)));
+    return d0 + r * span;
+  };
+  // Tombol mouse dilepas didengar di seluruh jendela (fase capture, sebelum elemen grafik menerimanya):
+  // seret tetap selesai walau mouse dilepas di luar grafik
+  useEffect(() => {
+    const lepas = (e: MouseEvent) => {
+      const g = seretRef.current;
+      if (!g) return;
+      seretRef.current = null;
+      setSeret(null);
+      const b = xDari(e.clientX, g.kotak);
+      if (Math.abs(b - g.a) >= minSpan / 3) setZoom(batasi(Math.min(g.a, b), Math.max(g.a, b)));
+    };
+    window.addEventListener("mouseup", lepas, true);
+    return () => window.removeEventListener("mouseup", lepas, true);
+  });
+  const adaData = h.samples.filter((s) => s.v !== null);
+  const pad = adaData.length ? Math.max(minSpan / 2, (adaData[adaData.length - 1].t - adaData[0].t) * 0.05) : 0;
+  const fokus = adaData.length ? batasi(adaData[0].t - pad, adaData[adaData.length - 1].t + pad) : null;
+
   const endTs = range === "custom" ? new Date(to).getTime() : now;
-  const keTs = (x: number) => (h.startTs ?? 0) + x * DAY;
-  const xFmt = (x: number) => (single ? fmtHour(x) : h.startTs !== undefined ? fmtDate(keTs(x)) : fmtDate(endTs - (days - x) * DAY));
-  const tipLabel = (x: number) => (single ? `${fmtHour(x)} WIB` : h.startTs !== undefined ? `${fmtDate(keTs(x))} ${fmtClock(keTs(x))} WIB` : xFmt(x));
-  const ticks = single ? (h.startTs !== undefined ? [0, 3, 6, 9, 12, 15, 18, 21, 24] : [6, 8, 10, 12, 14, 16, 18, 20, 22]) : Array.from({ length: Math.min(days, 10) + 1 }, (_, k) => (k * days) / Math.min(days, 10));
+  // x → waktu (ms). Data asli: dari startTs; data contoh beberapa hari: mundur dari endTs (cara buildHistory)
+  const keTs = (x: number) => (h.startTs !== undefined ? h.startTs + x * satuan : endTs - (days - x) * DAY);
+  const rinci = !single && span <= 2; // diperbesar sampai ≤ 2 hari: tampilkan jam juga
+  const xFmt = (x: number) => (single ? fmtHour(x) : rinci ? `${fmtDate(keTs(x))} ${fmtClock(keTs(x))}` : fmtDate(keTs(x)));
+  const tipLabel = (x: number) => (single ? `${fmtHour(x)} WIB` : `${fmtDate(keTs(x))} ${fmtClock(keTs(x))} WIB`);
+  const ticks = buatTicks(d0, d1, single);
+  // Data asli yang diperbesar: hitung ulang rata-rata lebih rapat supaya detail bertambah (bukan sekadar melar)
+  const samples = useMemo(() => {
+    const st = h.startTs;
+    if (demo || !zoom || !riwayat.baris || st === undefined) return h.samples;
+    return sampelVI(riwayat.baris, st + zoom[0] * satuan, st + zoom[1] * satuan, (ts) => (ts - st) / satuan);
+  }, [demo, zoom, riwayat.baris, h, satuan]);
 
   const logs: LogEvent[] = useMemo(() => {
     if (!demo) return h.logs;
@@ -131,11 +189,33 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
           <Skeleton className="h-72 w-full" />
         ) : (
           <>
-            <div className="h-64">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <button className={btnZoom} disabled={!fokus} onClick={() => setZoom(fokus)}><Crosshair className="h-4 w-4" /> Fokus ke data</button>
+              <button className={btnZoom} disabled={span <= minSpan + 1e-9} onClick={() => setZoom(batasi(tengah - span / 4, tengah + span / 4))}><ZoomIn className="h-4 w-4" /> Perbesar</button>
+              <button className={btnZoom} disabled={!zoom} onClick={() => setZoom(batasi(tengah - span, tengah + span))}><ZoomOut className="h-4 w-4" /> Perkecil</button>
+              <button className={btnZoom} disabled={!zoom} onClick={() => setZoom(null)}><Maximize2 className="h-4 w-4" /> Tampilkan semua</button>
+              <span className="text-sm text-slate-400">{zoom ? `Diperbesar: ${xFmt(d0)} – ${xFmt(d1)} WIB` : "Seret di grafik untuk memperbesar bagian tertentu"}</span>
+            </div>
+            <div
+              className="h-64 cursor-crosshair select-none"
+              onMouseDown={(e) => {
+                const kotak = e.currentTarget.getBoundingClientRect();
+                const x = xDari(e.clientX, kotak);
+                seretRef.current = { a: x, b: x, kotak };
+                setSeret({ a: x, b: x });
+              }}
+              onMouseMove={(e) => {
+                const g = seretRef.current;
+                if (!g) return;
+                g.b = xDari(e.clientX, g.kotak);
+                setSeret({ a: g.a, b: g.b });
+              }}
+            >
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={h.samples} margin={{ top: 6, right: 0, left: 0, bottom: 0 }}>
+                <LineChart data={samples} margin={{ top: 6, right: 0, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
-                  <XAxis dataKey="t" type="number" domain={h.domain} ticks={ticks} tickFormatter={xFmt} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} />
+                  <XAxis dataKey="t" type="number" domain={[d0, d1]} allowDataOverflow ticks={ticks} tickFormatter={xFmt} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} />
+                  {seret && <ReferenceArea yAxisId="v" x1={seret.a} x2={seret.b} fill="#1E88E5" fillOpacity={0.12} stroke="#1E88E5" strokeOpacity={0.4} />}
                   <YAxis yAxisId="v" width={AXIS_W} domain={[11.5, 14.5]} tickFormatter={(x) => String(x).replace(".", ",")} tick={{ fontSize: 12, fill: "#1E88E5" }} tickLine={false} axisLine={false} />
                   <YAxis yAxisId="i" orientation="right" width={AXIS_W} domain={[-3, 3]} tick={{ fontSize: 12, fill: "#d97706" }} tickLine={false} axisLine={false} />
                   <Tooltip
@@ -150,7 +230,7 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
             <div className="h-24">
               <ResponsiveContainer width="100%" height="100%">
                 <ComposedChart data={[{ t: d0, y: 0 }, { t: d1, y: 0 }]} margin={{ top: 2, right: 0, left: 0, bottom: 0 }}>
-                  <XAxis dataKey="t" type="number" domain={h.domain} ticks={ticks} tick={false} height={2} axisLine={false} tickLine={false} />
+                  <XAxis dataKey="t" type="number" domain={[d0, d1]} allowDataOverflow ticks={ticks} tick={false} height={2} axisLine={false} tickLine={false} />
                   <YAxis yAxisId="g" width={AXIS_W} domain={[0, 3]} ticks={[0.5, 1.5, 2.5]} tickFormatter={(x) => ["CH3", "CH2", "CH1"][Math.floor(x)]} tick={{ fontSize: 12, fontWeight: 700, fill: "#64748b" }} tickLine={false} axisLine={false} />
                   <YAxis yAxisId="g2" orientation="right" width={AXIS_W} domain={[0, 3]} tick={false} axisLine={false} />
                   <Line yAxisId="g" dataKey="y" stroke="none" dot={false} isAnimationActive={false} />
