@@ -467,6 +467,11 @@ terbaru. Belum diuji: firmware asli.
   layar PZEM-015 disebut sebagai pembanding di alat), kanan sisi AC beban (PZEM-004T: V, arus = W ÷ (V × PF), W, kWh,
   PF). Tanpa `ac_*` → "—" + keterangan (inverter mati / firmware belum mengirim). Mode DEMO kini juga mengirim `ac_*`
   tiruan. Diuji: `tsc` & build lulus, tampilan DEMO di panel browser (1280 px).
+- **Garis kursor grafik Produksi & Konsumsi** (`EnergyChart.tsx`): garis putus-putus mengikuti mouse/jari dengan label
+  jam:menit WIB + "Di dalam/luar jendela"; menempel (oranye) ke batas jendela bila ≤ 5 px dan menulis "Mulai/Selesai
+  jendela load shifting"; selama kursor di grafik, arsiran jendela dipertegas dan diberi label "mulai 07.30" /
+  "selesai 15.45". Posisi diukur dari garis sumbu X (tepat sejajar arsiran). Tooltip nilai per 15 menit tetap ada.
+  Diuji di panel browser 1280 px & 375 px: 06.00, 12.00, 21.15 tepat; batas menempel; label tidak keluar layar.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -649,3 +654,4 @@ diganti data terbaru (mis. s.d. 31 Okt 2026) untuk expo: ulangi perintah di 5.3.
 | 20 Okt 2026 | Claude | Uji `config` dashboard → ESP32 palsu lulus (Simpan, prioritas, retained setelah restart), 7.9 |
 | 20 Okt 2026 | Claude | Tambah `docs/prosedur-kalibrasi.md` (10 langkah + lembar isian + uji fungsi CSTC v2) dan tabel hasil kalibrasi SPEC 3.1 |
 | 20 Okt 2026 | Claude | Jendela operasi 07.30–15.45 dari rata-rata setahun data Dess (bagian 8, 7.10, angka `waitSec` setahun di bagian 4); kartu Pengukuran Listrik di Beranda (DC INA226/PZEM-015 + AC PZEM-004T), DEMO mengirim `ac_*` tiruan |
+| 20 Okt 2026 | Claude | Grafik Produksi & Konsumsi: garis kursor jam:menit + penanda batas jendela interaktif (7.10) |

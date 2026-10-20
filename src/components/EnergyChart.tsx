@@ -1,3 +1,4 @@
+import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Area, AreaChart, CartesianGrid, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { DAY_CURVE, fmtDate, fmtHour, type SystemState } from "../services/dataService";
 import { jamDesimalWIB, keJamDesimal, sekarang } from "../services/jam";
@@ -7,6 +8,11 @@ import { Card, CardTitle, Skeleton } from "./ui";
 
 const MENIT_SLOT = 15;
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+// Letak area plot bila garis sumbu X belum terbaca (margin AreaChart + lebar YAxis + tinggi XAxis bawaan)
+const PLOT = { kiri: 48, kanan: 28, atas: 8, bawah: 30 };
+const JARAK_TEMPEL = 5; // px: kursor menempel ke batas jendela bila sedekat ini
+
+type Kursor = { x: number; jam: number; tempel: "mulai" | "selesai" | null; lebar: number; bawah: number };
 
 function Tip({ active, payload, label }: { active?: boolean; payload?: { name: string; value: number | null; color: string }[]; label?: number }) {
   if (!active || !payload?.length || label === undefined) return null;
@@ -41,11 +47,70 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
     batasTs: waktu.historis ? sekarang() : waktu.jamAlat,
   });
   const jamSekarang = waktu.jamAlat === null ? null : jamDesimalWIB(waktu.jamAlat);
-  const data = demo ? DAY_CURVE : baris ? kurvaHarian(baris, awal, MENIT_SLOT) : [];
+  const data = useMemo(() => (demo ? DAY_CURVE : baris ? kurvaHarian(baris, awal, MENIT_SLOT) : []), [demo, baris, awal]);
   const loading = !sys.ready || (!demo && !baris);
   const kosong = !demo && baris?.length === 0;
   const judulTanggal = `${fmtDate(awal + 12 * 3600_000)} ${waktu.tanggal.slice(0, 4)}`;
   const maks = Math.max(60, ...data.map((d) => Math.max(d.produksi ?? 0, d.konsumsi ?? 0)));
+  const jamMulai = keJamDesimal(sys.settings.windowStart);
+  const jamSelesai = keJamDesimal(sys.settings.windowEnd);
+
+  // Garis kursor mengikuti mouse/jari dengan ketelitian menit; menempel ke batas jendela bila dekat
+  const kotak = useRef<HTMLDivElement>(null);
+  const [kursor, setKursor] = useState<Kursor | null>(null);
+  const gerak = (e: PointerEvent<HTMLDivElement>) => {
+    const r = kotak.current?.getBoundingClientRect();
+    if (!r) return;
+    // Ukur garis sumbu X (00.00–24.00) supaya kursor tepat sejajar dengan arsiran jendela
+    const sumbu = kotak.current?.querySelector(".recharts-xAxis .recharts-cartesian-axis-line")?.getBoundingClientRect();
+    const kiri = sumbu ? sumbu.left - r.left : PLOT.kiri;
+    const kanan = sumbu ? sumbu.right - r.left : r.width - PLOT.kanan;
+    const bawah = sumbu ? r.bottom - sumbu.top : PLOT.bawah;
+    const keX = (jam: number) => kiri + (jam / 24) * (kanan - kiri);
+    const x = e.clientX - r.left;
+    if (x < kiri - JARAK_TEMPEL || x > kanan + JARAK_TEMPEL) return setKursor(null);
+    const jam = Math.min(24, Math.max(0, Math.round(((x - kiri) / (kanan - kiri)) * 24 * 60) / 60));
+    const dasar = { lebar: r.width, bawah };
+    if (Math.abs(x - keX(jamMulai)) <= JARAK_TEMPEL) return setKursor({ ...dasar, x: keX(jamMulai), jam: jamMulai, tempel: "mulai" });
+    if (Math.abs(x - keX(jamSelesai)) <= JARAK_TEMPEL) return setKursor({ ...dasar, x: keX(jamSelesai), jam: jamSelesai, tempel: "selesai" });
+    setKursor({ ...dasar, x: keX(jam), jam, tempel: null });
+  };
+  const aktif = kursor !== null;
+  const dalam = kursor !== null && kursor.jam >= jamMulai && kursor.jam <= jamSelesai;
+
+  const grafik = useMemo(
+    () => (
+      <ResponsiveContainer width="100%" height="100%">
+        <AreaChart data={data} margin={{ top: 8, right: 28, left: 0, bottom: 0 }}>
+          <defs>
+            <linearGradient id="gProd" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#22C55E" stopOpacity={0.45} />
+              <stop offset="100%" stopColor="#22C55E" stopOpacity={0.03} />
+            </linearGradient>
+            <linearGradient id="gCons" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#1E88E5" stopOpacity={0.4} />
+              <stop offset="100%" stopColor="#1E88E5" stopOpacity={0.03} />
+            </linearGradient>
+          </defs>
+          <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
+          <ReferenceArea x1={jamMulai} x2={jamSelesai} fill="#F59E0B" fillOpacity={aktif ? 0.18 : 0.12} stroke="#F59E0B" strokeOpacity={aktif ? 0.7 : 0.35} strokeDasharray="4 4" />
+          <XAxis dataKey="hour" type="number" domain={[0, 24]} ticks={TICKS} tickFormatter={fmtHour} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} />
+          <YAxis domain={[0, Math.ceil(maks / 10) * 10]} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={48} label={{ value: "Watt", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }} />
+          <Tooltip content={<Tip />} cursor={false} />
+          <Area type="monotone" dataKey="produksi" name="Produksi" stroke="#22C55E" strokeWidth={2.5} fill="url(#gProd)" isAnimationActive={false} connectNulls={false} />
+          <Area type="stepAfter" dataKey="konsumsi" name="Konsumsi" stroke="#1E88E5" strokeWidth={2.5} fill="url(#gCons)" isAnimationActive={false} connectNulls={false} />
+          {!demo && jamSekarang !== null && <ReferenceLine x={jamSekarang} stroke="#0B2545" strokeDasharray="4 3" label={{ value: `Sekarang ${fmtHour(jamSekarang)}`, position: "insideTopRight", fill: "#0B2545", fontSize: 11, fontWeight: 700 }} />}
+          {aktif && (
+            <ReferenceLine x={jamMulai} stroke="#D97706" strokeOpacity={0} label={{ value: `mulai ${fmtHour(jamMulai)}`, position: "insideBottomLeft", fill: "#B45309", fontSize: 11, fontWeight: 700 }} />
+          )}
+          {aktif && (
+            <ReferenceLine x={jamSelesai} stroke="#D97706" strokeOpacity={0} label={{ value: `selesai ${fmtHour(jamSelesai)}`, position: "insideBottomRight", fill: "#B45309", fontSize: 11, fontWeight: 700 }} />
+          )}
+        </AreaChart>
+      </ResponsiveContainer>
+    ),
+    [data, maks, demo, jamSekarang, jamMulai, jamSelesai, aktif],
+  );
 
   return (
     <Card className="flex h-full flex-col">
@@ -64,29 +129,9 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
         <Skeleton className="h-72 w-full flex-1" />
       ) : (
         <>
-          <div className="relative min-h-64 w-full flex-1">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={data} margin={{ top: 8, right: 28, left: 0, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="gProd" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#22C55E" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#22C55E" stopOpacity={0.03} />
-                  </linearGradient>
-                  <linearGradient id="gCons" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#1E88E5" stopOpacity={0.4} />
-                    <stop offset="100%" stopColor="#1E88E5" stopOpacity={0.03} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
-                <ReferenceArea x1={keJamDesimal(sys.settings.windowStart)} x2={keJamDesimal(sys.settings.windowEnd)} fill="#F59E0B" fillOpacity={0.12} stroke="#F59E0B" strokeOpacity={0.35} strokeDasharray="4 4" />
-                <XAxis dataKey="hour" type="number" domain={[0, 24]} ticks={TICKS} tickFormatter={fmtHour} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} />
-                <YAxis domain={[0, Math.ceil(maks / 10) * 10]} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={48} label={{ value: "Watt", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }} />
-                <Tooltip content={<Tip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
-                <Area type="monotone" dataKey="produksi" name="Produksi" stroke="#22C55E" strokeWidth={2.5} fill="url(#gProd)" isAnimationActive={false} connectNulls={false} />
-                <Area type="stepAfter" dataKey="konsumsi" name="Konsumsi" stroke="#1E88E5" strokeWidth={2.5} fill="url(#gCons)" isAnimationActive={false} connectNulls={false} />
-                {!demo && jamSekarang !== null && <ReferenceLine x={jamSekarang} stroke="#0B2545" strokeDasharray="4 3" label={{ value: `Sekarang ${fmtHour(jamSekarang)}`, position: "insideTopRight", fill: "#0B2545", fontSize: 11, fontWeight: 700 }} />}
-              </AreaChart>
-            </ResponsiveContainer>
+          <div ref={kotak} className="relative min-h-64 w-full flex-1 touch-pan-y" onPointerMove={gerak} onPointerLeave={() => setKursor(null)}>
+            {grafik}
+            {kursor && <GarisKursor k={kursor} dalam={dalam} rentang={`${fmtHour(jamMulai)}–${fmtHour(jamSelesai)}`} />}
             {kosong && (
               <p className="absolute inset-0 flex items-center justify-center text-center font-semibold text-slate-400">
                 Belum ada riwayat alat di tanggal ini.<br />ESP32 menulis satu baris tiap ±60 detik.
@@ -103,5 +148,26 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
         </>
       )}
     </Card>
+  );
+}
+
+function GarisKursor({ k, dalam, rentang }: { k: Kursor; dalam: boolean; rentang: string }) {
+  const keterangan = k.tempel === "mulai" ? "Mulai jendela load shifting" : k.tempel === "selesai" ? "Selesai jendela load shifting" : dalam ? `Di dalam jendela (${rentang})` : "Di luar jendela";
+  // Label tidak keluar dari kotak grafik di tepi kiri/kanan
+  const geser = k.x < 110 ? "0%" : k.x > k.lebar - 110 ? "-100%" : "-50%";
+  return (
+    <div className="pointer-events-none absolute inset-0 z-[5]">
+      <div
+        className={k.tempel ? "absolute border-l-2 border-[#D97706]" : "absolute border-l border-dashed border-slate-500"}
+        style={{ left: k.x - (k.tempel ? 1 : 0), top: PLOT.atas, bottom: k.bawah }}
+      />
+      <div
+        className={`absolute top-0 rounded-lg px-2.5 py-1 text-center whitespace-nowrap shadow-lg ${k.tempel ? "bg-[#D97706] text-white" : "bg-ink text-white"}`}
+        style={{ left: k.x, transform: `translateX(${geser})` }}
+      >
+        <p className="text-sm font-extrabold tabular-nums">{fmtHour(k.jam)} WIB</p>
+        <p className={`text-[11px] font-semibold ${k.tempel ? "text-white" : dalam ? "text-amber-300" : "text-slate-300"}`}>{keterangan}</p>
+      </div>
+    </div>
   );
 }
