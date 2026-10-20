@@ -18,7 +18,8 @@ alamat yang sama dari HP. Tanggal expo: *belum ditentukan* (SPEC bagian 9).
 - [ ] **Uji lengkap di rumah memakai hotspot itu**: ESP32 asli + laptop. Header dashboard "Online", angka berubah tiap 5 detik,
       tombol MANUAL menggerakkan relai, grafik Riwayat terisi.
 - [ ] **ESP32 palsu tidak dijalankan** selama ESP32 asli dipakai (SPEC 5.1). Kalau tetap perlu, `MQTT_PREFIX=lsh/a02-palsu`.
-- [ ] Nilai kalibrasi alat (tegangan float SCC, dll.) sudah diisi admin di **Pengaturan**.
+- [ ] **Kalibrasi alat asli** selesai mengikuti `docs/prosedur-kalibrasi.md` (hasil di SPEC 3.1), dan nilainya sudah
+      diisi admin di **Pengaturan**. Uji fungsi CSTC v2 (bagian 10 prosedur) lulus.
 - [ ] **Charger aki sebagai "matahari" (strategi A, SPEC 8)**, cek bersama Heikmal & Zhafran:
   - arus charger **±2–3 A** (mirip panel 50 Wp). Charger besar (mis. 10 A) membuat semua beban menyala terus;
   - **tegangan float charger** dicatat dan diisi sama persis di Pengaturan → Tegangan float;

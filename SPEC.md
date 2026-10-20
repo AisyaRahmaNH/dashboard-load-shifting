@@ -62,6 +62,21 @@ Fuse: F1 5 A (panel→SCC), F2 10 A (SCC→BUS), F3 20 A (aki→BUS, utama), **F
 **F5 1 A** (BUS→INA226/PZEM-015 sense). Jalur & panjang kabel: `docs/panjang-kabel.pdf` Rev 1.2; dudukan tiang:
 `docs/gambar-kerja-dudukan-hemat-rev4.pdf` Rev 4.0. Catatan: maket & poster menulis inverter 500 W, yang benar **300 W**.
 
+### 3.1 Nilai kalibrasi alat asli (diisi saat instalasi)
+
+Prosedur: `docs/prosedur-kalibrasi.md`. Sampai diisi, firmware & dashboard memakai nilai bawaan di kolom kanan.
+
+| Besaran | Hasil ukur | Bawaan sementara |
+|---|---|---|
+| Offset / derau arus INA226 | — | 0 A / ±0,03 A |
+| P_idle inverter | — | 4 W |
+| Efisiensi inverter η | — | 0,9 |
+| Daya AC CH1 / CH2 / CH3 | — | 25 / 25 / 10 W (label) |
+| Tegangan float SCC | — | 13,6 V |
+| Tegangan float charger expo | — | sama dengan SCC |
+| `waitSec` (keputusan tim) | — | 600 s di Firebase; usul integrasi 60 s |
+| Tanggal & pengukur | — | — |
+
 ## 4. Logika kendali: **CSTC v2** (satu algoritma untuk firmware, ESP32 palsu, dan twin dashboard)
 
 Disepakati kelompok (`docs/integrasi-sistem.pdf` Rev 1.0 panel G, 19 Okt 2026). Dievaluasi **tiap 2 detik**, urut:
@@ -434,8 +449,10 @@ dibandingkan dengan SPEC; koreksi Aisya: inverter **300 W**, relai **3 kanal** (
 | `docs/kontrak-firmware.md` | Pin PCB final, PZEM-004T, catu & upload, boot relai, telemetri 2 s, `config` + NVS, tabel CSTC v2 |
 
 Diuji 20 Okt 2026: `tsc` & build lulus; `--bandingkan` (5.1 di atas, bagian 4); replay Otomatis CSTC v2 di panel
-browser (20 Okt 2025: terbuang 0,179 → 0,030 kWh). **Belum diuji:** `config` sampai ke ESP32 (butuh ESP32 palsu online +
-admin Simpan) dan firmware asli.
+browser (20 Okt 2025: terbuang 0,179 → 0,030 kWh). **Uji `config` ✅ (Aisya, 20 Okt 2026)** dengan ESP32 palsu: Simpan
+pengaturan → `⟳ config MQTT`; ubah prioritas → terkirim; ESP32 palsu dijalankan ulang → config retained langsung
+diterima. Catatan: tab dashboard yang dibuka sebelum deploy harus dimuat ulang (**Ctrl+Shift+R**) supaya memakai kode
+terbaru. Belum diuji: firmware asli.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -534,7 +551,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   Setelah disetujui: Claude membuat tombol dashboard (admin/anggota, 30 s / 1 / 2 menit) + dukungan ESP32 palsu.
 - ✅ Pengaturan ke firmware: lewat MQTT `config` retained + Firebase (keputusan 20 Okt 2026, 5.1).
 - ✅ Kontrak MQTT: firmware mengikuti SPEC 5.1 (keputusan 20 Okt 2026).
-- Nilai float SCC aktual (diukur saat instalasi langkah 3.4).
+- Nilai kalibrasi alat asli (float SCC/charger, P_idle, η, derau arus): diukur dengan `docs/prosedur-kalibrasi.md`,
+  hasil di SPEC 3.1.
 - Tanggal expo.
 - `docs/wiring_esp32.jpeg` rancangan lama (IN3 = "EV", IN4 = GPIO 32 "manual"). Yang berlaku: bagian 3 (PCB final,
   `docs/integrasi-sistem.pdf` Rev 1.0): PZEM-004T di GPIO 16/17, IN3 = LED, IN4 tidak dipakai.
@@ -554,7 +572,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
 sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo).
-`analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
+`analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026), `prosedur-kalibrasi.md` (kalibrasi alat asli,
+20 Okt 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
 `integrasi-sistem.pdf` Rev 1.0 (PCB final ↔ perangkat, PZEM-004T, CSTC v2), `panjang-kabel.pdf` Rev 1.2,
 `gambar-kerja-dudukan-hemat-rev4.pdf` Rev 4.0, `maket/` (poster PDF, maket 3D `maket-load-shifter-offline.html` +
 `.glb` via Git LFS; menulis inverter 500 W, yang benar 300 W). ZIP data Dess **tidak** di repo (nomor seri) dan akan
@@ -602,3 +621,5 @@ diganti data terbaru (mis. s.d. 31 Okt 2026) untuk expo: ulangi perintah di 5.3.
 | 20 Okt 2026 | Claude | Pilihan waktu Langsung/Historis (7.8): grafik Beranda, Riwayat, replay Otomatis ikut satu tanggal; hari tanpa riwayat alat = simulasi purwarupa cuaca asli Dess. Inti profil langit dipisah (`tools/profil-langit-inti.mjs`) dan dipakai bersama ESP32 palsu & dashboard |
 | 20 Okt 2026 | Claude | Keputusan expo A+B (charger sebagai matahari + cerita cuaca via Historis/Replay) di bagian 8; usulan tombol awan (IN4, `cmd/awan`) di bagian 9; langkah di checklist expo |
 | 20 Okt 2026 | Claude | Sinkron dokumen kelompok (7.9): CSTC v2 di SPEC 4 + inti bersama (ESP32 palsu, twin, grafik historis), telemetri 2 s + PZEM-004T (5.1), topik `config`, pin PCB final (3), dokumen kelompok di `docs/` + `docs/maket/` (`*.glb` via LFS), panduan firmware diperbarui |
+| 20 Okt 2026 | Claude | Uji `config` dashboard → ESP32 palsu lulus (Simpan, prioritas, retained setelah restart), 7.9 |
+| 20 Okt 2026 | Claude | Tambah `docs/prosedur-kalibrasi.md` (10 langkah + lembar isian + uji fungsi CSTC v2) dan tabel hasil kalibrasi SPEC 3.1 |

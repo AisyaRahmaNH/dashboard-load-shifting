@@ -259,8 +259,8 @@ Akun dashboard untuk melihat: minta Aisya (akun tamu untuk melihat saja, atau ak
 
 - Arduino IDE atau PlatformIO? (struktur folder di `firmware/README.md` mendukung keduanya)
 - Library MQTT (PubSubClient / AsyncMqttClient / esp-mqtt) dan Firebase yang dipakai.
-- Nilai **float SCC** asli (diukur saat instalasi) → diisi admin di Pengaturan.
-- Daya DC asli tiap beban & batas derau arus saat kalibrasi (lihat diskusi threshold di SPEC bagian 9).
+- Kalibrasi alat asli mengikuti `docs/prosedur-kalibrasi.md` (offset & derau arus, P_idle, η inverter, float SCC);
+  hasil dicatat di SPEC 3.1. Offset arus, P_idle, dan η dipakai di firmware.
 - Nilai `waitSec` untuk alat asli (60 s sesuai integrasi Rev 1.0, atau 300–600 s; lihat catatan di bagian 5).
 - VCC PZEM-004T: opsi A (3,3 V dari H2 pin 1) berhasil, atau perlu opsi B (5 V + pembagi 1k/2k)?
 - H5 memang soket modul INA226? (bila ya, W13 tidak perlu; kabel sense lewat H6, konfirmasi PIC)
