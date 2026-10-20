@@ -5,6 +5,7 @@ import {
   CHANNEL_IDS,
   CHANNEL_META,
   fmt,
+  fmtDate,
   fmtHour,
   fmtInt,
   logicStep,
@@ -17,6 +18,8 @@ import {
   type TwinRow,
 } from "../services/dataService";
 import { useAkses } from "../services/sesi";
+import { twinDess } from "../services/hariDess";
+import { useWaktuTampilan } from "../services/tampilan";
 import { Card, CardTitle, ChannelIcon, Countdown, PageHeading, btnGhost, btnPrimary, cx } from "../components/ui";
 
 const LAMP = {
@@ -138,8 +141,10 @@ function PriorityCard({ priority }: { priority: ChannelId[] }) {
 }
 
 function Simulator({ sys }: { sys: SystemState }) {
+  // Bahan replay = cuaca asli Dess untuk tanggal tampilan di header (SPEC 7.8); data contoh hanya pengisi sesaat
   const [rows, setRows] = useState<TwinRow[]>(() => sampleTwinData());
-  const [fileName, setFileName] = useState("Data contoh (6 Okt, 06.00–18.00)");
+  const [fileName, setFileName] = useState("Memuat cuaca asli Dess…");
+  const waktu = useWaktuTampilan(sys);
   const [error, setError] = useState("");
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
@@ -147,6 +152,25 @@ function Simulator({ sys }: { sys: SystemState }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const twin = useMemo(() => runTwin(rows, sys.priority), [rows, sys.priority]);
   const last = rows.length - 1;
+
+  useEffect(() => {
+    let batal = false;
+    const label = (t: string) => `${fmtDate(Date.parse(`${t}T12:00:00+07:00`))} ${t.slice(0, 4)}`;
+    setFileName("Memuat cuaca asli Dess…");
+    twinDess(waktu.tanggal)
+      .then((r) => {
+        if (batal) return;
+        setRows(r.rows);
+        setFileName(`${label(waktu.tanggal)} · cuaca asli Dess ${r.tanggalData ? label(r.tanggalData) : "-"} · purwarupa 50 Wp`);
+        setError("");
+        setCursor(0);
+        setPlaying(false);
+      })
+      .catch(() => !batal && setFileName("Profil langit gagal dimuat; menampilkan data contoh"));
+    return () => {
+      batal = true;
+    };
+  }, [waktu.tanggal]);
 
   useEffect(() => {
     if (!playing) return;
@@ -212,6 +236,9 @@ function Simulator({ sys }: { sys: SystemState }) {
       >
         Simulator – Replay Data Dess Monitor
       </CardTitle>
+      <p className="-mt-2 mb-3 text-sm text-slate-500">
+        Hitungan terpisah ("digital twin") untuk tanggal di header: <b>tidak terhubung ke alat dan tidak menggerakkan relai</b>.
+      </p>
       <div className="flex flex-wrap items-center gap-3">
         <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
         <button className={btnGhost} onClick={() => fileRef.current?.click()}>
@@ -220,7 +247,7 @@ function Simulator({ sys }: { sys: SystemState }) {
         <span className="text-sm text-slate-500">{fileName}</span>
         <div className="ml-auto flex flex-wrap items-center gap-3">
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-600">
-            Kecepatan
+            Kecepatan putar
             <input type="range" min={1} max={12} value={speed} onChange={(e) => setSpeed(+e.target.value)} className="w-32 accent-brand" />
             <b className="w-9 text-ink">{speed}×</b>
           </label>

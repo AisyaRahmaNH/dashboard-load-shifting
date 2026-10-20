@@ -8,10 +8,18 @@
 // ATURAN (di .env.esp32): "lama" = SPEC bagian 4 apa adanya (bawaan); "muat" = usulan histeresis:
 //   limit → coba kanal TERKECIL dulu; I > 0 → nyalakan kanal prioritas tertinggi yang muat di V × I;
 //   kanal yang dilepas karena kuras, dan semua kanal yang sama besar atau lebih besar, dikunci 3 × waktu tunggu.
+//
+// SIMULASI=profil (di .env.esp32): matahari, musim, dan awan dari data Dess asli (tools/profil-langit.mjs) pada
+//   TANGGAL_SIMULASI + JAM_SIMULASI, dipercepat PERCEPAT×. Riwayat & kejadian ditulis ke hasil-simulasi/*.csv,
+//   BUKAN ke Firebase (supaya tidak tercampur data alat asli). Jam simulasi dikirim di topik MQTT `simulasi`
+//   untuk badge dashboard (SPEC 5.1); `ts` telemetri tetap jam asli.
+import { appendFileSync, mkdirSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import mqtt from "mqtt";
 import { initializeApp } from "firebase/app";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { get, getDatabase, onValue, push, ref, serverTimestamp, set } from "firebase/database";
+import { bagianSim, dayaPanel, muatProfilLangit } from "./profil-langit.mjs";
 
 const UJI = process.argv.includes("--uji");
 const BANDINGKAN = process.argv.includes("--bandingkan");
@@ -37,8 +45,17 @@ const PERCEPAT = angka("PERCEPAT", 20); // 1 detik nyata = 20 detik simulasi (ak
 let P = { float_v: 13.6, ambang_kuras_a: 0.5, v_proteksi: 11.9, tunggu_detik: 600, jam_mulai: "09:00", jam_selesai: "15:30", prioritas: KANAL };
 let tunggu = angka("TUNGGU_DETIK", 15);
 let ATURAN = env.ATURAN === "muat" ? "muat" : "lama";
-let jamSimulasi = !!env.JAM_SIMULASI;
+const SIM_PROFIL = env.SIMULASI === "profil";
+const PANEL_WP = angka("PANEL_WP", 50);
+const profil = SIM_PROFIL ? muatProfilLangit() : null;
+let jamSimulasi = SIM_PROFIL || !!env.JAM_SIMULASI;
 let acak = Math.random; // diganti generator berbenih di --bandingkan supaya cuaca sama untuk semua aturan
+
+// Jam simulasi (ms Unix). Mode profil: TANGGAL_SIMULASI (bawaan 2026-07-01, bulan dengan hari aki penuh terbanyak);
+// mode lama: hari ini. Jam awal dari JAM_SIMULASI.
+const tanggalAwalSim = SIM_PROFIL ? env.TANGGAL_SIMULASI || "2026-07-01" : bagianWIB(Date.now()).tanggal;
+let tsSim = Date.parse(`${tanggalAwalSim}T00:00:00+07:00`) + angka("JAM_SIMULASI", SIM_PROFIL ? 8.5 : 11) * 3600_000;
+const tsSimAwal = tsSim;
 
 const keadaanAwal = (jam, soc) => ({
   waktu: Date.now(),
@@ -50,9 +67,10 @@ const keadaanAwal = (jam, soc) => ({
   keputusanBerikut: 0,
   kanal: Object.fromEntries(KANAL.map((k) => [k, { mode: "AUTO", on: false, want: false }])),
   kunciSampai: { ch1: 0, ch2: 0, ch3: 0 }, // aturan "muat": kanal yang baru dilepas karena kuras
-  stat: { terbuangWh: 0, bebanWh: 0, dariAkiWh: 0, saklar: 0 },
+  stat: { terbuangWh: 0, bebanWh: 0, dariAkiWh: 0, saklar: 0, pvWh: 0 },
+  info: null, // mode profil: {pv, potensi, k, elevasi, tanggalData} langkah terakhir
 });
-let s = keadaanAwal(jamSimulasi ? angka("JAM_SIMULASI", 11) : jamWIB(Date.now()), angka("SOC_AWAL", 0.97));
+let s = keadaanAwal(jamSimulasi ? bagianSim(tsSim).menit / 60 : jamWIB(Date.now()), angka("SOC_AWAL", 0.97));
 
 /* ------------------------------- utilitas ------------------------------- */
 function clamp(x, a, b) {
@@ -77,11 +95,21 @@ const r2 = (x) => Math.round(x * 100) / 100;
 /* ------------------------- fisika PLTS mini 12 V ------------------------- */
 function langkahFisika() {
   const dtJam = (LANGKAH_S * PERCEPAT) / 3600;
-  s.jam = jamSimulasi ? (s.jam + dtJam) % 24 : jamWIB(s.waktu);
-  s.awan = s.paksaAwan ? 0.25 : clamp(s.awan + (acak() - 0.5) * 0.08, 0.7, 1);
+  if (jamSimulasi) tsSim += dtJam * 3600_000;
+  s.jam = jamSimulasi ? bagianSim(tsSim).menit / 60 : jamWIB(s.waktu);
 
-  const matahari = Math.max(0, Math.sin((Math.PI * (s.jam - 6)) / 12));
-  const pv = 47 * matahari ** 1.2 * s.awan; // panel 50 Wp, di lapangan ±35–45 W
+  let pv;
+  if (SIM_PROFIL) {
+    // Matahari + musim (potensi bulan itu) × awan (indeks langit hari itu) dari data Dess; tombol [a] tetap bisa
+    s.info = dayaPanel(profil, tsSim, PANEL_WP);
+    pv = s.info.pv * (s.paksaAwan ? 0.25 : 1);
+  } else {
+    s.awan = s.paksaAwan ? 0.25 : clamp(s.awan + (acak() - 0.5) * 0.08, 0.7, 1);
+    const matahari = Math.max(0, Math.sin((Math.PI * (s.jam - 6)) / 12));
+    pv = 47 * matahari ** 1.2 * s.awan; // panel 50 Wp, di lapangan ±35–45 W
+  }
+  s.stat.pvWh += pv * dtJam;
+  s.pv = pv;
   const nyala = KANAL.filter((k) => s.kanal[k].on);
   const beban = nyala.reduce((a, k) => a + WATT[k], 0) / 0.9 + (nyala.length ? 4 : 0); // efisiensi & rugi inverter
   const surplus = pv - beban;
@@ -174,10 +202,14 @@ const statusPayload = () => ({
   proteksi: s.proteksi,
 });
 
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 function cetak(t, extra = "") {
   const ch = KANAL.map((k) => `${k.toUpperCase()}=${s.kanal[k].on ? "on " : "off"}(${s.kanal[k].mode[0]})`).join(" ");
+  const tgl = bagianSim(tsSim).tanggal;
+  const label = SIM_PROFIL ? `${Number(tgl.slice(8))} ${BULAN[Number(tgl.slice(5, 7)) - 1]} ${fmtJam(s.jam)}` : `jam ${fmtJam(s.jam)}`;
+  const panel = SIM_PROFIL ? ` | PV ${s.pv.toFixed(0)} W k ${s.info.k.toFixed(2)} ☀${s.info.elevasi.toFixed(0)}°` : "";
   console.log(
-    `[jam ${fmtJam(s.jam)}] V=${t.v.toFixed(2)} I=${t.i >= 0 ? "+" : ""}${t.i.toFixed(2)} | limit=${t.limit ? "ya" : "tidak"} kuras=${t.kuras ? "ya" : "tidak"}${s.proteksi ? " PROTEKSI" : ""} | ${ch} | SoC ${Math.round(s.soc * 100)}%${extra}`,
+    `[${label}]${panel} V=${t.v.toFixed(2)} I=${t.i >= 0 ? "+" : ""}${t.i.toFixed(2)} | limit=${t.limit ? "ya" : "tidak"} kuras=${t.kuras ? "ya" : "tidak"}${s.proteksi ? " PROTEKSI" : ""} | ${ch} | SoC ${Math.round(s.soc * 100)}%${extra}`,
   );
 }
 
@@ -203,9 +235,11 @@ if (BANDINGKAN) {
       acak = benih(h * 7919);
       ATURAN = nama;
       s = keadaanAwal(JAM_MULAI, 0.8);
+      // Profil: 5 hari berturut-turut dari TANGGAL_SIMULASI dengan cuaca asli. Sinus: hanya jam yang dipakai.
+      tsSim = Date.parse(`${SIM_PROFIL ? tanggalAwalSim : "2026-07-01"}T00:00:00+07:00`) + (SIM_PROFIL ? (h - 1) * 86400_000 : 0) + JAM_MULAI * 3600_000;
       while (s.jam < JAM_AKHIR) {
         s.waktu += LANGKAH_S * 1000;
-        s.paksaAwan = h % 2 === 1 && s.jam >= 12 && s.jam < 12.75; // hari ganjil: awan tebal 12.00–12.45
+        s.paksaAwan = !SIM_PROFIL && h % 2 === 1 && s.jam >= 12 && s.jam < 12.75; // sinus, hari ganjil: awan 12.00–12.45
         const t = langkahFisika();
         if (nama !== "tanpa") cstc(t);
       }
@@ -223,7 +257,10 @@ if (BANDINGKAN) {
   ];
   const kol = (x) => String(x).padStart(15);
   console.log(`Perbandingan aturan CSTC: rata-rata ${HARI} hari simulasi ${fmtJam(JAM_MULAI)}–${fmtJam(JAM_AKHIR)}, SoC awal 80%,`);
-  console.log(`waktu tunggu ${P.tunggu_detik} s, jendela ${P.jam_mulai}–${P.jam_selesai}. Cuaca sama untuk semua aturan (hari ganjil berawan 12.00–12.45).\n`);
+  console.log(
+    `waktu tunggu ${P.tunggu_detik} s, jendela ${P.jam_mulai}–${P.jam_selesai}. Cuaca sama untuk semua aturan: ` +
+      (SIM_PROFIL ? `cuaca ASLI data Dess ${tanggalAwalSim} + 4 hari berikutnya, panel ${PANEL_WP} Wp.\n` : "kurva sinus, hari ganjil berawan 12.00–12.45.\n"),
+  );
   console.log("".padEnd(40) + Object.values(skenario).map(kol).join(""));
   for (const [label, k, d] of baris) console.log(label.padEnd(40) + Object.keys(skenario).map((n) => kol(hasil[n][k].toFixed(d).replace(".", ","))).join(""));
   console.log("\nCatatan: model fisika kasar (tools/esp32-palsu.mjs), untuk membandingkan aturan, bukan angka mutlak alat.");
@@ -281,10 +318,28 @@ onValue(ref(db, `rumah/${rumah}/pengaturan`), (snap) => {
   console.log(`  ⟳ pengaturan berubah: float ${P.float_v} V, kuras ${P.ambang_kuras_a} A, proteksi ${P.v_proteksi} V, tunggu ${tunggu} s, prioritas ${P.prioritas.join(" → ")}`);
 });
 
+// Mode profil: riwayat & kejadian ke CSV di hasil-simulasi/ (di-gitignore), tidak ke Firebase.
+const csv = (() => {
+  if (!SIM_PROFIL) return null;
+  const folder = fileURLToPath(new URL("../hasil-simulasi/", import.meta.url));
+  mkdirSync(folder, { recursive: true });
+  const cap = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
+  const nama = (jenis) => `${folder}${jenis}-sim${tanggalAwalSim}_${cap}.csv`;
+  const f = { riwayat: nama("riwayat"), kejadian: nama("kejadian") };
+  appendFileSync(f.riwayat, "ts_sim,ts_nyata,v,i,p,pv_w,k,elevasi_deg,soc_pct,limit,kuras,proteksi,ch1,ch2,ch3,m1,m2,m3,tanggal_data,aturan\n");
+  appendFileSync(f.kejadian, "ts_sim,ts_nyata,kanal,jenis,sumber\n");
+  console.log(`Simulasi profil langit: mulai ${tanggalAwalSim} ${fmtJam(bagianSim(tsSim).menit / 60)}, ×${PERCEPAT}, panel ${PANEL_WP} Wp.`);
+  console.log(`  Riwayat → ${f.riwayat}\n  Kejadian → ${f.kejadian}\n  (Firebase telemetri/kejadian TIDAK ditulis selama simulasi)`);
+  return f;
+})();
+const isoWIB = (ts) => new Date(ts + 7 * 3600_000).toISOString().slice(0, 19);
+
 const catatKejadian = (kanal, jenis) =>
-  push(ref(db, `rumah/${rumah}/kejadian`), { ts: serverTimestamp(), kanal, jenis, sumber: "Otomatis" }).catch((e) =>
-    console.error("Gagal mencatat kejadian:", e.message),
-  );
+  csv
+    ? appendFileSync(csv.kejadian, `${isoWIB(tsSim)},${isoWIB(Date.now())},${kanal},${jenis},Otomatis\n`)
+    : push(ref(db, `rumah/${rumah}/kejadian`), { ts: serverTimestamp(), kanal, jenis, sumber: "Otomatis" }).catch((e) =>
+        console.error("Gagal mencatat kejadian:", e.message),
+      );
 
 // 2) MQTT ke EMQX (TLS 8883, SNI otomatis dari nama host)
 const T = (x) => `${PREFIX}/${x}`;
@@ -337,14 +392,29 @@ setInterval(() => {
     console.log(`  → ${kanal} ${jenis}`);
     catatKejadian(kanal, jenis);
   }
-  if (client.connected) client.publish(T("telemetri"), JSON.stringify(t));
+  if (client.connected) {
+    client.publish(T("telemetri"), JSON.stringify(t));
+    // Jam simulasi untuk badge dashboard (SPEC 5.1); retain supaya layar yang baru dibuka langsung tahu
+    if (jamSimulasi) {
+      const sumber = SIM_PROFIL ? `profil langit Dess (data ${s.info.tanggalData})` : "kurva sinus";
+      client.publish(T("simulasi"), JSON.stringify({ ts_sim: Math.round(tsSim), percepat: PERCEPAT, sumber, ts: Date.now() }), { retain: true });
+    }
+  }
   kirimStatus();
   cetak(t, client.connected ? "" : " (offline)");
   buffer.push(t);
+  if (csv) {
+    const on = KANAL.map((k) => s.kanal[k].on);
+    const mode = KANAL.map((k) => s.kanal[k].mode);
+    appendFileSync(
+      csv.riwayat,
+      [isoWIB(tsSim), isoWIB(t.ts), t.v, t.i, t.p, s.pv.toFixed(1), s.info.k.toFixed(2), s.info.elevasi.toFixed(1), Math.round(s.soc * 100), t.limit, t.kuras, s.proteksi, ...on, ...mode, s.info.tanggalData, ATURAN].join(",") + "\n",
+    );
+  }
 }, LANGKAH_S * 1000);
 
 setInterval(() => {
-  if (!buffer.length) return;
+  if (!buffer.length || csv) return; // mode profil: riwayat sudah di CSV, Firebase tidak ditulis
   const rata = (f) => r2(buffer.reduce((a, t) => a + t[f], 0) / buffer.length);
   const akhir = buffer[buffer.length - 1];
   const baris = {
@@ -368,6 +438,15 @@ console.log(`Aturan CSTC: ${ATURAN === "muat" ? "muat (usulan histeresis)" : "la
 console.log("Tombol: [a] awan tebal on/off  [p] aki hampir habis (proteksi)  [f] aki penuh  [o] putus 40 detik (uji LWT)  [q] keluar\n");
 function keluar() {
   console.log("Mematikan ESP32 palsu…");
+  if (jamSimulasi) {
+    const jamSim = (tsSim - tsSimAwal) / 3600_000;
+    const st = s.stat;
+    console.log(
+      `Ringkasan simulasi: ${jamSim.toFixed(1)} jam simulasi s/d ${isoWIB(tsSim).replace("T", " ")} | PV ${st.pvWh.toFixed(0)} Wh, ` +
+        `beban AUTO ${st.bebanWh.toFixed(0)} Wh, terbuang ${st.terbuangWh.toFixed(0)} Wh, dari aki ${st.dariAkiWh.toFixed(0)} Wh, relai ${st.saklar}×`,
+    );
+    client.publish(T("simulasi"), "", { retain: true }); // hapus badge simulasi di dashboard
+  }
   client.publish(T("online"), "0", { retain: true, qos: 1 }, () => client.end(false, () => process.exit(0)));
   setTimeout(() => process.exit(0), 3000);
 }

@@ -105,6 +105,10 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
+| `lsh/a02-demo/simulasi` | **khusus ESP32 palsu** → web, tiap 5 s | `{"ts_sim":1782876600000,"percepat":20,"sumber":"profil langit Dess","ts":1760668800000}` (`ts_sim` = jam simulasi, ms Unix; `ts` = jam asli saat dikirim). Dihapus (payload kosong, retain) saat ESP32 palsu berhenti. **Firmware asli tidak mengirim topik ini** | **ya** / 0 |
+
+Dashboard menampilkan badge "SIMULASI · tanggal jam (×percepat)" bila pesan `simulasi` terakhir berumur < 20 s.
+`ts` di `telemetri` **selalu jam asli**, termasuk saat simulasi.
 
 Panduan untuk firmware: `docs/kontrak-firmware.md`; kode firmware di folder `firmware/` (rahasia di
 `firmware/**/rahasia.h`, di-gitignore). **ESP32 asli dan ESP32 palsu tidak boleh jalan bersamaan dengan prefix
@@ -354,6 +358,42 @@ Build gagal → situs tetap memakai versi terakhir yang berhasil. Cek log di Ver
   menolak; Chrome/Edge biasa mengizinkan tanpa pertanyaan). Diuji 19 Okt 2026: panel tertanam → ditolak;
   **Chrome laptop Aisya di lsh-a02.vercel.app → Aktif** ✅.
 
+### 7.7 Simulator matahari, musim, awan (ESP32 palsu `SIMULASI=profil`, 19 Okt 2026)
+
+| Bagian | Isi |
+|---|---|
+| `tools/profil-langit.mjs` | Muat `data/profil-langit-bulanan.csv` + `data/indeks-langit-15menit.csv`; daya panel = `PANEL_WP` × potensi bulan itu (W/kWp) × indeks langit hari itu, diinterpolasi antar-slot 15 menit; elevasi matahari rumus NOAA. Bulan tanpa profil lengkap (Sep) = rata-rata Agu & Okt; tanggal tanpa data = hari terdekat di bulan sama/terdekat; tahun di luar data = tanggal sama di tahun data |
+| `tools/esp32-palsu.mjs` | `.env.esp32`: `SIMULASI=profil`, `TANGGAL_SIMULASI` (bawaan 2026-07-01), `JAM_SIMULASI` (bawaan 8,5), `PERCEPAT`, `PANEL_WP` (50). Riwayat tiap langkah & kejadian → `hasil-simulasi/riwayat-sim<tanggal>_<jam nyata>.csv` dan `kejadian-…csv` (di-gitignore); **Firebase telemetri/kejadian tidak ditulis** (pengaturan tetap dibaca). Topik `simulasi` tiap 5 s, dihapus saat keluar; ringkasan energi dicetak saat keluar. `--bandingkan` + `SIMULASI=profil` = 5 hari cuaca asli mulai `TANGGAL_SIMULASI` |
+| Dashboard | `Header` → badge kuning "SIMULASI · ×20 / tanggal jam" (jam simulasi diteruskan sendiri di antara pesan), hilang bila pesan > 20 s. Hanya admin/anggota (MQTT); tamu (Firebase) tidak melihat badge |
+
+Uji 19 Okt 2026: panel 50 Wp ±220 Wh/hari (cocok 4,3 kWh/kWp × 0,05); elevasi Juli maks ±59–60°, 19 Okt maks 88,1°
+pukul 11.23 WIB (tengah hari matahari Yogyakarta ±11.22–11.52 WIB sepanjang tahun); badge tampil di dashboard.
+`--bandingkan` cuaca asli 1–5 Jul 2026: terbuang 145 → lama 9 / muat 17 Wh/hari, dari aki 34,8 / 16,9 Wh, relai 21,2 / 15,6×.
+Catatan: saat simulasi, grafik Beranda & Riwayat (Firebase) tidak berisi data simulasi; hasil lengkap ada di CSV.
+
+### 7.8 Satu pilihan waktu: Langsung / Historis (20 Okt 2026)
+
+Dulu ada dua "simulasi" yang tidak berhubungan: jam ESP32 palsu (badge ×20) dan replay "digital twin" di halaman
+Otomatis (data contoh 6 Okt, kecepatan putar 4×). Sekarang satu pilihan waktu di header (`src/services/tampilan.ts`):
+
+| Mode | Grafik (Beranda, Riwayat, replay Otomatis) | Kartu, kontrol, relai |
+|---|---|---|
+| **Langsung** (bawaan, juga setelah muat ulang) | Hari ini menurut **jam alat**: jam asli; jam simulasi bila ESP32 palsu simulasi (badge) | Kondisi alat sekarang |
+| **Historis** + tanggal (≥ 1 Agu 2025) | Tanggal pilihan; spanduk biru "Mode historis…" + tombol Kembali ke Langsung | **Tetap** kondisi alat sekarang, kontrol tetap aktif (keputusan Aisya). Tidak ada yang dikirim ke alat |
+
+- **Sumber per tanggal** (keputusan Aisya): riwayat alat (Firebase) bila ada; bila kosong dan (Historis, atau ESP32 palsu
+  `SIMULASI=profil` sedang jalan), **simulasi purwarupa 50 Wp dari cuaca asli Dess** tanggal itu. Sumber selalu
+  ditulis di keterangan grafik. Langsung tanpa simulasi tetap hanya riwayat alat. Jam yang belum terjadi dipotong.
+- Simulasi Dess memakai **inti yang sama dengan ESP32 palsu**: `tools/profil-langit-inti.mjs` (murni, + tipe
+  `.d.mts`); `tools/profil-langit.mjs` = pembungkus Node; `src/services/hariDess.ts` = pemuat di browser (CSV via
+  `?raw`, dimuat saat dibutuhkan, chunk ±61 KB gzip). `simulasikanHari()` = fisika aki + CSTC aturan "lama", per menit,
+  SoC awal 80 % pukul 00.00, tanpa angka acak, memakai pengaturan aktif (float, kuras, proteksi, tunggu, jendela, prioritas).
+- Replay Otomatis: data contoh 6 Okt diganti cuaca asli Dess untuk tanggal tampilan (Unggah CSV tetap ada); diberi
+  catatan "tidak terhubung ke alat"; "Kecepatan" → "Kecepatan putar" (bukan ×20 ESP32).
+- **Percepatan hanya ada di ESP32 palsu.** ESP32 asli memakai jam NTP sungguhan.
+- Diuji 20 Okt 2026 di panel browser: Langsung (20 Okt, riwayat alat), Historis 12 Jul 2026 (simulasi Dess, spanduk,
+  replay & Riwayat ikut), Kembali ke Langsung; `--bandingkan` tetap sama; build lulus.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -369,6 +409,10 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
 - **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
 - **QR "Buka di HP"** dibuat Aisya sendiri dari situs QR gratis yang mengarah ke https://lsh-a02.vercel.app; tidak dibuat di dashboard.
+- **Satu pilihan waktu Langsung/Historis** untuk semua grafik; Historis memakai riwayat alat bila ada, selain itu
+  simulasi Dess; kartu & kontrol tetap kondisi sekarang dan tetap aktif (Aisya, 20 Okt 2026; SPEC 7.8).
+- **Riwayat simulasi disimpan di CSV** (`hasil-simulasi/`, lokal), bukan Firebase; dashboard memberi **badge jam
+  simulasi** terpisah dari jam asli (keputusan Aisya, 19 Okt 2026).
 - **Hosting: Vercel Hobby (gratis)**, tim memakai **npm**; `pnpm-lock.yaml` dihapus 19 Okt 2026 (disetujui Aisya).
 - Keterangan kartu MANUAL (19 Okt 2026): "Mode manual: kanal ini tidak akan dinyalakan atau dimatikan otomatis.
   Hanya proteksi aki (≤ v_proteksi) yang tetap bisa mematikannya." Sengaja dipertahankan sebagai pengingat.
@@ -431,12 +475,6 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   "Panel Surya" menjadi "Arus/Daya Aki".
 - **Tamu melihat data tiap ±60 detik** (dari Firebase), karena tamu tidak boleh membaca `rahasia/mqtt`. Kalau juri
   perlu realtime: buat akun MQTT ketiga khusus baca (ACL subscribe saja di EMQX) yang boleh dibaca tamu. Perlu keputusan.
-- **Simulator matahari & musim (diminta Aisya, 18 Okt 2026):** ESP32 palsu memakai tanggal + jam simulasi,
-  daya panel = model posisi matahari (lintang ±7,8° LS) × "profil langit" (PV asli ÷ PV langit cerah) dari
-  hari-hari Dess yang dipilih tim × 50 Wp; SoC bersambung antar-hari. Menunggu: (1) hari Dess yang dipilih
-  (lihat tugas tertunda analisis per bulan), (2) riwayat simulasi disimpan di **CSV repo** (usulan Claude) atau
-  Firebase jalur terpisah `simulasi/` (perlu ubah Rules), jangan dicampur dengan `telemetri` asli, (3) dashboard
-  menampilkan badge "SIMULASI · tanggal jam (×20)" terpisah dari jam asli.
 - **Firmware membaca pengaturan dari Firebase?** Dashboard menyimpan pengaturan & prioritas ke Firebase
   `pengaturan`. ESP32 palsu mendengarkan perubahannya; firmware asli perlu cara yang sama (stream Firebase) atau
   topik MQTT retained tambahan. Samakan dengan Zhafran.
@@ -500,3 +538,5 @@ sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 
 | 19 Okt 2026 | Claude | Zoom grafik Riwayat (7.4). Keputusan: password admin tidak diganti, QR dibuat Aisya sendiri, undangan GitHub ke 3 anggota (bagian 8, 2.8) |
 | 19 Okt 2026 | Claude | Temuan `analisis-data-dess.pdf` (data 1 Agu 2025–31 Agu 2026) masuk SPEC 2, 5.3, 9: "Battery Capacity %" bukan SoC, aki penuh 44 hari, kurtailmen ≤180 kWh/th; catatan lama "tidak pernah penuh" dikoreksi; jam selesai jendela & landasan masalah perlu keputusan tim |
 | 19 Okt 2026 | Claude | Profil langit dari data Dess 1 tahun (`data/profil_langit.py` → 3 CSV) + validasi NASA POWER/ERA5 (`data/bandingkan_satelit.py`, r = +0,82). `docs/analisis-data-dess.pdf` masuk repo. Data mentah di `C:\capstone\data-dess\` (luar repo) |
+| 19 Okt 2026 | Claude | Simulator matahari/musim/awan di ESP32 palsu (`SIMULASI=profil`, `tools/profil-langit.mjs`, 7.7): riwayat ke CSV `hasil-simulasi/` (keputusan Aisya), topik MQTT `simulasi` (5.1) + badge jam simulasi di dashboard. `--bandingkan` bisa dengan cuaca asli |
+| 20 Okt 2026 | Claude | Pilihan waktu Langsung/Historis (7.8): grafik Beranda, Riwayat, replay Otomatis ikut satu tanggal; hari tanpa riwayat alat = simulasi purwarupa cuaca asli Dess. Inti profil langit dipisah (`tools/profil-langit-inti.mjs`) dan dipakai bersama ESP32 palsu & dashboard |

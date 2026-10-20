@@ -12,6 +12,9 @@ import { Pengaturan } from "./pages/Pengaturan";
 import Login from "./pages/Login";
 import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
 import { useJagaLayar } from "./services/layar";
+import { setModeWaktu, usePilihanWaktu } from "./services/tampilan";
+import { History } from "lucide-react";
+import { fmtDate } from "./services/dataService";
 
 export default function App() {
   return (
@@ -32,6 +35,8 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const { bisaKontrol } = useAkses();
   const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
   const [pending, setPending] = useState<Command | null>(null);
+  const waktu = usePilihanWaktu();
+  const tsHistoris = Date.parse(`${waktu.tanggal}T12:00:00+07:00`);
 
   // Sumber data (MQTT / Firebase / DEMO) berjalan selama login; berhenti saat keluar.
   useEffect(() => mulaiData({ rumahId: sesi.rumahId, uid: sesi.uid, peran: sesi.peran }), [sesi.rumahId, sesi.uid, sesi.peran]);
@@ -54,8 +59,20 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
         <Sidebar page={page} onNavigate={setPage} />
         <main className="px-4 pt-4 pb-24 md:ml-[15rem] md:px-7 md:py-5">
           <div className="mx-auto flex max-w-[110rem] flex-col gap-5">
-            <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} />
+            <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} simulasi={sys.simulasi} />
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
+            {waktu.mode === "historis" && (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3 font-semibold text-brand">
+                <History className="h-5 w-5 shrink-0" />
+                <p className="flex-1">
+                  Mode historis: grafik menampilkan <b>{fmtDate(tsHistoris)} {waktu.tanggal.slice(0, 4)}</b>. Kartu, kontrol, dan relai tetap
+                  menunjukkan kondisi alat <b>sekarang</b>; alat berjalan normal.
+                </p>
+                <button className="rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-brand shadow-card hover:bg-slate-50" onClick={() => setModeWaktu("langsung")}>
+                  Kembali ke Langsung
+                </button>
+              </div>
+            )}
             <div key={page} className={cx("pop")}>
               {page === "beranda" && <Beranda sys={sys} />}
               {page === "manual" && <KontrolManual sys={sys} />}

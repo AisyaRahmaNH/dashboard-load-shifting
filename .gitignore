@@ -11,6 +11,9 @@ vite.config.*.timestamp-*
 .env*
 firmware/**/rahasia.h
 
+# Hasil simulasi ESP32 palsu (SIMULASI=profil), bisa dibuat ulang
+hasil-simulasi/
+
 # Hasil build firmware (PlatformIO)
 firmware/**/.pio/
 

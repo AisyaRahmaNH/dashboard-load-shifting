@@ -1,8 +1,8 @@
-import { useEffect, useState } from "react";
 import { Area, AreaChart, CartesianGrid, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DAY_CURVE, fmtHour, type SystemState } from "../services/dataService";
+import { DAY_CURVE, fmtDate, fmtHour, type SystemState } from "../services/dataService";
 import { jamDesimalWIB, keJamDesimal, sekarang } from "../services/jam";
-import { kurvaHarian, useHariIni } from "../services/riwayat";
+import { kurvaHarian, useHariGrafik } from "../services/riwayat";
+import { useWaktuTampilan } from "../services/tampilan";
 import { Card, CardTitle, Skeleton } from "./ui";
 
 const MENIT_SLOT = 15;
@@ -30,23 +30,21 @@ function Tip({ active, payload, label }: { active?: boolean; payload?: { name: s
   );
 }
 
-/** Jam desimal WIB sekarang, diperbarui tiap menit (garis "sekarang" tidak perlu berdetak tiap detik). */
-function useJamMenit() {
-  const [jam, setJam] = useState(() => jamDesimalWIB(sekarang()));
-  useEffect(() => {
-    const id = setInterval(() => setJam(jamDesimalWIB(sekarang())), 60_000);
-    return () => clearInterval(id);
-  }, []);
-  return jam;
-}
-
 export function EnergyChart({ sys }: { sys: SystemState }) {
-  const demo = sys.sumber === "demo";
-  const { awal, baris } = useHariIni(!demo);
-  const jamSekarang = useJamMenit();
+  // Tanggal grafik = pilihan waktu di header (SPEC 7.8). Data tiruan hanya di Mode DEMO + Langsung.
+  const waktu = useWaktuTampilan(sys);
+  const demo = sys.sumber === "demo" && !waktu.historis;
+  const { awal, baris, sumber, tanggalData } = useHariGrafik(!demo, waktu.tanggal, {
+    aktif: waktu.historis || waktu.simulasiProfil,
+    settings: sys.settings,
+    priority: sys.priority,
+    batasTs: waktu.historis ? sekarang() : waktu.jamAlat,
+  });
+  const jamSekarang = waktu.jamAlat === null ? null : jamDesimalWIB(waktu.jamAlat);
   const data = demo ? DAY_CURVE : baris ? kurvaHarian(baris, awal, MENIT_SLOT) : [];
   const loading = !sys.ready || (!demo && !baris);
   const kosong = !demo && baris?.length === 0;
+  const judulTanggal = `${fmtDate(awal + 12 * 3600_000)} ${waktu.tanggal.slice(0, 4)}`;
   const maks = Math.max(60, ...data.map((d) => Math.max(d.produksi ?? 0, d.konsumsi ?? 0)));
 
   return (
@@ -60,7 +58,7 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
           </div>
         }
       >
-        Produksi &amp; Konsumsi Energi
+        Produksi &amp; Konsumsi Energi <span className="ml-1 text-base font-semibold text-slate-400">· {judulTanggal}</span>
       </CardTitle>
       {loading ? (
         <Skeleton className="h-72 w-full flex-1" />
@@ -86,19 +84,21 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
                 <Tooltip content={<Tip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
                 <Area type="monotone" dataKey="produksi" name="Produksi" stroke="#22C55E" strokeWidth={2.5} fill="url(#gProd)" isAnimationActive={false} connectNulls={false} />
                 <Area type="stepAfter" dataKey="konsumsi" name="Konsumsi" stroke="#1E88E5" strokeWidth={2.5} fill="url(#gCons)" isAnimationActive={false} connectNulls={false} />
-                {!demo && <ReferenceLine x={jamSekarang} stroke="#0B2545" strokeDasharray="4 3" label={{ value: `Sekarang ${fmtHour(jamSekarang)}`, position: "insideTopRight", fill: "#0B2545", fontSize: 11, fontWeight: 700 }} />}
+                {!demo && jamSekarang !== null && <ReferenceLine x={jamSekarang} stroke="#0B2545" strokeDasharray="4 3" label={{ value: `Sekarang ${fmtHour(jamSekarang)}`, position: "insideTopRight", fill: "#0B2545", fontSize: 11, fontWeight: 700 }} />}
               </AreaChart>
             </ResponsiveContainer>
             {kosong && (
               <p className="absolute inset-0 flex items-center justify-center text-center font-semibold text-slate-400">
-                Belum ada riwayat hari ini.<br />ESP32 menulis satu baris tiap ±60 detik.
+                Belum ada riwayat alat di tanggal ini.<br />ESP32 menulis satu baris tiap ±60 detik.
               </p>
             )}
           </div>
           <p className="mt-2 text-xs text-slate-400">
             {demo
               ? "Mode DEMO: kurva contoh, bukan data alat."
-              : `Hari ini (WIB), rata-rata tiap ${MENIT_SLOT} menit dari riwayat Firebase. Produksi = daya aki + beban, konsumsi = rating kanal yang menyala (taksiran). Bagian kosong = alat mati.`}
+              : sumber === "dess"
+                ? `SIMULASI purwarupa 50 Wp dengan cuaca asli Dess ${tanggalData ?? ""} (tanggal ini tidak punya riwayat alat), rata-rata ${MENIT_SLOT} menit. Produksi = daya panel, konsumsi = beban yang dinyalakan CSTC.`
+                : `Riwayat alat (Firebase, WIB), rata-rata tiap ${MENIT_SLOT} menit. Produksi = daya aki + beban, konsumsi = rating kanal yang menyala (taksiran). Bagian kosong = alat mati.`}
           </p>
         </>
       )}

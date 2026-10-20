@@ -104,14 +104,14 @@ C:\capstone\
 - **Data Dess Monitor**: dipakai 1 Agu 2025 – 31 Agu 2026 (ZIP di laptop Aisya, jangan ke repo). Analisis 1 tahun
   ada di `analisis-data-dess.pdf`: "Battery Capacity %" bukan SoC, aki penuh 44 hari, kurtailmen ≤ 180 kWh/th
   (angka proposal ±5× terlalu besar). Menunggu keputusan tim: landasan masalah, jam selesai jendela (SPEC 9).
-  Profil langit (matahari, musim, awan) untuk simulator sudah jadi di `data/` + validasi satelit (SPEC 5.3).
+  Profil langit (matahari, musim, awan) untuk simulator sudah jadi di `data/` + validasi satelit (SPEC 5.3), dan
+  sudah dipakai ESP32 palsu: `SIMULASI=profil` + `TANGGAL_SIMULASI` di `.env.esp32` (SPEC 7.7). Dashboard punya
+  pilihan waktu **Langsung / Historis** di header; hari tanpa riwayat alat diisi simulasi Dess (SPEC 7.8).
   Data mentah: `C:\capstone\data-dess\` (13 Excel, `dess-bersih.csv`, `pembanding/` NASA & Open-Meteo), di luar repo.
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
 - **Zhafran**: panduan lengkap sudah di `docs/kontrak-firmware.md` + folder `firmware/`. Tersisa: Aisya mengundang
   Zhafran (dan Ivan, Heikmal) sebagai collaborator GitHub (2.8), lalu mengirim lewat chat pribadi password
   `esp32-a02`, password akun perangkat Firebase, `apiKey`, `databaseURL`.
-- **Simulator matahari & musim**: menunggu pilihan hari Dess, tempat simpan riwayat simulasi, tampilan jam
-  simulasi (SPEC bagian 9).
 
 ## 7. Cara kerja yang disukai Aisya
 

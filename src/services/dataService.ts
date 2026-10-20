@@ -80,6 +80,13 @@ export interface LogEvent {
   source: "Otomatis" | "Pengguna";
 }
 export type Scenario = "normal" | "proteksi" | "offline";
+/** Jam simulasi ESP32 palsu: tsSim (ms) saat pesan dikirim pada jam asli ts (ms), dipercepat `percepat` kali. */
+export interface InfoSimulasi {
+  tsSim: number;
+  percepat: number;
+  sumber: string;
+  ts: number;
+}
 
 export interface Handlers {
   onTelemetry(t: Telemetry): void;
@@ -87,6 +94,8 @@ export interface Handlers {
   onOnline(o: boolean): void;
   onEvent(e: LogEvent): void;
   onMeta(m: { nextDecisionAt: number }): void;
+  /** Hanya dari ESP32 palsu mode simulasi (SPEC 5.1 topik `simulasi`); null = simulasi berhenti. */
+  onSimulasi?(s: InfoSimulasi | null): void;
 }
 export interface Transport {
   connect(h: Handlers): () => void;
@@ -258,6 +267,7 @@ export interface SystemState {
   online: boolean;
   lastSeen: number;
   sumber: Sumber;
+  simulasi: InfoSimulasi | null;
   telemetry: Telemetry;
   status: Status;
   settings: Settings;
@@ -306,6 +316,7 @@ let state: SystemState = {
   online: false,
   lastSeen: now0,
   sumber: "demo",
+  simulasi: null,
   telemetry: { v: 13.2, i: 1.2, p: 15.8, pv_w: 38, load_w: 35, limit: false, kuras: false, ts: now0 },
   status: {
     ch1: { mode: "AUTO", on: true },
@@ -397,6 +408,9 @@ const penanganan: Handlers = {
   onMeta(m) {
     state = { ...state, nextDecisionAt: m.nextDecisionAt };
   },
+  onSimulasi(x) {
+    set({ simulasi: x });
+  },
 };
 
 function lepasTransport() {
@@ -418,7 +432,7 @@ async function pasangTransport() {
   mulaiPada = now;
   logLokal = [];
   logFirebase = [];
-  set({ ready: false, online: demo, sumber: "demo", scenario: "normal", events: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
+  set({ ready: false, online: demo, sumber: "demo", simulasi: null, scenario: "normal", events: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
 
   let t: Transport = new MockTransport();
   const sesi = sesiAktif;

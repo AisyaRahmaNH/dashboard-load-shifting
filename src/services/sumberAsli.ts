@@ -82,13 +82,22 @@ export class MqttTransport implements Transport {
     // "Online" = browser tersambung ke broker, ESP32 bilang online, dan telemetri masih segar (< 20 s).
     const lapor = () => h.onOnline(c.connected && this.alatOnline && Date.now() - this.terakhir < 20_000);
 
-    c.on("connect", () => c.subscribe([this.T("telemetri"), this.T("status"), this.T("online")], { qos: 1 }));
+    c.on("connect", () => c.subscribe([this.T("telemetri"), this.T("status"), this.T("online"), this.T("simulasi")], { qos: 1 }));
     c.on("close", lapor);
     c.on("error", (e) => console.warn("MQTT galat:", e.message));
     c.on("message", (topic, buf) => {
       const isi = buf.toString();
       try {
         if (topic === this.T("online")) this.alatOnline = isi === "1";
+        else if (topic === this.T("simulasi")) {
+          // Khusus ESP32 palsu; payload kosong = simulasi berhenti
+          const o = isi ? JSON.parse(isi) : null;
+          h.onSimulasi?.(
+            o && Number.isFinite(Number(o.ts_sim))
+              ? { tsSim: Number(o.ts_sim), percepat: Number(o.percepat) || 1, sumber: String(o.sumber ?? ""), ts: Number(o.ts) || Date.now() }
+              : null,
+          );
+        }
         else if (topic === this.T("status")) {
           const s = bacaStatus(JSON.parse(isi));
           if (s) {

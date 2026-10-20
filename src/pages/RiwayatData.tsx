@@ -13,7 +13,8 @@ import {
   type RangeKey,
   type SystemState,
 } from "../services/dataService";
-import { awalHariWIB, sekarang } from "../services/jam";
+import { sekarang } from "../services/jam";
+import { useWaktuTampilan } from "../services/tampilan";
 import { sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
@@ -61,12 +62,21 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
   const [to, setTo] = useState(() => tanggalWIB(sekarang()));
   const [shown, setShown] = useState(12);
   const now = useMemo(() => sekarang(), []);
-  const demo = sys.sumber === "demo";
+  // Pilihan waktu di header (SPEC 7.8): "Hari ini / 7 / 30 hari" berakhir di tanggal tampilan (hari ini menurut jam
+  // alat, atau tanggal historis). Data tiruan hanya di Mode DEMO + Langsung.
+  const waktu = useWaktuTampilan(sys);
+  const demo = sys.sumber === "demo" && !waktu.historis;
 
   // Data asli dibatasi 31 hari supaya unduhan Firebase tidak terlalu besar (±200 KB per hari)
   const days = range === "today" ? 1 : range === "7" ? 7 : range === "30" ? 30 : Math.min(demo ? 90 : 31, Math.max(1, Math.round((awalTanggal(to) - awalTanggal(from)) / DAY) + 1));
-  const awal = (range === "custom" ? awalTanggal(to) : awalHariWIB(now)) - (days - 1) * DAY;
-  const riwayat = useRiwayat(!demo, awal, days);
+  const awal = awalTanggal(range === "custom" ? to : waktu.tanggal) - (days - 1) * DAY;
+  const riwayat = useRiwayat(!demo, awal, days, {
+    aktif: waktu.historis || waktu.simulasiProfil,
+    settings: sys.settings,
+    priority: sys.priority,
+    batasTs: waktu.historis ? now : waktu.jamAlat,
+  });
+  const nHari = (s: string) => Object.entries(riwayat.sumberHari).filter(([t, x]) => x === s && awalTanggal(t) >= awal && awalTanggal(t) < awal + days * DAY).length;
   const hDemo = useMemo(() => (demo ? buildHistory(days, range === "custom" ? new Date(to).getTime() + 18 * 3600000 : now) : null), [demo, days, range, to, now]);
   const hAsli = useMemo(() => {
     if (demo || !riwayat.baris || !riwayat.log) return null;
@@ -153,7 +163,15 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Riwayat Data"
-        desc={demo ? "Mode DEMO: data contoh, bukan data alat." : "Dari riwayat Firebase (satu baris per menit, waktu WIB). Bagian grafik yang kosong = alat mati."}
+        desc={
+          demo
+            ? "Mode DEMO: data contoh, bukan data alat."
+            : memuat
+              ? "Memuat riwayat…"
+              : nHari("dess")
+              ? `Riwayat alat ${nHari("alat")} hari + SIMULASI purwarupa 50 Wp dari cuaca asli Dess ${nHari("dess")} hari (tanggal tanpa riwayat alat). Log kejadian hanya dari alat.`
+              : "Dari riwayat Firebase (satu baris per menit, waktu WIB). Bagian grafik yang kosong = alat mati."
+        }
         right={
           <div className="flex flex-wrap items-center gap-2">
             {range === "custom" && (
@@ -166,7 +184,7 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
             <div className="flex rounded-xl bg-white p-1 shadow-card">
               {RANGES.map((r) => (
                 <button key={r.key} onClick={() => { setRange(r.key); setShown(12); }} className={cx("rounded-lg px-4 py-2 font-semibold transition", range === r.key ? "bg-brand text-white shadow" : "text-slate-500 hover:bg-slate-50")}>
-                  {r.label}
+                  {r.key === "today" && waktu.historis ? "Tanggal ini" : r.label}
                 </button>
               ))}
             </div>

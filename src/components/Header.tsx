@@ -1,6 +1,8 @@
-import { Eye, House, LogOut, UserRound, Wifi, WifiOff } from "lucide-react";
-import { fmtClockDetik, fmtDate, fmtUmur } from "../services/dataService";
-import { bagianWIB, useJam } from "../services/jam";
+import { Eye, FlaskConical, History, House, LogOut, Radio, UserRound, Wifi, WifiOff } from "lucide-react";
+import { fmtClock, fmtClockDetik, fmtDate, fmtUmur, type InfoSimulasi } from "../services/dataService";
+import { bagianWIB, sekarang, useJam } from "../services/jam";
+import { setModeWaktu, usePilihanWaktu } from "../services/tampilan";
+import { tanggalWIB } from "../services/sumberAsli";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
 import { cx } from "./ui";
 
@@ -30,7 +32,55 @@ function Pengguna() {
   );
 }
 
-export function Header({ online, lastSeen, ready }: { online: boolean; lastSeen: number; ready: boolean }) {
+/**
+ * Badge jam simulasi ESP32 palsu (SPEC 5.1 topik `simulasi`), terpisah dari jam asli supaya juri tidak mengira
+ * itu waktu sekarang. Jam simulasi diteruskan sendiri di antara pesan: tsSim + (sekarang − ts) × percepat.
+ */
+function BadgeSimulasi({ simulasi, now }: { simulasi: InfoSimulasi | null; now: number }) {
+  if (!simulasi || now - simulasi.ts > 20_000) return null;
+  const jamSim = simulasi.tsSim + Math.max(0, now - simulasi.ts) * simulasi.percepat;
+  return (
+    <div title={`Sumber: ${simulasi.sumber}`} className="flex items-center gap-2.5 rounded-2xl bg-warn/15 px-4 py-2 text-[#92400e] shadow-card">
+      <FlaskConical className="h-5 w-5 shrink-0" />
+      <div className="leading-tight">
+        <p className="text-xs font-extrabold tracking-wide">SIMULASI · ×{simulasi.percepat}</p>
+        <p className="font-bold tabular-nums">
+          {fmtDate(jamSim)} {bagianWIB(jamSim).tahun} {fmtClock(jamSim)}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Satu pilihan waktu untuk semua grafik (SPEC 7.8). Historis hanya mengubah tampilan, tidak mengirim apa pun ke alat. */
+function PilihanWaktu() {
+  const p = usePilihanWaktu();
+  const tombol = (aktif: boolean, warna: string) =>
+    cx("flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition", aktif ? `${warna} text-white shadow` : "text-slate-500 hover:bg-slate-50");
+  return (
+    <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1 shadow-card" role="group" aria-label="Waktu grafik">
+      <button className={tombol(p.mode === "langsung", "bg-ok")} onClick={() => setModeWaktu("langsung")}>
+        <Radio className="h-4 w-4" /> Langsung
+      </button>
+      <button className={tombol(p.mode === "historis", "bg-brand")} onClick={() => setModeWaktu("historis")}>
+        <History className="h-4 w-4" /> Historis
+      </button>
+      {p.mode === "historis" && (
+        <input
+          type="date"
+          aria-label="Tanggal historis"
+          value={p.tanggal}
+          min="2025-08-01"
+          max={tanggalWIB(sekarang())}
+          onChange={(e) => e.target.value && setModeWaktu("historis", e.target.value)}
+          className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-semibold"
+        />
+      )}
+    </div>
+  );
+}
+
+export function Header({ online, lastSeen, ready, simulasi }: { online: boolean; lastSeen: number; ready: boolean; simulasi: InfoSimulasi | null }) {
   const now = useJam();
   return (
     <header className="flex flex-wrap items-center justify-between gap-3">
@@ -45,6 +95,8 @@ export function Header({ online, lastSeen, ready }: { online: boolean; lastSeen:
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <Pengguna />
+        <PilihanWaktu />
+        <BadgeSimulasi simulasi={simulasi} now={now} />
         <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 shadow-card sm:gap-5">
           <div className="flex items-center gap-2">
             {online ? <Wifi className="h-5 w-5 text-slate-500" /> : <WifiOff className="h-5 w-5 text-danger" />}

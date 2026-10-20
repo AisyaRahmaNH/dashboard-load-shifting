@@ -7,9 +7,10 @@ import { useEffect, useState } from "react";
 import { endAt, get, limitToLast, onValue, orderByKey, query, ref, startAt } from "firebase/database";
 import { db } from "../lib/firebase";
 import { useRumah } from "./sesi";
-import { CHANNEL_IDS, CHANNEL_META, fmtDate, type ChannelId, type History, type HistorySample, type LogEvent, type Segments } from "./dataService";
+import { CHANNEL_IDS, CHANNEL_META, fmtDate, type ChannelId, type History, type HistorySample, type LogEvent, type Segments, type Settings } from "./dataService";
+import { barisDess } from "./hariDess";
 import { dariBaris, kejadianKeLog, tanggalWIB, type BarisRiwayat } from "./sumberAsli";
-import { awalHariWIB, sekarang } from "./jam";
+import { sekarang } from "./jam";
 
 export const HARI = 86_400_000;
 const MENIT = 60_000;
@@ -57,35 +58,66 @@ async function muatHari(rumahId: string, tanggal: string): Promise<Baris[]> {
 /** Tanggal WIB untuk `hari` hari mulai `awal` (pukul 00.00 WIB). */
 const daftarTanggal = (awal: number, hari: number) => Array.from({ length: hari }, (_, k) => tanggalWIB(awal + k * HARI + 12 * 3600_000));
 
-/** Riwayat hari ini, ikut bertambah setiap ESP32 menulis baris baru. Pindah tanggal otomatis lewat tengah malam. */
-export function useHariIni(aktif: boolean): { awal: number; baris: Baris[] | null } {
+/** Sumber data satu hari: riwayat alat (Firebase) atau simulasi purwarupa dari cuaca asli Dess (SPEC 7.8). */
+export type SumberHari = "alat" | "dess";
+/** Kapan hari tanpa riwayat alat boleh diisi simulasi Dess; `batasTs` memotong jam yang belum terjadi. */
+export interface IsiDess {
+  aktif: boolean;
+  settings: Settings;
+  priority: ChannelId[];
+  batasTs: number | null;
+}
+const kunciIsi = (isi: IsiDess) => JSON.stringify([isi.aktif, isi.settings, isi.priority, isi.batasTs === null ? null : Math.floor(isi.batasTs / MENIT)]);
+
+async function lengkapiDess(tanggal: string, alat: Baris[], isi: IsiDess): Promise<{ baris: Baris[]; sumber: SumberHari | null; tanggalData: string | null }> {
+  if (alat.length) return { baris: alat, sumber: "alat", tanggalData: null };
+  if (!isi.aktif) return { baris: [], sumber: null, tanggalData: null };
+  const r = await barisDess(tanggal, isi.settings, isi.priority);
+  const batas = isi.batasTs;
+  return { baris: batas === null ? r.baris : r.baris.filter((b) => b.ts <= batas), sumber: "dess", tanggalData: r.tanggalData };
+}
+
+/**
+ * Riwayat satu tanggal untuk grafik Beranda: Firebase (ikut bertambah tiap ESP32 menulis baris baru); bila
+ * kosong dan `isi.aktif`, simulasi Dess tanggal itu.
+ */
+export function useHariGrafik(aktif: boolean, tanggal: string, isi: IsiDess) {
   const sesi = useRumah();
   const rumahId = sesi.status === "masuk" ? sesi.rumahId : null;
-  const [tanggal, setTanggal] = useState(() => tanggalWIB(sekarang()));
-  const [baris, setBaris] = useState<Baris[] | null>(null);
-
-  useEffect(() => {
-    const id = setInterval(() => setTanggal(tanggalWIB(sekarang())), 30_000);
-    return () => clearInterval(id);
-  }, []);
+  const [alat, setAlat] = useState<Baris[] | null>(null);
+  const [hasil, setHasil] = useState<Awaited<ReturnType<typeof lengkapiDess>> | null>(null);
 
   useEffect(() => {
     if (!aktif || !db || !rumahId) return;
-    setBaris(null);
+    setAlat(null);
     return onValue(
       ref(db, `rumah/${rumahId}/telemetri/${tanggal}`),
       (snap) => {
-        const hasil: Baris[] = [];
+        const b: Baris[] = [];
         snap.forEach((anak) => {
-          hasil.push(keBaris(anak.key!, anak.val()));
+          b.push(keBaris(anak.key!, anak.val()));
         });
-        setBaris(hasil);
+        setAlat(b);
       },
-      (e) => console.warn("Gagal membaca riwayat hari ini:", e.message),
+      (e) => console.warn("Gagal membaca riwayat:", e.message),
     );
   }, [aktif, rumahId, tanggal]);
 
-  return { awal: awalHariWIB(sekarang()), baris };
+  const kunci = kunciIsi(isi);
+  useEffect(() => {
+    if (alat === null) return setHasil(null);
+    let batal = false;
+    lengkapiDess(tanggal, alat, isi)
+      .then((r) => !batal && setHasil(r))
+      .catch((e) => console.warn("Gagal menyiapkan simulasi Dess:", e));
+    return () => {
+      batal = true;
+    };
+    // isi diwakili `kunci` supaya objek baru tiap render tidak memicu hitung ulang
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [alat, tanggal, kunci]);
+
+  return { awal: Date.parse(`${tanggal}T00:00:00+07:00`), baris: hasil?.baris ?? null, sumber: hasil?.sumber ?? null, tanggalData: hasil?.tanggalData ?? null };
 }
 
 /* ------------------------------ kejadian per rentang ------------------------------ */
@@ -104,11 +136,13 @@ function awalanPushId(ts: number) {
  * Riwayat untuk halaman Riwayat Data: baris telemetri `muatHari` hari terakhir sampai akhir rentang
  * (minimal 7 hari untuk grafik batang), dan kejadian dalam rentang. Hari ini dimuat ulang tiap 60 detik.
  */
-export function useRiwayat(aktif: boolean, awal: number, hari: number) {
+export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiDess) {
   const sesi = useRumah();
   const rumahId = sesi.status === "masuk" ? sesi.rumahId : null;
   const [baris, setBaris] = useState<Baris[] | null>(null);
+  const [sumberHari, setSumberHari] = useState<Record<string, SumberHari | null>>({});
   const [log, setLog] = useState<LogEvent[] | null>(null);
+  const kunci = kunciIsi(isi);
   const [putaran, setPutaran] = useState(0);
   const akhir = awal + hari * HARI;
   const hariMuat = Math.max(hari, 7);
@@ -121,13 +155,19 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number) {
   useEffect(() => {
     if (!aktif || !db || !rumahId) return;
     let batal = false;
-    Promise.all(daftarTanggal(akhir - hariMuat * HARI, hariMuat).map((t) => muatHari(rumahId, t)))
-      .then((semua) => !batal && setBaris(semua.flat()))
+    const tanggal = daftarTanggal(akhir - hariMuat * HARI, hariMuat);
+    Promise.all(tanggal.map((t) => muatHari(rumahId, t).then((alat) => lengkapiDess(t, alat, isi))))
+      .then((semua) => {
+        if (batal) return;
+        setBaris(semua.flatMap((r) => r.baris));
+        setSumberHari(Object.fromEntries(tanggal.map((t, k) => [t, semua[k].sumber])));
+      })
       .catch((e) => console.warn("Gagal membaca riwayat:", e.message));
     return () => {
       batal = true;
     };
-  }, [aktif, rumahId, akhir, hariMuat, putaran]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [aktif, rumahId, akhir, hariMuat, putaran, kunci]);
 
   useEffect(() => {
     if (!aktif || !db || !rumahId) return;
@@ -147,7 +187,7 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number) {
     );
   }, [aktif, rumahId, awal, akhir]);
 
-  return { baris, log };
+  return { baris, log, sumberHari };
 }
 
 /* ------------------------------ olah data ------------------------------ */
