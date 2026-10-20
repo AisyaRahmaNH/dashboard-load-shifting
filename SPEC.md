@@ -96,13 +96,15 @@ Disepakati kelompok (`docs/integrasi-sistem.pdf` Rev 1.0 panel G, 19 Okt 2026). 
 - `waitSec` = lama syarat harus bertahan (usul **60 s**; Firebase `tunggu_detik`). Parameter dari dashboard lewat MQTT
   `config` (5.1) dan disimpan di NVS ESP32; CSTC tetap berjalan saat offline (jam dari NTP + jam internal).
 - Prioritas default: CH1 pompa → CH2 pemanas → CH3 LED. MANUAL per kanal: kanal MANUAL tidak diubah CSTC (kecuali proteksi).
-- Jendela operasi: 09.00–15.30 (bisa diubah; lihat bagian 9 soal jam selesai).
+- Jendela operasi: **07.30–15.45** = rata-rata setahun data Dess (keputusan Aisya 20 Okt 2026, bagian 8); bisa diubah di
+  Pengaturan tanpa flash ulang.
 - Tanda arus: **+ mengisi, − terkuras**. Daya `p = v × i`.
 - Implementasi acuan: `tools/profil-langit-inti.mjs` (`langkahCstcV2`), dipakai ESP32 palsu dan twin dashboard.
 - Uji 20 Okt 2026 (`npm run esp32-palsu -- --bandingkan`, tunggu 600 s): cuaca asli 1–5 Jul 2026 → terbuang 145 (tanpa
   CSTC) / 9 (aturan lama) / 23 (v2) Wh/hari; diambil dari aki 35,4 / 17,9 Wh; relai 21,6 / 10,4 kali/hari. **Catatan untuk
   tim:** dengan `waitSec` 60 s, v2 masih mencoba lagi pemanas ±tiap 20 menit (12 Jul 2026: 42 perpindahan relai/hari,
-  vs 10 dengan 600 s), karena kunci 10 menit habis lalu aki cepat penuh lagi. Pertimbangkan `waitSec` ≥ 300 s atau
+  vs 10 dengan 600 s), karena kunci 10 menit habis lalu aki cepat penuh lagi. Data setahun (jendela 07.30–15.45, 314 hari): tunggu 600 s → 81 % terselamatkan, 13,9 perpindahan/hari; 60 s → 86 %,
+  58,8 perpindahan/hari. Pertimbangkan `waitSec` ≥ 300 s atau
   kunci lebih lama untuk kanal yang berulang kali dilepas.
 
 ## 5. Arsitektur software
@@ -138,7 +140,7 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri) | tidak / 0 |
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
-| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"09:00","windowEnd":"15:30","priority":["ch1","ch2","ch3"]}`. ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
+| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"]}`. ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 | `lsh/a02-demo/simulasi` | **khusus ESP32 palsu** → web, tiap 5 s | `{"ts_sim":1782876600000,"percepat":20,"sumber":"profil langit Dess","ts":1760668800000}` (`ts_sim` = jam simulasi, ms Unix; `ts` = jam asli saat dikirim). Dihapus (payload kosong, retain) saat ESP32 palsu berhenti. **Firmware asli tidak mengirim topik ini** | **ya** / 0 |
 
@@ -230,7 +232,8 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 ## 6. Dashboard
 
 ### 6.1 Halaman
-1. **Beranda**: kartu status (panel, baterai, arus aki, beban), alur energi beranimasi, grafik produksi vs konsumsi 24 jam, kontrol perangkat, ringkasan energi dialihkan & rupiah.
+1. **Beranda**: kartu status (panel, baterai, arus aki, beban), alur energi beranimasi, kartu **Pengukuran Listrik**
+   (sisi DC INA226 + sisi AC PZEM-004T), grafik produksi vs konsumsi 24 jam, kontrol perangkat, ringkasan energi dialihkan & rupiah.
 2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal, konfirmasi untuk pemanas.
 3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
@@ -454,6 +457,17 @@ pengaturan → `⟳ config MQTT`; ubah prioritas → terkirim; ESP32 palsu dijal
 diterima. Catatan: tab dashboard yang dibuka sebelum deploy harus dimuat ulang (**Ctrl+Shift+R**) supaya memakai kode
 terbaru. Belum diuji: firmware asli.
 
+### 7.10 Jendela rata-rata setahun & kartu Pengukuran Listrik (20 Okt 2026)
+
+- **Jendela 07.30–15.45** (bagian 8) dipasang sebagai bawaan di dashboard (`dataService.ts`), inti simulasi
+  (`profil-langit-inti.mjs`), ESP32 palsu, `firebase/data-awal.template.json`, dan `docs/kontrak-firmware.md`.
+  **Nilai di Firebase yang sedang dipakai tidak berubah sendiri**: admin perlu membuka Pengaturan → isi 07:30 dan
+  15:45 → Simpan (sekaligus terkirim ke ESP32 lewat `config`).
+- **Kartu Pengukuran Listrik** di Beranda (`src/components/PengukuranListrik.tsx`): kiri sisi DC aki (INA226: V, I, P;
+  layar PZEM-015 disebut sebagai pembanding di alat), kanan sisi AC beban (PZEM-004T: V, arus = W ÷ (V × PF), W, kWh,
+  PF). Tanpa `ac_*` → "—" + keterangan (inverter mati / firmware belum mengirim). Mode DEMO kini juga mengirim `ac_*`
+  tiruan. Diuji: `tsc` & build lulus, tampilan DEMO di panel browser (1280 px).
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -483,6 +497,16 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 - Keterangan kartu MANUAL (19 Okt 2026): "Mode manual: kanal ini tidak akan dinyalakan atau dimatikan otomatis.
   Hanya proteksi aki (≤ v_proteksi) yang tetap bisa mematikannya." Sengaja dipertahankan sebagai pengingat.
 
+- **Jendela operasi = rata-rata setahun data Dess: 07.30–15.45** (keputusan Aisya, 20 Okt 2026). Dari 299 hari
+  lengkap, profil daya PV rata-rata (dinormalisasi ke 50 Wp): **≥ 10 W (= daya LED, beban terkecil) pukul 07.30–15.45**,
+  dan rentang yang sama memuat **90 % energi panel harian (5–95 %)**. Simulasi purwarupa CSTC v2 setahun (314 hari,
+  tunggu 600 s): jendela lama 09.00–15.30 menyelamatkan 80 % energi terbuang (13,3 perpindahan relai/hari), **07.30–15.45
+  → 81 % (13,9/hari)**, 08.00–16.45 → 84 % tetapi aki lebih banyak dikuras beban (27,9 vs 23,5 Wh/hari). Rata-rata
+  kurtailmen rumah Dess 14.33–16.47 **tidak dipakai** untuk purwarupa: aki 12 V purwarupa penuh jauh lebih awal
+  (simulasi: `limit` pertama rata-rata 10.08), sehingga jendela 14.30–16.45 hanya menyelamatkan 10 %.
+- **Dua meter daya, dua fungsi** (Aisya, 20 Okt 2026): PZEM-015 = layar DC di pintu box (shunt sama dengan INA226),
+  PZEM-004T + CT = daya AC beban yang dibaca ESP32. Keduanya terpasang dan aktif.
+
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
 - **Data Dess untuk simulator:** rentang data **1 Agu 2025 – 31 Agu 2026** (Aisya, 19 Okt 2026). Catatan lama
@@ -492,7 +516,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   surplus ±2 jam sore. Untuk simulator purwarupa, yang diambil dari Dess adalah **bentuk kurva PV/awan per bulan**,
   bukan SoC rumah. Grafik 18 Okt 2026: daya PV berarti ±08.30–15.30, tegangan PV ±120 V sejak 04.44 adalah cahaya
   fajar (daya ≈ 0) → **jangan menilai jendela dari tegangan PV**.
-- **Jam selesai jendela operasi (PERLU KEPUTUSAN TIM, 19 Okt 2026):** jendela 09.00–15.30 cocok dengan jam PV kuat,
+- ✅ **Terjawab 20 Okt 2026: jendela 07.30–15.45** (rata-rata setahun, bagian 8). Catatan lama:
+- **Jam selesai jendela operasi (19 Okt 2026):** jendela 09.00–15.30 cocok dengan jam PV kuat,
   tetapi data 1 tahun menunjukkan kurtailmen **baru dimulai median 14.43, kadang sampai 16.43**, sehingga 15.30
   memotong sebagian besar kurtailmen. Usul Claude: pertimbangkan `jam_selesai` ±16.30–17.00 (CSTC tetap hanya
   menyala saat `limit`, jadi risiko menguras aki kecil). Bisa diubah di Pengaturan tanpa flash ulang.
@@ -623,3 +648,4 @@ diganti data terbaru (mis. s.d. 31 Okt 2026) untuk expo: ulangi perintah di 5.3.
 | 20 Okt 2026 | Claude | Sinkron dokumen kelompok (7.9): CSTC v2 di SPEC 4 + inti bersama (ESP32 palsu, twin, grafik historis), telemetri 2 s + PZEM-004T (5.1), topik `config`, pin PCB final (3), dokumen kelompok di `docs/` + `docs/maket/` (`*.glb` via LFS), panduan firmware diperbarui |
 | 20 Okt 2026 | Claude | Uji `config` dashboard → ESP32 palsu lulus (Simpan, prioritas, retained setelah restart), 7.9 |
 | 20 Okt 2026 | Claude | Tambah `docs/prosedur-kalibrasi.md` (10 langkah + lembar isian + uji fungsi CSTC v2) dan tabel hasil kalibrasi SPEC 3.1 |
+| 20 Okt 2026 | Claude | Jendela operasi 07.30–15.45 dari rata-rata setahun data Dess (bagian 8, 7.10, angka `waitSec` setahun di bagian 4); kartu Pengukuran Listrik di Beranda (DC INA226/PZEM-015 + AC PZEM-004T), DEMO mengirim `ac_*` tiruan |

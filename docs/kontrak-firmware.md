@@ -84,7 +84,7 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | Topik | Arah | Kapan | Payload | Retain / QoS |
 |---|---|---|---|---|
 | `…/telemetri` | ESP32 → web | **tiap 2 detik** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` | tidak / 0 |
-| `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"09:00","windowEnd":"15:30","priority":["ch1","ch2","ch3"]}` → simpan di **NVS** | **ya** / 1 |
+| `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"]}` → simpan di **NVS** | **ya** / 1 |
 | `…/status` | ESP32 → web | saat tersambung **dan** setiap ada perubahan | lihat di bawah | **ya** / 1 |
 | `…/cmd/ch1` `…/cmd/ch2` `…/cmd/ch3` | web → ESP32 | saat pengguna menekan tombol | `{"mode":"MANUAL","on":true}` / `{"mode":"MANUAL","on":false}` / `{"mode":"AUTO"}` | tidak / 1 |
 | `…/online` | ESP32 → web | `1` saat tersambung; `0` lewat LWT saat putus | teks `1` / `0` | **ya** / 1 |
@@ -169,7 +169,7 @@ setelah restart / saat offline. Pemetaan ke kolom Firebase (untuk referensi):
 | `ambang_kuras_a` | 0.5 | arus negatif yang dianggap terkuras (A) |
 | `v_proteksi` | 11.9 | di bawah/sama dengan ini semua OFF (V) |
 | `tunggu_detik` | 600 | jeda antar-keputusan CSTC (s) |
-| `jam_mulai`, `jam_selesai` | `"09:00"`, `"15:30"` | jendela operasi CSTC (WIB) |
+| `jam_mulai`, `jam_selesai` | `"07:30"`, `"15:45"` | jendela operasi CSTC (WIB; rata-rata setahun data Dess, SPEC 4) |
 | `prioritas` | `["ch1","ch2","ch3"]` | urutan kanal (bisa diubah admin) |
 | `mode_demo` | false | bila true, waktu tunggu boleh dipercepat untuk demo |
 | `tarif_rp_kwh` | 1444.7 | hanya untuk dashboard, abaikan |

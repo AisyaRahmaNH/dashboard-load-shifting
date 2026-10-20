@@ -119,6 +119,7 @@ class MockTransport implements Transport {
   private timer: ReturnType<typeof setInterval> | undefined;
   private n = 0;
   private v = 13.2;
+  private acKwh = 0.412; // PZEM-004T tiruan: energi kumulatif sejak alat dinyalakan
   private scenario: Scenario = "normal";
   private settings!: Settings;
   private priority: ChannelId[] = ["ch1", "ch2", "ch3"];
@@ -251,6 +252,10 @@ class MockTransport implements Transport {
       this.nextAt = Date.now() + this.tungguMs();
     }
 
+    // PZEM-004T tiruan (SPEC 5.1): beban resistif, sedikit derau
+    const acW = this.loadW() ? this.loadW() * (0.97 + Math.random() * 0.04) : 0;
+    if (!silent) this.acKwh += (acW * 2) / 3_600_000;
+
     this.h.onMeta({ nextDecisionAt: this.nextAt });
     this.h.onStatus(structuredClone(this.status));
     this.h.onTelemetry({
@@ -259,6 +264,10 @@ class MockTransport implements Transport {
       p: this.v * i,
       pv_w: pv,
       load_w: this.loadW(),
+      ac_v: 220 + (Math.random() - 0.5) * 4,
+      ac_w: acW,
+      ac_kwh: this.acKwh,
+      ac_pf: acW ? 0.95 + Math.random() * 0.03 : 0,
       limit,
       kuras,
       ts: Date.now(),
@@ -336,8 +345,8 @@ let state: SystemState = {
     kurasA: 0.5,
     protV: 11.9,
     waitSec: 10,
-    windowStart: "09:00",
-    windowEnd: "15:30",
+    windowStart: "07:30",
+    windowEnd: "15:45",
     tarif: 1444.7,
     demo: bacaDemo(),
     broker: "",

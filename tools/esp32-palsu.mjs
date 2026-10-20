@@ -43,7 +43,7 @@ const SIMPAN_S = 60; // riwayat Firebase tiap 60 detik
 const PERCEPAT = angka("PERCEPAT", 20); // 1 detik nyata = 20 detik simulasi (aki & jam)
 
 // Nilai bawaan; ditimpa rumah/<id>/pengaturan dari Firebase saat online.
-let P = { float_v: 13.6, ambang_kuras_a: 0.5, v_proteksi: 11.9, tunggu_detik: 600, jam_mulai: "09:00", jam_selesai: "15:30", prioritas: KANAL };
+let P = { float_v: 13.6, ambang_kuras_a: 0.5, v_proteksi: 11.9, tunggu_detik: 600, jam_mulai: "07:30", jam_selesai: "15:45", prioritas: KANAL };
 let tunggu = angka("TUNGGU_DETIK", 15);
 let ATURAN = env.ATURAN === "lama" ? "lama" : "v2";
 // Waktu CSTC v2 (detik nyata): kunci 10 menit, proteksi & fail-safe 10 s. Di --bandingkan dibagi PERCEPAT.

@@ -27,8 +27,8 @@
         "ambang_kuras_a": 0.5,
         "v_proteksi": 11.9,
         "tunggu_detik": 600,
-        "jam_mulai": "09:00",
-        "jam_selesai": "15:30",
+        "jam_mulai": "07:30",
+        "jam_selesai": "15:45",
         "tarif_rp_kwh": 1444.7,
         "prioritas": ["ch1", "ch2", "ch3"],
         "mode_demo": false
