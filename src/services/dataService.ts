@@ -45,6 +45,11 @@ export interface Telemetry {
   limit: boolean;
   kuras: boolean;
   ts: number;
+  /** PZEM-004T sisi AC (SPEC 5.1), opsional: firmware lama / ESP32 palsu lama tidak mengirim */
+  ac_v?: number;
+  ac_w?: number;
+  ac_kwh?: number;
+  ac_pf?: number;
 }
 export interface ChannelState {
   mode: "AUTO" | "MANUAL";
@@ -100,6 +105,8 @@ export interface Handlers {
 export interface Transport {
   connect(h: Handlers): () => void;
   publish(cmd: Command, selesai?: (galat?: Error) => void): void;
+  /** Kirim parameter CSTC ke ESP32 (MQTT `config`, retained; SPEC 5.1). Hanya transport MQTT. */
+  kirimConfig?(p: { settings: Settings; priority: ChannelId[] }): void;
   configure(p: { settings: Settings; priority: ChannelId[] }): void;
   setScenario?(s: Scenario): void;
 }
@@ -539,6 +546,7 @@ export async function saveSettings(s: Settings): Promise<string | null> {
   const demoBerubah = s.demo !== state.settings.demo;
   set({ settings: { ...s, broker: state.settings.broker, topicPrefix: state.settings.topicPrefix } });
   transport?.configure({ settings: state.settings, priority: state.priority });
+  transport?.kirimConfig?.({ settings: state.settings, priority: state.priority }); // ke ESP32 (MQTT config, SPEC 5.1)
   if (demoBerubah) {
     simpanDemo(s.demo);
     void pasangTransport();
@@ -548,6 +556,7 @@ export async function saveSettings(s: Settings): Promise<string | null> {
 export function setPriority(priority: ChannelId[]) {
   set({ priority });
   transport?.configure({ settings: state.settings, priority });
+  transport?.kirimConfig?.({ settings: state.settings, priority });
   if (db && sesiAktif) simpanPrioritas(db, sesiAktif.rumahId, priority).catch((e) => console.warn("Gagal menyimpan prioritas:", e.message));
 }
 /** Skenario khusus hanya ada di Mode DEMO. */
@@ -748,19 +757,6 @@ export interface TwinRow {
   pv: number;
   soc: number;
 }
-export function sampleTwinData(): TwinRow[] {
-  const rows: TwinRow[] = [];
-  const r = rng(7);
-  let soc = 62;
-  for (let h = 6; h <= 18; h += 1 / 6) {
-    const x = (h - 6) / 12;
-    const cloud = h > 12.6 && h < 13.2 ? 0.55 : 1;
-    const pv = Math.max(0, 50 * Math.pow(Math.sin(Math.PI * x), 1.3) * cloud + (r() - 0.5) * 2);
-    soc = clamp(soc + (pv - 9) * 0.0105, 0, 100);
-    rows.push({ t: Math.round(h * 100) / 100, pv: Math.round(pv * 10) / 10, soc: Math.round(soc * 10) / 10 });
-  }
-  return rows;
-}
 export function parseTwinCsv(text: string): TwinRow[] {
   const lines = text.split(/\r?\n/).filter((l) => l.trim());
   if (lines.length < 3) throw new Error("File terlalu pendek");
@@ -797,35 +793,4 @@ export interface TwinResult {
   loadW: number[];
   wastedBefore: number[]; // kumulatif Wh
   wastedAfter: number[];
-}
-export function runTwin(rows: TwinRow[], priority: ChannelId[]): TwinResult {
-  const on: Record<ChannelId, boolean>[] = [];
-  const loadW: number[] = [];
-  const wb: number[] = [];
-  const wa: number[] = [];
-  let cb = 0;
-  let ca = 0;
-  const cur: Record<ChannelId, boolean> = { ch1: false, ch2: false, ch3: false };
-  rows.forEach((row, k) => {
-    const dt = k > 0 ? row.t - rows[k - 1].t : 0;
-    const limiting = row.soc >= 97 && row.pv > 12;
-    const load = () => CHANNEL_IDS.reduce((a, id) => a + (cur[id] ? CHANNEL_META[id].watt : 0), 0);
-    if (row.soc < 40 || row.pv < 12) priority.forEach((id) => (cur[id] = false));
-    else if (limiting) {
-      const off = priority.find((id) => !cur[id]);
-      if (off && row.pv - 6 - load() >= CHANNEL_META[off].watt - 8) cur[off] = true;
-    } else if (row.pv - 6 < load()) {
-      const last = [...priority].reverse().find((id) => cur[id]);
-      if (last) cur[last] = false;
-    }
-    on.push({ ...cur });
-    loadW.push(load());
-    if (limiting) {
-      cb += Math.max(0, row.pv - 6) * dt;
-      ca += Math.max(0, row.pv - 6 - load()) * dt;
-    }
-    wb.push(cb);
-    wa.push(ca);
-  });
-  return { on, loadW, wastedBefore: wb, wastedAfter: wa };
 }

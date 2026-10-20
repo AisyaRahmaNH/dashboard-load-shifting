@@ -89,8 +89,8 @@ export function Header({ online, lastSeen, ready, simulasi }: { online: boolean;
           <House className="h-6 w-6 text-brand" strokeWidth={1.9} />
         </div>
         <div className="leading-tight">
-          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Smart Home &amp; Aquarium</h1>
-          <p className="text-sm text-slate-500 sm:text-base">Monitoring &amp; Control System</p>
+          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Load Shifter PLTS 50 Wp</h1>
+          <p className="text-sm text-slate-500 sm:text-base">Rumah &amp; Akuarium · Pemantauan &amp; Kendali</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-3">

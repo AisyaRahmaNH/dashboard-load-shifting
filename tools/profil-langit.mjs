@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { buatProfilLangit } from "./profil-langit-inti.mjs";
 
-export { bagianSim, dayaPanel, elevasiMatahari, simulasikanHari, tanggalData } from "./profil-langit-inti.mjs";
+export { bagianSim, buatKeadaanCstc, dayaPanel, elevasiMatahari, langkahCstcV2, simulasikanDeret, simulasikanHari, tanggalData } from "./profil-langit-inti.mjs";
 
 const DATA = new URL("../data/", import.meta.url);
 

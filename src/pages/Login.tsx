@@ -74,7 +74,7 @@ function FormMasuk() {
     <form onSubmit={kirim} className="flex flex-col gap-4">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight">Masuk</h1>
-        <p className="mt-0.5 text-slate-500">Smart Home &amp; Aquarium · Monitoring &amp; Control System</p>
+        <p className="mt-0.5 text-slate-500">Load Shifter PLTS 50 Wp · Rumah &amp; Akuarium</p>
       </div>
       <label className="flex flex-col gap-1.5">
         <span className="font-semibold">Email</span>

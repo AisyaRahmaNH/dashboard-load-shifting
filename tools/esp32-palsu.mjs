@@ -2,12 +2,13 @@
 // 5.2 struktur Firebase). Dipakai untuk menguji dashboard sebelum alat sungguhan siap.
 //
 // Jalankan:  npm run esp32-palsu          (butuh .env.local + .env.esp32, lihat tools/esp32-palsu.env.example)
-// Uji cepat: npm run esp32-palsu -- --uji (tanpa internet, hanya mencetak simulasi 80 langkah)
+// Uji cepat: npm run esp32-palsu -- --uji (tanpa internet, hanya mencetak simulasi 120 langkah)
 // Bandingkan aturan CSTC: npm run esp32-palsu -- --bandingkan  (tanpa internet, tabel angka, SPEC bagian 9)
 //
-// ATURAN (di .env.esp32): "lama" = SPEC bagian 4 apa adanya (bawaan); "muat" = usulan histeresis:
-//   limit → coba kanal TERKECIL dulu; I > 0 → nyalakan kanal prioritas tertinggi yang muat di V × I;
-//   kanal yang dilepas karena kuras, dan semua kanal yang sama besar atau lebih besar, dikunci 3 × waktu tunggu.
+// ATURAN (di .env.esp32): "v2" = CSTC v2 (SPEC bagian 4, bawaan; langkahCstcV2 di tools/profil-langit-inti.mjs,
+//   sama dengan twin dashboard & acuan firmware); "lama" = aturan sebelum 20 Okt 2026, hanya untuk pembanding.
+// Telemetri tiap 2 s + kolom PZEM-004T tiruan (ac_v, ac_w, ac_kwh, ac_pf) + pv_w/load_w (SPEC 5.1). Parameter CSTC
+// dibaca dari Firebase `pengaturan` dan dari MQTT `config` (retained, dikirim dashboard saat admin Simpan).
 //
 // SIMULASI=profil (di .env.esp32): matahari, musim, dan awan dari data Dess asli (tools/profil-langit.mjs) pada
 //   TANGGAL_SIMULASI + JAM_SIMULASI, dipercepat PERCEPAT×. Riwayat & kejadian ditulis ke hasil-simulasi/*.csv,
@@ -19,7 +20,7 @@ import mqtt from "mqtt";
 import { initializeApp } from "firebase/app";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
 import { get, getDatabase, onValue, push, ref, serverTimestamp, set } from "firebase/database";
-import { bagianSim, dayaPanel, muatProfilLangit } from "./profil-langit.mjs";
+import { bagianSim, buatKeadaanCstc, dayaPanel, langkahCstcV2, muatProfilLangit } from "./profil-langit.mjs";
 
 const UJI = process.argv.includes("--uji");
 const BANDINGKAN = process.argv.includes("--bandingkan");
@@ -37,14 +38,17 @@ const PREFIX = env.MQTT_PREFIX || "lsh/a02-demo";
 const KANAL = ["ch1", "ch2", "ch3"];
 const WATT = { ch1: 25, ch2: 25, ch3: 10 }; // pompa, pemanas, LED (SPEC bagian 3)
 const KAPASITAS_WH = 324; // 3 × 12 V 9 Ah
-const LANGKAH_S = 5; // telemetri MQTT tiap 5 detik
+const LANGKAH_S = 2; // telemetri MQTT tiap 2 detik (SPEC 5.1)
 const SIMPAN_S = 60; // riwayat Firebase tiap 60 detik
 const PERCEPAT = angka("PERCEPAT", 20); // 1 detik nyata = 20 detik simulasi (aki & jam)
 
 // Nilai bawaan; ditimpa rumah/<id>/pengaturan dari Firebase saat online.
 let P = { float_v: 13.6, ambang_kuras_a: 0.5, v_proteksi: 11.9, tunggu_detik: 600, jam_mulai: "09:00", jam_selesai: "15:30", prioritas: KANAL };
 let tunggu = angka("TUNGGU_DETIK", 15);
-let ATURAN = env.ATURAN === "muat" ? "muat" : "lama";
+let ATURAN = env.ATURAN === "lama" ? "lama" : "v2";
+// Waktu CSTC v2 (detik nyata): kunci 10 menit, proteksi & fail-safe 10 s. Di --bandingkan dibagi PERCEPAT.
+let kunciS = angka("KUNCI_DETIK", 600);
+let skalaWaktu = 1;
 const SIM_PROFIL = env.SIMULASI === "profil";
 const PANEL_WP = angka("PANEL_WP", 50);
 const profil = SIM_PROFIL ? muatProfilLangit() : null;
@@ -66,7 +70,8 @@ const keadaanAwal = (jam, soc) => ({
   proteksi: false,
   keputusanBerikut: 0,
   kanal: Object.fromEntries(KANAL.map((k) => [k, { mode: "AUTO", on: false, want: false }])),
-  kunciSampai: { ch1: 0, ch2: 0, ch3: 0 }, // aturan "muat": kanal yang baru dilepas karena kuras
+  cstc: buatKeadaanCstc(), // keadaan CSTC v2 (timer limit/kuras/proteksi, kunci kanal)
+  acKwh: 0,
   stat: { terbuangWh: 0, bebanWh: 0, dariAkiWh: 0, saklar: 0, pvWh: 0 },
   info: null, // mode profil: {pv, potensi, k, elevasi, tanggalData} langkah terakhir
 });
@@ -130,10 +135,21 @@ function langkahFisika() {
   s.stat.bebanWh += nyala.filter((k) => s.kanal[k].mode === "AUTO").reduce((a, k) => a + WATT[k], 0) * dtJam;
   v = r2(v);
   i = r2(i);
+  // PZEM-004T tiruan: beban resistif ± sedikit derau; load_w = ac_w ÷ 0,9; pv_w = p + load_w + idle inverter (SPEC 5.1)
+  const acW = nyala.length ? nyala.reduce((a, k) => a + WATT[k], 0) * (1 + (acak() - 0.5) * 0.04) : 0;
+  s.acKwh += (acW * dtJam) / 1000;
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const loadW = acW / 0.9;
   return {
     v,
     i,
     p: Math.round(v * i * 10) / 10,
+    pv_w: r1(Math.max(0, v * i + loadW + (nyala.length ? 4 : 0))),
+    load_w: r1(loadW),
+    ac_v: r1(220 + (acak() - 0.5) * 4),
+    ac_w: r1(acW),
+    ac_kwh: Math.round(s.acKwh * 1000) / 1000,
+    ac_pf: nyala.length ? 0.95 : 0,
     limit: v >= P.float_v - 0.1 && Math.abs(i) < 0.15,
     kuras: i < -P.ambang_kuras_a,
     ts: s.waktu,
@@ -142,6 +158,29 @@ function langkahFisika() {
 
 /* --------------------------- logika CSTC (SPEC 4) --------------------------- */
 function cstc(t) {
+  let kejadian;
+  if (ATURAN === "v2") {
+    // CSTC v2: algoritma yang SAMA dengan twin dashboard (tools/profil-langit-inti.mjs)
+    kejadian = langkahCstcV2(s.cstc, s.kanal, { t: s.waktu / 1000, jam: s.jam, v: t.v, i: t.i }, {
+      floatV: P.float_v,
+      kurasA: P.ambang_kuras_a,
+      protV: P.v_proteksi,
+      waitSec: tunggu,
+      jamMulai: keJam(P.jam_mulai),
+      jamSelesai: keJam(P.jam_selesai),
+      prioritas: P.prioritas,
+      kunciS,
+      protS: 10 / skalaWaktu,
+      failS: 10 / skalaWaktu,
+    });
+    s.proteksi = s.cstc.proteksi;
+  } else kejadian = cstcLama(t);
+  s.stat.saklar += kejadian.filter((e) => e[1].startsWith("AUTO")).length;
+  return kejadian;
+}
+
+/** Aturan sebelum 20 Okt 2026 (SPEC lama), hanya untuk pembanding di --bandingkan. */
+function cstcLama(t) {
   const kejadian = [];
   // Aturan 4: proteksi langsung, menimpa MANUAL. Lepas lagi setelah V naik 0,3 V di atas ambang.
   if (!s.proteksi && t.v <= P.v_proteksi) {
@@ -166,32 +205,15 @@ function cstc(t) {
     if (k) {
       s.kanal[k].on = false;
       kejadian.push([k, "AUTO OFF"]);
-      // Beban X W baru saja membuat aki terkuras → beban ≥ X W juga tidak akan muat; kunci 3 × waktu tunggu
-      if (ATURAN === "muat") KANAL.filter((x) => WATT[x] >= WATT[k]).forEach((x) => (s.kunciSampai[x] = s.waktu + 3 * tunggu * 1000));
     }
-  } else if (dalamJendela && ATURAN === "lama" && (t.limit || (auto.some((k) => s.kanal[k].on) && t.i >= 0))) {
+  } else if (dalamJendela && (t.limit || (auto.some((k) => s.kanal[k].on) && t.i >= 0))) {
     // Aturan 1–2: SCC membatasi, atau sudah ada yang nyala dan aki tidak terkuras → coba kanal berikutnya
     const k = auto.find((k) => !s.kanal[k].on);
     if (k) {
       s.kanal[k].on = true;
       kejadian.push([k, "AUTO ON"]);
     }
-  } else if (dalamJendela && ATURAN === "muat") {
-    const calon = auto.filter((k) => !s.kanal[k].on && s.waktu >= s.kunciSampai[k]);
-    let k;
-    if (t.limit) {
-      // Surplus tidak terukur (arus ≈ 0): coba sedikit dulu → kanal terkecil (seri: ikut prioritas)
-      k = [...calon].sort((a, b) => WATT[a] - WATT[b])[0];
-    } else if (auto.some((x) => s.kanal[x].on) && t.i > 0) {
-      // Surplus terukur = V × I: kanal prioritas tertinggi yang muat (rating ÷ efisiensi inverter 0,9)
-      k = calon.find((x) => t.v * t.i >= WATT[x] / 0.9);
-    }
-    if (k) {
-      s.kanal[k].on = true;
-      kejadian.push([k, "AUTO ON"]);
-    }
   }
-  s.stat.saklar += kejadian.filter((e) => e[1].startsWith("AUTO")).length;
   if (kejadian.length) s.keputusanBerikut = s.waktu + tunggu * 1000;
   return kejadian;
 }
@@ -227,7 +249,9 @@ if (BANDINGKAN) {
   };
   jamSimulasi = true;
   tunggu = P.tunggu_detik / PERCEPAT; // 600 detik waktu simulasi, sama dengan firmware
-  const skenario = { tanpa: "Tanpa CSTC", lama: "Lama (SPEC)", muat: "Muat (usulan)" };
+  const skenario = { tanpa: "Tanpa CSTC", lama: "Aturan lama", v2: "CSTC v2" };
+  skalaWaktu = PERCEPAT; // waktu keputusan dalam detik nyata = detik simulasi ÷ PERCEPAT
+  kunciS = 600 / PERCEPAT;
   const hasil = {};
   for (const nama of Object.keys(skenario)) {
     const rata = { terbuangWh: 0, bebanWh: 0, dariAkiWh: 0, saklar: 0, socAkhir: 0 };
@@ -270,13 +294,13 @@ if (BANDINGKAN) {
 /* ------------------------------ mode --uji ------------------------------ */
 if (UJI) {
   tunggu = 15;
-  console.log("Mode --uji: simulasi tanpa internet, 80 langkah × 5 detik (dipercepat).\n");
-  for (let n = 0; n < 80; n++) {
+  console.log("Mode --uji: simulasi tanpa internet, 120 langkah × 2 detik (dipercepat).\n");
+  for (let n = 0; n < 120; n++) {
     s.waktu += LANGKAH_S * 1000;
-    if (n === 50) s.paksaAwan = true;
+    if (n === 75) s.paksaAwan = true;
     const t = langkahFisika();
     const ev = cstc(t);
-    cetak(t, ev.length ? `  ← ${ev.map((e) => `${e[0]} ${e[1]}`).join(", ")}` : n === 50 ? "  ← awan tebal" : "");
+    cetak(t, ev.length ? `  ← ${ev.map((e) => `${e[0]} ${e[1]}`).join(", ")}` : n === 75 ? "  ← awan tebal" : "");
   }
   process.exit(0);
 }
@@ -361,10 +385,31 @@ function kirimStatus(paksa = false) {
 client.on("connect", () => {
   console.log(`MQTT OK: ${env.ESP32_MQTT_USERNAME} → ${new URL(env.ESP32_MQTT_URL).host}`);
   client.publish(T("online"), "1", { retain: true, qos: 1 });
-  client.subscribe(T("cmd/+"), { qos: 1 });
+  client.subscribe([T("cmd/+"), T("config")], { qos: 1 });
   kirimStatus(true);
 });
 client.on("message", (topic, buf) => {
+  if (topic === T("config")) {
+    // Parameter CSTC dari dashboard (SPEC 5.1), sama seperti firmware yang menyimpannya di NVS
+    try {
+      const c = JSON.parse(buf.toString() || "{}");
+      P = {
+        ...P,
+        float_v: c.floatV ?? P.float_v,
+        ambang_kuras_a: c.kurasA ?? P.ambang_kuras_a,
+        v_proteksi: c.protV ?? P.v_proteksi,
+        tunggu_detik: c.waitSec ?? P.tunggu_detik,
+        jam_mulai: c.windowStart ?? P.jam_mulai,
+        jam_selesai: c.windowEnd ?? P.jam_selesai,
+        prioritas: c.priority ?? P.prioritas,
+      };
+      if (!env.TUNGGU_DETIK) tunggu = P.tunggu_detik;
+      console.log(`  ⟳ config MQTT: float ${P.float_v} V, kuras ${P.ambang_kuras_a} A, proteksi ${P.v_proteksi} V, tunggu ${tunggu} s, jendela ${P.jam_mulai}–${P.jam_selesai}, prioritas ${P.prioritas.join(" → ")}`);
+    } catch {
+      console.log("Config MQTT bukan JSON, diabaikan");
+    }
+    return;
+  }
   const k = topic.split("/").pop();
   if (!KANAL.includes(k)) return;
   let c;
@@ -434,7 +479,7 @@ setInterval(() => {
 }, SIMPAN_S * 1000);
 
 // 4) Tombol keyboard untuk skenario uji
-console.log(`Aturan CSTC: ${ATURAN === "muat" ? "muat (usulan histeresis)" : "lama (SPEC bagian 4)"}`);
+console.log(`Aturan CSTC: ${ATURAN === "v2" ? `v2 (SPEC bagian 4), tunggu ${tunggu} s, kunci ${kunciS} s` : "lama (pembanding)"}`);
 console.log("Tombol: [a] awan tebal on/off  [p] aki hampir habis (proteksi)  [f] aki penuh  [o] putus 40 detik (uji LWT)  [q] keluar\n");
 function keluar() {
   console.log("Mematikan ESP32 palsu…");

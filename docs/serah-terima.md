@@ -98,9 +98,8 @@ C:\capstone\
 
 ## 6. Hal terbuka (detail di SPEC bagian 9)
 
-- **Histeresis CSTC / beban ringan vs berat**: aturan sekarang membuat pemanas nyala-mati berulang. Usulan
-  `ATURAN=muat` + tabel perbandingan ada di SPEC bagian 9 (`npm run esp32-palsu -- --bandingkan`). Menunggu
-  keputusan tim, terutama Zhafran.
+- **CSTC v2** sudah disepakati (SPEC 4). Sisa keputusan: nilai `waitSec` (60 s vs 300–600 s; 60 s masih membuat
+  pemanas dicoba ulang ±tiap 20 menit). Perbandingan: `npm run esp32-palsu -- --bandingkan`.
 - **Data Dess Monitor**: dipakai 1 Agu 2025 – 31 Agu 2026 (ZIP di laptop Aisya, jangan ke repo). Analisis 1 tahun
   ada di `analisis-data-dess.pdf`: "Battery Capacity %" bukan SoC, aki penuh 44 hari, kurtailmen ≤ 180 kWh/th
   (angka proposal ±5× terlalu besar). Menunggu keputusan tim: landasan masalah, jam selesai jendela (SPEC 9).
@@ -109,7 +108,8 @@ C:\capstone\
   pilihan waktu **Langsung / Historis** di header; hari tanpa riwayat alat diisi simulasi Dess (SPEC 7.8).
   Data mentah: `C:\capstone\data-dess\` (13 Excel, `dess-bersih.csv`, `pembanding/` NASA & Open-Meteo), di luar repo.
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
-- **Zhafran**: panduan lengkap sudah di `docs/kontrak-firmware.md` + folder `firmware/`. Tersisa: Aisya mengundang
+- **Zhafran**: panduan lengkap sudah di `docs/kontrak-firmware.md` (diperbarui 20 Okt 2026: PCB final, PZEM-004T,
+  telemetri 2 s, `config` + NVS, **CSTC v2**; acuan kode `langkahCstcV2` di `tools/profil-langit-inti.mjs`) + folder `firmware/`. Tersisa: Aisya mengundang
   Zhafran (dan Ivan, Heikmal) sebagai collaborator GitHub (2.8), lalu mengirim lewat chat pribadi password
   `esp32-a02`, password akun perangkat Firebase, `apiKey`, `databaseURL`.
 

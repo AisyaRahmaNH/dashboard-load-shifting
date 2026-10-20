@@ -40,10 +40,17 @@ const STATUS_KOSONG: Status = {
  * ESP32 hanya mengukur aki (INA226), jadi daya beban & panel ditaksir (SPEC bagian 9):
  * beban = rating kanal yang menyala, panel = daya aki + beban.
  */
-function lengkapi(t: Omit<Telemetry, "pv_w" | "load_w">, s: Status): Telemetry {
-  const load_w = CHANNEL_IDS.reduce((a, k) => a + (s[k].on ? CHANNEL_META[k].watt : 0), 0);
-  return { ...t, load_w, pv_w: Math.max(0, t.p + load_w) };
+function lengkapi(t: Omit<Telemetry, "pv_w" | "load_w"> & { pv_w?: number; load_w?: number }, s: Status): Telemetry {
+  // Firmware baru mengirim pv_w & load_w sendiri (dari PZEM-004T, SPEC 5.1); bila tidak ada, ditaksir di sini.
+  const load_w = t.load_w ?? CHANNEL_IDS.reduce((a, k) => a + (s[k].on ? CHANNEL_META[k].watt : 0), 0);
+  return { ...t, load_w, pv_w: t.pv_w ?? Math.max(0, t.p + load_w) };
 }
+const angkaAtau = (x: unknown) => (typeof x === "number" && Number.isFinite(x) ? x : undefined);
+/** `ts` resmi dalam milidetik; firmware yang mengirim detik tetap diterima (SPEC 5.1). */
+const keMs = (ts: unknown) => {
+  const n = Number(ts);
+  return !Number.isFinite(n) || n <= 0 ? Date.now() : n < 1e12 ? n * 1000 : n;
+};
 
 function bacaStatus(x: unknown): Status | null {
   const o = x as Record<string, { mode?: string; on?: unknown; want?: unknown }> & { proteksi?: unknown };
@@ -88,7 +95,7 @@ export class MqttTransport implements Transport {
     c.on("message", (topic, buf) => {
       const isi = buf.toString();
       try {
-        if (topic === this.T("online")) this.alatOnline = isi === "1";
+        if (topic === this.T("online")) this.alatOnline = isi === "1" || isi === "online";
         else if (topic === this.T("simulasi")) {
           // Khusus ESP32 palsu; payload kosong = simulasi berhenti
           const o = isi ? JSON.parse(isi) : null;
@@ -110,7 +117,25 @@ export class MqttTransport implements Transport {
           if (typeof t.v !== "number" || typeof t.i !== "number") return;
           this.terakhir = Date.now();
           const p = typeof t.p === "number" ? t.p : t.v * t.i;
-          h.onTelemetry(lengkapi({ v: t.v, i: t.i, p, limit: !!t.limit, kuras: !!t.kuras, ts: Number(t.ts) || Date.now() }, this.status ?? STATUS_KOSONG));
+          h.onTelemetry(
+            lengkapi(
+              {
+                v: t.v,
+                i: t.i,
+                p,
+                limit: !!t.limit,
+                kuras: !!t.kuras,
+                ts: keMs(t.ts),
+                pv_w: angkaAtau(t.pv_w),
+                load_w: angkaAtau(t.load_w),
+                ac_v: angkaAtau(t.ac_v),
+                ac_w: angkaAtau(t.ac_w),
+                ac_kwh: angkaAtau(t.ac_kwh),
+                ac_pf: angkaAtau(t.ac_pf),
+              },
+              this.status ?? STATUS_KOSONG,
+            ),
+          );
         }
       } catch {
         console.warn(`Pesan ${topic} bukan JSON yang valid:`, isi);
@@ -133,6 +158,12 @@ export class MqttTransport implements Transport {
 
   configure(p: { settings: Settings }) {
     this.tungguMs = p.settings.waitSec * 1000;
+  }
+
+  kirimConfig({ settings: s, priority }: { settings: Settings; priority: ChannelId[] }) {
+    if (!this.c?.connected) return console.warn("Config tidak terkirim: belum tersambung ke broker");
+    const config = { floatV: s.floatV, kurasA: s.kurasA, protV: s.protV, waitSec: s.waitSec, windowStart: s.windowStart, windowEnd: s.windowEnd, priority };
+    this.c.publish(this.T("config"), JSON.stringify(config), { qos: 1, retain: true });
   }
 }
 

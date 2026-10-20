@@ -46,30 +46,49 @@ menyalakan **beban fleksibel** secara berurutan (kaskade) sesuai prioritas. Ini 
 | Aki | 3 × BAOLE 6-DFM-8 12 V 9 Ah paralel | 27 Ah ≈ 324 Wh. Float ±13,5–13,8 V |
 | Inverter | VOZ 300 W modified sine | F3 20 A → jangan dibebani penuh. Pompa bisa berdengung |
 | MCU | ESP32 DevKitC (WROOM-32D) di PCB baseboard | Catu PCB LM7805 (5 V) + LM1117 (3,3 V) |
-| Sensor | INA226 (I²C 0x40) + shunt 50 A/75 mV | R100 bawaan dilepas. Shunt di kabel negatif aki |
-| Meter layar | PZEM-015 | Hanya layar di pintu box, **tidak dibaca ESP32** |
-| Relai | SONGLE SRD-05VDC-SL-C 4 kanal | Aktif-LOW, memutus L, pakai terminal NO (fail-safe) |
+| Sensor DC | INA226 (I²C 0x40) + shunt 50 A/75 mV (0,0015 Ω, dipakai bersama PZEM-015) | R100 bawaan dilepas. Shunt di kabel negatif aki |
+| Meter DC (layar) | PZEM-015 | Layar di pintu box, **tidak dibaca ESP32**; sense dari shunt yang sama |
+| Meter AC | **PZEM-004T + CT** (dibaca ESP32, UART2) | CT dijepit di inti **L saja** sebelum percabangan ke relai → total daya AC ketiga beban (V, I, P, kWh, PF, f). L dan N sama-sama masuk CT = terbaca 0 A |
+| Relai | SONGLE SRD-05VDC-SL-C 4 kanal | Aktif-LOW, memutus L, pakai terminal NO (fail-safe). **Hanya 3 kanal dipakai** (IN4 tidak dipakai) |
 | Beban | CH1 pompa 25 W · CH2 pemanas 25 W · CH3 LED 10 W | Total 60 W > daya panel 50 W |
 
-Pin ESP32: SDA GPIO 21, SCL GPIO 22, relai IN1/IN2/IN3 = GPIO 26/25/33. IN4 cadangan.
+Pin ESP32 (PCB final, `docs/integrasi-sistem.pdf` Rev 1.0): INA226 SDA GPIO 21 / SCL GPIO 22 lewat **header H5**
+(pin 8 3,3 V · 7 GND · 6 SDA · 5 SCL; baris 21/22 di H3 **tidak tersambung**); relai IN1/IN2/IN3 = GPIO 26/25/33
+(H2); IN4 (GPIO 32) **tidak dipakai**; PZEM-004T TX → GPIO 16 (RX2), RX ← GPIO 17 (TX2), VCC 3,3 V dari H2 pin 1
+(opsi 5 V dari H1 + pembagi 1k/2k di TX), GND di H4. Baris "5V" di H2 **tidak berdaya**. ESP32 dicatu LM1117 ke pin
+3V3: **cabut F4 saat upload lewat USB**. Relai saat boot: `digitalWrite(HIGH)` dulu, baru `pinMode` (cegah klik ON).
 
-Fuse: F1 5 A (panel→SCC), F2 10 A (SCC→BUS), F3 20 A (aki→BUS, utama), F4 3 A (BUS→PCB),
-F5 3 A (BUS→INA226/PZEM sense).
+Fuse: F1 5 A (panel→SCC), F2 10 A (SCC→BUS), F3 20 A (aki→BUS, utama), **F4 2 A** (BUS→PCB),
+**F5 1 A** (BUS→INA226/PZEM-015 sense). Jalur & panjang kabel: `docs/panjang-kabel.pdf` Rev 1.2; dudukan tiang:
+`docs/gambar-kerja-dudukan-hemat-rev4.pdf` Rev 4.0. Catatan: maket & poster menulis inverter 500 W, yang benar **300 W**.
 
-## 4. Logika kendali (harus sama di firmware dan simulator dashboard)
+## 4. Logika kendali: **CSTC v2** (satu algoritma untuk firmware, ESP32 palsu, dan twin dashboard)
 
-| # | Kondisi | Aksi |
+Disepakati kelompok (`docs/integrasi-sistem.pdf` Rev 1.0 panel G, 19 Okt 2026). Dievaluasi **tiap 2 detik**, urut:
+
+| Langkah | Syarat | Aksi |
 |---|---|---|
-| 1 | V aki ≥ (float − 0,1 V) dan I aki ≈ 0 → SCC membatasi (`limit`) | Coba nyalakan CH1 |
-| 2 | Setelah CH1 nyala, I aki tetap ≥ 0 | Pertahankan, coba CH2 lalu CH3 bergiliran dengan waktu tunggu |
-| 3 | I aki < −0,5 A (`kuras`) | Lepas kanal prioritas terendah yang sedang nyala |
-| 4 | V aki ≤ 11,9 V | **Semua OFF (proteksi)**, juga menimpa MANUAL |
+| 0 · Fail-safe | Tidak ada data INA226 > 10 s | Semua kanal **AUTO** OFF |
+| 1 · Proteksi | V ≤ `protV` (11,9 V) **selama 10 s**; lepas saat V ≥ `protV` + 0,5 V | **Semua** kanal OFF, termasuk MANUAL |
+| 2 · Di luar jendela | Jam < `jam_mulai` atau ≥ `jam_selesai` | Kanal **AUTO** OFF (cadangan aki untuk malam) |
+| 3 · SCC membatasi | `limit` (V ≥ `floatV` − 0,1 **dan** \|I\| ≤ 0,15 A) **bertahan selama `waitSec`** | Nyalakan **1** kanal AUTO berikutnya (urut prioritas, yang tidak terkunci) |
+| 4 · Kuras | I < −`kurasA` (0,5 A) **bertahan selama `waitSec`** | Lepas kanal AUTO prioritas **terendah** yang menyala, **kunci 10 menit** |
+| 5 · Tahan | Selain di atas | Pertahankan; kirim status |
 
-- Prioritas default: CH1 pompa → CH2 pemanas → CH3 LED.
-- MANUAL per kanal: kanal MANUAL tidak diubah CSTC; kanal lain tetap AUTO.
-- Waktu tunggu antar-keputusan default 600 detik; dipercepat saat firmware `DEMO 1`.
-- Jendela operasi rumah riil: 09.00–15.30 (dari analisis curtailment).
+- Bedanya dengan aturan lama: aturan "I ≥ 0 → coba kanal berikutnya" **dihapus** (beban hanya ditambah selama SCC
+  masih membatasi), kanal dilepas dikunci 10 menit, dan di luar jendela kanal AUTO dimatikan. Ini menjawab masalah
+  pemanas nyala-mati berulang (bagian 9).
+- `waitSec` = lama syarat harus bertahan (usul **60 s**; Firebase `tunggu_detik`). Parameter dari dashboard lewat MQTT
+  `config` (5.1) dan disimpan di NVS ESP32; CSTC tetap berjalan saat offline (jam dari NTP + jam internal).
+- Prioritas default: CH1 pompa → CH2 pemanas → CH3 LED. MANUAL per kanal: kanal MANUAL tidak diubah CSTC (kecuali proteksi).
+- Jendela operasi: 09.00–15.30 (bisa diubah; lihat bagian 9 soal jam selesai).
 - Tanda arus: **+ mengisi, − terkuras**. Daya `p = v × i`.
+- Implementasi acuan: `tools/profil-langit-inti.mjs` (`langkahCstcV2`), dipakai ESP32 palsu dan twin dashboard.
+- Uji 20 Okt 2026 (`npm run esp32-palsu -- --bandingkan`, tunggu 600 s): cuaca asli 1–5 Jul 2026 → terbuang 145 (tanpa
+  CSTC) / 9 (aturan lama) / 23 (v2) Wh/hari; diambil dari aki 35,4 / 17,9 Wh; relai 21,6 / 10,4 kali/hari. **Catatan untuk
+  tim:** dengan `waitSec` 60 s, v2 masih mencoba lagi pemanas ±tiap 20 menit (12 Jul 2026: 42 perpindahan relai/hari,
+  vs 10 dengan 600 s), karena kunci 10 menit habis lalu aki cepat penuh lagi. Pertimbangkan `waitSec` ≥ 300 s atau
+  kunci lebih lama untuk kanal yang berulang kali dilepas.
 
 ## 5. Arsitektur software
 
@@ -101,14 +120,20 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 
 | Topik | Arah | Payload | Retain / QoS |
 |---|---|---|---|
-| `lsh/a02-demo/telemetri` | ESP32 → web, tiap 5 s | `{"v":13.42,"i":0.84,"p":11.3,"limit":false,"kuras":false,"ts":1760668800000}` (`ts` = milidetik Unix) | tidak / 0 |
+| `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri) | tidak / 0 |
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
+| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"09:00","windowEnd":"15:30","priority":["ch1","ch2","ch3"]}`. ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 | `lsh/a02-demo/simulasi` | **khusus ESP32 palsu** → web, tiap 5 s | `{"ts_sim":1782876600000,"percepat":20,"sumber":"profil langit Dess","ts":1760668800000}` (`ts_sim` = jam simulasi, ms Unix; `ts` = jam asli saat dikirim). Dihapus (payload kosong, retain) saat ESP32 palsu berhenti. **Firmware asli tidak mengirim topik ini** | **ya** / 0 |
 
 Dashboard menampilkan badge "SIMULASI · tanggal jam (×percepat)" bila pesan `simulasi` terakhir berumur < 20 s.
 `ts` di `telemetri` **selalu jam asli**, termasuk saat simulasi.
+
+Toleransi dashboard (supaya firmware lama tidak langsung rusak): `ts` dalam **detik** diterima (diubah ke ms bila
+< 10¹²), `online` `"online"`/`"offline"` diterima sama dengan `"1"`/`"0"`. Yang resmi tetap ms dan `"1"`/`"0"`.
+Keputusan 20 Okt 2026 (Aisya): firmware **mengikuti SPEC** ini (bukan kontrak usulan `perintah`/`event` di
+integrasi Rev 1.0); firmware **tetap menulis riwayat & kejadian ke Firebase**; pengaturan lewat MQTT `config`.
 
 Panduan untuk firmware: `docs/kontrak-firmware.md`; kode firmware di folder `firmware/` (rahasia di
 `firmware/**/rahasia.h`, di-gitignore). **ESP32 asli dan ESP32 palsu tidak boleh jalan bersamaan dengan prefix
@@ -394,6 +419,24 @@ Otomatis (data contoh 6 Okt, kecepatan putar 4×). Sekarang satu pilihan waktu d
 - Diuji 20 Okt 2026 di panel browser: Langsung (20 Okt, riwayat alat), Historis 12 Jul 2026 (simulasi Dess, spanduk,
   replay & Riwayat ikut), Kembali ke Langsung; `--bandingkan` tetap sama; build lulus.
 
+### 7.9 Sinkronisasi dengan dokumen kelompok (20 Okt 2026)
+
+Dokumen yang disepakati (`docs/integrasi-sistem.pdf` Rev 1.0, `panjang-kabel.pdf` Rev 1.2, dudukan Rev 4.0, `maket/`)
+dibandingkan dengan SPEC; koreksi Aisya: inverter **300 W**, relai **3 kanal** (IN4 tidak dipakai), daya AC dari
+**PZEM-004T + CT** (PZEM-015 tetap layar DC), F4 2 A / F5 1 A. Yang dikerjakan:
+
+| Bagian | Perubahan |
+|---|---|
+| SPEC | Bagian 3 (pin PCB final, PZEM-004T, fuse), 4 (**CSTC v2**), 5.1 (telemetri 2 s + kolom AC, topik `config`, toleransi `ts` detik & `online`/`offline`) |
+| Dashboard | Terima `pv_w`/`load_w`/`ac_*` dari firmware (kartu Beban menulis "AC … W (PZEM-004T)"); kirim `config` retained saat admin Simpan pengaturan/prioritas; label "SCC PWM"; judul "Load Shifter PLTS 50 Wp"; teks langkah CSTC v2 di halaman Otomatis |
+| Twin (Otomatis, Historis) | `runTwin` lama (bawaan Figma) dihapus; replay & grafik historis memakai `simulasikanDeret`/`langkahCstcV2` di `tools/profil-langit-inti.mjs` (juga untuk CSV unggahan) |
+| ESP32 palsu | Telemetri tiap 2 s + PZEM-004T tiruan; dengar `config`; `ATURAN=v2` (bawaan) / `lama` (pembanding); "muat" dihapus; `KUNCI_DETIK` |
+| `docs/kontrak-firmware.md` | Pin PCB final, PZEM-004T, catu & upload, boot relai, telemetri 2 s, `config` + NVS, tabel CSTC v2 |
+
+Diuji 20 Okt 2026: `tsc` & build lulus; `--bandingkan` (5.1 di atas, bagian 4); replay Otomatis CSTC v2 di panel
+browser (20 Okt 2025: terbuang 0,179 → 0,030 kWh). **Belum diuji:** `config` sampai ke ESP32 (butuh ESP32 palsu online +
+admin Simpan) dan firmware asli.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -409,6 +452,12 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
 - **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
 - **QR "Buka di HP"** dibuat Aisya sendiri dari situs QR gratis yang mengarah ke https://lsh-a02.vercel.app; tidak dibuat di dashboard.
+- **Expo memakai charger aki, bukan panel** (Aisya, 20 Okt 2026), dengan strategi **A + B**:
+  **A** = charger berperan "matahari siang" pada alat ASLI (real-time, tidak bisa dipercepat), keputusan CSTC
+  dipercepat lewat Pengaturan → waktu tunggu 15–30 s. Syarat: arus charger ±2–3 A (mirip Imp panel 2,75 A),
+  `float_v` = float charger, charger dipasang di BUS (titik keluaran SCC) supaya arusnya lewat shunt INA226.
+  **B** = cerita matahari/musim/awan lewat Historis + Replay Otomatis (cuaca asli Dess, bisa dipercepat).
+  Langkah di `docs/checklist-expo.md`.
 - **Satu pilihan waktu Langsung/Historis** untuk semua grafik; Historis memakai riwayat alat bila ada, selain itu
   simulasi Dess; kartu & kontrol tetap kondisi sekarang dan tetap aktif (Aisya, 20 Okt 2026; SPEC 7.8).
 - **Riwayat simulasi disimpan di CSV** (`hasil-simulasi/`, lokal), bukan Firebase; dashboard memberi **badge jam
@@ -434,13 +483,14 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   diganti ke sistem dengan rasio produksi/beban ≥ 1,2 (kelas off-grid seperti purwarupa 12 V), Juli 2026 sebagai
   contoh nyata, dan angka kurtailmen 936 kWh/th, "BMS 68 %", cut-off, serta ekonomi (payback, NPV, IRR) dikoreksi.
 - ~~TUGAS TERTUNDA ringkasan per bulan~~: **sebagian besar sudah dijawab `analisis-data-dess.pdf`** (19 Okt 2026).
+- ✅ **Terjawab 20 Okt 2026 oleh CSTC v2 (bagian 4)**; dua butir di bawah disimpan sebagai riwayat analisis.
 - **Temuan simulasi CSTC (17 Okt 2026, untuk Zhafran):** aturan 2 ("I ≥ 0 → coba kanal berikutnya")
   membuat kanal **nyala-mati berulang** tiap waktu tunggu bila daya kanal berikutnya lebih besar dari
   sisa surplus (mis. pemanas 25 W saat surplus ±10 W): ON → kuras → OFF → I ≥ 0 → ON lagi. Usulan
   histeresis: coba kanal berikutnya hanya bila `I × V ≥ watt kanal berikutnya` (atau masih `limit`),
   dan/atau kanal yang baru dilepas karena `kuras` dikunci lebih lama (mis. 3× waktu tunggu). ESP32
   palsu sengaja tetap mengikuti aturan SPEC apa adanya sampai tim memutuskan.
-- **Beban ringan atau berat dulu? (pertanyaan Aisya, 19 Okt 2026, PERLU KEPUTUSAN TIM):** saat `limit`, arus aki
+- **Beban ringan atau berat dulu? (pertanyaan Aisya, 19 Okt 2026; kini digantikan CSTC v2):** saat `limit`, arus aki
   ≈ 0 sehingga **besar surplus tidak terukur**; menyalakan beban besar lebih dulu sering tidak muat → kuras →
   nyala-mati. Bukti uji 18 Okt: setelah pompa nyala, sisa surplus terukur hanya ±8–15 W, pemanas (25 W) selalu
   menguras ±20 W. ESP32 palsu kini punya `ATURAN=lama` (bagian 4 apa adanya, bawaan) dan `ATURAN=muat` (usulan):
@@ -464,26 +514,32 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   (terbuang −90%) tapi nyala-mati −35% dan pengambilan dari aki −60%; pemanas tidak dicoba lagi setelah terbukti
   tidak muat. Pilihan bergantung pada prioritas tim: serapan maksimum vs umur aki/beban dan perilaku yang tenang
   saat demo. Bagian 4 **belum diubah**.
-- **Interval telemetri (usulan, samakan dengan Zhafran):** MQTT tiap **5 detik**, riwayat Firebase
-  tiap **60 detik** (boleh rata-rata 12 pembacaan). Estimasi: ±104 MB/bulan lalu lintas EMQX untuk
-  ESP32 + ±104 MB per layar yang terbuka 24 jam (kuota 1 GB); Firebase ±8,6 MB/bulan (kuota 1 GB
-  tersimpan → ±9 tahun). Simpan tiap 5 detik ke Firebase akan penuh dalam ±10 bulan, jadi jangan.
+- **Interval (diputuskan Aisya 20 Okt 2026):** MQTT telemetri tiap **2 detik**, riwayat Firebase tetap tiap **60 detik**
+  (rata-rata 30 pembacaan). Estimasi kuota EMQX (1 GB/bulan): payload 2 s dengan kolom AC ±260 MB/bulan untuk ESP32
+  + ±260 MB per layar dashboard yang terbuka 24 jam → aman untuk ESP32 + 1–2 layar, **jangan** biarkan banyak layar
+  terbuka 24 jam. Firebase ±8,6 MB/bulan (kuota 1 GB tersimpan → ±9 tahun). Jangan simpan tiap 2 s ke Firebase.
 - Dokumen lama (`panduan-membangun-dashboard.md`, Rangkuman 2) masih menyebut HiveMQ. Baca sebagai
   EMQX: browser `wss://<Address>:8084/mqtt` (bukan 8884), ESP32 tetap port 8883.
-- **Daya panel (`pv_w`) dan beban (`load_w`)** belum terukur karena INA226 hanya membaca arus aki. Sementara
-  dashboard menaksir (7.3) dan memberi label "taksiran". Opsi permanen: tambah sensor, atau ganti kartu
-  "Panel Surya" menjadi "Arus/Daya Aki".
+- **Daya beban kini terukur** lewat PZEM-004T (`ac_w`, 20 Okt 2026); `load_w` = `ac_w` ÷ 0,9. Daya panel (`pv_w`) tetap
+  **taksiran** (`p` + `load_w` + P_idle), batas bawah saat SCC membatasi. Dashboard memakai nilai firmware bila ada,
+  selain itu menaksir sendiri (7.3).
 - **Tamu melihat data tiap ±60 detik** (dari Firebase), karena tamu tidak boleh membaca `rahasia/mqtt`. Kalau juri
   perlu realtime: buat akun MQTT ketiga khusus baca (ACL subscribe saja di EMQX) yang boleh dibaca tamu. Perlu keputusan.
-- **Firmware membaca pengaturan dari Firebase?** Dashboard menyimpan pengaturan & prioritas ke Firebase
-  `pengaturan`. ESP32 palsu mendengarkan perubahannya; firmware asli perlu cara yang sama (stream Firebase) atau
-  topik MQTT retained tambahan. Samakan dengan Zhafran.
-- Nama topik dan payload MQTT final (samakan dengan Zhafran).
+- **Usulan "tombol awan" untuk expo (PERLU KEPUTUSAN Zhafran & Heikmal, 20 Okt 2026):** tombol di dashboard memutus
+  charger sementara → kuras → CSTC melepas beban bergiliran → charger kembali → beban menyala lagi (siklus 3–5 menit).
+  Usulan: relai **IN4** (saat ini **tidak dipakai**, GPIO 32 di PCB final) di kabel + DC keluaran charger, kontak **NC** (ESP32 mati/
+  restart = charger tetap tersambung), dengan fuse. Kontrak usulan: `lsh/a02-demo/cmd/awan` web → ESP32
+  `{"aktif":true,"durasi_s":120}` / `{"aktif":false}`; firmware **menyambung kembali sendiri** setelah `durasi_s`
+  walau dashboard tertutup, hanya menerima saat `pengaturan/mode_demo` = true; `status` boleh menambah `"awan":bool`.
+  Setelah disetujui: Claude membuat tombol dashboard (admin/anggota, 30 s / 1 / 2 menit) + dukungan ESP32 palsu.
+- ✅ Pengaturan ke firmware: lewat MQTT `config` retained + Firebase (keputusan 20 Okt 2026, 5.1).
+- ✅ Kontrak MQTT: firmware mengikuti SPEC 5.1 (keputusan 20 Okt 2026).
 - Nilai float SCC aktual (diukur saat instalasi langkah 3.4).
 - Tanggal expo.
-- `docs/wiring_esp32.jpeg` masih rancangan lama (PZEM-004T di GPIO 16/17, IN3 = "EV", IN4 = GPIO 32
-  "manual"). Yang berlaku adalah bagian 3 file ini (Rangkuman 2): tanpa PZEM-004T, IN3 = LED,
-  IN4 cadangan. Perlu diagram wiring baru dari Zhafran/Heikmal.
+- `docs/wiring_esp32.jpeg` rancangan lama (IN3 = "EV", IN4 = GPIO 32 "manual"). Yang berlaku: bagian 3 (PCB final,
+  `docs/integrasi-sistem.pdf` Rev 1.0): PZEM-004T di GPIO 16/17, IN3 = LED, IN4 tidak dipakai.
+- Nama beban: firmware lama menulis CH3 "EV Charger", proposal "pompa perkebunan"; yang dipakai **CH3 Lampu LED**
+  (SPEC & maket). Maket/poster menulis inverter 500 W: **salah, yang benar 300 W** (koreksi di file maket).
 - **Git LFS:** `.gitattributes` bawaan Figma Make menyimpan `*.png/jpg/jpeg/pdf` (dan aset biner
   lain) lewat Git LFS. Saat ini tidak ada gambar yang dipakai kode `src/`. Kalau nanti ada, aktifkan
   **Git LFS** di pengaturan proyek Vercel (Bagian 8), kalau tidak gambar tampil rusak.
@@ -498,7 +554,11 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
 sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo).
-`analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026). Skrip:
+`analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
+`integrasi-sistem.pdf` Rev 1.0 (PCB final ↔ perangkat, PZEM-004T, CSTC v2), `panjang-kabel.pdf` Rev 1.2,
+`gambar-kerja-dudukan-hemat-rev4.pdf` Rev 4.0, `maket/` (poster PDF, maket 3D `maket-load-shifter-offline.html` +
+`.glb` via Git LFS; menulis inverter 500 W, yang benar 300 W). ZIP data Dess **tidak** di repo (nomor seri) dan akan
+diganti data terbaru (mis. s.d. 31 Okt 2026) untuk expo: ulangi perintah di 5.3. Skrip:
 `data/bersihkan_dess.py`, `data/profil_langit.py`, `data/bandingkan_satelit.py` (lihat 5.3). Firmware: folder `firmware/`.
 
 ## 11. Aturan memperbarui file ini
@@ -540,3 +600,5 @@ sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 
 | 19 Okt 2026 | Claude | Profil langit dari data Dess 1 tahun (`data/profil_langit.py` → 3 CSV) + validasi NASA POWER/ERA5 (`data/bandingkan_satelit.py`, r = +0,82). `docs/analisis-data-dess.pdf` masuk repo. Data mentah di `C:\capstone\data-dess\` (luar repo) |
 | 19 Okt 2026 | Claude | Simulator matahari/musim/awan di ESP32 palsu (`SIMULASI=profil`, `tools/profil-langit.mjs`, 7.7): riwayat ke CSV `hasil-simulasi/` (keputusan Aisya), topik MQTT `simulasi` (5.1) + badge jam simulasi di dashboard. `--bandingkan` bisa dengan cuaca asli |
 | 20 Okt 2026 | Claude | Pilihan waktu Langsung/Historis (7.8): grafik Beranda, Riwayat, replay Otomatis ikut satu tanggal; hari tanpa riwayat alat = simulasi purwarupa cuaca asli Dess. Inti profil langit dipisah (`tools/profil-langit-inti.mjs`) dan dipakai bersama ESP32 palsu & dashboard |
+| 20 Okt 2026 | Claude | Keputusan expo A+B (charger sebagai matahari + cerita cuaca via Historis/Replay) di bagian 8; usulan tombol awan (IN4, `cmd/awan`) di bagian 9; langkah di checklist expo |
+| 20 Okt 2026 | Claude | Sinkron dokumen kelompok (7.9): CSTC v2 di SPEC 4 + inti bersama (ESP32 palsu, twin, grafik historis), telemetri 2 s + PZEM-004T (5.1), topik `config`, pin PCB final (3), dokumen kelompok di `docs/` + `docs/maket/` (`*.glb` via LFS), panduan firmware diperbarui |

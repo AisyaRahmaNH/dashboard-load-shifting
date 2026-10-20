@@ -74,7 +74,7 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
           <div className="flex min-w-[48rem] items-start justify-between pt-2">
             <Node icon={<Sun />} label="Panel Surya" watt={`${fmt(t.pv_w, 0)} W`} color="#22C55E" />
             <Link active={pvActive} color="#22C55E" speed={speed} />
-            <Node icon={<Cpu />} label="MPPT / SCC" watt={`${fmt(t.pv_w * 0.97, 0)} W`} color="#1E88E5" extra={t.limit && <span className="rounded bg-warn/15 px-1.5 text-[0.65rem] font-bold text-[#b45309]">MEMBATASI</span>} />
+            <Node icon={<Cpu />} label="SCC PWM" watt={`${fmt(t.pv_w * 0.97, 0)} W`} color="#1E88E5" extra={t.limit && <span className="rounded bg-warn/15 px-1.5 text-[0.65rem] font-bold text-[#b45309]">MEMBATASI</span>} />
             <Link
               active={charging || discharging}
               reverse={discharging}

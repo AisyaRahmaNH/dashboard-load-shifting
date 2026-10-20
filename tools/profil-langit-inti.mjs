@@ -151,67 +151,138 @@ const KANAL = ["ch1", "ch2", "ch3"];
 const WATT = { ch1: 25, ch2: 25, ch3: 10 };
 const KAPASITAS_WH = 324;
 
+/** Keadaan CSTC v2 yang dibawa dari satu langkah ke langkah berikutnya. */
+export function buatKeadaanCstc() {
+  return { proteksi: false, protSejak: null, limitSejak: null, kurasSejak: null, dataTerakhir: null, kunciSampai: { ch1: 0, ch2: 0, ch3: 0 } };
+}
+
 /**
- * Simulasi purwarupa satu hari penuh (00.00–24.00 WIB) dengan cuaca asli tanggal itu: fisika aki kasar yang sama
- * dengan ESP32 palsu + CSTC aturan "lama" (SPEC 4), tanpa angka acak. Dipakai grafik dashboard untuk hari tanpa
- * riwayat alat. `socTanpa` = aki tanpa beban fleksibel (untuk "energi terbuang sebelum").
+ * Satu evaluasi CSTC v2 (SPEC.md bagian 4; docs/integrasi-sistem.pdf panel G). Satu algoritma untuk ESP32 palsu,
+ * simulasi dashboard, dan acuan firmware.
+ *   st     keadaan dari buatKeadaanCstc() (diubah di sini)
+ *   kanal  { ch1: {mode:"AUTO"|"MANUAL", on, want}, ... } (diubah di sini)
+ *   x      { t: detik monoton, jam: jam desimal WIB, v, i, adaData: false bila INA226 tidak terbaca }
+ *   P      { floatV, kurasA, protV, waitSec, jamMulai, jamSelesai, prioritas, kunciS=600, protS=10, failS=10 }
+ * Mengembalikan kejadian [[kanal, jenis], …] untuk dicatat.
  */
-export function simulasikanHari(profil, tanggal, o = {}) {
-  const wp = o.wp ?? 50;
+export function langkahCstcV2(st, kanal, x, P) {
+  const kej = [];
+  const auto = P.prioritas.filter((k) => kanal[k].mode === "AUTO");
+  const lepasAuto = () => auto.forEach((k) => kanal[k].on && ((kanal[k].on = false), kej.push([k, "AUTO OFF"])));
+
+  // 0 · Fail-safe: tidak ada data INA226 > 10 s → kanal AUTO OFF
+  if (x.adaData !== false) st.dataTerakhir = x.t;
+  if (st.dataTerakhir === null || x.t - st.dataTerakhir > (P.failS ?? 10)) {
+    lepasAuto();
+    return kej;
+  }
+  // 1 · Proteksi: V ≤ protV selama 10 s → SEMUA OFF (termasuk MANUAL); lepas di ≥ protV + 0,5 V
+  if (!st.proteksi) {
+    if (x.v <= P.protV) {
+      st.protSejak ??= x.t;
+      if (x.t - st.protSejak >= (P.protS ?? 10)) {
+        st.proteksi = true;
+        kej.push(["semua", "Proteksi aktif"]);
+      }
+    } else st.protSejak = null;
+  } else if (x.v >= P.protV + 0.5) {
+    st.proteksi = false;
+    st.protSejak = null;
+    kej.push(["semua", "Proteksi selesai"]);
+  }
+  if (st.proteksi) {
+    KANAL.forEach((k) => (kanal[k].on = false));
+    return kej;
+  }
+  KANAL.forEach((k) => kanal[k].mode === "MANUAL" && (kanal[k].on = !!kanal[k].want));
+
+  // 2 · Di luar jendela → kanal AUTO OFF (cadangan malam)
+  if (x.jam < P.jamMulai || x.jam >= P.jamSelesai) {
+    lepasAuto();
+    st.limitSejak = st.kurasSejak = null;
+    return kej;
+  }
+  // 3 · SCC membatasi bertahan waitSec → +1 kanal; 4 · kuras bertahan waitSec → −1 kanal, kunci 10 menit
+  const limit = x.v >= P.floatV - 0.1 && Math.abs(x.i) <= 0.15;
+  const kuras = x.i < -P.kurasA;
+  st.limitSejak = limit ? (st.limitSejak ?? x.t) : null;
+  st.kurasSejak = kuras ? (st.kurasSejak ?? x.t) : null;
+  if (limit && x.t - st.limitSejak >= P.waitSec) {
+    const k = auto.find((c) => !kanal[c].on && x.t >= st.kunciSampai[c]);
+    if (k) {
+      kanal[k].on = true;
+      kej.push([k, "AUTO ON"]);
+    }
+    st.limitSejak = x.t; // kanal berikutnya hanya bila SCC masih membatasi selama waitSec lagi
+  } else if (kuras && x.t - st.kurasSejak >= P.waitSec) {
+    const k = [...auto].reverse().find((c) => kanal[c].on);
+    if (k) {
+      kanal[k].on = false;
+      st.kunciSampai[k] = x.t + (P.kunciS ?? 600);
+      kej.push([k, "AUTO OFF"]);
+    }
+    st.kurasSejak = x.t;
+  }
+  return kej; // 5 · Tahan
+}
+
+/**
+ * Simulasi purwarupa untuk deret daya panel apa pun: fisika aki kasar yang sama dengan ESP32 palsu + CSTC v2,
+ * tanpa angka acak. `pvPada(ts)` → { pv, k?, tanggalData? }. Juga menghitung aki TANPA beban fleksibel (`socTanpa`)
+ * dan energi terbuang (W) dengan CSTC (`terbuang`) dan tanpa CSTC (`terbuangTanpa`).
+ */
+export function simulasikanDeret(pvPada, awalTs, durasiS, o = {}) {
   const langkah = o.langkahS ?? 60;
-  const floatV = o.floatV ?? 13.6;
-  const kurasA = o.kurasA ?? 0.5;
-  const protV = o.protV ?? 11.9;
-  const tungguS = o.tungguS ?? 600;
-  const mulai = o.jamMulai ?? 9;
-  const selesai = o.jamSelesai ?? 15.5;
-  const prioritas = o.prioritas ?? KANAL;
+  const P = {
+    floatV: o.floatV ?? 13.6,
+    kurasA: o.kurasA ?? 0.5,
+    protV: o.protV ?? 11.9,
+    waitSec: o.tungguS ?? 60,
+    jamMulai: o.jamMulai ?? 9,
+    jamSelesai: o.jamSelesai ?? 15.5,
+    prioritas: o.prioritas ?? KANAL,
+    kunciS: 600,
+    protS: 10,
+  };
   const dtJam = langkah / 3600;
   let soc = o.socAwal ?? 0.8;
   let socTanpa = soc;
-  let proteksi = false;
-  let berikut = 0;
-  const on = { ch1: false, ch2: false, ch3: false };
-  const awal = Date.parse(`${tanggal}T00:00:00+07:00`);
+  const st = buatKeadaanCstc();
+  const kanal = Object.fromEntries(KANAL.map((k) => [k, { mode: "AUTO", on: false, want: false }]));
   const hasil = [];
-  for (let t = 0; t < 86400; t += langkah) {
-    const ts = awal + t * 1000;
-    const d = dayaPanel(profil, ts, wp);
+  for (let t = 0; t < durasiS; t += langkah) {
+    const ts = awalTs + t * 1000;
+    const d = pvPada(ts);
+    const terbuangTanpa = socTanpa >= 0.999 ? d.pv : 0;
     socTanpa = Math.min(1, socTanpa + (d.pv * dtJam) / KAPASITAS_WH);
-    const nyala = KANAL.filter((k) => on[k]);
+    const nyala = KANAL.filter((k) => kanal[k].on);
     const rating = nyala.reduce((a, k) => a + WATT[k], 0);
     const surplus = d.pv - (rating / 0.9 + (nyala.length ? 4 : 0));
     const ocv = 11.95 + 0.85 * soc;
     let v;
     let i;
+    let terbuang = 0;
     if (soc >= 0.999 && surplus >= 0) {
       i = 0;
-      v = floatV;
+      v = P.floatV;
+      terbuang = surplus;
     } else {
       i = surplus / ocv;
-      v = i > 0 ? Math.min(floatV, ocv + 0.55 + 0.1 * i) : ocv + 0.08 * i;
+      v = i > 0 ? Math.min(P.floatV, ocv + 0.55 + 0.1 * i) : ocv + 0.08 * i;
       soc = Math.min(1, Math.max(0, soc + (i * v * dtJam) / KAPASITAS_WH));
     }
-    const limit = v >= floatV - 0.1 && Math.abs(i) < 0.15;
-    const kuras = i < -kurasA;
-    hasil.push({ ts, v, i, p: v * i, pv: d.pv, beban: rating, soc, socTanpa, limit, kuras, proteksi, on: { ...on }, k: d.k, tanggalData: d.tanggalData });
-
-    // CSTC aturan "lama" (SPEC 4), sama dengan ESP32 palsu
-    if (!proteksi && v <= protV) {
-      proteksi = true;
-      KANAL.forEach((k) => (on[k] = false));
-    } else if (proteksi && v >= protV + 0.3) proteksi = false;
-    if (proteksi || t < berikut) continue;
-    const jam = t / 3600;
-    let k = null;
-    if (kuras) {
-      k = [...prioritas].reverse().find((x) => on[x]) ?? null;
-      if (k) on[k] = false;
-    } else if (jam >= mulai && jam < selesai && (limit || (prioritas.some((x) => on[x]) && i >= 0))) {
-      k = prioritas.find((x) => !on[x]) ?? null;
-      if (k) on[k] = true;
-    }
-    if (k) berikut = t + tungguS;
+    const limit = v >= P.floatV - 0.1 && Math.abs(i) <= 0.15;
+    const kuras = i < -P.kurasA;
+    const on = { ch1: kanal.ch1.on, ch2: kanal.ch2.on, ch3: kanal.ch3.on };
+    hasil.push({ ts, v, i, p: v * i, pv: d.pv, beban: rating, soc, socTanpa, limit, kuras, proteksi: st.proteksi, on, k: d.k ?? 1, tanggalData: d.tanggalData ?? null, terbuang, terbuangTanpa });
+    const b = bagianSim(ts);
+    langkahCstcV2(st, kanal, { t, jam: b.menit / 60, v, i }, P);
   }
   return hasil;
+}
+
+/** Satu hari penuh (00.00–24.00 WIB) dengan cuaca asli Dess tanggal itu. Dipakai grafik & replay dashboard. */
+export function simulasikanHari(profil, tanggal, o = {}) {
+  const wp = o.wp ?? 50;
+  return simulasikanDeret((ts) => dayaPanel(profil, ts, wp), Date.parse(`${tanggal}T00:00:00+07:00`), 86400, o);
 }

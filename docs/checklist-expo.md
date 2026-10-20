@@ -19,6 +19,11 @@ alamat yang sama dari HP. Tanggal expo: *belum ditentukan* (SPEC bagian 9).
       tombol MANUAL menggerakkan relai, grafik Riwayat terisi.
 - [ ] **ESP32 palsu tidak dijalankan** selama ESP32 asli dipakai (SPEC 5.1). Kalau tetap perlu, `MQTT_PREFIX=lsh/a02-palsu`.
 - [ ] Nilai kalibrasi alat (tegangan float SCC, dll.) sudah diisi admin di **Pengaturan**.
+- [ ] **Charger aki sebagai "matahari" (strategi A, SPEC 8)**, cek bersama Heikmal & Zhafran:
+  - arus charger **±2–3 A** (mirip panel 50 Wp). Charger besar (mis. 10 A) membuat semua beban menyala terus;
+  - **tegangan float charger** dicatat dan diisi sama persis di Pengaturan → Tegangan float;
+  - charger dipasang di **BUS** (titik keluaran SCC), **bukan** langsung di kutub aki, supaya arusnya terbaca shunt INA226;
+  - uji sekali: aki penuh → header/Otomatis menunjukkan *limit* → beban menyala bergiliran.
 - [ ] Akun **tamu** (`juri.expo@rumah.local`) bisa login dari HP lain. Catatan: tamu melihat data yang diperbarui tiap **±60 detik**, bukan realtime.
 - [ ] Windows: **Pause updates** 1 minggu (Settings → Windows Update) supaya laptop tidak restart sendiri saat expo.
 
@@ -40,6 +45,9 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
       (Kalau "Ditolak browser": pakai Chrome/Edge biasa. Cadangan: Settings Windows → System → Power → Screen
       "When plugged in, turn off after: **Never**".)
 - [ ] Pengaturan → **Mode DEMO: OFF** (memakai data asli).
+- [ ] Pengaturan → **Waktu tunggu keputusan: 20 detik** (siklus CSTC terlihat dalam hitungan menit). *Ini berbeda
+      dengan Mode DEMO*: alat tetap asli, hanya jeda keputusannya dipercepat.
+- [ ] Header → **Langsung** (bukan Historis).
 - [ ] Semua kanal di **Kontrol Manual** kembali ke **AUTO** (klik "Kembalikan semua ke AUTO").
 - [ ] Tekan **F11** (layar penuh), lalu **Ctrl + −** sekali (zoom 90%) supaya Beranda muat satu layar.
 - [ ] Windows: nyalakan **Do not disturb** (Settings → System → Notifications) supaya tidak ada notifikasi muncul.
@@ -51,7 +59,12 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 2. **Otomatis**: langkah CSTC yang sedang aktif, prioritas kanal, hitung mundur keputusan berikutnya.
 3. **Kontrol Manual**: nyalakan **LED (CH3)** secara MANUAL → relai berbunyi "klik" (bukti kendali dua arah) → kembalikan ke **AUTO**.
 4. **Riwayat Data**: grafik hari ini, timeline kanal, log kejadian.
-5. Juri yang ingin mencoba di HP: pindai **QR** (dibuat Aisya) atau buka https://lsh-a02.vercel.app, login akun tamu ("Mode lihat saja").
+5. **Alat asli + charger (strategi A)**: tunjukkan beban menyala bergiliran saat aki penuh. Bila tombol awan sudah ada
+   (SPEC 9): tekan **Awan lewat 2 menit** → beban dilepas satu per satu → charger kembali → beban menyala lagi.
+6. **Cerita matahari, musim, awan (strategi B)**: Header → **Historis** → pilih hari cerah (mis. 12 Jul 2026) atau
+   mendung (mis. Januari) → grafik Beranda + **Otomatis → Replay → Putar**. Tegaskan: ini simulasi purwarupa dengan
+   cuaca asli; kartu & relai di atas tetap alat sekarang. Kembali ke **Langsung** setelah selesai.
+7. Juri yang ingin mencoba di HP: pindai **QR** (dibuat Aisya) atau buka https://lsh-a02.vercel.app, login akun tamu ("Mode lihat saja").
 
 ## Kalau ada masalah
 
@@ -64,9 +77,11 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 | Layar meredup | "Layar tetap menyala" mati / ditolak | Nyalakan lagi di Pengaturan; atau setel Windows Screen = Never |
 | **Internet benar-benar mati** | — | Pengaturan → **Mode DEMO: ON** → Simpan. Jelaskan ke juri bahwa ini data contoh; kembalikan OFF setelah internet pulih |
 | Tombol kontrol tidak bisa diklik | Login sebagai tamu | Keluar, login admin |
+| Charger tersambung lama tapi beban tidak pernah menyala | Float di Pengaturan ≠ float charger, atau charger di kutub aki (tidak lewat shunt) | Samakan float; pindahkan charger ke BUS |
+| Semua beban menyala terus, tidak pernah dilepas | Charger terlalu besar dibanding beban 60 W | Pakai charger ±2–3 A, atau tombol awan |
 
 ## Setelah expo
 
-- [ ] Pengaturan → **Layar tetap menyala: OFF**, **Mode DEMO: OFF**.
+- [ ] Pengaturan → **Layar tetap menyala: OFF**, **Mode DEMO: OFF**, **Waktu tunggu keputusan kembali 600 detik**.
 - [ ] Windows: matikan Do not disturb, lanjutkan Windows Update.
 - [ ] Catat masalah yang terjadi + perbaikannya di `SPEC.md` (Log perubahan).

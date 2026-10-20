@@ -6,6 +6,12 @@ dan `SPEC.md` berbeda, yang benar `SPEC.md`, dan tolong kabari supaya dokumen in
 **Tidak ada password di file ini.** Password dikirim Aisya lewat chat pribadi dan disimpan di
 `firmware/rahasia.h` (tidak ikut ke GitHub).
 
+> **Diperbarui 20 Okt 2026** setelah dokumen kelompok (`docs/integrasi-sistem.pdf` Rev 1.0, PCB final, panjang kabel
+> Rev 1.2): PZEM-004T + CT dibaca ESP32, pin PCB final, telemetri **tiap 2 detik**, pengaturan lewat MQTT `config`,
+> dan algoritma **CSTC v2**. Untuk kontrak MQTT yang berlaku adalah **dokumen ini & SPEC 5.1** (topik `cmd/ch*`,
+> riwayat & kejadian tetap ke Firebase), bukan usulan `perintah`/`event` di integrasi Rev 1.0 panel F
+> (keputusan Aisya 20 Okt 2026).
+
 ---
 
 ## 0. Cara memakai repo ini
@@ -25,7 +31,7 @@ dan `SPEC.md` berbeda, yang benar `SPEC.md`, dan tolong kabari supaya dokumen in
 | Bagian | Sifat | Kalau berubah |
 |---|---|---|
 | **Kontrak** (bagian 2–4 di bawah: topik, payload, jalur Firebase) | Stabil. Dashboard sudah memakainya | Hanya lewat kesepakatan; SPEC 5 diubah dulu, lalu dikabari di chat |
-| **Logika CSTC** (bagian 5) | Aturan "lama" berlaku; usulan "muat" menunggu keputusan tim | Ditulis di SPEC 4 setelah diputuskan |
+| **Logika CSTC** (bagian 5) | **CSTC v2** disepakati kelompok (20 Okt 2026) | Ditulis di SPEC 4 setelah diputuskan |
 | **Nilai ambang** (float, kuras, proteksi, waktu tunggu, jendela) | Diatur admin dari dashboard | Firmware cukup membaca ulang `pengaturan`, **tanpa flash ulang** |
 | Simulasi matahari/musim/awan | Hanya untuk ESP32 palsu di laptop | Tidak ada yang perlu dilakukan di firmware |
 
@@ -45,11 +51,14 @@ kontrak di bawah dan sudah diuji dengan dashboard. Perilaku firmware sebaiknya s
 | Bagian | Isi |
 |---|---|
 | MCU | ESP32 DevKitC (WROOM-32D) di PCB baseboard Heikmal |
-| Sensor | INA226, I²C alamat **0x40**, SDA **GPIO 21**, SCL **GPIO 22**. Shunt **50 A / 75 mV** (1,5 mΩ) di kabel **negatif** aki; R100 bawaan modul dilepas |
-| Relai | SONGLE 4 kanal, **aktif-LOW**, terminal NO (fail-safe). IN1 = **GPIO 26** (CH1 pompa 25 W), IN2 = **GPIO 25** (CH2 pemanas 25 W), IN3 = **GPIO 33** (CH3 LED 10 W), IN4 cadangan |
+| Sensor DC | INA226, I²C alamat **0x40**, SDA **GPIO 21**, SCL **GPIO 22** lewat header **H5** (pin 8 3,3 V · 7 GND · 6 SDA · 5 SCL). **Baris 21/22 di H3 tidak tersambung.** Shunt **50 A / 75 mV** (1,5 mΩ, dipakai bersama PZEM-015) di kabel **negatif** aki; R100 bawaan modul dilepas → `R_SHUNT = 0.0015` |
+| Sensor AC | **PZEM-004T** lewat **UART2**: TX PZEM → **GPIO 16 (RX2)**, RX PZEM ← **GPIO 17 (TX2)**, VCC **3,3 V** dari H2 pin 1 (opsi B: 5 V dari H1 + pembagi 1 kΩ/2 kΩ di TX PZEM), GND di H4. CT dijepit di inti **L saja** sebelum percabangan ke relai → total daya AC 3 beban |
+| Relai | SONGLE 4 kanal, **aktif-LOW**, terminal NO (fail-safe). IN1 = **GPIO 26** (CH1 pompa 25 W), IN2 = **GPIO 25** (CH2 pemanas 25 W), IN3 = **GPIO 33** (CH3 LED 10 W). **IN4 (GPIO 32) tidak dipakai** (hanya 3 kanal) |
+| Catu | LM7805 → 5 V (H1), LM1117 → **pin 3V3** ESP32. Baris "5V" di H2 **tidak berdaya**. **Cabut F4 (2 A) saat upload lewat USB** (dua sumber 3,3 V paralel) |
 | Tanda arus | **+ = aki diisi, − = aki menyuplai beban** |
 
-Saat ESP32 baru menyala / reset, semua relai harus **OFF** (pin HIGH) sampai status diketahui.
+Saat ESP32 baru menyala / reset, semua relai harus **OFF**: tulis `digitalWrite(pin, HIGH)` **dulu**, baru
+`pinMode(pin, OUTPUT)` (supaya tidak "klik ON" sesaat). Rincian pin: `docs/integrasi-sistem.pdf` lembar 1.
 
 ---
 
@@ -74,7 +83,8 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 
 | Topik | Arah | Kapan | Payload | Retain / QoS |
 |---|---|---|---|---|
-| `…/telemetri` | ESP32 → web | **tiap 5 detik** | `{"v":13.42,"i":0.84,"p":11.3,"limit":false,"kuras":false,"ts":1760668800000}` | tidak / 0 |
+| `…/telemetri` | ESP32 → web | **tiap 2 detik** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` | tidak / 0 |
+| `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"09:00","windowEnd":"15:30","priority":["ch1","ch2","ch3"]}` → simpan di **NVS** | **ya** / 1 |
 | `…/status` | ESP32 → web | saat tersambung **dan** setiap ada perubahan | lihat di bawah | **ya** / 1 |
 | `…/cmd/ch1` `…/cmd/ch2` `…/cmd/ch3` | web → ESP32 | saat pengguna menekan tombol | `{"mode":"MANUAL","on":true}` / `{"mode":"MANUAL","on":false}` / `{"mode":"AUTO"}` | tidak / 1 |
 | `…/online` | ESP32 → web | `1` saat tersambung; `0` lewat LWT saat putus | teks `1` / `0` | **ya** / 1 |
@@ -86,8 +96,11 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `v` | tegangan aki (V), 2 desimal |
 | `i` | arus aki (A), 2 desimal, **+ mengisi / − terkuras** |
 | `p` | `v × i` (W) |
-| `limit` | aki penuh & SCC membatasi (bagian 5, ambang 1) |
-| `kuras` | `i < −ambang_kuras_a` |
+| `ac_v`, `ac_w`, `ac_kwh`, `ac_pf` | dari PZEM-004T: tegangan (V), daya (W), energi (kWh), faktor daya |
+| `load_w` | `ac_w ÷ 0,9` (daya beban dilihat dari sisi aki; 0,9 = efisiensi inverter) |
+| `pv_w` | taksiran daya panel: `p + load_w + P_idle` (P_idle = daya diam inverter, ukur saat instalasi; ±4 W). Batas bawah saat SCC membatasi |
+| `limit` | aki penuh & SCC membatasi (bagian 5) |
+| `kuras` | `i < −kurasA` |
 | `ts` | waktu **milidetik Unix** (UTC) dari NTP, mis. `time(nullptr) * 1000LL` |
 
 ### Isi `status`
@@ -139,12 +152,16 @@ Setelah login, baca `pengguna/<uid>/rumah` → hasilnya `"rumah1"`. Semua jalur 
 | `kejadian/<push-id>` (POST) | saat CSTC/proteksi mengubah relai | `{"ts":{".sv":"timestamp"}, "kanal":"ch1", "jenis":"AUTO ON", "sumber":"Otomatis"}` |
 
 - `<YYYY-MM-DD>` = tanggal **WIB**; `<detik-unix>` = detik Unix (UTC) saat baris ditulis.
-- `v, i, p` = **rata-rata 12 pembacaan** 5 detik; `limit, kuras` = nilai terakhir; `ch1..ch3` = relai ON
+- `v, i, p` = **rata-rata 30 pembacaan** 2 detik; `limit, kuras` = nilai terakhir; `ch1..ch3` = relai ON
   (true/false); `m1..m3` = `"AUTO"` / `"MANUAL"`.
 - `jenis` kejadian: `AUTO ON`, `AUTO OFF` (kanal `ch1..ch3`), `Proteksi aktif`, `Proteksi selesai` (kanal `semua`).
 - Jangan menulis lebih sering dari 60 detik (kuota Firebase gratis; perhitungan di SPEC bagian 9).
 
-### Yang **dibaca** ESP32: `pengaturan`
+### Parameter CSTC: dari MQTT `config` (bukan wajib membaca Firebase)
+
+Dashboard menyimpan pengaturan ke Firebase `pengaturan` **dan** mengirimnya ke ESP32 lewat MQTT `config` (bagian 3,
+retained). Firmware cukup berlangganan `config`, memakai nilainya, dan **menyimpannya di NVS** supaya tetap dipakai
+setelah restart / saat offline. Pemetaan ke kolom Firebase (untuk referensi):
 
 | Kolom | Contoh | Arti |
 |---|---|---|
@@ -157,9 +174,9 @@ Setelah login, baca `pengguna/<uid>/rumah` → hasilnya `"rumah1"`. Semua jalur 
 | `mode_demo` | false | bila true, waktu tunggu boleh dipercepat untuk demo |
 | `tarif_rp_kwh` | 1444.7 | hanya untuk dashboard, abaikan |
 
-Admin bisa mengubah nilai ini kapan saja dari dashboard (nilainya sudah diperiksa sebelum disimpan).
-Firmware sebaiknya **mendengarkan perubahan** (stream) atau **membaca ulang tiap ±60 detik**, dan memakai
-nilai terakhir yang berhasil dibaca bila internet putus. Simpan juga nilai bawaan di kode (tabel di atas).
+`config` → Firebase: `floatV` = `float_v`, `kurasA` = `ambang_kuras_a`, `protV` = `v_proteksi`, `waitSec` =
+`tunggu_detik`, `windowStart`/`windowEnd` = `jam_mulai`/`jam_selesai`, `priority` = `prioritas`. Simpan juga
+nilai bawaan di kode (tabel di atas; `waitSec` bawaan 60). Nilai sudah diperiksa dashboard & Rules sebelum dikirim.
 
 Rules Firebase hanya mengizinkan akun perangkat **menulis** `telemetri` dan `kejadian`, serta **membaca**
 `pengaturan`, `nama`, `anggota`. Akun perangkat **tidak** bisa membaca `rahasia`.
@@ -184,48 +201,39 @@ dinyalakan **satu per satu** sesuai prioritas, dan dilepas lagi bila aki mulai t
 Bayangkan **ember (aki)** yang diisi **keran (panel surya)**:
 
 1. Ember penuh dan air mulai tumpah (aki penuh, SCC membatasi) → nyalakan beban pertama untuk memakai air yang tumpah.
-2. Masih ada sisa (aki tidak terkuras) → tunggu `tunggu_detik`, lalu coba beban berikutnya.
-3. Ember mulai berkurang (aki terkuras) → matikan beban terakhir yang dinyalakan.
+2. Air **masih tumpah** selama `waitSec` (SCC tetap membatasi walau beban pertama menyala) → nyalakan beban berikutnya.
+3. Ember mulai berkurang (aki terkuras) selama `waitSec` → matikan beban terakhir, dan beban itu **dikunci 10 menit**.
 4. Ember hampir kosong (tegangan aki ≤ `v_proteksi`) → matikan **semua** beban, termasuk yang MANUAL.
 
-Semua hanya berjalan di jendela operasi (`jam_mulai`–`jam_selesai`).
+Di luar jendela operasi (`jam_mulai`–`jam_selesai`) semua beban AUTO dimatikan (cadangan aki untuk malam).
 
 **Catatan purwarupa:** INA226 tidak bisa membaca SoC langsung, jadi "aki penuh" ditebak dari dua tanda:
 tegangan aki mencapai tegangan float SCC **dan** arus aki hampir nol (SCC berhenti mengisi). Nama "SoC"
 berasal dari konsep sistem rumah (Dess Monitor) yang memang bisa membaca SoC. Akibatnya, saat aki penuh
-**besar surplus tidak terukur** (arus ≈ 0), dan itulah alasan usulan aturan "muat" di bawah.
+**besar surplus tidak terukur** (arus ≈ 0). Karena itu CSTC v2 hanya menambah beban **selama SCC masih membatasi**.
 
-### Ambang
+### CSTC v2: evaluasi tiap 2 detik, urutan langkah (SPEC bagian 4)
 
-| # | Nama | Kondisi |
+| Langkah | Syarat | Aksi |
 |---|---|---|
-| 1 | `limit` (aki penuh, SCC membatasi) | `v ≥ float_v − 0,1` **dan** `|i| < 0,15 A` (0,15 A = usulan batas derau sensor; kalibrasi saat instalasi) |
-| 2 | `kuras` | `i < −ambang_kuras_a` |
-| 3 | proteksi aktif | `v ≤ v_proteksi` |
-| 4 | proteksi selesai | `v ≥ v_proteksi + 0,3` (histeresis yang dipakai ESP32 palsu; samakan) |
+| 0 · Fail-safe | tidak ada data INA226 > 10 s | semua kanal **AUTO** OFF |
+| 1 · Proteksi | `v ≤ protV` **selama 10 s**; lepas saat `v ≥ protV + 0,5` | **semua** kanal OFF termasuk MANUAL; catat `Proteksi aktif` / `Proteksi selesai` (kanal `semua`) |
+| — | kanal MANUAL | relai = `want` |
+| 2 · Di luar jendela | jam < `windowStart` atau ≥ `windowEnd` | kanal AUTO OFF |
+| 3 · SCC membatasi | `limit` (`v ≥ floatV − 0,1` **dan** `|i| ≤ 0,15 A`) **bertahan `waitSec`** | nyalakan **1** kanal AUTO berikutnya (urut `priority`, yang tidak terkunci); hitung `waitSec` dari awal lagi |
+| 4 · Kuras | `i < −kurasA` **bertahan `waitSec`** | lepas kanal AUTO prioritas **terendah** yang menyala, **kunci 10 menit** |
+| 5 · Tahan | selain di atas | pertahankan, kirim `status` bila ada perubahan |
 
-### Urutan per siklus (tiap 5 detik)
+Setiap ON/OFF oleh CSTC → catat kejadian `AUTO ON`/`AUTO OFF` di Firebase dan kirim `status`.
 
-1. **Proteksi** (selalu dicek, menimpa MANUAL): aktif → semua relai OFF, catat `Proteksi aktif`.
-   Selesai → catat `Proteksi selesai`, kanal MANUAL kembali ke `want`-nya.
-2. Kanal MANUAL: relai = `want`.
-3. Bila belum lewat `tunggu_detik` sejak keputusan CSTC terakhir, atau di luar jendela operasi → berhenti.
-4. Keputusan untuk kanal **AUTO** (urut `prioritas`):
+**Acuan kode:** fungsi `langkahCstcV2()` di `tools/profil-langit-inti.mjs` (JavaScript, ±60 baris) adalah
+implementasi resmi yang dipakai ESP32 palsu dan dashboard. Terjemahkan ke C++ dengan struktur yang sama supaya
+perilaku alat = simulasi. Bandingkan sendiri: `npm install` lalu `npm run esp32-palsu -- --bandingkan` (tanpa
+internet, tanpa password): tabel energi terbuang, pemakaian aki, dan jumlah perpindahan relai untuk aturan lama vs v2.
 
-**Aturan "lama" (berlaku sekarang, SPEC 4):**
-- `kuras` → matikan kanal AUTO **prioritas terendah** yang menyala.
-- `limit`, **atau** sudah ada kanal AUTO menyala dan `i ≥ 0` → nyalakan kanal AUTO berikutnya yang masih OFF.
-
-**Aturan "muat" (usulan, menunggu keputusan tim, SPEC bagian 9):**
-- `kuras` → sama; lalu kanal itu **dan semua kanal yang wattnya sama/lebih besar** tidak dicoba selama 3 × `tunggu_detik`.
-- `limit` → nyalakan kanal AUTO OFF yang **wattnya terkecil** (seri → ikut prioritas).
-- sudah ada yang menyala dan `i > 0` → nyalakan kanal prioritas tertinggi yang **muat**: `v × i ≥ watt ÷ 0,9`.
-
-Alasan usulan: aturan lama membuat pemanas nyala 10 menit / mati 10 menit terus bila sisa surplus < 25 W.
-Bandingkan sendiri: `npm install` lalu `npm run esp32-palsu -- --bandingkan` (tanpa internet, tanpa password).
-Buatlah kodenya supaya **aturan mudah diganti** (mis. satu fungsi `putuskanCstc()`).
-
-5. Setiap ON/OFF oleh CSTC → catat kejadian `AUTO ON`/`AUTO OFF` dan kirim `status`. Mulai hitung `tunggu_detik` lagi.
+**Catatan nilai `waitSec`:** dengan 60 s, pemanas (25 W) yang tidak muat di sisa surplus akan dicoba lagi ±tiap
+20 menit (setelah kunci 10 menit habis). Dengan 300–600 s perpindahan relai jauh lebih sedikit. Tim memutuskan
+nilainya lewat Pengaturan; firmware cukup memakai `waitSec` dari `config`.
 
 ---
 
@@ -234,12 +242,14 @@ Buatlah kodenya supaya **aturan mudah diganti** (mis. satu fungsi `putuskanCstc(
 | # | Bagian | Cara cek berhasil |
 |---|---|---|
 | 1 | Wi-Fi + NTP | Serial mencetak jam WIB yang benar |
-| 2 | INA226 (v, i) | `v` cocok dengan multimeter / catu daya; tanda `i` benar (+ saat mengisi) |
-| 3 | MQTT TLS + `telemetri` tiap 5 s | Muncul di MQTTX Web (langganan `lsh/a02-demo/#`) dan angka di https://lsh-a02.vercel.app |
-| 4 | `online` + LWT, `status` | Cabut USB → dashboard "Alat terputus" dalam ±20–90 s |
-| 5 | `cmd/ch*` → relai + `status` | Tekan MANUAL ON di dashboard → relai "klik", tombol tersorot benar |
-| 6 | CSTC + proteksi | Perilaku sama dengan ESP32 palsu untuk kondisi yang sama |
-| 7 | Firebase: riwayat 60 s, kejadian, `pengaturan` | Grafik Riwayat Data terisi; ubah ambang di Pengaturan → firmware memakai nilai baru |
+| 2 | INA226 (v, i) | `v` cocok dengan multimeter / catu daya; tanda `i` benar (+ saat mengisi); cocok dengan layar PZEM-015 |
+| 3 | PZEM-004T (ac_v, ac_w, …) | Nyalakan 1 beban → `ac_w` ±25 W; L **dan** N tidak boleh sama-sama masuk CT (terbaca 0 A) |
+| 4 | MQTT TLS + `telemetri` tiap 2 s | Muncul di MQTTX Web (langganan `lsh/a02-demo/#`) dan angka di https://lsh-a02.vercel.app (kartu Beban menulis "AC … W (PZEM-004T)") |
+| 5 | `online` + LWT, `status` | Cabut USB → dashboard "Alat terputus" dalam ±20–90 s |
+| 6 | `cmd/ch*` → relai + `status` | Tekan MANUAL ON di dashboard → relai "klik", tombol tersorot benar |
+| 7 | `config` → NVS | Ubah ambang di Pengaturan → Serial mencetak nilai baru; tetap dipakai setelah ESP32 restart |
+| 8 | CSTC v2 + proteksi | Perilaku sama dengan ESP32 palsu (`ATURAN=v2`) untuk kondisi yang sama |
+| 9 | Firebase: riwayat 60 s, kejadian | Grafik Riwayat Data terisi; Log Kejadian berisi AUTO ON/OFF |
 
 Akun dashboard untuk melihat: minta Aisya (akun tamu untuk melihat saja, atau akun anggota untuk mencoba tombol).
 
@@ -251,4 +261,6 @@ Akun dashboard untuk melihat: minta Aisya (akun tamu untuk melihat saja, atau ak
 - Library MQTT (PubSubClient / AsyncMqttClient / esp-mqtt) dan Firebase yang dipakai.
 - Nilai **float SCC** asli (diukur saat instalasi) → diisi admin di Pengaturan.
 - Daya DC asli tiap beban & batas derau arus saat kalibrasi (lihat diskusi threshold di SPEC bagian 9).
-- Pilihan aturan CSTC: lama atau muat.
+- Nilai `waitSec` untuk alat asli (60 s sesuai integrasi Rev 1.0, atau 300–600 s; lihat catatan di bagian 5).
+- VCC PZEM-004T: opsi A (3,3 V dari H2 pin 1) berhasil, atau perlu opsi B (5 V + pembagi 1k/2k)?
+- H5 memang soket modul INA226? (bila ya, W13 tidak perlu; kabel sense lewat H6, konfirmasi PIC)

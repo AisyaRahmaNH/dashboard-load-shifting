@@ -68,7 +68,12 @@ export function Beranda({ sys }: { sys: SystemState }) {
           title="Beban Saat Ini"
           value={fmt(t.load_w, 0)}
           unit="W"
-          sub={<>{chOn} dari 3 kanal menyala{sys.sumber !== "demo" && <span className="text-xs"> · taksiran rating</span>}</>}
+          sub={
+            <>
+              {chOn} dari 3 kanal menyala
+              {sys.sumber !== "demo" && <span className="text-xs">{t.ac_w !== undefined ? ` · AC ${fmt(t.ac_w, 0)} W (PZEM-004T)` : " · taksiran rating"}</span>}
+            </>
+          }
         />
       </div>
 

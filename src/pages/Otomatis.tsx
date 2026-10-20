@@ -10,15 +10,14 @@ import {
   fmtInt,
   logicStep,
   parseTwinCsv,
-  runTwin,
-  sampleTwinData,
   setPriority,
   type ChannelId,
   type SystemState,
+  type TwinResult,
   type TwinRow,
 } from "../services/dataService";
 import { useAkses } from "../services/sesi";
-import { twinDess } from "../services/hariDess";
+import { twinDariRows, twinDess } from "../services/hariDess";
 import { useWaktuTampilan } from "../services/tampilan";
 import { Card, CardTitle, ChannelIcon, Countdown, PageHeading, btnGhost, btnPrimary, cx } from "../components/ui";
 
@@ -34,16 +33,17 @@ export function Otomatis({ sys }: { sys: SystemState }) {
   const step = logicStep(t, s);
   const loading = !sys.ready;
   const steps = [
-    { n: 1, title: "Aki penuh & SCC membatasi", cond: `V ≥ float − 0,1 V (${fmt(settings.floatV - 0.1, 1)} V), arus ≈ 0`, act: `Nyalakan ${CHANNEL_META[sys.priority[0]].code}`, tone: "warn" },
-    { n: 2, title: "Aki tidak terkuras", cond: `Arus aki ≥ −${fmt(settings.kurasA, 1)} A`, act: `Coba ${CHANNEL_META[sys.priority[1]].code} lalu ${CHANNEL_META[sys.priority[2]].code} bergiliran`, tone: "ok" },
-    { n: 3, title: `Aki terkuras > ${fmt(settings.kurasA, 1)} A`, cond: "Beban melebihi produksi panel", act: "Lepas kanal prioritas terendah", tone: "orange" },
-    { n: 4, title: `V ≤ ${fmt(settings.protV, 1)} V`, cond: "Tegangan aki kritis", act: "Semua OFF (proteksi)", tone: "danger" },
+    // CSTC v2 (SPEC 4): syarat harus bertahan selama waktu tunggu; di luar jendela kanal AUTO OFF
+    { n: 1, title: "Aki penuh & SCC membatasi", cond: `V ≥ ${fmt(settings.floatV - 0.1, 1)} V, |I| ≤ 0,15 A selama ${settings.waitSec} s`, act: "Nyalakan 1 kanal AUTO berikutnya (urut prioritas)", tone: "warn" },
+    { n: 2, title: "Tahan", cond: `Tidak membatasi & tidak terkuras · jendela ${settings.windowStart}–${settings.windowEnd}`, act: "Pertahankan; di luar jendela kanal AUTO OFF", tone: "ok" },
+    { n: 3, title: `Aki terkuras > ${fmt(settings.kurasA, 1)} A`, cond: `Bertahan ${settings.waitSec} s`, act: "Lepas kanal prioritas terendah, kunci 10 menit", tone: "orange" },
+    { n: 4, title: `V ≤ ${fmt(settings.protV, 1)} V selama 10 s`, cond: `Lepas lagi di ≥ ${fmt(settings.protV + 0.5, 1)} V`, act: "Semua OFF (proteksi), termasuk MANUAL", tone: "danger" },
   ] as const;
   const toneBg = { warn: "bg-warn", ok: "bg-ok", orange: "bg-orange-500", danger: "bg-danger" };
 
   return (
     <div className="flex flex-col gap-5">
-      <PageHeading title="Otomatis – Logika CSTC" desc="Keputusan dievaluasi berkala; kanal dinyalakan saat surplus dan dilepas saat aki terkuras." />
+      <PageHeading title="Otomatis – Logika CSTC" desc="CSTC v2: kanal dinyalakan satu per satu selama SCC membatasi, dilepas saat aki terkuras, mati di luar jendela dan saat proteksi." />
 
       <Card>
         <CardTitle
@@ -140,37 +140,65 @@ function PriorityCard({ priority }: { priority: ChannelId[] }) {
   );
 }
 
+/** Pengisi sesaat selama replay dihitung (supaya grafik tidak berkedip kosong). */
+const KOSONG: { rows: TwinRow[]; twin: TwinResult } = {
+  rows: [
+    { t: 5, pv: 0, soc: 0 },
+    { t: 19, pv: 0, soc: 0 },
+  ],
+  twin: {
+    on: [
+      { ch1: false, ch2: false, ch3: false },
+      { ch1: false, ch2: false, ch3: false },
+    ],
+    loadW: [0, 0],
+    wastedBefore: [0, 0],
+    wastedAfter: [0, 0],
+  },
+};
+
 function Simulator({ sys }: { sys: SystemState }) {
-  // Bahan replay = cuaca asli Dess untuk tanggal tampilan di header (SPEC 7.8); data contoh hanya pengisi sesaat
-  const [rows, setRows] = useState<TwinRow[]>(() => sampleTwinData());
-  const [fileName, setFileName] = useState("Memuat cuaca asli Dess…");
+  // Bahan replay = cuaca asli Dess untuk tanggal di header (SPEC 7.8) atau CSV unggahan; dihitung dengan CSTC v2
+  // (algoritma yang sama dengan ESP32 palsu & firmware, SPEC 4) memakai pengaturan yang sedang aktif.
   const waktu = useWaktuTampilan(sys);
+  const [csv, setCsv] = useState<{ nama: string; rows: TwinRow[] } | null>(null);
+  const [hasil, setHasil] = useState<{ rows: TwinRow[]; twin: TwinResult; label: string } | null>(null);
   const [error, setError] = useState("");
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(4);
   const fileRef = useRef<HTMLInputElement>(null);
-  const twin = useMemo(() => runTwin(rows, sys.priority), [rows, sys.priority]);
+  const rows = hasil?.rows ?? KOSONG.rows;
+  const twin = hasil?.twin ?? KOSONG.twin;
+  const fileName = hasil?.label ?? "Menghitung replay…";
   const last = rows.length - 1;
 
+  useEffect(() => setCsv(null), [waktu.tanggal]); // ganti tanggal → kembali ke cuaca Dess
+  const kunci = JSON.stringify([sys.settings.floatV, sys.settings.kurasA, sys.settings.protV, sys.settings.waitSec, sys.settings.windowStart, sys.settings.windowEnd, sys.priority]);
   useEffect(() => {
     let batal = false;
     const label = (t: string) => `${fmtDate(Date.parse(`${t}T12:00:00+07:00`))} ${t.slice(0, 4)}`;
-    setFileName("Memuat cuaca asli Dess…");
-    twinDess(waktu.tanggal)
+    setHasil(null);
+    const janji = csv
+      ? twinDariRows(csv.rows, sys.settings, sys.priority).then((r) => ({ ...r, label: `${csv.nama} · CSTC v2` }))
+      : twinDess(waktu.tanggal, sys.settings, sys.priority).then((r) => ({
+          ...r,
+          label: `${label(waktu.tanggal)} · cuaca asli Dess ${r.tanggalData ? label(r.tanggalData) : "-"} · purwarupa 50 Wp · CSTC v2`,
+        }));
+    janji
       .then((r) => {
         if (batal) return;
-        setRows(r.rows);
-        setFileName(`${label(waktu.tanggal)} · cuaca asli Dess ${r.tanggalData ? label(r.tanggalData) : "-"} · purwarupa 50 Wp`);
+        setHasil(r);
         setError("");
         setCursor(0);
         setPlaying(false);
       })
-      .catch(() => !batal && setFileName("Profil langit gagal dimuat; menampilkan data contoh"));
+      .catch((e) => !batal && setError(e instanceof Error ? e.message : "Replay gagal dihitung"));
     return () => {
       batal = true;
     };
-  }, [waktu.tanggal]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [waktu.tanggal, csv, kunci]);
 
   useEffect(() => {
     if (!playing) return;
@@ -216,12 +244,8 @@ function Simulator({ sys }: { sys: SystemState }) {
   const onFile = async (f?: File) => {
     if (!f) return;
     try {
-      const parsed = parseTwinCsv(await f.text());
-      setRows(parsed);
-      setFileName(f.name);
+      setCsv({ nama: f.name, rows: parseTwinCsv(await f.text()) });
       setError("");
-      setCursor(0);
-      setPlaying(false);
     } catch (e) {
       setError(e instanceof Error ? e.message : "File tidak dapat dibaca");
     }
