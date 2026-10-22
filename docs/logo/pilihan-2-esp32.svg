@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="104 8 492 268" width="984" height="536" role="img">
+  <title>Logo A-02: rumah PLTS atap, aki penuh, dan esp32</title>
+  <g stroke="#F59E0B" stroke-width="6" stroke-linecap="round"><line x1="306.0" y1="30.0" x2="306.0" y2="21.0"/><line x1="334.0" y1="58.0" x2="343.0" y2="58.0"/><line x1="278.0" y1="58.0" x2="269.0" y2="58.0"/><line x1="306.0" y1="86.0" x2="306.0" y2="95.0"/><line x1="286.2" y1="38.2" x2="279.8" y2="31.8"/><line x1="325.8" y1="38.2" x2="332.2" y2="31.8"/><line x1="325.8" y1="77.8" x2="332.2" y2="84.2"/><line x1="286.2" y1="77.8" x2="279.8" y2="84.2"/></g>
+  <circle cx="306" cy="58" r="19" fill="#F59E0B"/>
+  <polygon points="195,112 255,244 135,244" fill="#F59E0B"/>
+  <rect x="183" y="204" width="24" height="40" rx="3" fill="#0B2545"/>
+  <circle cx="201" cy="225" r="2.5" fill="#F59E0B"/>
+  <g fill="none" stroke="#0B2545" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M135 244 L195 112 L255 244" stroke-width="22"/>
+    <path d="M166 182 L224 182" stroke-width="13"/>
+  </g>
+  <polygon points="215.4,130.2 235.4,121.1 270.6,198.4 250.6,207.6" fill="#1E88E5"/>
+  <g stroke="#FFFFFF" stroke-width="3"><line x1="227.1" y1="156" x2="247.1" y2="146.8"/><line x1="238.8" y1="181.8" x2="258.9" y2="172.7"/><line x1="225.4" y1="125.6" x2="260.6" y2="203"/></g>
+  <polygon points="215.4,130.2 235.4,121.1 270.6,198.4 250.6,207.6" fill="none" stroke="#0B2545" stroke-width="5" stroke-linejoin="round"/>
+  <rect x="288" y="178" width="36" height="18" rx="9" fill="#F59E0B"/>
+  <rect x="368" y="93" width="36" height="16" rx="4" fill="#0B2545"/>
+  <rect x="342" y="112" width="88" height="132" rx="16" fill="none" stroke="#0B2545" stroke-width="13"/>
+  <g fill="#22C55E"><rect x="356" y="125" width="60" height="31" rx="4"/><rect x="356" y="163" width="60" height="31" rx="4"/><rect x="356" y="201" width="60" height="31" rx="4"/></g>
+  <g fill="none" stroke="#0B2545" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"><path d="M466 150 C466 118 490 108 512 108 C540 108 556 126 556 150 C556 176 536 192 466 244 L560 244"/></g>
+  <g stroke="#0B2545" stroke-width="5" stroke-linecap="round"><line x1="504" y1="214" x2="504" y2="222"/><line x1="504" y1="266" x2="504" y2="274"/><line x1="516" y1="214" x2="516" y2="222"/><line x1="516" y1="266" x2="516" y2="274"/><line x1="528" y1="214" x2="528" y2="222"/><line x1="528" y1="266" x2="528" y2="274"/><line x1="482" y1="232" x2="490" y2="232"/><line x1="542" y1="232" x2="550" y2="232"/><line x1="482" y1="244" x2="490" y2="244"/><line x1="542" y1="244" x2="550" y2="244"/><line x1="482" y1="256" x2="490" y2="256"/><line x1="542" y1="256" x2="550" y2="256"/></g>
+  <rect x="490" y="222" width="52" height="44" rx="5" fill="#1E88E5" stroke="#0B2545" stroke-width="5"/>
+  <circle cx="500" cy="232" r="3.5" fill="#FFFFFF"/>
+  <circle cx="466" cy="150" r="15" fill="#0B2545"/><circle cx="466" cy="150" r="6" fill="#FFFFFF"/>
+  <circle cx="570" cy="244" r="15" fill="#0B2545"/><circle cx="570" cy="244" r="6" fill="#FFFFFF"/>
+</svg>

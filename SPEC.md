@@ -217,7 +217,7 @@ python data/bandingkan_satelit.py data/ringkasan-harian.csv <nasa-power-jam.csv>
 | `data/profil-langit-bulanan.csv` | bulan, jam (slot 15 menit), `potensi_w_per_kwp` (langit cerah = persentil-90 tanpa sampel aki penuh), `elevasi_deg` (rumus NOAA, kota Yogyakarta −7,80; 110,37), `n_hari` |
 | `data/indeks-langit-15menit.csv` | tanggal, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
 | `data/ringkasan-harian.csv` | tanggal, `lengkap` (≥ 22 jam), `pv_kwh_per_kwp`, `k_harian`, `kategori` (cerah ≥ 0,8 / berawan / mendung < 0,5), `aki_penuh`, `jam_penuh_pertama`, `jam_terbatas` |
-| `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar) |
+| `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah; MERRA-2: `nasa_hujan_mm` per hari, hari berkode rusak > 100 mm/jam dibuang, mis. 2 Jul 2026) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar). Dipakai kartu **Cuaca Setahun** di Riwayat Data |
 
 Hasil cocok dengan `analisis-data-dess.pdf`: 97.303 sampel, 299 hari lengkap, 21,35 kWh/hari (4,31 kWh/kWp),
 44 hari penuh, 100 jam terbatas (PDF 99), aki mulai penuh 12.41–16.43 median 14.43. Validasi satelit (hari
@@ -473,6 +473,17 @@ terbaru. Belum diuji: firmware asli.
   "selesai 15.45". Posisi diukur dari garis sumbu X (tepat sejajar arsiran). Tooltip nilai per 15 menit tetap ada.
   Diuji di panel browser 1280 px & 375 px: 06.00, 12.00, 21.15 tepat; batas menempel; label tidak keluar layar.
 
+### 7.11 Kartu Cuaca Setahun di Riwayat Data (20 Okt 2026)
+
+Unduhan NASA POWER per jam dari Aisya (1 Agu 2025 – 31 Agu 2026, LST; ALLSKY/CLRSKY, KT, T2M, PRECTOTCORR; disimpan di
+`C:\capstone\data-dess\pembanding\nasa-power-jam-lengkap.csv`, luar repo) identik dengan unduhan lama untuk radiasi
+(selisih 0). Radiasi CERES tersedia s.d. **30 Jul 2026**; MERRA-2 (suhu, hujan) s.d. 31 Agu 2026. `bandingkan_satelit.py`
+kini menambah kolom hujan. Kartu baru `src/components/CuacaSetahun.tsx` (bawah Riwayat Data, statis dari CSV):
+(1) kecerahan langit per bulan, indeks k Dess vs rasio cerah NASA (bulan dengan < 10 hari lengkap Dess tidak digambar);
+(2) curah hujan per bulan; (3) sebaran harian k vs rasio NASA + garis y = x, **r = 0,82 dihitung langsung di browser**
+(korelasi Pearson, 267 hari lengkap). Temuan: suhu siang tidak berpengaruh pada PV/GHI (r = 0,01) → tidak dipakai di
+simulator; performance ratio rumah Dess ±0,88 kWh/kWp per kWh/m². Diuji: `tsc` & build lulus, tampilan 1280 px.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -609,6 +620,13 @@ sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 
 `.glb` via Git LFS; menulis inverter 500 W, yang benar 300 W). ZIP data Dess **tidak** di repo (nomor seri) dan akan
 diganti data terbaru (mis. s.d. 31 Okt 2026) untuk expo: ulangi perintah di 5.3. Skrip:
 `data/bersihkan_dess.py`, `data/profil_langit.py`, `data/bandingkan_satelit.py` (lihat 5.3). Firmware: folder `firmware/`.
+`logo/` (usulan logo tim **A-02**, 20 Okt 2026, belum disepakati tim): `logo-a02.svg/.png` (latar transparan, untuk
+latar terang) dan `logo-a02-gelap.svg/.png` (latar navy). Kaki huruf A = penyangga panel surya, angka 0 = aki penuh
+3 segmen (3 kanal beban); warna sama dengan dashboard (navy #0B2545, biru #1E88E5, hijau #22C55E, oranye #F59E0B).
+Revisi (permintaan Aisya, 20 Okt 2026): **A = rumah A-frame** bertembok oranye (kontras dengan huruf navy/putih) +
+panel surya di atap (PLTS atap); **angka 2** dua pilihan: `pilihan-2-esp32` (jalur PCB + chip ESP32 = otak CSTC) dan
+`pilihan-2-steker` (kabel berujung steker = relai menyalurkan ke beban), masing-masing SVG/PNG terang & gelap. Pilihan
+akhir menggantikan `logo-a02*`.
 
 ## 11. Aturan memperbarui file ini
 
@@ -655,3 +673,6 @@ diganti data terbaru (mis. s.d. 31 Okt 2026) untuk expo: ulangi perintah di 5.3.
 | 20 Okt 2026 | Claude | Tambah `docs/prosedur-kalibrasi.md` (10 langkah + lembar isian + uji fungsi CSTC v2) dan tabel hasil kalibrasi SPEC 3.1 |
 | 20 Okt 2026 | Claude | Jendela operasi 07.30–15.45 dari rata-rata setahun data Dess (bagian 8, 7.10, angka `waitSec` setahun di bagian 4); kartu Pengukuran Listrik di Beranda (DC INA226/PZEM-015 + AC PZEM-004T), DEMO mengirim `ac_*` tiruan |
 | 20 Okt 2026 | Claude | Grafik Produksi & Konsumsi: garis kursor jam:menit + penanda batas jendela interaktif (7.10) |
+| 20 Okt 2026 | Claude | Usulan logo tim A-02 (panel surya + aki) di `docs/logo/` (SVG + PNG, versi terang & gelap), bagian 10 |
+| 20 Okt 2026 | Claude | Revisi logo: A rumah A-frame + PLTS atap, angka 2 dua pilihan (ESP32 / steker) di `docs/logo/pilihan-2-*` |
+| 20 Okt 2026 | Claude | Kartu Cuaca Setahun (Dess vs NASA: kecerahan, hujan, sebaran r = 0,82) di Riwayat Data (7.11); kolom `nasa_hujan_mm` di `pembanding-harian.csv` (5.3) |

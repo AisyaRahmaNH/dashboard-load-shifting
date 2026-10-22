@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="12 -12 604 308" width="1208" height="616" role="img">
+  <title>Logo A-02: panel surya dan aki penuh</title>
+  <rect x="12" y="-12" width="604" height="308" rx="48" fill="#0B2545"/>
+  <g stroke="#F59E0B" stroke-width="7" stroke-linecap="round"><line x1="88.0" y1="30.0" x2="88.0" y2="20.0"/><line x1="118.0" y1="60.0" x2="128.0" y2="60.0"/><line x1="58.0" y1="60.0" x2="48.0" y2="60.0"/><line x1="88.0" y1="90.0" x2="88.0" y2="100.0"/><line x1="66.8" y1="38.8" x2="59.7" y2="31.7"/><line x1="109.2" y1="38.8" x2="116.3" y2="31.7"/><line x1="66.8" y1="81.2" x2="59.7" y2="88.3"/></g>
+  <circle cx="88" cy="60" r="22" fill="#F59E0B"/>
+  <g fill="none" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M140 244 L195 124 L250 244"/>
+    <path d="M163 196 L227 196"/>
+    <path d="M466 150 C466 118 490 108 512 108 C540 108 556 126 556 150 C556 176 536 192 466 244 L560 244"/>
+  </g>
+  <polygon points="118,80 262,58 278,108 134,130" fill="#1E88E5"/>
+  <g stroke="#FFFFFF" stroke-width="4">
+    <line x1="154" y1="74.5" x2="170" y2="124.5"/><line x1="190" y1="69" x2="206" y2="119"/><line x1="226" y1="63.5" x2="242" y2="113.5"/>
+    <line x1="126" y1="105" x2="270" y2="83"/>
+  </g>
+  <polygon points="118,80 262,58 278,108 134,130" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linejoin="round"/>
+  <rect x="288" y="178" width="36" height="18" rx="9" fill="#F59E0B"/>
+  <rect x="368" y="93" width="36" height="16" rx="4" fill="#FFFFFF"/>
+  <rect x="342" y="112" width="88" height="132" rx="16" fill="none" stroke="#FFFFFF" stroke-width="13"/>
+  <g fill="#22C55E"><rect x="356" y="125" width="60" height="31" rx="4"/><rect x="356" y="163" width="60" height="31" rx="4"/><rect x="356" y="201" width="60" height="31" rx="4"/></g>
+</svg>

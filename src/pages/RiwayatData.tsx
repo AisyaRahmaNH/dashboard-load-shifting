@@ -18,6 +18,7 @@ import { useWaktuTampilan } from "../services/tampilan";
 import { sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
+import { CuacaSetahun } from "../components/CuacaSetahun";
 
 const RANGES: { key: RangeKey; label: string }[] = [
   { key: "today", label: "Hari ini" },
@@ -330,6 +331,8 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
           </button>
         )}
       </Card>
+
+      <CuacaSetahun />
     </div>
   );
 }

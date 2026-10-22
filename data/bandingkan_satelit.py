@@ -3,7 +3,7 @@
 Pakai:  python bandingkan_satelit.py ringkasan-harian.csv nasa-power-jam.csv open-meteo-jam.csv -o pembanding-harian.csv
 Unduhan (gratis, tanpa akun; koordinat KOTA Yogyakarta -7,80; 110,37; 1 Agu 2025 - 31 Agu 2026, per jam):
   NASA POWER  (CERES SYN1deg): https://power.larc.nasa.gov/api/temporal/hourly/point?parameters=ALLSKY_SFC_SW_DWN,
-              CLRSKY_SFC_SW_DWN&community=RE&latitude=-7.80&longitude=110.37&start=20250801&end=20260831&time-standard=LST&format=CSV
+              CLRSKY_SFC_SW_DWN,PRECTOTCORR&community=RE&latitude=-7.80&longitude=110.37&start=20250801&end=20260831&time-standard=LST&format=CSV
   Open-Meteo  (ERA5):          https://archive-api.open-meteo.com/v1/archive?latitude=-7.80&longitude=110.37&start_date=2025-08-01
               &end_date=2026-08-31&hourly=cloud_cover,shortwave_radiation,sunshine_duration&timezone=Asia%2FJakarta&format=csv
 Hasil: pembanding-harian.csv (data publik + ringkasan Dess per kWp, aman di repo) dan korelasi di layar.
@@ -21,10 +21,15 @@ def baca_nasa(path):
     df = df.replace(-999, pd.NA)
     df["tanggal"] = pd.to_datetime(dict(year=df.YEAR, month=df.MO, day=df.DY)).dt.date
     g = df.groupby("tanggal")[["ALLSKY_SFC_SW_DWN", "CLRSKY_SFC_SW_DWN"]].sum(min_count=24)
-    return pd.DataFrame({
+    hasil = pd.DataFrame({
         "nasa_ghi_kwh_m2": g["ALLSKY_SFC_SW_DWN"] / 1000,  # Wh/m² per jam → kWh/m² per hari
         "nasa_rasio_cerah": g["ALLSKY_SFC_SW_DWN"] / g["CLRSKY_SFC_SW_DWN"],  # 1 = secerah langit cerah
     })
+    if "PRECTOTCORR" in df:
+        # Hujan MERRA-2 (mm/jam). Unduhan 2 Jul 2026 berisi kode rusak 990 → hari dengan nilai > 100 mm/jam dibuang
+        h = pd.to_numeric(df["PRECTOTCORR"], errors="coerce").where(lambda x: x <= 100)
+        hasil["nasa_hujan_mm"] = h.groupby(df["tanggal"]).sum(min_count=24)
+    return hasil
 
 
 def baca_openmeteo(path):
