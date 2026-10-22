@@ -153,6 +153,7 @@ function langkahFisika() {
     limit: v >= P.float_v - 0.1 && Math.abs(i) < 0.15,
     kuras: i < -P.ambang_kuras_a,
     ts: s.waktu,
+    palsu: true, // SPEC 5.1/5.2: data ESP32 palsu dipisahkan dari alat asli di statistik kinerja dashboard
   };
 }
 
@@ -361,7 +362,7 @@ const isoWIB = (ts) => new Date(ts + 7 * 3600_000).toISOString().slice(0, 19);
 const catatKejadian = (kanal, jenis) =>
   csv
     ? appendFileSync(csv.kejadian, `${isoWIB(tsSim)},${isoWIB(Date.now())},${kanal},${jenis},Otomatis\n`)
-    : push(ref(db, `rumah/${rumah}/kejadian`), { ts: serverTimestamp(), kanal, jenis, sumber: "Otomatis" }).catch((e) =>
+    : push(ref(db, `rumah/${rumah}/kejadian`), { ts: serverTimestamp(), kanal, jenis, sumber: "Otomatis", palsu: true }).catch((e) =>
         console.error("Gagal mencatat kejadian:", e.message),
       );
 
@@ -469,6 +470,7 @@ setInterval(() => {
     limit: akhir.limit,
     kuras: akhir.kuras,
     proteksi: s.proteksi,
+    palsu: true,
     ...Object.fromEntries(KANAL.map((k, n) => [k, s.kanal[k].on]).concat(KANAL.map((k, n) => [`m${n + 1}`, s.kanal[k].mode]))),
   };
   buffer = [];

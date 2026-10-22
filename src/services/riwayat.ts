@@ -123,7 +123,7 @@ export function useHariGrafik(aktif: boolean, tanggal: string, isi: IsiDess) {
 /* ------------------------------ kejadian per rentang ------------------------------ */
 const PUSH = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
 /** 8 huruf pertama push-id Firebase adalah waktu pembuatannya, jadi rentang waktu bisa dipotong lewat kunci (tanpa indeks). */
-function awalanPushId(ts: number) {
+export function awalanPushId(ts: number) {
   let s = "";
   for (let k = 0; k < 8; k++) {
     s = PUSH[ts % 64] + s;

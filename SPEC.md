@@ -172,8 +172,10 @@ rumah/rumah1/
   rahasia/mqtt: {url, username, password, prefix}     ← hanya admin/anggota yang bisa baca
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
                tarif_rp_kwh, prioritas, mode_demo}
-  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3}
-  kejadian/<push-id>: {ts, kanal, jenis, sumber, uid}
+  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, palsu?}
+  kejadian/<push-id>: {ts, kanal, jenis, sumber, uid, palsu?}
+  (palsu: true hanya dari ESP32 palsu, sejak 22 Okt 2026; firmware asli TIDAK menulisnya. Data sebelum 23 Okt 2026
+   dianggap ESP32 palsu oleh statistik kinerja, lihat 7.13)
 ```
 
 - Rules: `firebase/database.rules.json` (salinan dari yang di-Publish di console; ubah file ini dulu,
@@ -498,6 +500,21 @@ terlihat di Beranda. Ditambahkan (berlaku di semua sumber data, termasuk DEMO):
 Diuji di halaman uji sementara dengan simulator DEMO: MANUAL ON, kembali ke AUTO, keputusan CSTC, proteksi aktif/selesai;
 notifikasi hilang < 7 s; `tsc` & build lulus. Belum diuji dengan ESP32 palsu + login admin.
 
+### 7.13 Kartu Kinerja Load Shifting di Beranda (22 Okt 2026)
+
+Permintaan Aisya: rata-rata energi dialihkan & perpindahan relai **selama alat menyala saja**, untuk sesi ini dan sejak
+pertama dipasang, untuk ditunjukkan saat expo. `src/services/kinerja.ts` + `src/components/KinerjaLoadShifting.tsx`:
+- **Lama menyala** = jumlah baris riwayat Firebase × 60 s; **energi dialihkan** = rating kanal AUTO yang menyala ×
+  lama (taksiran, sama dengan Riwayat Data); **perpindahan** = kejadian `AUTO ON`/`AUTO OFF` sumber Otomatis.
+- Rata-rata **dibagi lama menyala saja** (Wh/jam, kali/jam), plus Wh per hari menyala (sejak pertama).
+- **Sesi** = blok riwayat hari ini tanpa jeda > 3 menit ("Sesi ini" bila baris terakhir ≤ 3 menit lalu).
+- **Alat asli vs uji ESP32 palsu** dipisah (tombol di kartu): ESP32 palsu kini menulis `palsu: true` di baris riwayat,
+  kejadian, dan telemetri MQTT; semua data sebelum `AWAL_TANDA_PALSU` = **2026-10-23** dianggap palsu (belum ada firmware).
+- Ringkasan hari yang sudah lewat disimpan di localStorage browser (`lsh-kinerja-1/…`), hari ini dimuat ulang tiap 60 s.
+- Tidak tercatat: mode DEMO dan ESP32 palsu `SIMULASI=profil` (tidak menulis Firebase).
+Diuji: perhitungan dengan data buatan (asli 600 s/2,5 Wh/2 kali, palsu terpisah, MANUAL tidak dihitung, potong sesi
+setelah jeda), tampilan contoh 1280 px & 375 px; `tsc` & build lulus. Belum diuji dengan data Firebase asli (butuh login).
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -691,3 +708,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Okt 2026 | Claude | Revisi logo: A rumah A-frame + PLTS atap, angka 2 dua pilihan (ESP32 / steker) di `docs/logo/pilihan-2-*` |
 | 20 Okt 2026 | Claude | Kartu Cuaca Setahun (Dess vs NASA: kecerahan, hujan, sebaran r = 0,82) di Riwayat Data (7.11); kolom `nasa_hujan_mm` di `pembanding-harian.csv` (5.3) |
 | 22 Okt 2026 | Claude | Penanda perubahan kanal di Beranda: keterangan jenis·jam·alasan, sorot 5 detik, notifikasi pojok (7.12) |
+| 22 Okt 2026 | Claude | Kartu Kinerja Load Shifting (sesi ini & sejak pertama; Wh/jam, kali/jam, Wh/hari; alat asli vs ESP32 palsu) di Beranda (7.13); ESP32 palsu menulis `palsu: true` (5.2) |

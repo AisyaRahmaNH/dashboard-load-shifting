@@ -151,6 +151,10 @@ Setelah login, baca `pengguna/<uid>/rumah` → hasilnya `"rumah1"`. Semua jalur 
 | `telemetri/<YYYY-MM-DD>/<detik-unix>` | **tiap 60 detik** | `{v, i, p, limit, kuras, proteksi, ch1, ch2, ch3, m1, m2, m3}` |
 | `kejadian/<push-id>` (POST) | saat CSTC/proteksi mengubah relai | `{"ts":{".sv":"timestamp"}, "kanal":"ch1", "jenis":"AUTO ON", "sumber":"Otomatis"}` |
 
+> **Jangan** menulis kolom `palsu` di firmware asli. Kolom itu hanya dipakai ESP32 palsu supaya kartu *Kinerja Load
+> Shifting* di Beranda bisa memisahkan data uji dari data alat asli (SPEC 7.13). Baris riwayat tetap **satu per ±60 detik**:
+> statistik "lama menyala" menghitung jumlah baris × 60 detik.
+
 - `<YYYY-MM-DD>` = tanggal **WIB**; `<detik-unix>` = detik Unix (UTC) saat baris ditulis.
 - `v, i, p` = **rata-rata 30 pembacaan** 2 detik; `limit, kuras` = nilai terakhir; `ch1..ch3` = relai ON
   (true/false); `m1..m3` = `"AUTO"` / `"MANUAL"`.

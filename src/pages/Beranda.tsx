@@ -5,6 +5,7 @@ import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
 import { DeviceControl } from "../components/DeviceControl";
 import { PengukuranListrik } from "../components/PengukuranListrik";
+import { KinerjaLoadShifting } from "../components/KinerjaLoadShifting";
 import { Card, CardTitle, Skeleton, cx } from "../components/ui";
 
 export function Beranda({ sys }: { sys: SystemState }) {
@@ -117,6 +118,8 @@ export function Beranda({ sys }: { sys: SystemState }) {
       </div>
 
       <PengukuranListrik t={t} offline={offline} loading={loading} />
+
+      <KinerjaLoadShifting tarif={settings.tarif} />
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="xl:col-span-8">
