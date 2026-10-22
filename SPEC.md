@@ -74,7 +74,7 @@ Prosedur: `docs/prosedur-kalibrasi.md`. Sampai diisi, firmware & dashboard memak
 | Daya AC CH1 / CH2 / CH3 | — | 25 / 25 / 10 W (label) |
 | Tegangan float SCC | — | 13,6 V |
 | Tegangan float charger expo | — | sama dengan SCC |
-| `waitSec` (keputusan tim) | — | 600 s di Firebase; usul integrasi 60 s |
+| `waitSec` (keputusan tim) | — | 600 s di Firebase; usul integrasi 60 s; **rekomendasi analisis 300 s** (`docs/analisis-waktu-tunggu.md`) |
 | Tanggal & pengukur | — | — |
 
 ## 4. Logika kendali: **CSTC v2** (satu algoritma untuk firmware, ESP32 palsu, dan twin dashboard)
@@ -556,6 +556,13 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
 
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
+- **Waktu tunggu `waitSec`: rekomendasi 300 s (Claude, 22 Okt 2026; menunggu persetujuan tim).** `docs/analisis-waktu-tunggu.md`:
+  purwarupa setahun 60 s → 86 % terselamatkan / 58,8 perpindahan relai per hari, **300 s → 83 % / 24,0**, 600 s → 81 % / 13,9
+  (60 → 300 s hanya ±Rp 2.100/tahun); expo charger 2,5 A 8 jam: 60 s → 62 perpindahan, 300 s → 16, 30 s → 154 (terlalu
+  berisik); rumah tangga (68 episode kurtailmen Dess, median 72 menit): 300 s kehilangan 5,7 % waktu kurtailmen (±Rp 15 rb/th)
+  dan memenuhi jeda ≥ 3–5 menit motor/kompresor, 60 s tidak. Saat presentasi ke juri: **60 s sementara** (bukan 15–30 s
+  seperti rencana strategi A di bagian 8), lalu kembali ke 300 s. Setelah tim setuju: ubah bawaan ESP32 palsu/firmware/dashboard.
+
 - **Data Dess untuk simulator:** rentang data **1 Agu 2025 – 31 Agu 2026** (Aisya, 19 Okt 2026). Catatan lama
   "Dess tidak pernah mencapai aki penuh" **keliru** (salah membaca "Battery Capacity %", lihat 5.3): menurut
   `analisis-data-dess.pdf` aki penuh pada **44 dari 299 hari lengkap (15 %)**, total 99 jam; **Juli 2026** paling
@@ -645,7 +652,7 @@ Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
 sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo).
 `analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026), `prosedur-kalibrasi.md` (kalibrasi alat asli,
-20 Okt 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
+20 Okt 2026), `analisis-waktu-tunggu.md` (pilihan `waitSec` skala purwarupa/expo/rumah tangga, 22 Okt 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
 `integrasi-sistem.pdf` Rev 1.0 (PCB final ↔ perangkat, PZEM-004T, CSTC v2), `panjang-kabel.pdf` Rev 1.2,
 `gambar-kerja-dudukan-hemat-rev4.pdf` Rev 4.0, `maket/` (poster PDF, maket 3D `maket-load-shifter-offline.html` +
 `.glb` via Git LFS; menulis inverter 500 W, yang benar 300 W). ZIP data Dess **tidak** di repo (nomor seri) dan akan
@@ -709,3 +716,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Okt 2026 | Claude | Kartu Cuaca Setahun (Dess vs NASA: kecerahan, hujan, sebaran r = 0,82) di Riwayat Data (7.11); kolom `nasa_hujan_mm` di `pembanding-harian.csv` (5.3) |
 | 22 Okt 2026 | Claude | Penanda perubahan kanal di Beranda: keterangan jenis·jam·alasan, sorot 5 detik, notifikasi pojok (7.12) |
 | 22 Okt 2026 | Claude | Kartu Kinerja Load Shifting (sesi ini & sejak pertama; Wh/jam, kali/jam, Wh/hari; alat asli vs ESP32 palsu) di Beranda (7.13); ESP32 palsu menulis `palsu: true` (5.2) |
+| 22 Okt 2026 | Claude | `docs/analisis-waktu-tunggu.md`: `waitSec` 30–900 s skala purwarupa, expo, rumah tangga; rekomendasi 300 s (+60 s saat presentasi juri), bagian 9 |
