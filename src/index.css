@@ -57,5 +57,8 @@ body {
   40% { transform: scale(1.04); }
   100% { transform: scale(1); }
 }
+/* Kanal Kontrol Perangkat yang baru berubah (±5 detik, DeviceControl.tsx) */
+.sorot { animation: bump 0.6s ease-out 2; }
+@media (prefers-reduced-motion: reduce) { .sorot, .pop { animation: none; } }
 
 .recharts-wrapper:focus, .recharts-surface:focus { outline: none; }

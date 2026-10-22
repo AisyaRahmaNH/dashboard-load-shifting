@@ -484,6 +484,20 @@ kini menambah kolom hujan. Kartu baru `src/components/CuacaSetahun.tsx` (bawah R
 (korelasi Pearson, 267 hari lengkap). Temuan: suhu siang tidak berpengaruh pada PV/GHI (r = 0,01) → tidak dipakai di
 simulator; performance ratio rumah Dess ±0,88 kWh/kWp per kWh/m². Diuji: `tsc` & build lulus, tampilan 1280 px.
 
+### 7.12 Penanda perubahan kanal (22 Okt 2026)
+
+Temuan gladi ESP32 palsu: CH2 hanya menyala ±15 s (waktu tunggu uji) lalu dilepas karena kuras, sehingga perubahan tidak
+terlihat di Beranda. Ditambahkan (berlaku di semua sumber data, termasuk DEMO):
+- **Keterangan per kanal** di Kontrol Perangkat: `AUTO ON · 15:21:04 · SCC membatasi, aki penuh` (jenis · jam · alasan).
+  Alasan disimpulkan dashboard saat status berubah (`jelaskan()` di `dataService.ts`): AUTO ON = SCC membatasi / ada
+  surplus; AUTO OFF = di luar jendela (jam alat, bukan DEMO) / aki terkuras (dikunci 10 menit); proteksi; MANUAL = pengguna.
+  Saat layar baru dibuka, keterangan diisi dari log kejadian Firebase (tanpa alasan).
+- **Sorot ±5 detik** (bingkai biru + denyut, mati bila pengguna memilih kurangi animasi) pada kanal yang baru berubah.
+- **Notifikasi pojok kanan bawah** (`src/components/Notifikasi.tsx`, semua halaman), maks 3, hilang sendiri ±6 detik:
+  `CSTC: CH2 Pemanas Akuarium dinyalakan` + alasan; proteksi aktif/selesai jadi satu notifikasi.
+Diuji di halaman uji sementara dengan simulator DEMO: MANUAL ON, kembali ke AUTO, keputusan CSTC, proteksi aktif/selesai;
+notifikasi hilang < 7 s; `tsc` & build lulus. Belum diuji dengan ESP32 palsu + login admin.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -676,3 +690,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Okt 2026 | Claude | Usulan logo tim A-02 (panel surya + aki) di `docs/logo/` (SVG + PNG, versi terang & gelap), bagian 10 |
 | 20 Okt 2026 | Claude | Revisi logo: A rumah A-frame + PLTS atap, angka 2 dua pilihan (ESP32 / steker) di `docs/logo/pilihan-2-*` |
 | 20 Okt 2026 | Claude | Kartu Cuaca Setahun (Dess vs NASA: kecerahan, hujan, sebaran r = 0,82) di Riwayat Data (7.11); kolom `nasa_hujan_mm` di `pembanding-harian.csv` (5.3) |
+| 22 Okt 2026 | Claude | Penanda perubahan kanal di Beranda: keterangan jenis·jam·alasan, sorot 5 detik, notifikasi pojok (7.12) |

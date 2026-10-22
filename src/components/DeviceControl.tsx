@@ -1,10 +1,32 @@
 import { RotateCcw } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, allToAuto, allToManual, fmtClock, type Status } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, allToAuto, allToManual, fmtClock, fmtClockDetik, fmtDate, type ChannelId, type Perubahan, type Status } from "../services/dataService";
+import { awalHariWIB, useJam } from "../services/jam";
 import { useAkses } from "../services/sesi";
 import { Card, CardTitle, ChannelIcon, ModeChip, RelayDot, Skeleton, Toggle, btnGhost, cx, useCommand } from "./ui";
 
-export function DeviceControl({ s, offline, loading, lastSeen }: { s: Status; offline: boolean; loading: boolean; lastSeen: number }) {
+const SOROT_MS = 5000; // kanal yang baru berubah disorot selama ini
+
+/** "AUTO ON · 15:21:04 · SCC membatasi, aki penuh" (hari lain: tanggal + jam) */
+function keterangan(p: Perubahan, now: number) {
+  const jam = p.ts >= awalHariWIB(now) ? fmtClockDetik(p.ts) : `${fmtDate(p.ts)} ${fmtClock(p.ts)}`;
+  return [p.jenis, jam, p.alasan ?? (p.oleh === "CSTC" ? "oleh CSTC" : `oleh ${p.oleh.toLowerCase()}`)].join(" · ");
+}
+
+export function DeviceControl({
+  s,
+  perubahan,
+  offline,
+  loading,
+  lastSeen,
+}: {
+  s: Status;
+  perubahan: Record<ChannelId, Perubahan | null>;
+  offline: boolean;
+  loading: boolean;
+  lastSeen: number;
+}) {
   const send = useCommand();
+  const now = useJam();
   const { bisaKontrol } = useAkses();
   const kunci = offline || !bisaKontrol;
   const allAuto = CHANNEL_IDS.every((id) => s[id].mode === "AUTO");
@@ -16,10 +38,19 @@ export function DeviceControl({ s, offline, loading, lastSeen }: { s: Status; of
           const c = s[id];
           const want = c.mode === "MANUAL" ? !!c.want : c.on;
           const blocked = s.proteksi && c.mode === "MANUAL" && c.want;
+          const p = perubahan[id];
+          const sorot = !!p?.langsung && now - p.ts < SOROT_MS;
           return loading ? (
             <Skeleton key={id} className="h-[4.5rem] w-full" />
           ) : (
-            <div key={id} className={cx("flex items-center gap-3 rounded-xl border px-3 py-2.5 transition", c.on ? "border-ok/30 bg-ok/5" : "border-slate-200 bg-slate-50/60")}>
+            <div
+              key={id}
+              className={cx(
+                "flex items-center gap-3 rounded-xl border px-3 py-2.5 transition",
+                c.on ? "border-ok/30 bg-ok/5" : "border-slate-200 bg-slate-50/60",
+                sorot && "sorot ring-2 ring-brand ring-offset-2",
+              )}
+            >
               <span className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", c.on ? "bg-ok/15 text-ok" : "bg-slate-200/70 text-slate-500")}>
                 <ChannelIcon id={id} className="h-6 w-6" />
               </span>
@@ -29,6 +60,9 @@ export function DeviceControl({ s, offline, loading, lastSeen }: { s: Status; of
                 </p>
                 <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
                   <ModeChip mode={c.mode} /> {CHANNEL_META[id].watt} W
+                </p>
+                <p className="mt-1 truncate text-xs text-slate-500" title={p ? keterangan(p, now) : undefined}>
+                  {p ? keterangan(p, now) : "Belum ada perubahan tercatat"}
                 </p>
               </div>
               <RelayDot on={c.on} blocked={blocked} />

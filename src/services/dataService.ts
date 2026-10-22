@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { get, onValue, ref } from "firebase/database";
 import { db } from "../lib/firebase";
-import { bagianWIB } from "./jam";
+import { bagianWIB, jamDesimalWIB, keJamDesimal } from "./jam";
 import type { Peran } from "./sesi";
 import {
   FirebaseTransport,
@@ -83,6 +83,22 @@ export interface LogEvent {
   channel: string;
   event: "AUTO ON" | "AUTO OFF" | "MANUAL ON" | "MANUAL OFF" | "Kembali ke AUTO" | "Proteksi aktif" | "Proteksi selesai" | "Alat offline" | "Alat online";
   source: "Otomatis" | "Pengguna";
+}
+/** Perubahan relai terakhir per kanal: keterangan & sorot di Kontrol Perangkat (Beranda). */
+export interface Perubahan {
+  ts: number;
+  jenis: LogEvent["event"];
+  oleh: "CSTC" | "Pengguna" | "Proteksi";
+  alasan?: string;
+  /** terjadi saat layar ini terbuka (bukan dibaca dari riwayat) → boleh disorot */
+  langsung?: boolean;
+}
+/** Notifikasi kecil di pojok layar, hilang sendiri setelah beberapa detik. */
+export interface Notifikasi {
+  id: number;
+  judul: string;
+  isi: string;
+  nada: "ok" | "warn" | "danger" | "info";
 }
 export type Scenario = "normal" | "proteksi" | "offline";
 /** Jam simulasi ESP32 palsu: tsSim (ms) saat pesan dikirim pada jam asli ts (ms), dipercepat `percepat` kali. */
@@ -295,7 +311,9 @@ export interface SystemState {
     divertedWh: number;
     runtimeSec: Record<ChannelId, number>;
     lastChange: Record<ChannelId, number>;
+    perubahan: Record<ChannelId, Perubahan | null>;
   };
+  notifikasi: Notifikasi[];
 }
 
 // Pilihan Mode DEMO disimpan per browser (bukan Firebase), supaya layar lain tidak ikut berubah.
@@ -319,11 +337,17 @@ const hariTiruan = (now: number): SystemState["today"] => ({
   divertedWh: 128.4,
   runtimeSec: { ch1: 3 * 3600 + 20 * 60, ch2: 1 * 3600 + 45 * 60, ch3: 2 * 3600 + 5 * 60 },
   lastChange: { ch1: now - 42 * 60000, ch2: now - 9 * 60000, ch3: now - 27 * 60000 },
+  perubahan: {
+    ch1: { ts: now - 42 * 60000, jenis: "AUTO ON", oleh: "CSTC", alasan: "SCC membatasi, aki penuh" },
+    ch2: { ts: now - 9 * 60000, jenis: "AUTO OFF", oleh: "CSTC", alasan: "aki terkuras" },
+    ch3: { ts: now - 27 * 60000, jenis: "AUTO ON", oleh: "CSTC", alasan: "SCC membatasi, aki penuh" },
+  },
 });
 const hariKosong = (): SystemState["today"] => ({
   divertedWh: 0,
   runtimeSec: { ch1: 0, ch2: 0, ch3: 0 },
   lastChange: { ch1: 0, ch2: 0, ch3: 0 },
+  perubahan: { ch1: null, ch2: null, ch3: null },
 });
 
 const now0 = Date.now();
@@ -357,6 +381,7 @@ let state: SystemState = {
   nextDecisionAt: 0,
   events: [],
   today: hariKosong(),
+  notifikasi: [],
 };
 const listeners = new Set<() => void>();
 function set(patch: Partial<SystemState>) {
@@ -373,6 +398,49 @@ let tsSebelum = 0;
 let mulaiPada = 0;
 let logLokal: LogEvent[] = []; // dari MockTransport, atau "Alat online/offline" (tidak disimpan)
 let logFirebase: LogEvent[] = []; // rumah/<id>/kejadian
+
+/** Jam alat (WIB, desimal): jam simulasi bila ESP32 palsu mengirim `simulasi`, selain itu jam laptop. */
+function jamAlatSekarang(now: number) {
+  const sim = state.simulasi;
+  return jamDesimalWIB(sim && now - sim.ts <= 20_000 ? sim.tsSim + (now - sim.ts) * sim.percepat : now);
+}
+
+/** Jelaskan perubahan satu kanal dari status lama `a` ke status baru `b` (SPEC 4: siapa yang mengubah & kenapa). */
+function jelaskan(a: ChannelState, b: ChannelState, s: Status, sebelum: Status, now: number): Perubahan {
+  const dasar = { ts: now, langsung: true };
+  if (a.mode === "MANUAL" && b.mode === "AUTO") return { ...dasar, jenis: "Kembali ke AUTO", oleh: "Pengguna" };
+  if (s.proteksi && !b.on) return { ...dasar, jenis: b.mode === "AUTO" ? "AUTO OFF" : "MANUAL OFF", oleh: "Proteksi", alasan: "tegangan aki di bawah batas proteksi" };
+  if (b.mode === "MANUAL") {
+    const jenis = (b.want ?? b.on) ? "MANUAL ON" : "MANUAL OFF";
+    if (sebelum.proteksi && !s.proteksi) return { ...dasar, jenis, oleh: "Proteksi", alasan: "proteksi selesai, kembali ke pilihan pengguna" };
+    return { ...dasar, jenis, oleh: "Pengguna", alasan: "dari Kontrol Manual" };
+  }
+  const t = state.telemetry;
+  if (b.on) return { ...dasar, jenis: "AUTO ON", oleh: "CSTC", alasan: t.limit ? "SCC membatasi, aki penuh" : "ada surplus panel" };
+  const jam = jamAlatSekarang(now);
+  const diJendela = jam >= keJamDesimal(state.settings.windowStart) && jam < keJamDesimal(state.settings.windowEnd);
+  // Simulator DEMO (MockTransport) tidak memakai jendela operasi; firmware & ESP32 palsu memakainya (SPEC 4 aturan 2)
+  if (!diJendela && state.sumber !== "demo") return { ...dasar, jenis: "AUTO OFF", oleh: "CSTC", alasan: "di luar jendela operasi" };
+  return { ...dasar, jenis: "AUTO OFF", oleh: "CSTC", alasan: state.sumber === "demo" ? "aki terkuras" : "aki terkuras, dikunci 10 menit" };
+}
+
+let idNotif = 0;
+const NOTIF_MS = 6000;
+export function tutupNotifikasi(id: number) {
+  set({ notifikasi: state.notifikasi.filter((n) => n.id !== id) });
+}
+function beriNotifikasi(n: Omit<Notifikasi, "id">) {
+  const id = ++idNotif;
+  set({ notifikasi: [...state.notifikasi, { ...n, id }].slice(-3) });
+  setTimeout(() => tutupNotifikasi(id), NOTIF_MS);
+}
+const KATA: Partial<Record<LogEvent["event"], string>> = {
+  "AUTO ON": "dinyalakan",
+  "AUTO OFF": "dimatikan",
+  "MANUAL ON": "MANUAL ON",
+  "MANUAL OFF": "MANUAL OFF",
+  "Kembali ke AUTO": "kembali ke AUTO",
+};
 
 function gabungLog() {
   set({ events: [...logLokal, ...logFirebase].sort((a, b) => b.ts - a.ts).slice(0, 200) });
@@ -395,15 +463,28 @@ const penanganan: Handlers = {
   },
   onStatus(s) {
     if (prevStatus) {
+      const sebelum = prevStatus;
+      const now = Date.now();
       const lc = { ...state.today.lastChange };
-      let changed = false;
+      const pr = { ...state.today.perubahan };
+      const baru: [ChannelId, Perubahan][] = [];
       CHANNEL_IDS.forEach((id) => {
-        if (prevStatus![id].on !== s[id].on || prevStatus![id].mode !== s[id].mode) {
-          lc[id] = Date.now();
-          changed = true;
-        }
+        if (sebelum[id].on === s[id].on && sebelum[id].mode === s[id].mode) return;
+        lc[id] = now;
+        pr[id] = jelaskan(sebelum[id], s[id], s, sebelum, now);
+        baru.push([id, pr[id]!]);
       });
-      if (changed) state = { ...state, today: { ...state.today, lastChange: lc } };
+      if (baru.length) state = { ...state, today: { ...state.today, lastChange: lc, perubahan: pr } };
+      if (s.proteksi && !sebelum.proteksi) beriNotifikasi({ judul: "Proteksi aki aktif", isi: "Semua kanal dimatikan, termasuk yang MANUAL", nada: "danger" });
+      else if (!s.proteksi && sebelum.proteksi) beriNotifikasi({ judul: "Proteksi aki selesai", isi: "Tegangan aki kembali aman", nada: "ok" });
+      else
+        baru.forEach(([id, p]) =>
+          beriNotifikasi({
+            judul: `${p.oleh}: ${CHANNEL_META[id].code} ${CHANNEL_META[id].name} ${KATA[p.jenis] ?? p.jenis}`,
+            isi: p.alasan ?? "",
+            nada: p.oleh === "Pengguna" ? "info" : s[id].on ? "ok" : "warn",
+          }),
+        );
     }
     prevStatus = s;
     set({ status: s });
@@ -448,7 +529,7 @@ async function pasangTransport() {
   mulaiPada = now;
   logLokal = [];
   logFirebase = [];
-  set({ ready: false, online: demo, sumber: "demo", simulasi: null, scenario: "normal", events: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
+  set({ ready: false, online: demo, sumber: "demo", simulasi: null, scenario: "normal", events: [], notifikasi: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
 
   let t: Transport = new MockTransport();
   const sesi = sesiAktif;
@@ -472,11 +553,16 @@ async function pasangTransport() {
       dengarKejadian(database, sesi.rumahId, (log) => {
         logFirebase = log;
         const lastChange = { ...state.today.lastChange };
+        const perubahan = { ...state.today.perubahan };
         CHANNEL_IDS.forEach((id) => {
           const l = log.find((x) => x.channel === CHANNEL_META[id].code);
           if (l && l.ts > lastChange[id]) lastChange[id] = l.ts;
+          // Riwayat Firebase mengisi keterangan saat layar baru dibuka; perubahan langsung (punya alasan) tidak ditimpa
+          const p = perubahan[id];
+          if (l && (!p || (p.langsung ? l.ts > p.ts + 30_000 : l.ts > p.ts)))
+            perubahan[id] = { ts: l.ts, jenis: l.event, oleh: l.source === "Otomatis" ? "CSTC" : "Pengguna" };
         });
-        state = { ...state, today: { ...state.today, lastChange } };
+        state = { ...state, today: { ...state.today, lastChange, perubahan } };
         gabungLog();
       }),
     );

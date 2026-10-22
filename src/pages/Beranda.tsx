@@ -123,7 +123,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
           <EnergyChart sys={sys} />
         </div>
         <div className="xl:col-span-4">
-          <DeviceControl s={s} offline={offline} loading={loading} lastSeen={sys.lastSeen} />
+          <DeviceControl s={s} perubahan={sys.today.perubahan} offline={offline} loading={loading} lastSeen={sys.lastSeen} />
         </div>
       </div>
     </div>

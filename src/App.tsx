@@ -3,6 +3,7 @@ import { mulaiData, sendCommand, setScenario, useSystem, type Command } from "./
 import { Sidebar, type PageKey } from "./components/Sidebar";
 import { Header } from "./components/Header";
 import { ProtectionBanner } from "./components/ProtectionBanner";
+import { DaftarNotifikasi } from "./components/Notifikasi";
 import { CommandContext, Modal, btnGhost, cx } from "./components/ui";
 import { Beranda } from "./pages/Beranda";
 import { KontrolManual } from "./pages/KontrolManual";
@@ -57,6 +58,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
     <CommandContext.Provider value={request}>
       <div className="min-h-screen bg-canvas">
         <Sidebar page={page} onNavigate={setPage} />
+        <DaftarNotifikasi daftar={sys.notifikasi} />
         <main className="px-4 pt-4 pb-24 md:ml-[15rem] md:px-7 md:py-5">
           <div className="mx-auto flex max-w-[110rem] flex-col gap-5">
             <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} simulasi={sys.simulasi} />
