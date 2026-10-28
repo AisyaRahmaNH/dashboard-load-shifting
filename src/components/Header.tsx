@@ -1,9 +1,10 @@
-import { Eye, FlaskConical, History, House, LogOut, Radio, UserRound, Wifi, WifiOff } from "lucide-react";
+import { Eye, FlaskConical, History, House, LogOut, Moon, Radio, Sun, UserRound, Wifi, WifiOff } from "lucide-react";
 import { fmtClock, fmtClockDetik, fmtDate, fmtUmur, type InfoSimulasi } from "../services/dataService";
 import { bagianWIB, sekarang, useJam } from "../services/jam";
 import { setModeWaktu, usePilihanWaktu } from "../services/tampilan";
 import { tanggalWIB } from "../services/sumberAsli";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
+import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
 
 function Pengguna() {
@@ -80,6 +81,22 @@ function PilihanWaktu() {
   );
 }
 
+/** Tombol mode terang / gelap (SPEC 7.15), disimpan per browser. */
+export function TombolTema() {
+  const tema = useTema();
+  const gelap = tema === "gelap";
+  return (
+    <button
+      onClick={gantiTema}
+      aria-label={gelap ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
+      title={gelap ? "Mode terang" : "Mode gelap"}
+      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-600 shadow-card transition hover:text-brand"
+    >
+      {gelap ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+    </button>
+  );
+}
+
 export function Header({ online, lastSeen, ready, simulasi }: { online: boolean; lastSeen: number; ready: boolean; simulasi: InfoSimulasi | null }) {
   const now = useJam();
   return (
@@ -112,6 +129,7 @@ export function Header({ online, lastSeen, ready, simulasi }: { online: boolean;
             <p className="text-xs font-semibold text-slate-400">{fmtDate(now)} {bagianWIB(now).tahun}</p>
           </div>
         </div>
+        <TombolTema />
       </div>
     </header>
   );

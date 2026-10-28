@@ -62,3 +62,40 @@ body {
 @media (prefers-reduced-motion: reduce) { .sorot, .pop { animation: none; } }
 
 .recharts-wrapper:focus, .recharts-surface:focus { outline: none; }
+
+/* ------------------------------------------------------------------------------------------------
+ * Mode gelap (SPEC 7.15): kelas `gelap` di <html> (src/services/tema.ts). Warna netral (latar, kartu, teks,
+ * garis) dipetakan ulang; warna aksen (brand, ok, warn, danger) tetap sama di kedua mode.
+ * ---------------------------------------------------------------------------------------------- */
+html.gelap {
+  color-scheme: dark;
+  --color-canvas: #0a0e1a;
+  --color-slate-50: #1a2033;
+  --color-slate-100: #1f2638;
+  --color-slate-200: #2a3348;
+  --color-slate-300: #3b4762;
+  --color-slate-400: #8693ab;
+  --color-slate-500: #9eabbf;
+  --color-slate-600: #bcc6d5;
+  --color-slate-700: #d3dbe6;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+}
+html.gelap body { color: #f1f5f9; }
+html.gelap .bg-white { background-color: #131826; }
+html.gelap .text-ink { color: #f1f5f9; }
+html.gelap .border-white { border-color: #131826; }
+/* Teks berwarna gelap di atas latar terang → versi terang supaya terbaca di latar gelap */
+html.gelap .text-\[\#15803d\] { color: #4ade80; }
+html.gelap .text-\[\#b45309\] { color: #fbbf24; }
+html.gelap .text-\[\#92400e\] { color: #fcd34d; }
+html.gelap .text-\[\#b91c1c\] { color: #f87171; }
+/* Warna SVG yang ditulis langsung di grafik (Recharts, gantt) */
+html.gelap [stroke="#e2e8f0"] { stroke: #2a3348; }
+html.gelap [fill="#f1f5f9"] { fill: #1f2638; }
+html.gelap [stroke="#0B2545"], html.gelap [stroke="#0b2545"] { stroke: #cbd5e1; }
+html.gelap [fill="#0B2545"], html.gelap [fill="#0b2545"] { fill: #e2e8f0; }
+html.gelap [fill="#64748b"] { fill: #9eabbf; }
+html.gelap .recharts-default-legend .recharts-legend-item-text { color: #bcc6d5 !important; }
+html.gelap .recharts-default-tooltip { background-color: #131826 !important; border-color: #2a3348 !important; }
+/* Tooltip & label gelap (bg-ink) diberi garis supaya terlihat di latar gelap */
+html.gelap .bg-ink { box-shadow: 0 0 0 1px #2a3348, 0 10px 25px -5px rgba(0, 0, 0, 0.6); }

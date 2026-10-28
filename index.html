@@ -6,6 +6,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><!-- figma:title --></title>
     <!-- figma:head-end -->
+    <script>
+      // Mode gelap dipasang sebelum halaman digambar (SPEC 7.15, src/services/tema.ts)
+      try {
+        var t = localStorage.getItem("lsh-tema");
+        if (t === "gelap" || (t !== "terang" && matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("gelap");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <!-- figma:body-start -->

@@ -249,6 +249,7 @@ Sidebar navy `#0B2545 → #13315C`, konten `#F4F7FB`, kartu putih radius 16 px. 
 Target layar laptop (1366×768 s.d. 1920×1080, termasuk skala Windows 125–150% ≈ lebar 1280–1536 px), responsif ke ponsel.
 Dicek 19 Okt 2026 di 1366×768 dan 1536×730: tidak ada yang meluber ke samping; Beranda setinggi ±856 px, jadi
 perlu sedikit gulir. Saat expo: layar penuh **F11** + zoom browser **90%** (Ctrl −) supaya Beranda muat satu layar. Semua teks Bahasa Indonesia.
+**Mode gelap** (28 Okt 2026, 7.15): tombol matahari/bulan di header; latar `#0A0E1A`, kartu `#131826`, warna aksen sama.
 
 ### 6.3 Data tiruan
 Semua data tiruan dikumpulkan di satu modul layanan (`src/services/`) dengan bentuk data sama
@@ -533,6 +534,24 @@ data** (`src/services/dataUji.ts`):
 Diuji: aturan `dataPalsu`/`kejadianKeLog`/`jenisData` di browser (bertanda, lama tanpa tanda, asli baru, batas tanggal),
 bawaan mati, halaman dimuat tanpa galat; `tsc` & build lulus. Belum diuji dengan login & data Firebase asli.
 
+### 7.15 Mode terang/gelap & replay bergaya dashboard kelompok (28 Okt 2026)
+
+Permintaan kelompok (contoh: 3 file HTML `dashboard_plts_*.html` di laptop Aisya, tidak masuk repo): dashboard bisa
+**terang & gelap**, dan grafik **berjalan & bisa dipercepat**, **tanpa prediksi beban** (tim tidak memakai forecasting).
+- **Mode gelap:** `src/services/tema.ts` (kelas `gelap` di `<html>`, pilihan per browser `lsh-tema`, tanpa pilihan
+  mengikuti sistem) + skrip kecil di `index.html` (tidak berkedip terang) + aturan di akhir `src/index.css` yang
+  memetakan ulang warna netral (slate, putih, canvas, teks gelap, garis SVG Recharts). Tombol di header (`TombolTema`).
+- **Replay Otomatis** dipindah ke `src/components/ReplaySimulator.tsx`: jam simulasi besar, jalur waktu yang bisa
+  **digeser saat dijeda** (titik oranye, juga panah kiri/kanan), Putar/Jeda, Ulang, kecepatan **1×/2×/4×/8×/16×**
+  (1× = langkah 10 menit tiap 4 detik, sama dengan contoh kelompok). Grafik daya (panel & beban CSTC) **tanpa sumbu
+  ganda**; SoC di grafik kecil terpisah; garis "sekarang" + titik berjalan di grafik dan jalur CH1–CH3; angka waktu,
+  panel, beban, surplus/defisit, SoC.
+- **Tidak diambil dari contoh:** prediksi beban (MA + AR), prediksi SoC (ARIMA), PV "forecast", 4 relai/beban rumah
+  (350–1.500 W, "ATLSC"), broker publik HiveMQ, dan **replay yang mengirim perintah ON/OFF ke relai fisik** (bertentangan
+  dengan keputusan simulasi tidak menyentuh relai). Daya panel tetap dari cuaca terukur Dess, keputusan oleh CSTC v2.
+Diuji di halaman uji sementara (data DEMO): terang & gelap di Beranda, Otomatis, login; replay 16× 4 detik → 05.00 ke
+07.36; geser ke tengah → 11.58; 375 px tanpa gulir samping; `tsc` & build lulus.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -555,6 +574,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   **B** = cerita matahari/musim/awan lewat Historis + Replay Otomatis (cuaca asli Dess, bisa dipercepat). Sejak 7.14,
   Historis mengisi hari kosong dengan simulasi hanya bila **Pengaturan → Tampilkan data uji & simulasi** dinyalakan.
   Langkah di `docs/checklist-expo.md`.
+- **Tanpa forecasting** (Aisya, 28 Okt 2026): dashboard tidak menampilkan prediksi beban/SoC/PV; replay memakai cuaca
+  terukur Dess + keputusan CSTC v2. Gaya replay & mode gelap mengikuti permintaan kelompok (7.15).
 - **Satu pilihan waktu Langsung/Historis** untuk semua grafik; Historis memakai riwayat alat bila ada, selain itu
   simulasi Dess; kartu & kontrol tetap kondisi sekarang dan tetap aktif (Aisya, 20 Okt 2026; SPEC 7.8).
 - **Riwayat simulasi disimpan di CSV** (`hasil-simulasi/`, lokal), bukan Firebase; dashboard memberi **badge jam
@@ -737,3 +758,4 @@ akhir menggantikan `logo-a02*`.
 | 22 Okt 2026 | Claude | Kartu Kinerja Load Shifting (sesi ini & sejak pertama; Wh/jam, kali/jam, Wh/hari; alat asli vs ESP32 palsu) di Beranda (7.13); ESP32 palsu menulis `palsu: true` (5.2) |
 | 22 Okt 2026 | Claude | `docs/analisis-waktu-tunggu.md`: `waitSec` 30–900 s skala purwarupa, expo, rumah tangga; rekomendasi 300 s (+60 s saat presentasi juri), bagian 9 |
 | 28 Okt 2026 | Claude | Grafik riwayat hanya data alat asli (pilihan per browser "Tampilkan data uji & simulasi", bawaan mati), cache Kinerja dibersihkan bila riwayat Firebase berubah, langkah bersihkan Firebase (7.14); checklist expo strategi B |
+| 28 Okt 2026 | Claude | Mode terang/gelap (tombol header) dan replay Otomatis bergaya dashboard kelompok: jam simulasi, geser saat jeda, 1–16×, tanpa prediksi (7.15, 6.2, 8) |
