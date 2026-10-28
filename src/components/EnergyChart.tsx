@@ -5,6 +5,7 @@ import { jamDesimalWIB, keJamDesimal, sekarang } from "../services/jam";
 import { kurvaHarian, useHariGrafik } from "../services/riwayat";
 import { useWaktuTampilan } from "../services/tampilan";
 import { useTampilkanUji } from "../services/dataUji";
+import { barisReplay, hariReplay, useReplay } from "../services/replay";
 import { Card, CardTitle, Skeleton } from "./ui";
 
 const MENIT_SLOT = 15;
@@ -40,7 +41,9 @@ function Tip({ active, payload, label }: { active?: boolean; payload?: { name: s
 export function EnergyChart({ sys }: { sys: SystemState }) {
   // Tanggal grafik = pilihan waktu di header (SPEC 7.8). Data tiruan hanya di Mode DEMO + Langsung.
   const waktu = useWaktuTampilan(sys);
-  const demo = sys.sumber === "demo" && !waktu.historis;
+  const rep = useReplay();
+  const request = rep.mode === "request"; // SPEC 7.16: grafik memutar simulasi sampai jam replay
+  const demo = sys.sumber === "demo" && !waktu.historis && !request;
   const uji = useTampilkanUji();
   const { awal, baris, sumber, tanggalData } = useHariGrafik(!demo, waktu.tanggal, {
     aktif: waktu.historis || waktu.simulasiProfil,
@@ -50,9 +53,11 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
     batasTs: waktu.historis ? sekarang() : waktu.jamAlat,
   });
   const jamSekarang = waktu.jamAlat === null ? null : jamDesimalWIB(waktu.jamAlat);
-  const data = useMemo(() => (demo ? DAY_CURVE : baris ? kurvaHarian(baris, awal, MENIT_SLOT) : []), [demo, baris, awal]);
-  const loading = !sys.ready || (!demo && !baris);
-  const kosong = !demo && baris?.length === 0;
+  const barisRep = request ? barisReplay(waktu.tanggal, rep.ts) : null;
+  const sumberBaris = request ? barisRep : baris;
+  const data = useMemo(() => (demo ? DAY_CURVE : sumberBaris ? kurvaHarian(sumberBaris, awal, MENIT_SLOT) : []), [demo, sumberBaris, awal]);
+  const loading = request ? !barisRep : !sys.ready || (!demo && !baris);
+  const kosong = !demo && !request && baris?.length === 0;
   const judulTanggal = `${fmtDate(awal + 12 * 3600_000)} ${waktu.tanggal.slice(0, 4)}`;
   const maks = Math.max(60, ...data.map((d) => Math.max(d.produksi ?? 0, d.konsumsi ?? 0)));
   const jamMulai = keJamDesimal(sys.settings.windowStart);
@@ -145,6 +150,8 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
           <p className="mt-2 text-xs text-slate-400">
             {demo
               ? "Mode DEMO: kurva contoh, bukan data alat."
+              : request
+                ? `MODE REQUEST: simulasi purwarupa 50 Wp dengan cuaca asli Dess ${hariReplay(waktu.tanggal)?.tanggalData ?? ""}, langkah 5 menit, rata-rata ${MENIT_SLOT} menit. Produksi = daya panel, konsumsi = beban yang dinyalakan CSTC.`
               : sumber === "dess"
                 ? `SIMULASI purwarupa 50 Wp dengan cuaca asli Dess ${tanggalData ?? ""} (tanggal ini tidak punya riwayat alat), rata-rata ${MENIT_SLOT} menit. Produksi = daya panel, konsumsi = beban yang dinyalakan CSTC.`
                 : `Riwayat alat (Firebase, WIB), rata-rata tiap ${MENIT_SLOT} menit. Produksi = daya aki + beban, konsumsi = rating kanal yang menyala (taksiran). Bagian kosong = alat mati.`}

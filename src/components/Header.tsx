@@ -1,8 +1,8 @@
-import { Eye, FlaskConical, History, House, LogOut, Moon, Radio, Sun, UserRound, Wifi, WifiOff } from "lucide-react";
+import { Eye, FlaskConical, House, LogOut, Moon, Radio, Sun, UserRound, Wifi, WifiOff } from "lucide-react";
 import { fmtClock, fmtClockDetik, fmtDate, fmtUmur, type InfoSimulasi } from "../services/dataService";
-import { bagianWIB, sekarang, useJam } from "../services/jam";
-import { setModeWaktu, usePilihanWaktu } from "../services/tampilan";
-import { tanggalWIB } from "../services/sumberAsli";
+import { bagianWIB, useJam } from "../services/jam";
+import { setModeWaktu } from "../services/tampilan";
+import { keLangsung, mulaiRequest, useReplay } from "../services/replay";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
 import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
@@ -53,30 +53,28 @@ function BadgeSimulasi({ simulasi, now }: { simulasi: InfoSimulasi | null; now: 
   );
 }
 
-/** Satu pilihan waktu untuk semua grafik (SPEC 7.8). Historis hanya mengubah tampilan, tidak mengirim apa pun ke alat. */
+/**
+ * Dua mode tampilan (SPEC 7.16): Langsung = data alat sekarang; Request = seluruh dashboard memutar simulasi cuaca asli
+ * Dess yang bisa dipercepat (bilah di bawah header). Keduanya tidak mengubah mode AUTO/MANUAL alat.
+ */
 function PilihanWaktu() {
-  const p = usePilihanWaktu();
+  const r = useReplay();
   const tombol = (aktif: boolean, warna: string) =>
     cx("flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition", aktif ? `${warna} text-white shadow` : "text-slate-500 hover:bg-slate-50");
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1 shadow-card" role="group" aria-label="Waktu grafik">
-      <button className={tombol(p.mode === "langsung", "bg-ok")} onClick={() => setModeWaktu("langsung")}>
+    <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1 shadow-card" role="group" aria-label="Mode tampilan">
+      <button
+        className={tombol(r.mode === "langsung", "bg-ok")}
+        onClick={() => {
+          keLangsung();
+          setModeWaktu("langsung");
+        }}
+      >
         <Radio className="h-4 w-4" /> Langsung
       </button>
-      <button className={tombol(p.mode === "historis", "bg-brand")} onClick={() => setModeWaktu("historis")}>
-        <History className="h-4 w-4" /> Historis
+      <button className={tombol(r.mode === "request", "bg-warn")} onClick={() => r.mode !== "request" && mulaiRequest()}>
+        <FlaskConical className="h-4 w-4" /> Request
       </button>
-      {p.mode === "historis" && (
-        <input
-          type="date"
-          aria-label="Tanggal historis"
-          value={p.tanggal}
-          min="2025-08-01"
-          max={tanggalWIB(sekarang())}
-          onChange={(e) => e.target.value && setModeWaktu("historis", e.target.value)}
-          className="rounded-lg border border-slate-200 px-2 py-1.5 text-sm font-semibold"
-        />
-      )}
     </div>
   );
 }

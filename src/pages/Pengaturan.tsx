@@ -206,8 +206,8 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
             <p className="font-bold">Tampilkan data uji &amp; simulasi</p>
             <p className="text-sm text-slate-500">
               Mati (bawaan): grafik riwayat, log kejadian, dan ringkasan hari ini hanya memakai data alat asli; hari tanpa data alat dibiarkan
-              kosong. Nyala: ikut menampilkan data uji ESP32 palsu dan mengisi hari kosong dengan simulasi cuaca asli Dess (untuk cerita expo
-              lewat Historis). Data tidak dihapus. Hanya berlaku di browser ini.
+              kosong. Nyala: ikut menampilkan data uji ESP32 palsu. Data tidak dihapus. Hanya berlaku di browser ini. Untuk cerita cuaca saat
+              expo, pakai mode <b>Request</b> di header (selalu simulasi, tidak terpengaruh tombol ini).
             </p>
           </div>
           <Toggle size="lg" label="Tampilkan data uji dan simulasi" on={tampilkanUji} onChange={setTampilkanUji} />

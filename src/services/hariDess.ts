@@ -20,7 +20,7 @@ export function muatProfil() {
 }
 
 /** Parameter CSTC v2 dari pengaturan yang sedang aktif (SPEC 4). */
-const opsiDari = (settings: Settings, priority: ChannelId[]) => ({
+export const opsiDari = (settings: Settings, priority: ChannelId[]) => ({
   floatV: settings.floatV,
   kurasA: settings.kurasA,
   protV: settings.protV,

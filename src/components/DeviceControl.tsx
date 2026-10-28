@@ -18,12 +18,15 @@ export function DeviceControl({
   offline,
   loading,
   lastSeen,
+  labelAsli = false,
 }: {
   s: Status;
   perubahan: Record<ChannelId, Perubahan | null>;
   offline: boolean;
   loading: boolean;
   lastSeen: number;
+  /** mode Request: kartu lain menampilkan simulasi, kontrol ini tetap alat asli */
+  labelAsli?: boolean;
 }) {
   const send = useCommand();
   const now = useJam();
@@ -32,7 +35,16 @@ export function DeviceControl({
   const allAuto = CHANNEL_IDS.every((id) => s[id].mode === "AUTO");
   return (
     <Card offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(lastSeen)}`} className="flex h-full flex-col">
-      <CardTitle right={!bisaKontrol && <span className="text-sm font-semibold text-slate-400">Mode lihat saja</span>}>Kontrol Perangkat</CardTitle>
+      <CardTitle
+        right={
+          <span className="flex items-center gap-2">
+            {labelAsli && <span className="rounded-full bg-ok/12 px-2.5 py-0.5 text-xs font-bold text-[#15803d]">ALAT ASLI</span>}
+            {!bisaKontrol && <span className="text-sm font-semibold text-slate-400">Mode lihat saja</span>}
+          </span>
+        }
+      >
+        Kontrol Perangkat
+      </CardTitle>
       <div className="flex flex-1 flex-col gap-2.5">
         {CHANNEL_IDS.map((id) => {
           const c = s[id];

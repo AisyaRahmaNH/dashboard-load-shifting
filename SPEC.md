@@ -558,6 +558,26 @@ sehingga 16× tetap tepat saat browser sibuk. Diuji: 15 s di 16× = 10 jam simul
 Catatan: laporan "relai bergantian & Mode Otomatis tidak bisa ditekan" kemungkinan berasal dari halaman uji sementara
 (mode DEMO tanpa login) yang terbuka di panel browser, bukan dari fitur ini.
 
+### 7.16 Mode Langsung | Request (28 Okt 2026)
+
+Permintaan Aisya/kelompok: dua mode tampilan, **Langsung** (data alat sekarang) dan **Request** (bisa dipercepat 1×–16×),
+dengan mode AUTO/MANUAL alat tetap bisa dipakai. Jawaban Aisya: 1× = **langkah 5 menit** (seperti data inverter asli)
+diputar cepat (satu langkah tiap 4 detik → 1 hari ±19 menit; 16× → ±72 detik); melewati tengah malam **lanjut ke hari
+berikutnya**; **seluruh dashboard** ikut simulasi.
+- `src/services/replay.ts`: satu mesin replay global. Mulai tanggal pilihan pukul 06.00, SoC awal 80 %, hari berikutnya
+  memakai SoC akhir hari sebelumnya; `simulasikanHari` (CSTC v2, parameter Pengaturan aktif) diambil tiap 5 menit;
+  maju menurut waktu nyata (`performance.now`), layar diperbarui ±4×/detik; hari berikutnya dihitung lebih awal.
+- Header: tombol **Langsung | Request** (menggantikan Historis). `src/components/ReplayBar.tsx`: tanggal panjang + jam
+  simulasi + "hari ke-N", jalur 00.00–24.00 (geser saat jeda), Putar/Jeda, Ulang, 1×–16×, **Tanggal mulai**, Kembali ke
+  Langsung.
+- Saat Request, `App.tsx` memberi halaman `sysReplay(sys)`: kartu Beranda, alur energi (berlabel "Simulasi"), pengukuran
+  listrik (AC tiruan dari beban), ringkasan hari ini, lampu Status Logika, grafik Produksi & Konsumsi (baris replay), dan
+  Simulator Otomatis (`ReplaySimulator.tsx`, kini mengikuti mesin ini) memakai simulasi. **Kontrol Perangkat (Beranda,
+  label ALAT ASLI), halaman Kontrol Manual, Riwayat Data, Pengaturan, header Online/Offline tetap alat asli.** Replay
+  tidak mengirim apa pun ke MQTT/relai. Unggah CSV di Simulator dihapus.
+Diuji di halaman uji (DEMO): Request dari header & tombol Simulator; 16× 10 s → 06.05 ke 09.25; 23.55 → Kamis 29 Okt
+01.16 "hari ke-2"; Kontrol Perangkat berlabel ALAT ASLI; `tsc` & build lulus. Belum diuji sambil login.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -577,8 +597,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   **A** = charger berperan "matahari siang" pada alat ASLI (real-time, tidak bisa dipercepat), keputusan CSTC
   dipercepat lewat Pengaturan → waktu tunggu 15–30 s. Syarat: arus charger ±2–3 A (mirip Imp panel 2,75 A),
   `float_v` = float charger, charger dipasang di BUS (titik keluaran SCC) supaya arusnya lewat shunt INA226.
-  **B** = cerita matahari/musim/awan lewat Historis + Replay Otomatis (cuaca asli Dess, bisa dipercepat). Sejak 7.14,
-  Historis mengisi hari kosong dengan simulasi hanya bila **Pengaturan → Tampilkan data uji & simulasi** dinyalakan.
+  **B** = cerita matahari/musim/awan lewat mode **Request** (7.16: seluruh dashboard memutar cuaca asli Dess, bisa
+  dipercepat, bertanggal); tombol Historis sudah diganti Request.
   Langkah di `docs/checklist-expo.md`.
 - **Tanpa forecasting** (Aisya, 28 Okt 2026): dashboard tidak menampilkan prediksi beban/SoC/PV; replay memakai cuaca
   terukur Dess + keputusan CSTC v2. Gaya replay & mode gelap mengikuti permintaan kelompok (7.15).
@@ -766,3 +786,4 @@ akhir menggantikan `logo-a02*`.
 | 28 Okt 2026 | Claude | Grafik riwayat hanya data alat asli (pilihan per browser "Tampilkan data uji & simulasi", bawaan mati), cache Kinerja dibersihkan bila riwayat Firebase berubah, langkah bersihkan Firebase (7.14); checklist expo strategi B |
 | 28 Okt 2026 | Claude | Mode terang/gelap (tombol header) dan replay Otomatis bergaya dashboard kelompok: jam simulasi, geser saat jeda, 1–16×, tanpa prediksi (7.15, 6.2, 8) |
 | 28 Okt 2026 | Claude | Replay Otomatis: 00.00–24.00, langsung jalan, berulang (siklus), 1× bawaan, kecepatan menurut waktu nyata (7.15) |
+| 28 Okt 2026 | Claude | Mode Langsung \| Request: replay global 5 menit lintas hari 1×–16× bertanggal, seluruh dashboard ikut simulasi, kontrol tetap alat asli (7.16); Historis diganti Request; checklist expo strategi B |

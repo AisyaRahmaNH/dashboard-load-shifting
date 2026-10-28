@@ -48,7 +48,7 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 - [ ] Pengaturan → **Mode DEMO: OFF** (memakai data asli).
 - [ ] Pengaturan → **Waktu tunggu keputusan: 20 detik** (siklus CSTC terlihat dalam hitungan menit). *Ini berbeda
       dengan Mode DEMO*: alat tetap asli, hanya jeda keputusannya dipercepat.
-- [ ] Header → **Langsung** (bukan Historis).
+- [ ] Header → **Langsung** (bukan Request).
 - [ ] Semua kanal di **Kontrol Manual** kembali ke **AUTO** (klik "Kembalikan semua ke AUTO").
 - [ ] Tekan **F11** (layar penuh), lalu **Ctrl + −** sekali (zoom 90%) supaya Beranda muat satu layar.
 - [ ] Windows: nyalakan **Do not disturb** (Settings → System → Notifications) supaya tidak ada notifikasi muncul.
@@ -62,10 +62,10 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 4. **Riwayat Data**: grafik hari ini, timeline kanal, log kejadian.
 5. **Alat asli + charger (strategi A)**: tunjukkan beban menyala bergiliran saat aki penuh. Bila tombol awan sudah ada
    (SPEC 9): tekan **Awan lewat 2 menit** → beban dilepas satu per satu → charger kembali → beban menyala lagi.
-6. **Cerita matahari, musim, awan (strategi B)**: nyalakan dulu **Pengaturan → Tampilkan data uji & simulasi** (bawaan
-   mati: hari tanpa data alat dibiarkan kosong). Header → **Historis** → pilih hari cerah (mis. 12 Jul 2026) atau
-   mendung (mis. Januari) → grafik Beranda + **Otomatis → Replay → Putar**. Tegaskan: ini simulasi purwarupa dengan
-   cuaca asli; kartu & relai di atas tetap alat sekarang. Kembali ke **Langsung** dan matikan lagi tombol tadi setelah selesai.
+6. **Cerita matahari, musim, awan (strategi B)**: Header → **Request** → di bilah oranye pilih **Tanggal mulai** hari
+   cerah (mis. 12 Jul 2026) atau mendung (mis. Januari) → atur kecepatan **4×–16×**. Seluruh dashboard (kartu, alur energi,
+   grafik, Otomatis → Simulator) memutar simulasi cuaca asli dengan tanggal & jam simulasi di bilah; **Kontrol Perangkat
+   tetap alat asli** (label ALAT ASLI). Kembali ke **Langsung** setelah selesai.
 7. Juri yang ingin mencoba di HP: pindai **QR** (dibuat Aisya) atau buka https://lsh-a02.vercel.app, login akun tamu ("Mode lihat saja").
 
 ## Kalau ada masalah

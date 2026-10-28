@@ -4,6 +4,8 @@ import { Sidebar, type PageKey } from "./components/Sidebar";
 import { Header } from "./components/Header";
 import { ProtectionBanner } from "./components/ProtectionBanner";
 import { DaftarNotifikasi } from "./components/Notifikasi";
+import { ReplayBar } from "./components/ReplayBar";
+import { aturParameter, sysReplay, useReplay } from "./services/replay";
 import { CommandContext, Modal, btnGhost, cx } from "./components/ui";
 import { Beranda } from "./pages/Beranda";
 import { KontrolManual } from "./pages/KontrolManual";
@@ -42,6 +44,10 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   // Sumber data (MQTT / Firebase / DEMO) berjalan selama login; berhenti saat keluar.
   useEffect(() => mulaiData({ rumahId: sesi.rumahId, uid: sesi.uid, peran: sesi.peran }), [sesi.rumahId, sesi.uid, sesi.peran]);
   useJagaLayar(); // "Layar tetap menyala" (Pengaturan → Layar Perangkat Ini)
+  // Mode Request (SPEC 7.16): kartu, grafik, dan alur energi memakai simulasi; kontrol & pengaturan tetap alat asli
+  const replay = useReplay();
+  useEffect(() => aturParameter(sys.settings, sys.priority), [sys.settings, sys.priority]);
+  const tampil = replay.mode === "request" ? sysReplay(sys, replay) : sys;
 
   useEffect(() => {
     const k = new URLSearchParams(location.search).get("skenario");
@@ -62,6 +68,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
         <main className="px-4 pt-4 pb-24 md:ml-[15rem] md:px-7 md:py-5">
           <div className="mx-auto flex max-w-[110rem] flex-col gap-5">
             <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} simulasi={sys.simulasi} />
+            {replay.mode === "request" && <ReplayBar r={replay} />}
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
             {waktu.mode === "historis" && (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3 font-semibold text-brand">
@@ -76,9 +83,9 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
               </div>
             )}
             <div key={page} className={cx("pop")}>
-              {page === "beranda" && <Beranda sys={sys} />}
+              {page === "beranda" && <Beranda sys={tampil} asli={sys} />}
               {page === "manual" && <KontrolManual sys={sys} />}
-              {page === "otomatis" && <Otomatis sys={sys} />}
+              {page === "otomatis" && <Otomatis sys={tampil} />}
               {page === "riwayat" && <RiwayatData sys={sys} />}
               {page === "pengaturan" && <Pengaturan sys={sys} />}
             </div>

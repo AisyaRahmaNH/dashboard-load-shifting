@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { BatteryCharging, Cpu, Sun, TriangleAlert, Zap, House } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClock, type Status, type Telemetry } from "../services/dataService";
+import { useReplay } from "../services/replay";
 import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
 
 function Node({ icon, label, watt, color, extra }: { icon: ReactNode; label: string; watt: string; color: string; extra?: ReactNode }) {
@@ -50,6 +51,7 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
   const discharging = t.i < -0.08;
   const pvActive = t.pv_w > 1;
   const speed = Math.max(0.7, 2.2 - t.pv_w / 30);
+  const simulasi = useReplay().mode === "request"; // SPEC 7.16: label jujur saat menampilkan simulasi
   return (
     <Card offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(t.ts)}`} className="flex h-full flex-col">
       <CardTitle
@@ -60,12 +62,12 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
             </span>
           ) : (
             <span className="flex items-center gap-2 text-sm font-semibold text-slate-500">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-ok" /> Realtime
+              <span className={cx("h-2 w-2 animate-pulse rounded-full", simulasi ? "bg-warn" : "bg-ok")} /> {simulasi ? "Simulasi" : "Realtime"}
             </span>
           )
         }
       >
-        Alur Energi (Realtime)
+        Alur Energi ({simulasi ? "Simulasi" : "Realtime"})
       </CardTitle>
       {loading ? (
         <Skeleton className="h-44 w-full" />

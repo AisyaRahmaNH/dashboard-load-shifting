@@ -8,7 +8,7 @@ import { PengukuranListrik } from "../components/PengukuranListrik";
 import { KinerjaLoadShifting } from "../components/KinerjaLoadShifting";
 import { Card, CardTitle, Skeleton, cx } from "../components/ui";
 
-export function Beranda({ sys }: { sys: SystemState }) {
+export function Beranda({ sys, asli = sys }: { sys: SystemState; asli?: SystemState }) {
   const { telemetry: t, status: s, settings, today } = sys;
   const loading = !sys.ready;
   const offline = !sys.online;
@@ -126,7 +126,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
           <EnergyChart sys={sys} />
         </div>
         <div className="xl:col-span-4">
-          <DeviceControl s={s} perubahan={sys.today.perubahan} offline={offline} loading={loading} lastSeen={sys.lastSeen} />
+          <DeviceControl s={asli.status} perubahan={asli.today.perubahan} offline={!asli.online} loading={!asli.ready} lastSeen={asli.lastSeen} labelAsli={asli !== sys} />
         </div>
       </div>
     </div>
