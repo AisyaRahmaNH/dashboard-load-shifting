@@ -9,8 +9,8 @@ import { Card, CardTitle, btnGhost, btnPrimary, cx } from "./ui";
 /** Pengisi sesaat selama replay dihitung (supaya grafik tidak berkedip kosong). */
 const KOSONG: { rows: TwinRow[]; twin: TwinResult } = {
   rows: [
-    { t: 5, pv: 0, soc: 0 },
-    { t: 19, pv: 0, soc: 0 },
+    { t: 0, pv: 0, soc: 0 },
+    { t: 24, pv: 0, soc: 0 },
   ],
   twin: {
     on: [
@@ -23,7 +23,10 @@ const KOSONG: { rows: TwinRow[]; twin: TwinResult } = {
   },
 };
 
-/** Kecepatan replay (SPEC 7.15): 1× = satu langkah 10 menit tiap 4 detik (1 jam simulasi = 24 detik). */
+/**
+ * Kecepatan replay (SPEC 7.15), seperti dashboard kelompok: 1× = satu langkah 10 menit tiap 4 detik (1 jam simulasi =
+ * 24 detik, satu hari ±9,6 menit). Replay langsung berjalan dan berulang (siklus) supaya grafik selalu terlihat bergeser.
+ */
 const KECEPATAN = [1, 2, 4, 8, 16] as const;
 const DETIK_PER_LANGKAH = 4;
 const TICK_MS = 100;
@@ -40,7 +43,9 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
   const [error, setError] = useState("");
   const [cursor, setCursor] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const [speed, setSpeed] = useState<(typeof KECEPATAN)[number]>(4);
+  const [speed, setSpeed] = useState<(typeof KECEPATAN)[number]>(1);
+  const [siklus, setSiklus] = useState(1);
+  const cursorRef = useRef(0);
   const [seret, setSeret] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const jalurRef = useRef<HTMLDivElement>(null);
@@ -66,8 +71,10 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
         if (batal) return;
         setHasil(r);
         setError("");
+        cursorRef.current = 0;
         setCursor(0);
-        setPlaying(false);
+        setSiklus(1);
+        setPlaying(true); // langsung berjalan, seperti contoh kelompok
       })
       .catch((e) => !batal && setError(e instanceof Error ? e.message : "Replay gagal dihitung"));
     return () => {
@@ -78,15 +85,19 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
 
   useEffect(() => {
     if (!playing) return;
+    // Maju sesuai waktu nyata yang berlalu (bukan jumlah ketukan), supaya kecepatan tetap tepat walau browser sibuk
+    let sebelum = performance.now();
     const id = setInterval(() => {
-      setCursor((c) => {
-        const n = c + (speed * TICK_MS) / 1000 / DETIK_PER_LANGKAH;
-        if (n >= last) {
-          setPlaying(false);
-          return last;
-        }
-        return n;
-      });
+      const kini = performance.now();
+      const dt = Math.min(1000, kini - sebelum);
+      sebelum = kini;
+      let n = cursorRef.current + (speed * dt) / 1000 / DETIK_PER_LANGKAH;
+      if (n >= last) {
+        n = 0; // akhir hari → ulang dari 00.00 (siklus berikutnya)
+        setSiklus((s) => s + 1);
+      }
+      cursorRef.current = n;
+      setCursor(n);
     }, TICK_MS);
     return () => clearInterval(id);
   }, [playing, speed, last]);
@@ -101,8 +112,9 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
   const socNow = antara(rows[idx].soc, rows[nxt].soc);
   const bebanNow = twin.loadW[idx];
   const surplusNow = pvNow - (bebanNow ? bebanNow / 0.9 + 4 : 0); // beban AC ÷ η inverter + daya diam (SPEC 5.1)
-  const t0 = rows[0].t;
-  const t1 = rows[last].t;
+  // Sumbu dibulatkan ke jam penuh: replay Dess 00.00–23.50 digambar pada 00.00–24.00
+  const t0 = Math.floor(rows[0].t);
+  const t1 = Math.ceil(rows[last].t);
   const keX = (t: number) => ((t - t0) / (t1 - t0)) * 100;
   const data = useMemo(
     () => rows.map((r, k) => ({ t: r.t, penuh: r.pv, pv: k <= idx ? r.pv : null, beban: k <= idx ? twin.loadW[k] : null, soc: k <= idx ? r.soc : null })),
@@ -111,7 +123,7 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
   const before = twin.wastedBefore[idx] / 1000;
   const after = twin.wastedAfter[idx] / 1000;
   const saved = before - after;
-  const ticks = Array.from({ length: Math.floor(t1 - t0) + 1 }, (_, k) => Math.ceil(t0) + k).filter((x) => x <= t1 && x % 2 === 1);
+  const ticks = Array.from({ length: t1 - t0 + 1 }, (_, k) => t0 + k).filter((x) => x % 3 === 0);
   const yMaks = Math.max(60, ...rows.map((r) => r.pv), ...twin.loadW);
 
   const runs = (id: ChannelId) => {
@@ -142,17 +154,20 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
   const keKursor = (clientX: number) => {
     const r = jalurRef.current?.getBoundingClientRect();
     if (!r) return;
-    setCursor(Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * last);
+    const c = Math.max(0, Math.min(1, (clientX - r.left) / r.width)) * last;
+    cursorRef.current = c;
+    setCursor(c);
   };
-  const putar = () => {
-    if (cursor >= last) setCursor(0);
-    setPlaying((p) => !p);
+  const keLangkah = (c: number) => {
+    cursorRef.current = c;
+    setCursor(c);
   };
+  const putar = () => setPlaying((p) => !p);
   const tooltip = (v: unknown, n: unknown) => [
     `${String(Math.round(Number(v) * 10) / 10).replace(".", ",")} ${n === "soc" ? "%" : "W"}`,
     n === "pv" ? "Panel" : n === "beban" ? "Beban CSTC" : "SoC aki",
   ];
-  const posisi = `${(cursor / last) * 100}%`;
+  const posisi = `${keX(tNow)}%`;
 
   return (
     <Card>
@@ -174,7 +189,7 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-3 rounded-xl border border-l-4 border-slate-200 border-l-brand bg-slate-50 px-4 py-3">
         <div className="min-w-[5.5rem] text-center">
           <p className="text-3xl leading-none font-extrabold tabular-nums">{fmtHour(tNow)}</p>
-          <p className="mt-1 text-xs text-slate-500">jam simulasi</p>
+          <p className="mt-1 text-xs text-slate-500">jam simulasi · siklus ke-{siklus}</p>
         </div>
         <div className="min-w-[12rem] flex-1">
           <div
@@ -197,17 +212,17 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
             onPointerUp={() => setSeret(false)}
             onKeyDown={(e) => {
               if (playing) return;
-              if (e.key === "ArrowRight") setCursor((c) => Math.min(last, Math.floor(c) + 1));
-              if (e.key === "ArrowLeft") setCursor((c) => Math.max(0, Math.ceil(c) - 1));
+              if (e.key === "ArrowRight") keLangkah(Math.min(last, Math.floor(cursor) + 1));
+              if (e.key === "ArrowLeft") keLangkah(Math.max(0, Math.ceil(cursor) - 1));
             }}
           >
             <div className={cx("absolute inset-y-0 left-0 rounded-full", playing ? "bg-brand" : "bg-warn")} style={{ width: posisi }} />
             {!playing && <div className="absolute top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-white bg-warn shadow-md" style={{ left: posisi }} />}
           </div>
           <div className="mt-1.5 flex justify-between text-xs text-slate-400">
-            <span>{fmtHour(t0)}</span>
-            <span>{fmtHour((t0 + t1) / 2)}</span>
-            <span>{fmtHour(t1)}</span>
+            {[0, 0.25, 0.5, 0.75, 1].map((q) => (
+              <span key={q}>{fmtHour(t0 + q * (t1 - t0))}</span>
+            ))}
           </div>
           {!playing && <p className="mt-0.5 text-xs font-semibold text-[#b45309]">↔ Saat dijeda, geser titik oranye untuk memindahkan waktu simulasi</p>}
         </div>
@@ -219,8 +234,8 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
           <button
             className={cx(btnGhost, "px-3")}
             onClick={() => {
-              setCursor(0);
-              setPlaying(false);
+              keLangkah(0);
+              setSiklus(1);
             }}
             aria-label="Ulang dari awal"
             title="Ulang dari awal"
@@ -240,7 +255,10 @@ export function ReplaySimulator({ sys }: { sys: SystemState }) {
             </button>
           ))}
         </div>
-        <p className="w-full text-xs text-slate-400">1× = langkah 10 menit tiap {DETIK_PER_LANGKAH} detik (1 jam simulasi = 24 detik); 16× = 1 jam dalam 1,5 detik.</p>
+        <p className="w-full text-xs text-slate-400">
+          Berjalan otomatis dan berulang tiap hari selesai. 1× = langkah 10 menit tiap {DETIK_PER_LANGKAH} detik (1 jam simulasi = 24 detik, satu hari
+          ±9,6 menit); 16× = satu hari dalam ±36 detik.
+        </p>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-5 xl:grid-cols-12">

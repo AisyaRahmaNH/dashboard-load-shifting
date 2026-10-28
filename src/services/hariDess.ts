@@ -62,11 +62,11 @@ function keTwin(h: LangkahSimulasi[], dari: number, sampai: number): { rows: Twi
   return { rows, twin };
 }
 
-/** Replay untuk tanggal (cuaca asli Dess), 05.00–19.00. */
+/** Replay untuk tanggal (cuaca asli Dess), satu hari penuh 00.00–23.50 (SPEC 7.15). */
 export async function twinDess(tanggal: string, settings: Settings, priority: ChannelId[]) {
   const { inti, profil } = await muatProfil();
   const h = inti.simulasikanHari(profil, tanggal, opsiDari(settings, priority));
-  return { ...keTwin(h, 5 * 60, 19 * 60), tanggalData: h[0]?.tanggalData ?? null };
+  return { ...keTwin(h, 0, 24 * 60 - 10), tanggalData: h[0]?.tanggalData ?? null };
 }
 
 /** Replay untuk CSV yang diunggah (kolom jam, daya panel, SoC awal): algoritma yang sama, PV diinterpolasi. */

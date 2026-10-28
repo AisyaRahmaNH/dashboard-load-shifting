@@ -551,6 +551,12 @@ Permintaan kelompok (contoh: 3 file HTML `dashboard_plts_*.html` di laptop Aisya
   dengan keputusan simulasi tidak menyentuh relai). Daya panel tetap dari cuaca terukur Dess, keputusan oleh CSTC v2.
 Diuji di halaman uji sementara (data DEMO): terang & gelap di Beranda, Otomatis, login; replay 16× 4 detik → 05.00 ke
 07.36; geser ke tengah → 11.58; 375 px tanpa gulir samping; `tsc` & build lulus.
+**Revisi 28 Okt 2026 (permintaan Aisya, mengikuti contoh kelompok):** replay kini **satu hari penuh 00.00–24.00**
+(`twinDess` 00.00–23.50, sumbu tiap 3 jam), **langsung berjalan** saat halaman dibuka, **berulang** setiap hari selesai
+("siklus ke-N"), kecepatan bawaan **1×**; maju menurut waktu nyata yang berlalu (`performance.now`), bukan jumlah ketukan,
+sehingga 16× tetap tepat saat browser sibuk. Diuji: 15 s di 16× = 10 jam simulasi; setelah ±36 s kembali ke 00.00 siklus ke-2.
+Catatan: laporan "relai bergantian & Mode Otomatis tidak bisa ditekan" kemungkinan berasal dari halaman uji sementara
+(mode DEMO tanpa login) yang terbuka di panel browser, bukan dari fitur ini.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -759,3 +765,4 @@ akhir menggantikan `logo-a02*`.
 | 22 Okt 2026 | Claude | `docs/analisis-waktu-tunggu.md`: `waitSec` 30–900 s skala purwarupa, expo, rumah tangga; rekomendasi 300 s (+60 s saat presentasi juri), bagian 9 |
 | 28 Okt 2026 | Claude | Grafik riwayat hanya data alat asli (pilihan per browser "Tampilkan data uji & simulasi", bawaan mati), cache Kinerja dibersihkan bila riwayat Firebase berubah, langkah bersihkan Firebase (7.14); checklist expo strategi B |
 | 28 Okt 2026 | Claude | Mode terang/gelap (tombol header) dan replay Otomatis bergaya dashboard kelompok: jam simulasi, geser saat jeda, 1–16×, tanpa prediksi (7.15, 6.2, 8) |
+| 28 Okt 2026 | Claude | Replay Otomatis: 00.00–24.00, langsung jalan, berulang (siklus), 1× bawaan, kecepatan menurut waktu nyata (7.15) |
