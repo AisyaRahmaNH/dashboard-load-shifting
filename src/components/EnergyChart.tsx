@@ -4,6 +4,7 @@ import { DAY_CURVE, fmtDate, fmtHour, type SystemState } from "../services/dataS
 import { jamDesimalWIB, keJamDesimal, sekarang } from "../services/jam";
 import { kurvaHarian, useHariGrafik } from "../services/riwayat";
 import { useWaktuTampilan } from "../services/tampilan";
+import { useTampilkanUji } from "../services/dataUji";
 import { Card, CardTitle, Skeleton } from "./ui";
 
 const MENIT_SLOT = 15;
@@ -40,8 +41,10 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
   // Tanggal grafik = pilihan waktu di header (SPEC 7.8). Data tiruan hanya di Mode DEMO + Langsung.
   const waktu = useWaktuTampilan(sys);
   const demo = sys.sumber === "demo" && !waktu.historis;
+  const uji = useTampilkanUji();
   const { awal, baris, sumber, tanggalData } = useHariGrafik(!demo, waktu.tanggal, {
     aktif: waktu.historis || waktu.simulasiProfil,
+    uji,
     settings: sys.settings,
     priority: sys.priority,
     batasTs: waktu.historis ? sekarang() : waktu.jamAlat,
@@ -134,7 +137,8 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
             {kursor && <GarisKursor k={kursor} dalam={dalam} rentang={`${fmtHour(jamMulai)}–${fmtHour(jamSelesai)}`} />}
             {kosong && (
               <p className="absolute inset-0 flex items-center justify-center text-center font-semibold text-slate-400">
-                Belum ada riwayat alat di tanggal ini.<br />ESP32 menulis satu baris tiap ±60 detik.
+                Belum ada riwayat alat {uji ? "" : "asli "}di tanggal ini.<br />
+                {uji ? "ESP32 menulis satu baris tiap ±60 detik." : "Data uji & simulasi disembunyikan (Pengaturan → Layar Perangkat Ini)."}
               </p>
             )}
           </div>

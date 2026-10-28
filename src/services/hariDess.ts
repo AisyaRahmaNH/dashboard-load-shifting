@@ -36,7 +36,7 @@ export async function barisDess(tanggal: string, settings: Settings, priority: C
   const h = inti.simulasikanHari(profil, tanggal, opsiDari(settings, priority));
   return {
     tanggalData: h[0]?.tanggalData ?? null,
-    baris: h.map((r) => ({ ts: r.ts, v: r.v, i: r.i, pv_w: r.pv, load_w: r.beban, on: r.on, auto: { ch1: true, ch2: true, ch3: true } })),
+    baris: h.map((r) => ({ ts: r.ts, v: r.v, i: r.i, pv_w: r.pv, load_w: r.beban, on: r.on, auto: { ch1: true, ch2: true, ch3: true }, palsu: false })),
   };
 }
 

@@ -18,8 +18,8 @@ import { CHANNEL_IDS, CHANNEL_META } from "./dataService";
 import { HARI, awalanPushId } from "./riwayat";
 import { tanggalWIB } from "./sumberAsli";
 import { sekarang } from "./jam";
+import { dataPalsu } from "./dataUji";
 
-export const AWAL_TANDA_PALSU = "2026-10-23";
 const DETIK_BARIS = 60;
 const JEDA_SESI_MS = 3 * 60_000; // jeda riwayat lebih dari ini = alat sempat mati, sesi baru
 const VERSI_CACHE = "lsh-kinerja-1";
@@ -63,7 +63,7 @@ interface KejadianFb {
 const kosong = (): Angka => ({ detik: 0, wh: 0, pindah: 0, hari: 0 });
 const MODE = { ch1: "m1", ch2: "m2", ch3: "m3" } as const;
 
-export const jenisData = (tanggal: string, palsu?: boolean): Jenis => (palsu || tanggal < AWAL_TANDA_PALSU ? "palsu" : "asli");
+export const jenisData = (tanggal: string, palsu?: boolean): Jenis => (dataPalsu(tanggal, palsu) ? "palsu" : "asli");
 export const whMenit = (b: BarisFb) => CHANNEL_IDS.reduce((a, k) => a + (b[k] && b[MODE[k]] !== "MANUAL" ? CHANNEL_META[k].watt / 60 : 0), 0);
 export const pindahCstc = (k: KejadianFb) =>
   k.sumber === "Otomatis" && (k.jenis === "AUTO ON" || k.jenis === "AUTO OFF") && typeof k.kanal === "string" && k.kanal in CHANNEL_META;
@@ -118,7 +118,22 @@ function tulisCache(k: string, v: unknown) {
   }
 }
 
+/** Hapus semua ringkasan tersimpan untuk rumah ini (mis. setelah riwayat Firebase dikosongkan, SPEC 7.14). */
+function hapusCache(rumahId: string) {
+  try {
+    const awalan = kunci(rumahId, "");
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(awalan))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* tidak bisa akses localStorage: tidak ada yang perlu dihapus */
+  }
+}
+
 /* ------------------------------ muat dari Firebase ------------------------------ */
+// Tanggal riwayat pertama dicek ulang ke Firebase sekali per pemuatan halaman: bila berbeda dari yang tersimpan
+// (riwayat lama dihapus), semua ringkasan tersimpan dibuang supaya data uji lama tidak ikut terhitung.
+const sudahDicek = new Set<string>();
 const tanggalBerikut = (t: string) => tanggalWIB(Date.parse(`${t}T12:00:00+07:00`) + HARI);
 
 async function muatKinerja(rumahId: string): Promise<Kinerja> {
@@ -127,11 +142,15 @@ async function muatKinerja(rumahId: string): Promise<Kinerja> {
   const basis = `rumah/${rumahId}`;
 
   let pertama = bacaCache<string>(kunci(rumahId, "pertama"));
-  if (!pertama) {
+  if (!pertama || !sudahDicek.has(rumahId)) {
+    let diFirebase: string | null = null;
     const snap = await get(query(ref(db!, `${basis}/telemetri`), orderByKey(), limitToFirst(1)));
     snap.forEach((a) => {
-      pertama = a.key;
+      diFirebase = a.key;
     });
+    sudahDicek.add(rumahId);
+    if (diFirebase !== pertama) hapusCache(rumahId);
+    pertama = diFirebase;
     if (pertama) tulisCache(kunci(rumahId, "pertama"), pertama);
   }
   const hasil: Kinerja = { total: { asli: kosong(), palsu: kosong() }, mulai: { asli: null, palsu: null }, sesi: null };

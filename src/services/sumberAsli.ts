@@ -4,6 +4,7 @@
  */
 import mqtt, { type MqttClient } from "mqtt";
 import { get, limitToLast, onValue, orderByKey, push, query, ref, serverTimestamp, set, update, type Database } from "firebase/database";
+import { dataPalsu } from "./dataUji";
 import {
   CHANNEL_IDS,
   CHANNEL_META,
@@ -181,6 +182,7 @@ export interface BarisRiwayat {
   m1?: string;
   m2?: string;
   m3?: string;
+  palsu?: boolean;
 }
 
 export function dariBaris(detik: string, b: BarisRiwayat) {
@@ -287,12 +289,13 @@ interface KejadianFb {
   kanal?: string;
   jenis?: string;
   sumber?: string;
+  palsu?: boolean;
 }
 
 export function kejadianKeLog(k: KejadianFb): LogEvent | null {
   if (typeof k.ts !== "number" || !k.jenis) return null;
   const channel = k.kanal && k.kanal in CHANNEL_META ? CHANNEL_META[k.kanal as ChannelId].code : "Sistem";
-  return { ts: k.ts, channel, event: k.jenis as LogEvent["event"], source: k.sumber === "Pengguna" ? "Pengguna" : "Otomatis" };
+  return { ts: k.ts, channel, event: k.jenis as LogEvent["event"], source: k.sumber === "Pengguna" ? "Pengguna" : "Otomatis", palsu: dataPalsu(tanggalWIB(k.ts), k.palsu) };
 }
 
 /** 200 kejadian terakhir, terbaru di depan. Push-id urut waktu, jadi orderByKey tidak butuh indeks. */
@@ -322,11 +325,13 @@ export function catatPerintah(db: Database, rumahId: string, uid: string, cmd: C
  * Dari riwayat hari ini (satu baris ≈ 60 detik): lama nyala tiap kanal, dan energi dialihkan
  * = rating kanal yang dinyalakan CSTC (mode AUTO) × durasi.
  */
-export async function ringkasanHariIni(db: Database, rumahId: string) {
+export async function ringkasanHariIni(db: Database, rumahId: string, uji: boolean) {
   const runtimeSec: Record<ChannelId, number> = { ch1: 0, ch2: 0, ch3: 0 };
   let divertedWh = 0;
-  const snap = await get(ref(db, `rumah/${rumahId}/telemetri/${tanggalWIB()}`));
+  const hari = tanggalWIB();
+  const snap = await get(ref(db, `rumah/${rumahId}/telemetri/${hari}`));
   snap.forEach((anak) => {
+    if (!uji && dataPalsu(hari, (anak.val() as BarisRiwayat).palsu)) return; // data uji disembunyikan (SPEC 7.14)
     const { status } = dariBaris(anak.key!, anak.val());
     CHANNEL_IDS.forEach((k) => {
       if (!status[k].on) return;

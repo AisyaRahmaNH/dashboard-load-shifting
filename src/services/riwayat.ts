@@ -11,6 +11,7 @@ import { CHANNEL_IDS, CHANNEL_META, fmtDate, type ChannelId, type History, type 
 import { barisDess } from "./hariDess";
 import { dariBaris, kejadianKeLog, tanggalWIB, type BarisRiwayat } from "./sumberAsli";
 import { sekarang } from "./jam";
+import { dataPalsu } from "./dataUji";
 
 export const HARI = 86_400_000;
 const MENIT = 60_000;
@@ -23,6 +24,8 @@ export interface Baris {
   load_w: number; // taksiran: rating kanal yang menyala
   on: Record<ChannelId, boolean>;
   auto: Record<ChannelId, boolean>;
+  /** dari ESP32 palsu (bertanda atau sebelum AWAL_TANDA_PALSU), SPEC 7.14 */
+  palsu: boolean;
 }
 
 function keBaris(detik: string, b: BarisRiwayat): Baris {
@@ -35,6 +38,7 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     load_w: telemetri.load_w,
     on: { ch1: status.ch1.on, ch2: status.ch2.on, ch3: status.ch3.on },
     auto: { ch1: status.ch1.mode === "AUTO", ch2: status.ch2.mode === "AUTO", ch3: status.ch3.mode === "AUTO" },
+    palsu: dataPalsu(tanggalWIB(telemetri.ts), b.palsu),
   };
 }
 
@@ -63,15 +67,18 @@ export type SumberHari = "alat" | "dess";
 /** Kapan hari tanpa riwayat alat boleh diisi simulasi Dess; `batasTs` memotong jam yang belum terjadi. */
 export interface IsiDess {
   aktif: boolean;
+  /** "Tampilkan data uji & simulasi" (Pengaturan): false = hanya data alat asli, hari kosong tidak diisi Dess */
+  uji: boolean;
   settings: Settings;
   priority: ChannelId[];
   batasTs: number | null;
 }
-const kunciIsi = (isi: IsiDess) => JSON.stringify([isi.aktif, isi.settings, isi.priority, isi.batasTs === null ? null : Math.floor(isi.batasTs / MENIT)]);
+const kunciIsi = (isi: IsiDess) => JSON.stringify([isi.aktif, isi.uji, isi.settings, isi.priority, isi.batasTs === null ? null : Math.floor(isi.batasTs / MENIT)]);
 
 async function lengkapiDess(tanggal: string, alat: Baris[], isi: IsiDess): Promise<{ baris: Baris[]; sumber: SumberHari | null; tanggalData: string | null }> {
-  if (alat.length) return { baris: alat, sumber: "alat", tanggalData: null };
-  if (!isi.aktif) return { baris: [], sumber: null, tanggalData: null };
+  const asli = isi.uji ? alat : alat.filter((b) => !b.palsu);
+  if (asli.length) return { baris: asli, sumber: "alat", tanggalData: null };
+  if (!isi.aktif || !isi.uji) return { baris: [], sumber: null, tanggalData: null };
   const r = await barisDess(tanggal, isi.settings, isi.priority);
   const batas = isi.batasTs;
   return { baris: batas === null ? r.baris : r.baris.filter((b) => b.ts <= batas), sumber: "dess", tanggalData: r.tanggalData };
@@ -146,6 +153,7 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiD
   const [putaran, setPutaran] = useState(0);
   const akhir = awal + hari * HARI;
   const hariMuat = Math.max(hari, 7);
+  const uji = isi.uji;
 
   useEffect(() => {
     const id = setInterval(() => setPutaran((x) => x + 1), 60_000);
@@ -179,13 +187,13 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiD
         const hasil: LogEvent[] = [];
         snap.forEach((anak) => {
           const l = kejadianKeLog(anak.val());
-          if (l && l.ts >= awal && l.ts < akhir) hasil.push(l);
+          if (l && l.ts >= awal && l.ts < akhir && (uji || !l.palsu)) hasil.push(l);
         });
         setLog(hasil.sort((a, b) => b.ts - a.ts));
       },
       (e) => console.warn("Gagal membaca kejadian:", e.message),
     );
-  }, [aktif, rumahId, awal, akhir]);
+  }, [aktif, rumahId, awal, akhir, uji]);
 
   return { baris, log, sumberHari };
 }

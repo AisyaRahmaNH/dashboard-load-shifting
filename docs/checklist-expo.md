@@ -62,9 +62,10 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 4. **Riwayat Data**: grafik hari ini, timeline kanal, log kejadian.
 5. **Alat asli + charger (strategi A)**: tunjukkan beban menyala bergiliran saat aki penuh. Bila tombol awan sudah ada
    (SPEC 9): tekan **Awan lewat 2 menit** → beban dilepas satu per satu → charger kembali → beban menyala lagi.
-6. **Cerita matahari, musim, awan (strategi B)**: Header → **Historis** → pilih hari cerah (mis. 12 Jul 2026) atau
+6. **Cerita matahari, musim, awan (strategi B)**: nyalakan dulu **Pengaturan → Tampilkan data uji & simulasi** (bawaan
+   mati: hari tanpa data alat dibiarkan kosong). Header → **Historis** → pilih hari cerah (mis. 12 Jul 2026) atau
    mendung (mis. Januari) → grafik Beranda + **Otomatis → Replay → Putar**. Tegaskan: ini simulasi purwarupa dengan
-   cuaca asli; kartu & relai di atas tetap alat sekarang. Kembali ke **Langsung** setelah selesai.
+   cuaca asli; kartu & relai di atas tetap alat sekarang. Kembali ke **Langsung** dan matikan lagi tombol tadi setelah selesai.
 7. Juri yang ingin mencoba di HP: pindai **QR** (dibuat Aisya) atau buka https://lsh-a02.vercel.app, login akun tamu ("Mode lihat saja").
 
 ## Kalau ada masalah

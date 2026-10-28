@@ -3,6 +3,7 @@ import { Check, Lock, Monitor, Radio, Save } from "lucide-react";
 import { fmtClock, saveSettings, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { layarDidukung, setLayarMenyala, useLayarMenyala, useStatusLayar } from "../services/layar";
+import { setTampilkanUji, useTampilkanUji } from "../services/dataUji";
 import { Card, CardTitle, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
 
 function Field({ label, hint, unit, children }: { label: string; hint?: string; unit?: string; children: ReactNode }) {
@@ -52,6 +53,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
   const [galat, setGalat] = useState<string | null>(null);
   const { bisaAtur } = useAkses();
   const layarMenyala = useLayarMenyala();
+  const tampilkanUji = useTampilkanUji();
   const statusLayar = useStatusLayar();
   // Teks isian angka disimpan apa adanya selama mengetik, supaya "0," tidak langsung berubah jadi "0".
   const [teks, setTeks] = useState<Record<KunciAngka, string>>(() => ({
@@ -198,6 +200,17 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
             )}
           </div>
           <Toggle size="lg" label="Layar tetap menyala" on={layarMenyala} disabled={!layarDidukung} onChange={setLayarMenyala} />
+        </div>
+        <div className="mt-3 flex items-center justify-between gap-4 rounded-xl bg-canvas p-4">
+          <div>
+            <p className="font-bold">Tampilkan data uji &amp; simulasi</p>
+            <p className="text-sm text-slate-500">
+              Mati (bawaan): grafik riwayat, log kejadian, dan ringkasan hari ini hanya memakai data alat asli; hari tanpa data alat dibiarkan
+              kosong. Nyala: ikut menampilkan data uji ESP32 palsu dan mengisi hari kosong dengan simulasi cuaca asli Dess (untuk cerita expo
+              lewat Historis). Data tidak dihapus. Hanya berlaku di browser ini.
+            </p>
+          </div>
+          <Toggle size="lg" label="Tampilkan data uji dan simulasi" on={tampilkanUji} onChange={setTampilkanUji} />
         </div>
       </Card>
     </div>

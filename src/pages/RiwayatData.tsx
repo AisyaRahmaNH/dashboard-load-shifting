@@ -15,6 +15,7 @@ import {
 } from "../services/dataService";
 import { sekarang } from "../services/jam";
 import { useWaktuTampilan } from "../services/tampilan";
+import { useTampilkanUji } from "../services/dataUji";
 import { sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
@@ -71,8 +72,10 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
   // Data asli dibatasi 31 hari supaya unduhan Firebase tidak terlalu besar (±200 KB per hari)
   const days = range === "today" ? 1 : range === "7" ? 7 : range === "30" ? 30 : Math.min(demo ? 90 : 31, Math.max(1, Math.round((awalTanggal(to) - awalTanggal(from)) / DAY) + 1));
   const awal = awalTanggal(range === "custom" ? to : waktu.tanggal) - (days - 1) * DAY;
+  const uji = useTampilkanUji();
   const riwayat = useRiwayat(!demo, awal, days, {
     aktif: waktu.historis || waktu.simulasiProfil,
+    uji,
     settings: sys.settings,
     priority: sys.priority,
     batasTs: waktu.historis ? now : waktu.jamAlat,
@@ -171,7 +174,9 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
               ? "Memuat riwayat…"
               : nHari("dess")
               ? `Riwayat alat ${nHari("alat")} hari + SIMULASI purwarupa 50 Wp dari cuaca asli Dess ${nHari("dess")} hari (tanggal tanpa riwayat alat). Log kejadian hanya dari alat.`
-              : "Dari riwayat Firebase (satu baris per menit, waktu WIB). Bagian grafik yang kosong = alat mati."
+              : uji
+                ? "Dari riwayat Firebase (satu baris per menit, waktu WIB), termasuk data uji ESP32 palsu. Bagian grafik yang kosong = alat mati."
+                : "Hanya data alat asli (riwayat Firebase, satu baris per menit, WIB). Data uji & simulasi disembunyikan; bisa ditampilkan di Pengaturan. Bagian kosong = alat mati."
         }
         right={
           <div className="flex flex-wrap items-center gap-2">

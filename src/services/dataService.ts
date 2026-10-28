@@ -10,6 +10,7 @@ import { useSyncExternalStore } from "react";
 import { get, onValue, ref } from "firebase/database";
 import { db } from "../lib/firebase";
 import { bagianWIB, jamDesimalWIB, keJamDesimal } from "./jam";
+import { getTampilkanUji } from "./dataUji";
 import type { Peran } from "./sesi";
 import {
   FirebaseTransport,
@@ -83,6 +84,8 @@ export interface LogEvent {
   channel: string;
   event: "AUTO ON" | "AUTO OFF" | "MANUAL ON" | "MANUAL OFF" | "Kembali ke AUTO" | "Proteksi aktif" | "Proteksi selesai" | "Alat offline" | "Alat online";
   source: "Otomatis" | "Pengguna";
+  /** dari ESP32 palsu (SPEC 7.14) */
+  palsu?: boolean;
 }
 /** Perubahan relai terakhir per kanal: keterangan & sorot di Kontrol Perangkat (Beranda). */
 export interface Perubahan {
@@ -566,7 +569,7 @@ async function pasangTransport() {
         gabungLog();
       }),
     );
-    ringkasanHariIni(database, sesi.rumahId)
+    ringkasanHariIni(database, sesi.rumahId, getTampilkanUji())
       .then((r) => {
         if (ini !== giliran) return;
         const td = state.today;

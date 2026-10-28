@@ -515,6 +515,24 @@ pertama dipasang, untuk ditunjukkan saat expo. `src/services/kinerja.ts` + `src/
 Diuji: perhitungan dengan data buatan (asli 600 s/2,5 Wh/2 kali, palsu terpisah, MANUAL tidak dihitung, potong sesi
 setelah jeda), tampilan contoh 1280 px & 375 px; `tsc` & build lulus. Belum diuji dengan data Firebase asli (butuh login).
 
+### 7.14 Grafik riwayat hanya data alat asli (28 Okt 2026)
+
+Permintaan Aisya: setelah ESP32 asli tersambung, grafik histori hanya menampilkan data asli. Dikerjakan **tanpa menghapus
+data** (`src/services/dataUji.ts`):
+- Pilihan per browser **Pengaturan → Layar Perangkat Ini → "Tampilkan data uji & simulasi"**, bawaan **mati**
+  (localStorage `lsh-tampilkan-uji`). Mati: grafik Beranda & Riwayat Data, log kejadian Riwayat, dan ringkasan
+  hari ini **membuang baris/kejadian ESP32 palsu** (`palsu: true` atau tanggal < `AWAL_TANDA_PALSU` 2026-10-23), dan
+  **hari tanpa data alat tidak diisi simulasi Dess** (dibiarkan kosong + keterangan). Nyala: perilaku lama (7.8).
+- Replay di halaman Otomatis dan kartu Cuaca Setahun tetap simulasi/olahan Dess (memang bukan riwayat alat).
+  Kartu Kinerja tetap memisahkan alat asli vs uji lewat tombolnya sendiri (7.13).
+- Cache ringkasan Kinerja di browser dibuang otomatis bila tanggal riwayat pertama di Firebase berubah (dicek sekali
+  per pemuatan halaman), sehingga penghapusan riwayat di Firebase tidak meninggalkan angka lama.
+- **Membersihkan Firebase (opsional, dikerjakan Aisya sendiri, permanen):** tepat sebelum ESP32 asli pertama kali
+  menyala → Firebase Console → Realtime Database → `rumah/rumah1` → ⋮ **Export JSON** (cadangan) → hapus **hanya**
+  `telemetri` dan `kejadian`. **Jangan** hapus `pengaturan`, `rahasia`, `anggota`, `nama`, `pengguna`.
+Diuji: aturan `dataPalsu`/`kejadianKeLog`/`jenisData` di browser (bertanda, lama tanpa tanda, asli baru, batas tanggal),
+bawaan mati, halaman dimuat tanpa galat; `tsc` & build lulus. Belum diuji dengan login & data Firebase asli.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -534,7 +552,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   **A** = charger berperan "matahari siang" pada alat ASLI (real-time, tidak bisa dipercepat), keputusan CSTC
   dipercepat lewat Pengaturan → waktu tunggu 15–30 s. Syarat: arus charger ±2–3 A (mirip Imp panel 2,75 A),
   `float_v` = float charger, charger dipasang di BUS (titik keluaran SCC) supaya arusnya lewat shunt INA226.
-  **B** = cerita matahari/musim/awan lewat Historis + Replay Otomatis (cuaca asli Dess, bisa dipercepat).
+  **B** = cerita matahari/musim/awan lewat Historis + Replay Otomatis (cuaca asli Dess, bisa dipercepat). Sejak 7.14,
+  Historis mengisi hari kosong dengan simulasi hanya bila **Pengaturan → Tampilkan data uji & simulasi** dinyalakan.
   Langkah di `docs/checklist-expo.md`.
 - **Satu pilihan waktu Langsung/Historis** untuk semua grafik; Historis memakai riwayat alat bila ada, selain itu
   simulasi Dess; kartu & kontrol tetap kondisi sekarang dan tetap aktif (Aisya, 20 Okt 2026; SPEC 7.8).
@@ -717,3 +736,4 @@ akhir menggantikan `logo-a02*`.
 | 22 Okt 2026 | Claude | Penanda perubahan kanal di Beranda: keterangan jenis·jam·alasan, sorot 5 detik, notifikasi pojok (7.12) |
 | 22 Okt 2026 | Claude | Kartu Kinerja Load Shifting (sesi ini & sejak pertama; Wh/jam, kali/jam, Wh/hari; alat asli vs ESP32 palsu) di Beranda (7.13); ESP32 palsu menulis `palsu: true` (5.2) |
 | 22 Okt 2026 | Claude | `docs/analisis-waktu-tunggu.md`: `waitSec` 30–900 s skala purwarupa, expo, rumah tangga; rekomendasi 300 s (+60 s saat presentasi juri), bagian 9 |
+| 28 Okt 2026 | Claude | Grafik riwayat hanya data alat asli (pilihan per browser "Tampilkan data uji & simulasi", bawaan mati), cache Kinerja dibersihkan bila riwayat Firebase berubah, langkah bersihkan Firebase (7.14); checklist expo strategi B |
