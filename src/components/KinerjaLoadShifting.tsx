@@ -1,11 +1,10 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Activity, CalendarRange } from "lucide-react";
 import { fmt, fmtClock, fmtDuration, fmtInt } from "../services/dataService";
 import { useKinerja, type Angka, type Jenis, type Kinerja } from "../services/kinerja";
-import { Card, CardTitle, Skeleton, cx } from "./ui";
+import { Card, CardTitle, Skeleton } from "./ui";
 
-/** Kinerja load shifting (SPEC 7.13): sesi ini & sejak pertama dipasang, dari riwayat Firebase. */
-const LABEL: Record<Jenis, string> = { asli: "Alat asli", palsu: "Uji ESP32 palsu" };
+/** Kinerja load shifting (SPEC 7.13, 7.21): sesi ini & sejak pertama dipasang, hanya data alat asli dari riwayat Firebase. */
 const bagi = (a: number, b: number) => (b > 0 ? a / b : 0);
 const tglPendek = (t: string) => new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" }).format(Date.parse(`${t}T12:00:00+07:00`));
 
@@ -57,30 +56,13 @@ export function KinerjaLoadShifting({ tarif }: { tarif: number }) {
 }
 
 export function TampilanKinerja({ k, galat, tarif }: { k: Kinerja | null; galat: string | null; tarif: number }) {
-  const [pilih, setPilih] = useState<Jenis | null>(null);
-  const jenis: Jenis = pilih ?? (k && k.total.asli.detik > 0 ? "asli" : "palsu");
+  // Hanya data alat asli; data uji ESP32 palsu tidak ditampilkan (SPEC 7.21)
+  const jenis: Jenis = "asli";
   const t = k?.total[jenis];
 
   return (
     <Card>
-      <CardTitle
-        right={
-          <div role="group" aria-label="Sumber data" className="flex rounded-xl bg-slate-100 p-1 text-sm font-bold">
-            {(["asli", "palsu"] as const).map((j) => (
-              <button
-                key={j}
-                aria-pressed={jenis === j}
-                className={cx("rounded-lg px-3 py-1.5 transition", jenis === j ? "bg-white text-brand shadow-card" : "text-slate-500 hover:text-ink")}
-                onClick={() => setPilih(j)}
-              >
-                {LABEL[j]}
-              </button>
-            ))}
-          </div>
-        }
-      >
-        Kinerja Load Shifting
-      </CardTitle>
+      <CardTitle right={<span className="rounded-full bg-ok/12 px-2.5 py-0.5 text-xs font-bold text-[#15803d]">ALAT ASLI</span>}>Kinerja Load Shifting</CardTitle>
       {galat && !k ? (
         <p className="py-6 text-center font-semibold text-slate-400">Statistik belum bisa dibaca dari Firebase ({galat}).</p>
       ) : !k || !t ? (
@@ -93,11 +75,11 @@ export function TampilanKinerja({ k, galat, tarif }: { k: Kinerja | null; galat:
             sub={
               k.sesi ? (
                 <>
-                  {LABEL[k.sesi.jenis]} · mulai {fmtClock(k.sesi.mulai)}
+                  Mulai {fmtClock(k.sesi.mulai)}
                   {k.sesi.aktif ? " · masih menyala" : ` · berhenti ${fmtClock(k.sesi.akhir)}`}
                 </>
               ) : (
-                "Belum ada riwayat alat hari ini (ESP32 menulis satu baris tiap ±60 detik)"
+                "Belum ada riwayat alat asli hari ini (ESP32 menulis satu baris tiap ±60 detik)"
               )
             }
           >
@@ -106,7 +88,7 @@ export function TampilanKinerja({ k, galat, tarif }: { k: Kinerja | null; galat:
           <Panel
             ikon={<CalendarRange className="h-5 w-5 text-brand" />}
             judul="Sejak pertama dipasang"
-            sub={k.mulai[jenis] ? `${LABEL[jenis]} · sejak ${tglPendek(k.mulai[jenis]!)} · ${t.hari} hari menyala` : `Belum ada data ${LABEL[jenis].toLowerCase()}`}
+            sub={k.mulai[jenis] ? `Sejak ${tglPendek(k.mulai[jenis]!)} · ${t.hari} hari menyala` : "Belum ada data alat asli"}
           >
             {t.detik > 0 && (
               <>
@@ -119,8 +101,8 @@ export function TampilanKinerja({ k, galat, tarif }: { k: Kinerja | null; galat:
       )}
       <p className="mt-3 text-xs text-slate-400">
         Dari riwayat Firebase (diperbarui tiap ±60 detik). Lama menyala = waktu alat mengirim data; energi dialihkan = rating kanal yang dinyalakan CSTC
-        (mode AUTO) × lama menyala (taksiran); perpindahan = relai dinyalakan/dimatikan CSTC. Rata-rata dibagi lama menyala saja, bukan 24 jam. Data uji ESP32
-        palsu dihitung terpisah; mode DEMO dan simulasi profil tidak tercatat di sini.
+        (mode AUTO) × lama menyala (taksiran); perpindahan = relai dinyalakan/dimatikan CSTC. Rata-rata dibagi lama menyala saja, bukan 24 jam. Hanya data
+        alat asli: data uji ESP32 palsu, mode DEMO, dan simulasi tidak dihitung.
       </p>
     </Card>
   );

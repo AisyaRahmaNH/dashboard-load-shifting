@@ -621,6 +621,12 @@ Kode firmware logika tegangan dari tim disimpan di `firmware/lsh_a02/lsh_a02.ino
 (`.gitignore: firmware/**/rahasia.h`, sudah dicek tidak terlacak Git). Pin relai memakai perbaikan 7.18
 (`{32, 33, 25}`, CH4 = GPIO 26); sisa kode sama persis dengan kiriman tim. `FB_API_KEY`/`FB_DATABASE_URL` masih kosong.
 
+### 7.21 Kartu Kinerja hanya alat asli (29 Okt 2026)
+
+Permintaan Aisya: pilihan "Uji ESP32 palsu" di kartu Kinerja Load Shifting dihapus. Kartu kini selalu menampilkan **data
+alat asli** (label ALAT ASLI); "Sesi ini" juga hanya dari baris & kejadian alat asli (`kinerja.ts`, filter `jenisData`).
+Data uji tetap tersimpan di Firebase dan tetap bisa dilihat di grafik lewat Pengaturan → Tampilkan data uji (7.14).
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -835,3 +841,4 @@ akhir menggantikan `logo-a02*`.
 | 29 Okt 2026 | Claude | Logo A-02 di sidebar & halaman login menggantikan ikon matahari (7.17) |
 | 29 Okt 2026 | Claude | Beban dari PZEM-004T di Alur Energi, Kontrol Perangkat, kartu Beban, Kontrol Manual (total terukur, per kanal dibagi rating bila >1 menyala) (7.19) |
 | 29 Okt 2026 | Claude | Firmware tim masuk `firmware/lsh_a02/lsh_a02.ino` tanpa password (rahasia.h lokal, di-gitignore), pin relai {32,33,25} (7.20) |
+| 29 Okt 2026 | Claude | Kartu Kinerja: pilihan Uji ESP32 palsu dihapus, hanya alat asli (7.21) |

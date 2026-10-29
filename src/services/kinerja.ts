@@ -202,7 +202,9 @@ async function muatKinerja(rumahId: string): Promise<Kinerja> {
       if (!hasil.mulai[j] && r[j].detik > 0) hasil.mulai[j] = t;
     }
   }
-  hasil.sesi = cariSesi(hariIni, barisHariIni, kejadian.get(hariIni) ?? [], now);
+  // Sesi hanya dari data alat asli (kartu Kinerja tidak menampilkan uji ESP32 palsu, SPEC 7.21)
+  const asli = <T extends { palsu?: boolean }>(x: T) => jenisData(hariIni, x.palsu) === "asli";
+  hasil.sesi = cariSesi(hariIni, barisHariIni.filter(([, b]) => asli(b)), (kejadian.get(hariIni) ?? []).filter(asli), now);
   return hasil;
 }
 
