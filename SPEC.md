@@ -587,6 +587,7 @@ Logo pilihan **chip ESP32** (`docs/logo/pilihan-2-esp32*.svg`) dipakai sebagai f
 keduanya persegi (logo di tengah). `index.html` memasang `<link id="favicon">` + pilihan awal sebelum halaman digambar;
 `src/services/tema.ts` mengganti `href` saat tombol tema ditekan. `public/apple-touch-icon.png` (180×180, versi gelap)
 untuk ikon layar utama iPhone/iPad. Diuji: berganti terang ↔ gelap, ketiga berkas 200 OK, ikut ke `dist/` saat build.
+Logo yang sama (`favicon-gelap.svg`) menggantikan ikon matahari di **sidebar** dan **halaman login** (latar navy di kedua mode).
 
 ### 7.18 Uji alat: kanal relai tertukar & peringatan pemanas (29 Okt 2026)
 
@@ -813,3 +814,4 @@ akhir menggantikan `logo-a02*`.
 | 28 Okt 2026 | Claude | Mode Langsung \| Request: replay global 5 menit lintas hari 1×–16× bertanggal, seluruh dashboard ikut simulasi, kontrol tetap alat asli (7.16); Historis diganti Request; checklist expo strategi B |
 | 29 Okt 2026 | Claude | Favicon logo A-02 (chip ESP32) terang/gelap mengikuti tema + apple-touch-icon (7.17) |
 | 29 Okt 2026 | Claude | Uji alat: relai CH1–CH3 tertukar (pin firmware, bukan dashboard) → `RELAY_PINS {32,33,25}`; dialog konfirmasi pemanas dihapus; catatan logika firmware ≠ CSTC v2 (7.18) |
+| 29 Okt 2026 | Claude | Logo A-02 di sidebar & halaman login menggantikan ikon matahari (7.17) |

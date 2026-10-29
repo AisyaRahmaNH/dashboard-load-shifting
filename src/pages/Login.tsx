@@ -1,5 +1,5 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, LogIn, LogOut, Sun } from "lucide-react";
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, LogIn, LogOut } from "lucide-react";
 import { keluar, lupaPassword, masuk, type Sesi } from "../services/sesi";
 import { btnGhost, btnPrimary, cx } from "../components/ui";
 
@@ -11,9 +11,7 @@ function Layar({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-b from-ink to-navy p-4">
       <div className="pop w-full max-w-md">
         <div className="mb-6 flex items-center justify-center gap-3 text-white">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-            <Sun className="h-7 w-7 text-warn" strokeWidth={1.9} />
-          </div>
+          <img src={`${import.meta.env.BASE_URL}favicon-gelap.svg`} alt="Logo A-02" className="h-14 w-14 shrink-0 rounded-xl ring-1 ring-white/15" />
           <div className="leading-tight">
             <p className="text-xl font-extrabold tracking-tight">LSH-A02</p>
             <p className="text-sm text-white/60">Load Shifting Otomatis</p>

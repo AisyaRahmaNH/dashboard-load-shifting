@@ -1,4 +1,4 @@
-import { House, SlidersHorizontal, Workflow, History, Settings, Sun } from "lucide-react";
+import { House, SlidersHorizontal, Workflow, History, Settings } from "lucide-react";
 import { cx } from "./ui";
 
 export type PageKey = "beranda" | "manual" | "otomatis" | "riwayat" | "pengaturan";
@@ -15,9 +15,8 @@ export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: P
     <>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-[15rem] flex-col bg-gradient-to-b from-ink to-navy p-4 text-white md:flex">
         <div className="flex items-center gap-3 px-2 pt-2 pb-6">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-            <Sun className="h-6 w-6 text-warn" strokeWidth={1.9} />
-          </div>
+          {/* Logo A-02, sama dengan favicon mode gelap (public/favicon-gelap.svg, SPEC 7.17) */}
+          <img src={`${import.meta.env.BASE_URL}favicon-gelap.svg`} alt="Logo A-02" className="h-12 w-12 shrink-0 rounded-xl ring-1 ring-white/15" />
           <div className="leading-tight">
             <p className="text-lg font-extrabold tracking-tight">LSH-A02</p>
             <p className="text-xs text-white/60">Load Shifting Otomatis</p>
