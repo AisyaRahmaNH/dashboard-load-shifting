@@ -236,7 +236,7 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 ## 6. Dashboard
 
 ### 6.1 Halaman
-1. **Beranda**: kartu status (panel, baterai, arus aki, beban), alur energi beranimasi, kartu **Pengukuran Listrik**
+1. **Beranda**: kartu status (panel, baterai, arus aki, beban dari PZEM-004T), alur energi beranimasi, kartu **Pengukuran Listrik**
    (sisi DC INA226 + sisi AC PZEM-004T), grafik produksi vs konsumsi 24 jam, kontrol perangkat, ringkasan energi dialihkan & rupiah.
 2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi pemanas dihapus 29 Okt 2026, 7.18).
 3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
@@ -603,6 +603,17 @@ Catatan untuk tim (belum diubah): firmware ini memakai logika tegangan (penuh �
 ≤ 11,9 V termasuk MANUAL, jendela jam); `proteksi` selalu false dan kanal MANUAL tidak pernah dilepas saat aki rendah.
 Firebase dilewati selama `FB_API_KEY`/`FB_DATABASE_URL` kosong (Riwayat & Kinerja tidak terisi).
 
+### 7.19 Daya beban dari PZEM-004T (29 Okt 2026)
+
+Permintaan Aisya: semua angka beban di Alur Energi dan Kontrol Perangkat diambil dari PZEM. `dayaBeban(t, s)` di
+`dataService.ts`: **total = `ac_w` PZEM-004T**; per kanal: kanal mati 0 W, satu kanal menyala = total PZEM (tepat),
+lebih dari satu = total dibagi menurut rating (PZEM hanya satu CT sebelum percabangan relai, SPEC 3) dan diberi tanda
+"≈ PZEM" / "dibagi menurut rating". Tanpa `ac_w` (firmware belum mengirim / PZEM tidak terbaca) → kembali ke rating dengan
+label "taksiran rating". Dipakai di: Alur Energi (Beban Rumah + garis ke beban), Kontrol Perangkat Beranda, kartu
+"Beban Saat Ini" (nilai = PZEM; keterangan "dari aki ≈ `load_w`"), halaman Kontrol Manual ("Daya terukur (PZEM)" +
+nominal). Diuji: 23,4 W satu kanal → 23,4; 33,6 W pompa+LED → 24 + 9,6; tanpa PZEM → rating; DEMO: kartu, PZEM, Beban
+Rumah sama 34,0 W; `tsc` & build lulus.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -815,3 +826,4 @@ akhir menggantikan `logo-a02*`.
 | 29 Okt 2026 | Claude | Favicon logo A-02 (chip ESP32) terang/gelap mengikuti tema + apple-touch-icon (7.17) |
 | 29 Okt 2026 | Claude | Uji alat: relai CH1–CH3 tertukar (pin firmware, bukan dashboard) → `RELAY_PINS {32,33,25}`; dialog konfirmasi pemanas dihapus; catatan logika firmware ≠ CSTC v2 (7.18) |
 | 29 Okt 2026 | Claude | Logo A-02 di sidebar & halaman login menggantikan ikon matahari (7.17) |
+| 29 Okt 2026 | Claude | Beban dari PZEM-004T di Alur Energi, Kontrol Perangkat, kartu Beban, Kontrol Manual (total terukur, per kanal dibagi rating bila >1 menyala) (7.19) |

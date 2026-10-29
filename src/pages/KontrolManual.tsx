@@ -1,5 +1,5 @@
 import { Eye, Info, RotateCcw } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, allToAuto, fmt, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, allToAuto, dayaBeban, fmt, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { Card, ChannelIcon, PageHeading, RelayDot, btnGhost, cx, useCommand } from "../components/ui";
 
@@ -8,6 +8,7 @@ const OPTS = ["AUTO", "MANUAL ON", "MANUAL OFF"] as const;
 export function KontrolManual({ sys }: { sys: SystemState }) {
   const send = useCommand();
   const offline = !sys.online;
+  const daya = dayaBeban(sys.telemetry, sys.status); // SPEC 7.19: beban dari PZEM-004T
   const { bisaKontrol } = useAkses();
   const pick = (id: ChannelId, o: (typeof OPTS)[number]) =>
     send(o === "AUTO" ? { channel: id, mode: "AUTO" } : { channel: id, mode: "MANUAL", on: o === "MANUAL ON" });
@@ -84,8 +85,12 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
 
               <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
                 <div>
-                  <dt className="text-xs font-semibold text-slate-400">Daya nominal</dt>
-                  <dd className="text-2xl font-extrabold">{CHANNEL_META[id].watt}<span className="ml-0.5 text-sm text-slate-400"> W</span></dd>
+                  <dt className="text-xs font-semibold text-slate-400">{daya.sumber === "pzem" ? "Daya terukur (PZEM)" : "Daya (taksiran rating)"}</dt>
+                  <dd className="text-2xl font-extrabold">
+                    {fmt(daya.perKanal[id], 1)}
+                    <span className="ml-0.5 text-sm text-slate-400"> W</span>
+                  </dd>
+                  <dd className="text-xs text-slate-400">nominal {CHANNEL_META[id].watt} W{daya.dibagi && sys.status[id].on ? " · dibagi menurut rating" : ""}</dd>
                 </div>
                 <div>
                   <dt className="text-xs font-semibold text-slate-400">Menyala hari ini</dt>

@@ -1,5 +1,5 @@
 import { ArrowRight, BatteryMedium, Coins, Plug, Sun, Zap } from "lucide-react";
-import { CHANNEL_META, batteryPct, fmt, fmtInt, type SystemState } from "../services/dataService";
+import { CHANNEL_META, batteryPct, dayaBeban, fmt, fmtInt, type SystemState } from "../services/dataService";
 import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
@@ -15,6 +15,7 @@ export function Beranda({ sys, asli = sys }: { sys: SystemState; asli?: SystemSt
   const pct = batteryPct(t.v);
   const chOn = (["ch1", "ch2", "ch3"] as const).filter((id) => s[id].on).length;
   const charging = t.i >= 0;
+  const beban = dayaBeban(t, s); // SPEC 7.19: beban dari PZEM-004T
 
   return (
     <div className="flex flex-col gap-4">
@@ -68,12 +69,12 @@ export function Beranda({ sys, asli = sys }: { sys: SystemState; asli?: SystemSt
           tone="brand"
           icon={<Plug />}
           title="Beban Saat Ini"
-          value={fmt(t.load_w, 0)}
+          value={fmt(beban.total, 1)}
           unit="W"
           sub={
             <>
               {chOn} dari 3 kanal menyala
-              {sys.sumber !== "demo" && <span className="text-xs">{t.ac_w !== undefined ? ` · AC ${fmt(t.ac_w, 0)} W (PZEM-004T)` : " · taksiran rating"}</span>}
+              <span className="text-xs">{beban.sumber === "pzem" ? ` · PZEM-004T (dari aki ≈ ${fmt(t.load_w, 0)} W)` : " · taksiran rating"}</span>
             </>
           }
         />
@@ -126,7 +127,7 @@ export function Beranda({ sys, asli = sys }: { sys: SystemState; asli?: SystemSt
           <EnergyChart sys={sys} />
         </div>
         <div className="xl:col-span-4">
-          <DeviceControl s={asli.status} perubahan={asli.today.perubahan} offline={!asli.online} loading={!asli.ready} lastSeen={asli.lastSeen} labelAsli={asli !== sys} />
+          <DeviceControl s={asli.status} daya={dayaBeban(asli.telemetry, asli.status)} perubahan={asli.today.perubahan} offline={!asli.online} loading={!asli.ready} lastSeen={asli.lastSeen} labelAsli={asli !== sys} />
         </div>
       </div>
     </div>

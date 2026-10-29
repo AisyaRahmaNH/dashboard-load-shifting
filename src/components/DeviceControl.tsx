@@ -1,5 +1,5 @@
 import { RotateCcw } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, allToAuto, allToManual, fmtClock, fmtClockDetik, fmtDate, type ChannelId, type Perubahan, type Status } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, allToAuto, allToManual, fmt, fmtClock, fmtClockDetik, fmtDate, type ChannelId, type DayaBeban, type Perubahan, type Status } from "../services/dataService";
 import { awalHariWIB, useJam } from "../services/jam";
 import { useAkses } from "../services/sesi";
 import { Card, CardTitle, ChannelIcon, ModeChip, RelayDot, Skeleton, Toggle, btnGhost, cx, useCommand } from "./ui";
@@ -14,6 +14,7 @@ function keterangan(p: Perubahan, now: number) {
 
 export function DeviceControl({
   s,
+  daya,
   perubahan,
   offline,
   loading,
@@ -21,6 +22,8 @@ export function DeviceControl({
   labelAsli = false,
 }: {
   s: Status;
+  /** daya beban dari PZEM-004T (SPEC 7.19) */
+  daya: DayaBeban;
   perubahan: Record<ChannelId, Perubahan | null>;
   offline: boolean;
   loading: boolean;
@@ -71,7 +74,10 @@ export function DeviceControl({
                   <span className="text-slate-400">{CHANNEL_META[id].code}</span> {CHANNEL_META[id].name}
                 </p>
                 <p className="mt-1 flex items-center gap-2 text-sm text-slate-500">
-                  <ModeChip mode={c.mode} /> {CHANNEL_META[id].watt} W
+                  <ModeChip mode={c.mode} />
+                  <span title={`Nominal ${CHANNEL_META[id].watt} W`}>
+                    {fmt(daya.perKanal[id], 1)} W{daya.sumber === "pzem" ? (daya.dibagi && c.on ? " ≈ PZEM" : " PZEM") : " (rating)"}
+                  </span>
                 </p>
                 <p className="mt-1 truncate text-xs text-slate-500" title={p ? keterangan(p, now) : undefined}>
                   {p ? keterangan(p, now) : "Belum ada perubahan tercatat"}

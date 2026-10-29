@@ -696,6 +696,24 @@ export function batteryPct(v: number) {
 
 /* --------------------------- Format & utilitas --------------------------- */
 export const fmt = (n: number, d = 1) => n.toFixed(d).replace(".", ",");
+
+/** Daya beban AC: total dari PZEM-004T (`ac_w`) dan bagian tiap kanal (SPEC 7.19). */
+export interface DayaBeban {
+  total: number;
+  perKanal: Record<ChannelId, number>;
+  /** "pzem" = terukur; "rating" = firmware belum mengirim ac_w, ditaksir dari rating kanal yang menyala */
+  sumber: "pzem" | "rating";
+  /** true bila lebih dari satu kanal menyala: PZEM hanya punya satu CT, jadi bagian per kanal dibagi menurut rating */
+  dibagi: boolean;
+}
+export function dayaBeban(t: Telemetry, s: Status): DayaBeban {
+  const nyala = CHANNEL_IDS.filter((k) => s[k].on);
+  const rating = nyala.reduce((a, k) => a + CHANNEL_META[k].watt, 0);
+  const terukur = t.ac_w !== undefined && Number.isFinite(t.ac_w);
+  const total = terukur ? Math.max(0, t.ac_w!) : rating;
+  const perKanal = Object.fromEntries(CHANNEL_IDS.map((k) => [k, s[k].on && rating > 0 ? (total * CHANNEL_META[k].watt) / rating : 0])) as Record<ChannelId, number>;
+  return { total, perKanal, sumber: terukur ? "pzem" : "rating", dibagi: terukur && nyala.length > 1 };
+}
 export const fmtInt = (n: number) => Math.round(n).toLocaleString("id-ID");
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 const p2 = (n: number) => String(n).padStart(2, "0");

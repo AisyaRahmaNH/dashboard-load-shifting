@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BatteryCharging, Cpu, Sun, TriangleAlert, Zap, House } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClock, type Status, type Telemetry } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, dayaBeban, fmt, fmtClock, type Status, type Telemetry } from "../services/dataService";
 import { useReplay } from "../services/replay";
 import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
 
@@ -52,6 +52,7 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
   const pvActive = t.pv_w > 1;
   const speed = Math.max(0.7, 2.2 - t.pv_w / 30);
   const simulasi = useReplay().mode === "request"; // SPEC 7.16: label jujur saat menampilkan simulasi
+  const beban = dayaBeban(t, s); // SPEC 7.19: beban dari PZEM-004T
   return (
     <Card offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(t.ts)}`} className="flex h-full flex-col">
       <CardTitle
@@ -91,20 +92,23 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
               watt={`${t.i >= 0 ? "+" : "−"}${fmt(Math.abs(t.v * t.i), 0)} W`}
               color={discharging ? "#F59E0B" : "#22C55E"}
             />
-            <Link active={t.load_w > 0} color="#1E88E5" speed={Math.max(0.7, 2.2 - t.load_w / 30)} />
+            <Link active={beban.total > 0.5} color="#1E88E5" speed={Math.max(0.7, 2.2 - beban.total / 30)} />
             <div className="flex w-52 shrink-0 flex-col gap-2 rounded-2xl border-2 border-brand/25 bg-brand/5 p-3">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 font-bold text-brand">
                   <House className="h-5 w-5" /> Beban Rumah
                 </span>
               </div>
-              <p className="text-2xl leading-none font-extrabold">{fmt(t.load_w, 0)} W</p>
+              <p className="text-2xl leading-none font-extrabold">{fmt(beban.total, 1)} W</p>
+              <p className="-mt-1 text-[0.7rem] font-semibold text-slate-500">
+                {beban.sumber === "pzem" ? (beban.dibagi ? "PZEM-004T · per kanal dibagi menurut rating" : "terukur PZEM-004T") : "taksiran rating (PZEM belum terbaca)"}
+              </p>
               <div className="flex flex-col gap-1.5">
                 {CHANNEL_IDS.map((id) => (
                   <div key={id} className={cx("flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold transition", s[id].on ? "bg-white text-ink shadow-sm" : "text-slate-400")}>
                     <ChannelIcon id={id} className={cx("h-4 w-4", s[id].on ? "text-brand" : "")} />
                     <span className="flex-1">{CHANNEL_META[id].short}</span>
-                    <span className="whitespace-nowrap tabular-nums">{s[id].on ? CHANNEL_META[id].watt : 0} W</span>
+                    <span className="whitespace-nowrap tabular-nums">{fmt(beban.perKanal[id], 1)} W</span>
                   </div>
                 ))}
               </div>
