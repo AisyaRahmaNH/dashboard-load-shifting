@@ -6,7 +6,7 @@ import { ProtectionBanner } from "./components/ProtectionBanner";
 import { DaftarNotifikasi } from "./components/Notifikasi";
 import { ReplayBar } from "./components/ReplayBar";
 import { aturParameter, sysReplay, useReplay } from "./services/replay";
-import { CommandContext, Modal, btnGhost, cx } from "./components/ui";
+import { CommandContext, cx } from "./components/ui";
 import { Beranda } from "./pages/Beranda";
 import { KontrolManual } from "./pages/KontrolManual";
 import { Otomatis } from "./pages/Otomatis";
@@ -37,7 +37,6 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const sys = useSystem();
   const { bisaKontrol } = useAkses();
   const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
-  const [pending, setPending] = useState<Command | null>(null);
   const waktu = usePilihanWaktu();
   const tsHistoris = Date.parse(`${waktu.tanggal}T12:00:00+07:00`);
 
@@ -54,10 +53,10 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
     if (k === "proteksi" || k === "offline") setScenario(k);
   }, []);
 
+  // Perintah langsung dikirim, termasuk MANUAL ON pemanas (peringatan konfirmasi dihapus atas permintaan tim, SPEC 7.18)
   const request = (c: Command) => {
     if (!bisaKontrol) return; // tamu: mode lihat saja
-    if (c.channel === "ch2" && c.mode === "MANUAL" && c.on) setPending(c);
-    else sendCommand(c);
+    sendCommand(c);
   };
 
   return (
@@ -92,26 +91,6 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
           </div>
         </main>
       </div>
-      <Modal
-        open={!!pending}
-        title="Nyalakan pemanas akuarium?"
-        actions={
-          <>
-            <button className={btnGhost} onClick={() => setPending(null)}>Batal</button>
-            <button
-              className="rounded-xl bg-warn px-4 py-2.5 font-semibold text-white hover:bg-[#d97706]"
-              onClick={() => {
-                if (pending) sendCommand(pending);
-                setPending(null);
-              }}
-            >
-              Ya, nyalakan
-            </button>
-          </>
-        }
-      >
-        Pemanas (25 W) adalah beban terbesar dan akan keluar dari logika otomatis. Pantau suhu air dan kondisi aki selama mode MANUAL.
-      </Modal>
     </CommandContext.Provider>
   );
 }

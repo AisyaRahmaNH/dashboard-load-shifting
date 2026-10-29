@@ -1,7 +1,7 @@
 /**
  * tema.ts — mode terang / gelap (SPEC 7.15). Kelas `gelap` di <html>; warna netral dipetakan ulang di index.css.
  * Pilihan disimpan per browser; tanpa pilihan tersimpan, mengikuti pengaturan sistem (prefers-color-scheme).
- * index.html memasang kelas lebih awal supaya halaman tidak sempat berkedip terang.
+ * index.html memasang kelas (dan favicon) lebih awal supaya halaman tidak sempat berkedip terang.
  */
 import { useSyncExternalStore } from "react";
 
@@ -20,7 +20,12 @@ function awal(): Tema {
 
 let tema: Tema = awal();
 const pendengar = new Set<() => void>();
-const pasang = () => document.documentElement.classList.toggle("gelap", tema === "gelap");
+function pasang() {
+  document.documentElement.classList.toggle("gelap", tema === "gelap");
+  // Favicon ikut tema (public/favicon-terang.svg & favicon-gelap.svg, logo A-02)
+  const ikon = document.getElementById("favicon") as HTMLLinkElement | null;
+  if (ikon) ikon.href = tema === "gelap" ? "/favicon-gelap.svg" : "/favicon-terang.svg";
+}
 pasang();
 
 export function setTema(t: Tema) {

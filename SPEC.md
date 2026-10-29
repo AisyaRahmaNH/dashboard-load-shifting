@@ -54,7 +54,9 @@ menyalakan **beban fleksibel** secara berurutan (kaskade) sesuai prioritas. Ini 
 
 Pin ESP32 (PCB final, `docs/integrasi-sistem.pdf` Rev 1.0): INA226 SDA GPIO 21 / SCL GPIO 22 lewat **header H5**
 (pin 8 3,3 V · 7 GND · 6 SDA · 5 SCL; baris 21/22 di H3 **tidak tersambung**); relai IN1/IN2/IN3 = GPIO 26/25/33
-(H2); IN4 (GPIO 32) **tidak dipakai**; PZEM-004T TX → GPIO 16 (RX2), RX ← GPIO 17 (TX2), VCC 3,3 V dari H2 pin 1
+(H2); IN4 (GPIO 32) **tidak dipakai**. ⚠️ **Temuan uji alat 29 Okt 2026 (7.18):** urutan di modul terpasang **terbalik**
+(GPIO 26 → CH4, 25 → CH3, 33 → CH2, sehingga 32 → CH1); firmware memakai CH1/CH2/CH3 = GPIO **32/33/25**, CH4 = 26 tidak
+dipakai, menunggu konfirmasi uji tiap kanal; PZEM-004T TX → GPIO 16 (RX2), RX ← GPIO 17 (TX2), VCC 3,3 V dari H2 pin 1
 (opsi 5 V dari H1 + pembagi 1k/2k di TX), GND di H4. Baris "5V" di H2 **tidak berdaya**. ESP32 dicatu LM1117 ke pin
 3V3: **cabut F4 saat upload lewat USB**. Relai saat boot: `digitalWrite(HIGH)` dulu, baru `pinMode` (cegah klik ON).
 
@@ -236,7 +238,7 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 ### 6.1 Halaman
 1. **Beranda**: kartu status (panel, baterai, arus aki, beban), alur energi beranimasi, kartu **Pengukuran Listrik**
    (sisi DC INA226 + sisi AC PZEM-004T), grafik produksi vs konsumsi 24 jam, kontrol perangkat, ringkasan energi dialihkan & rupiah.
-2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal, konfirmasi untuk pemanas.
+2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi pemanas dihapus 29 Okt 2026, 7.18).
 3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
 5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
@@ -578,6 +580,28 @@ berikutnya**; **seluruh dashboard** ikut simulasi.
 Diuji di halaman uji (DEMO): Request dari header & tombol Simulator; 16× 10 s → 06.05 ke 09.25; 23.55 → Kamis 29 Okt
 01.16 "hari ke-2"; Kontrol Perangkat berlabel ALAT ASLI; `tsc` & build lulus. Belum diuji sambil login.
 
+### 7.17 Favicon logo A-02 (29 Okt 2026)
+
+Logo pilihan **chip ESP32** (`docs/logo/pilihan-2-esp32*.svg`) dipakai sebagai favicon lsh-a02.vercel.app, mengikuti mode:
+`public/favicon-terang.svg` (logo navy, latar transparan) dan `public/favicon-gelap.svg` (kotak navy membulat, logo putih),
+keduanya persegi (logo di tengah). `index.html` memasang `<link id="favicon">` + pilihan awal sebelum halaman digambar;
+`src/services/tema.ts` mengganti `href` saat tombol tema ditekan. `public/apple-touch-icon.png` (180×180, versi gelap)
+untuk ikon layar utama iPhone/iPad. Diuji: berganti terang ↔ gelap, ketiga berkas 200 OK, ikut ke `dist/` saat build.
+
+### 7.18 Uji alat: kanal relai tertukar & peringatan pemanas (29 Okt 2026)
+
+Laporan uji firmware asli (logika berbasis tegangan dari tim): menyalakan beban 1 → relai **CH4** menyala, beban 2 → CH3,
+beban 3 → CH2. **Penyebab di firmware, bukan dashboard:** dashboard hanya mengirim `cmd/ch1..ch3` (nama kanal); pin
+ditentukan `RELAY_PINS` di firmware (`{26, 25, 33}` sesuai PCB Rev 1.0), sedangkan urutan IN di modul yang terpasang
+terbalik. **Perbaikan firmware:** `RELAY_PINS = {32, 33, 25}` (CH1 pompa, CH2 pemanas, CH3 LED), `RELAY_IN4_PIN = 26`
+(CH4 tidak dipakai, dijaga OFF). Mode AUTO memakai larik yang sama, jadi ikut benar (tidak ada perubahan telemetri).
+GPIO 32 → CH1 disimpulkan dari tiga pengamatan lain; **perlu dikonfirmasi** dengan MANUAL ON tiap kanal.
+Dashboard: dialog konfirmasi "Nyalakan pemanas akuarium?" saat MANUAL ON CH2 **dihapus** (permintaan tim; mengganggu).
+Catatan untuk tim (belum diubah): firmware ini memakai logika tegangan (penuh ≥ floatV − 0,1 V selama waitSec; lepas bila
+< 12,7 V selama 6 s; jeda 10 menit), **bukan CSTC v2** (SPEC 4: limit = V & |I| ≤ 0,15 A, kuras = I < −0,5 A, proteksi
+≤ 11,9 V termasuk MANUAL, jendela jam); `proteksi` selalu false dan kanal MANUAL tidak pernah dilepas saat aki rendah.
+Firebase dilewati selama `FB_API_KEY`/`FB_DATABASE_URL` kosong (Riwayat & Kinerja tidak terisi).
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -787,3 +811,5 @@ akhir menggantikan `logo-a02*`.
 | 28 Okt 2026 | Claude | Mode terang/gelap (tombol header) dan replay Otomatis bergaya dashboard kelompok: jam simulasi, geser saat jeda, 1–16×, tanpa prediksi (7.15, 6.2, 8) |
 | 28 Okt 2026 | Claude | Replay Otomatis: 00.00–24.00, langsung jalan, berulang (siklus), 1× bawaan, kecepatan menurut waktu nyata (7.15) |
 | 28 Okt 2026 | Claude | Mode Langsung \| Request: replay global 5 menit lintas hari 1×–16× bertanggal, seluruh dashboard ikut simulasi, kontrol tetap alat asli (7.16); Historis diganti Request; checklist expo strategi B |
+| 29 Okt 2026 | Claude | Favicon logo A-02 (chip ESP32) terang/gelap mengikuti tema + apple-touch-icon (7.17) |
+| 29 Okt 2026 | Claude | Uji alat: relai CH1–CH3 tertukar (pin firmware, bukan dashboard) → `RELAY_PINS {32,33,25}`; dialog konfirmasi pemanas dihapus; catatan logika firmware ≠ CSTC v2 (7.18) |

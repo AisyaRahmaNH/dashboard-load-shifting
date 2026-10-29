@@ -53,7 +53,7 @@ kontrak di bawah dan sudah diuji dengan dashboard. Perilaku firmware sebaiknya s
 | MCU | ESP32 DevKitC (WROOM-32D) di PCB baseboard Heikmal |
 | Sensor DC | INA226, I²C alamat **0x40**, SDA **GPIO 21**, SCL **GPIO 22** lewat header **H5** (pin 8 3,3 V · 7 GND · 6 SDA · 5 SCL). **Baris 21/22 di H3 tidak tersambung.** Shunt **50 A / 75 mV** (1,5 mΩ, dipakai bersama PZEM-015) di kabel **negatif** aki; R100 bawaan modul dilepas → `R_SHUNT = 0.0015` |
 | Sensor AC | **PZEM-004T** lewat **UART2**: TX PZEM → **GPIO 16 (RX2)**, RX PZEM ← **GPIO 17 (TX2)**, VCC **3,3 V** dari H2 pin 1 (opsi B: 5 V dari H1 + pembagi 1 kΩ/2 kΩ di TX PZEM), GND di H4. CT dijepit di inti **L saja** sebelum percabangan ke relai → total daya AC 3 beban |
-| Relai | SONGLE 4 kanal, **aktif-LOW**, terminal NO (fail-safe). IN1 = **GPIO 26** (CH1 pompa 25 W), IN2 = **GPIO 25** (CH2 pemanas 25 W), IN3 = **GPIO 33** (CH3 LED 10 W). **IN4 (GPIO 32) tidak dipakai** (hanya 3 kanal) |
+| Relai | SONGLE 4 kanal, **aktif-LOW**, terminal NO (fail-safe). Gambar PCB Rev 1.0: IN1 = GPIO 26, IN2 = 25, IN3 = 33, IN4 = 32. ⚠️ **Uji alat 29 Okt 2026: urutan di modul terpasang terbalik** → pakai **CH1 pompa = GPIO 32, CH2 pemanas = GPIO 33, CH3 LED = GPIO 25**; **GPIO 26 (CH4) tidak dipakai**, dijaga OFF (SPEC 7.18). Konfirmasi dengan MANUAL ON tiap kanal dari dashboard |
 | Catu | LM7805 → 5 V (H1), LM1117 → **pin 3V3** ESP32. Baris "5V" di H2 **tidak berdaya**. **Cabut F4 (2 A) saat upload lewat USB** (dua sumber 3,3 V paralel) |
 | Tanda arus | **+ = aki diisi, − = aki menyuplai beban** |
 
