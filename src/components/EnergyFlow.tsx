@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BatteryCharging, Cpu, Sun, TriangleAlert, Zap, House } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, dayaBeban, fmt, fmtClock, type Status, type Telemetry } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, dayaBeban, fmt, fmtClock, teksDaya, type Status, type Telemetry } from "../services/dataService";
 import { useReplay } from "../services/replay";
 import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
 
@@ -77,7 +77,7 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
           <div className="flex min-w-[48rem] items-start justify-between pt-2">
             <Node icon={<Sun />} label="Panel Surya" watt={`${fmt(t.pv_w, 0)} W`} color="#22C55E" />
             <Link active={pvActive} color="#22C55E" speed={speed} />
-            <Node icon={<Cpu />} label="SCC PWM" watt={`${fmt(t.pv_w * 0.97, 0)} W`} color="#1E88E5" extra={t.limit && <span className="rounded bg-warn/15 px-1.5 text-[0.65rem] font-bold text-[#b45309]">MEMBATASI</span>} />
+            <Node icon={<Cpu />} label="SCC PWM" watt={`${fmt(t.pv_w * 0.97, 0)} W`} color="#1E88E5" extra={t.limit && <span className="rounded bg-warn/15 px-1.5 text-xs font-bold text-[#b45309]">MEMBATASI</span>} />
             <Link
               active={charging || discharging}
               reverse={discharging}
@@ -99,16 +99,16 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
                   <House className="h-5 w-5" /> Beban Rumah
                 </span>
               </div>
-              <p className="text-2xl leading-none font-extrabold">{fmt(beban.total, 1)} W</p>
-              <p className="-mt-1 text-[0.7rem] font-semibold text-slate-500">
-                {beban.sumber === "pzem" ? (beban.dibagi ? "PZEM-004T · per kanal dibagi menurut rating" : "terukur PZEM-004T") : "taksiran rating (PZEM belum terbaca)"}
+              <p className="text-2xl leading-none font-extrabold">{teksDaya(beban, beban.total)} W</p>
+              <p className="-mt-1 text-xs font-semibold text-slate-500">
+                {beban.sumber === "pzem" ? (beban.dibagi ? "PZEM-004T · per kanal dibagi menurut rating" : "terukur PZEM-004T") : "PZEM-004T belum terbaca (cek inverter & kabel PZEM)"}
               </p>
               <div className="flex flex-col gap-1.5">
                 {CHANNEL_IDS.map((id) => (
                   <div key={id} className={cx("flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold transition", s[id].on ? "bg-white text-ink shadow-sm" : "text-slate-400")}>
                     <ChannelIcon id={id} className={cx("h-4 w-4", s[id].on ? "text-brand" : "")} />
                     <span className="flex-1">{CHANNEL_META[id].short}</span>
-                    <span className="whitespace-nowrap tabular-nums">{fmt(beban.perKanal[id], 1)} W</span>
+                    <span className="whitespace-nowrap tabular-nums">{s[id].on ? teksDaya(beban, beban.perKanal[id]) : fmt(0, 1)} W</span>
                   </div>
                 ))}
               </div>

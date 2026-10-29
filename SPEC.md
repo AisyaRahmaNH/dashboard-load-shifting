@@ -246,8 +246,11 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 Keadaan khusus wajib: banner proteksi merah, overlay "Alat terputus", skeleton loading.
 
 ### 6.2 Gaya
-Sidebar navy `#0B2545 → #13315C`, konten `#F4F7FB`, kartu putih radius 16 px. Aksen: biru
-`#1E88E5`, hijau `#22C55E`, kuning `#F59E0B`, merah `#EF4444`. Font Inter/Poppins. Ikon lucide.
+Sidebar navy `#0B2545 → #13315C`, konten `#E9EEF5`, kartu putih radius 16 px. Aksen: biru
+`#1976D2`, hijau `#22C55E`, kuning `#F59E0B`, merah `#EF4444`. **Font Plus Jakarta Sans** (29 Okt 2026, menggantikan Inter;
+ukuran dasar ≥ 15 px, `text-xs` ±12 px, `text-sm` ±14 px). **Kontras ≥ 4,5:1** untuk semua teks: abu-abu digelapkan dan
+teks/tombol berwarna memakai nada tua di mode terang (hijau `#15803D`, oranye `#B45309`, merah `#C81E1E`, biru `#1561B8`),
+nada terang di mode gelap (`src/index.css`). Ikon lucide.
 Target layar laptop (1366×768 s.d. 1920×1080, termasuk skala Windows 125–150% ≈ lebar 1280–1536 px), responsif ke ponsel.
 Dicek 19 Okt 2026 di 1366×768 dan 1536×730: tidak ada yang meluber ke samping; Beranda setinggi ±856 px, jadi
 perlu sedikit gulir. Saat expo: layar penuh **F11** + zoom browser **90%** (Ctrl −) supaya Beranda muat satu layar. Semua teks Bahasa Indonesia.
@@ -627,6 +630,18 @@ Permintaan Aisya: pilihan "Uji ESP32 palsu" di kartu Kinerja Load Shifting dihap
 alat asli** (label ALAT ASLI); "Sesi ini" juga hanya dari baris & kejadian alat asli (`kinerja.ts`, filter `jenisData`).
 Data uji tetap tersimpan di Firebase dan tetap bisa dilihat di grafik lewat Pengaturan → Tampilkan data uji (7.14).
 
+### 7.22 Kontras & font, beban tanpa PZEM (29 Okt 2026)
+
+- **Kontras & font** (permintaan Aisya): lihat 6.2. Diukur: abu muda 2,56 → 5,44:1, hijau 2,28 → 5,02:1, tombol berteks
+  putih ≥ 4,6:1, mode gelap 6,4–10,6:1; layar 1366×768 tanpa gulir samping.
+- **Uji ESP32 asli 29 Okt:** dashboard sudah realtime dari ESP32 (data 1 detik lalu), tetapi telemetri **tanpa `ac_*`**
+  (firmware hanya mengirimnya bila PZEM terbaca, `acValid`). Arus aki hanya −0,6 A (±7 W) walau 3 beban MANUAL ON (60 W
+  rating) → kemungkinan **inverter mati/beban tidak mendapat AC**, sehingga PZEM-004T (diberi daya dari sisi AC) tidak menjawab.
+  Cek: inverter menyala, L–N ke terminal tegangan PZEM, CT di kabel L, TX PZEM → GPIO 16, RX ← GPIO 17, VCC (PZEM v3 sering
+  butuh 5 V, SPEC 3: opsi 5 V dari H1 + pembagi di TX). Firmware hanya mencetak galat PZEM setelah pernah valid.
+- **Dashboard tidak lagi menampilkan angka rating** saat PZEM tidak terbaca: Beban Saat Ini, Beban Rumah, Kontrol Perangkat,
+  Kontrol Manual menulis "—" + "PZEM-004T belum terbaca" (`teksDaya`); kanal mati tetap 0 W.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -842,3 +857,4 @@ akhir menggantikan `logo-a02*`.
 | 29 Okt 2026 | Claude | Beban dari PZEM-004T di Alur Energi, Kontrol Perangkat, kartu Beban, Kontrol Manual (total terukur, per kanal dibagi rating bila >1 menyala) (7.19) |
 | 29 Okt 2026 | Claude | Firmware tim masuk `firmware/lsh_a02/lsh_a02.ino` tanpa password (rahasia.h lokal, di-gitignore), pin relai {32,33,25} (7.20) |
 | 29 Okt 2026 | Claude | Kartu Kinerja: pilihan Uji ESP32 palsu dihapus, hanya alat asli (7.21) |
+| 29 Okt 2026 | Claude | Font Plus Jakarta Sans + ukuran & kontras teks ≥ 4,5:1 (6.2); beban tampil "—" bila PZEM tidak terbaca, diagnosis uji ESP32 asli (7.22) |

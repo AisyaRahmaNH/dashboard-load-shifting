@@ -49,7 +49,7 @@ export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: P
             key={key}
             onClick={() => onNavigate(key)}
             className={cx(
-              "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[0.65rem] font-semibold",
+              "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-xs font-semibold",
               page === key ? "bg-brand text-white" : "text-white/65",
             )}
           >

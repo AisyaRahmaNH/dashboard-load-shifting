@@ -1,5 +1,5 @@
 import { Eye, Info, RotateCcw } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, allToAuto, dayaBeban, fmt, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, allToAuto, dayaBeban, fmt, teksDaya, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { Card, ChannelIcon, PageHeading, RelayDot, btnGhost, cx, useCommand } from "../components/ui";
 
@@ -85,9 +85,9 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
 
               <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
                 <div>
-                  <dt className="text-xs font-semibold text-slate-400">{daya.sumber === "pzem" ? "Daya terukur (PZEM)" : "Daya (taksiran rating)"}</dt>
+                  <dt className="text-xs font-semibold text-slate-400">{daya.sumber === "pzem" ? "Daya terukur (PZEM)" : "Daya (PZEM belum terbaca)"}</dt>
                   <dd className="text-2xl font-extrabold">
-                    {fmt(daya.perKanal[id], 1)}
+                    {sys.status[id].on ? teksDaya(daya, daya.perKanal[id]) : fmt(0, 1)}
                     <span className="ml-0.5 text-sm text-slate-400"> W</span>
                   </dd>
                   <dd className="text-xs text-slate-400">nominal {CHANNEL_META[id].watt} W{daya.dibagi && sys.status[id].on ? " · dibagi menurut rating" : ""}</dd>

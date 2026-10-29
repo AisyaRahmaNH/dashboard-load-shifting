@@ -51,7 +51,7 @@ export function Otomatis({ sys }: { sys: SystemState }) {
                 </div>
                 <p className="mt-2 text-sm text-slate-500">{st.cond}</p>
                 <p className={cx("mt-2 text-sm font-bold", active ? "text-brand" : "text-slate-500")}>→ {st.act}</p>
-                {active && <span className="absolute top-3 right-3 rounded-full bg-brand px-2 py-0.5 text-[0.65rem] font-bold text-white">AKTIF</span>}
+                {active && <span className="absolute top-3 right-3 rounded-full bg-brand px-2 py-0.5 text-xs font-bold text-white">AKTIF</span>}
               </div>
             );
           })}

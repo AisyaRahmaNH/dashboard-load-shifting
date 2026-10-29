@@ -706,6 +706,8 @@ export interface DayaBeban {
   /** true bila lebih dari satu kanal menyala: PZEM hanya punya satu CT, jadi bagian per kanal dibagi menurut rating */
   dibagi: boolean;
 }
+/** Teks daya untuk layar: hanya angka terukur PZEM; tanpa PZEM → "—" (bukan angka rating), SPEC 7.22. */
+export const teksDaya = (d: DayaBeban, w: number, desimal = 1) => (d.sumber === "pzem" ? fmt(w, desimal) : "—");
 export function dayaBeban(t: Telemetry, s: Status): DayaBeban {
   const nyala = CHANNEL_IDS.filter((k) => s[k].on);
   const rating = nyala.reduce((a, k) => a + CHANNEL_META[k].watt, 0);

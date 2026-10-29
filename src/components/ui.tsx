@@ -109,7 +109,7 @@ export function ModeChip({ mode }: { mode: "AUTO" | "MANUAL" }) {
   return (
     <span
       className={cx(
-        "rounded-md px-2 py-0.5 text-[0.7rem] font-bold tracking-wider text-white",
+        "rounded-md px-2 py-0.5 text-xs font-bold tracking-wider text-white",
         mode === "AUTO" ? "bg-brand" : "bg-slate-600",
       )}
     >
