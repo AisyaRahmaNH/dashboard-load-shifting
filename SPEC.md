@@ -614,6 +614,13 @@ label "taksiran rating". Dipakai di: Alur Energi (Beban Rumah + garis ke beban),
 nominal). Diuji: 23,4 W satu kanal → 23,4; 33,6 W pompa+LED → 24 + 9,6; tanpa PZEM → rating; DEMO: kartu, PZEM, Beban
 Rumah sama 34,0 W; `tsc` & build lulus.
 
+### 7.20 Firmware tim masuk repo (29 Okt 2026)
+
+Kode firmware logika tegangan dari tim disimpan di `firmware/lsh_a02/lsh_a02.ino` (Arduino IDE). Bagian akun diganti
+`#include "rahasia.h"`; password Wi-Fi/MQTT/Firebase hanya di `firmware/lsh_a02/rahasia.h` di laptop Aisya
+(`.gitignore: firmware/**/rahasia.h`, sudah dicek tidak terlacak Git). Pin relai memakai perbaikan 7.18
+(`{32, 33, 25}`, CH4 = GPIO 26); sisa kode sama persis dengan kiriman tim. `FB_API_KEY`/`FB_DATABASE_URL` masih kosong.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -827,3 +834,4 @@ akhir menggantikan `logo-a02*`.
 | 29 Okt 2026 | Claude | Uji alat: relai CH1–CH3 tertukar (pin firmware, bukan dashboard) → `RELAY_PINS {32,33,25}`; dialog konfirmasi pemanas dihapus; catatan logika firmware ≠ CSTC v2 (7.18) |
 | 29 Okt 2026 | Claude | Logo A-02 di sidebar & halaman login menggantikan ikon matahari (7.17) |
 | 29 Okt 2026 | Claude | Beban dari PZEM-004T di Alur Energi, Kontrol Perangkat, kartu Beban, Kontrol Manual (total terukur, per kanal dibagi rating bila >1 menyala) (7.19) |
+| 29 Okt 2026 | Claude | Firmware tim masuk `firmware/lsh_a02/lsh_a02.ino` tanpa password (rahasia.h lokal, di-gitignore), pin relai {32,33,25} (7.20) |
