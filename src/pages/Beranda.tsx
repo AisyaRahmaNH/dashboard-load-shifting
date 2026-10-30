@@ -3,12 +3,11 @@ import { CHANNEL_META, batteryPct, dayaBeban, fmt, fmtInt, teksDaya, type System
 import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
-import { DeviceControl } from "../components/DeviceControl";
 import { PengukuranListrik } from "../components/PengukuranListrik";
 import { KinerjaLoadShifting } from "../components/KinerjaLoadShifting";
 import { Card, CardTitle, Skeleton, cx } from "../components/ui";
 
-export function Beranda({ sys, asli = sys }: { sys: SystemState; asli?: SystemState }) {
+export function Beranda({ sys }: { sys: SystemState }) {
   const { telemetry: t, status: s, settings, today } = sys;
   const loading = !sys.ready;
   const offline = !sys.online;
@@ -122,14 +121,8 @@ export function Beranda({ sys, asli = sys }: { sys: SystemState; asli?: SystemSt
 
       <KinerjaLoadShifting tarif={settings.tarif} />
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-8">
-          <EnergyChart sys={sys} />
-        </div>
-        <div className="xl:col-span-4">
-          <DeviceControl s={asli.status} daya={dayaBeban(asli.telemetry, asli.status)} perubahan={asli.today.perubahan} offline={!asli.online} loading={!asli.ready} lastSeen={asli.lastSeen} labelAsli={asli !== sys} />
-        </div>
-      </div>
+      {/* Kontrol Perangkat dihapus dari Beranda (SPEC 7.23): nyala/mati beban hanya di halaman Kontrol Manual */}
+      <EnergyChart sys={sys} />
     </div>
   );
 }

@@ -237,7 +237,8 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 
 ### 6.1 Halaman
 1. **Beranda**: kartu status (panel, baterai, arus aki, beban dari PZEM-004T), alur energi beranimasi, kartu **Pengukuran Listrik**
-   (sisi DC INA226 + sisi AC PZEM-004T), grafik produksi vs konsumsi 24 jam, kontrol perangkat, ringkasan energi dialihkan & rupiah.
+   (sisi DC INA226 + sisi AC PZEM-004T), grafik produksi vs konsumsi (tab **Realtime 30 menit** dari telemetri ESP32 / **Hari ini 24 jam**),
+   ringkasan energi dialihkan & rupiah. Tanpa kontrol perangkat (sejak 30 Okt 2026, 7.23): nyala/mati beban hanya di Kontrol Manual.
 2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi pemanas dihapus 29 Okt 2026, 7.18).
 3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
@@ -338,7 +339,7 @@ perlu pemetaan. `Telemetry` di kode mewajibkan `pv_w`/`load_w`, padahal ESP32 be
 | `src/services/sesi.tsx` | `SesiProvider` (onAuthStateChanged → baca `pengguna/{uid}/rumah` lalu `rumah/{id}/anggota/{uid}`), `useRumah()`, `useAkses()` (`bisaKontrol` = admin/anggota, `bisaAtur` = admin), `masuk()`, `lupaPassword()`, `keluar()`, pesan galat Bahasa Indonesia |
 | `src/pages/Login.tsx` | Layar memuat, "konfigurasi belum ada", "akun ditolak" (bukan anggota / peran perangkat), dan form masuk + lupa password |
 | `src/App.tsx` | `App` → `SesiProvider` → `Gerbang`: dashboard hanya tampil kalau status `masuk`; perintah kanal diabaikan untuk tamu |
-| `Header`, `DeviceControl`, `KontrolManual`, `Otomatis` (prioritas), `Pengaturan` | Nama + peran + tombol Keluar; tamu "Mode lihat saja"; prioritas & pengaturan hanya admin |
+| `Header`, `KontrolManual`, `Otomatis` (prioritas), `Pengaturan` | Nama + peran + tombol Keluar; tamu "Mode lihat saja"; prioritas & pengaturan hanya admin |
 
 Paket baru: `firebase@^13`. `npm audit` melaporkan 4 high di `@grpc/grpc-js` (bagian Firestore untuk server
 Node), tidak dipakai di browser maupun oleh proyek ini. **Jangan** `npm audit fix --force` (menurunkan
@@ -501,7 +502,7 @@ terlihat di Beranda. Ditambahkan (berlaku di semua sumber data, termasuk DEMO):
   surplus; AUTO OFF = di luar jendela (jam alat, bukan DEMO) / aki terkuras (dikunci 10 menit); proteksi; MANUAL = pengguna.
   Saat layar baru dibuka, keterangan diisi dari log kejadian Firebase (tanpa alasan).
 - **Sorot ±5 detik** (bingkai biru + denyut, mati bila pengguna memilih kurangi animasi) pada kanal yang baru berubah.
-- **Notifikasi pojok kanan bawah** (`src/components/Notifikasi.tsx`, semua halaman), maks 3, hilang sendiri ±6 detik:
+- **Notifikasi pojok kanan atas** (sejak 30 Okt 2026; semula kanan bawah) (`src/components/Notifikasi.tsx`, semua halaman), maks 3, hilang sendiri ±6 detik:
   `CSTC: CH2 Pemanas Akuarium dinyalakan` + alasan; proteksi aktif/selesai jadi satu notifikasi.
 Diuji di halaman uji sementara dengan simulator DEMO: MANUAL ON, kembali ke AUTO, keputusan CSTC, proteksi aktif/selesai;
 notifikasi hilang < 7 s; `tsc` & build lulus. Belum diuji dengan ESP32 palsu + login admin.
@@ -641,6 +642,21 @@ Data uji tetap tersimpan di Firebase dan tetap bisa dilihat di grafik lewat Peng
   butuh 5 V, SPEC 3: opsi 5 V dari H1 + pembagi di TX). Firmware hanya mencetak galat PZEM setelah pernah valid.
 - **Dashboard tidak lagi menampilkan angka rating** saat PZEM tidak terbaca: Beban Saat Ini, Beban Rumah, Kontrol Perangkat,
   Kontrol Manual menulis "—" + "PZEM-004T belum terbaca" (`teksDaya`); kanal mati tetap 0 W.
+
+### 7.23 Notifikasi di atas, grafik realtime ESP32, Kontrol Perangkat dihapus (30 Okt 2026)
+
+Permintaan Aisya:
+- **Notifikasi peralihan beban** pindah ke **pojok kanan atas** (`fixed top-4 right-4`), tidak lagi di bawah layar.
+- **Grafik realtime** di kartu Produksi & Konsumsi Energi (Beranda), tab bawaan **Realtime (30 menit)**; tab **Hari ini
+  (24 jam)** tetap ada. Tab realtime hanya muncul di mode Langsung (bukan Request/tanggal lampau). Sumber: setiap pesan
+  `telemetri` MQTT (±2 detik) disimpan di memori browser ±2 jam (`ambilTitikLangsung()` di `dataService.ts`, dikosongkan saat
+  ganti sumber data). Produksi = `pv_w`, konsumsi = `ac_w` PZEM-004T; **tanpa taksiran rating**: bila `ac_w` tidak ada,
+  titik kosong dan grafik menulis "PZEM-004T belum terbaca". Rentang mengikuti lama data (min 2 menit, maks 30 menit),
+  data hanya sejak halaman dibuka (tidak dari Firebase).
+- **Kontrol Perangkat dihapus dari Beranda**; nyala/mati beban hanya di **Kontrol Manual**. `DeviceControl.tsx` dihapus;
+  grafik kini selebar penuh (tinggi tetap `h-72`).
+- Diuji: `tsc` & build lulus; halaman uji DEMO 1366×768: 2 garis tergambar, notifikasi muncul 15 px dari atas.
+  Belum diuji dengan ESP32 asli (garis baru muncul bila PZEM terbaca, lihat 7.22).
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -858,3 +874,4 @@ akhir menggantikan `logo-a02*`.
 | 29 Okt 2026 | Claude | Firmware tim masuk `firmware/lsh_a02/lsh_a02.ino` tanpa password (rahasia.h lokal, di-gitignore), pin relai {32,33,25} (7.20) |
 | 29 Okt 2026 | Claude | Kartu Kinerja: pilihan Uji ESP32 palsu dihapus, hanya alat asli (7.21) |
 | 29 Okt 2026 | Claude | Font Plus Jakarta Sans + ukuran & kontras teks ≥ 4,5:1 (6.2); beban tampil "—" bila PZEM tidak terbaca, diagnosis uji ESP32 asli (7.22) |
+| 30 Okt 2026 | Claude | Notifikasi pindah ke kanan atas; grafik Realtime 30 menit dari telemetri ESP32 (pv_w, ac_w); Kontrol Perangkat dihapus dari Beranda (7.23) |

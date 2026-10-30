@@ -2,7 +2,7 @@ import { Hand, Power, PowerOff, ShieldAlert, ShieldCheck, X } from "lucide-react
 import { tutupNotifikasi, type Notifikasi } from "../services/dataService";
 import { cx } from "./ui";
 
-/** Notifikasi pojok kanan bawah (perubahan kanal oleh CSTC/pengguna/proteksi), hilang sendiri ±6 detik. */
+/** Notifikasi pojok kanan atas (perubahan kanal oleh CSTC/pengguna/proteksi), hilang sendiri ±6 detik. */
 const GAYA: Record<Notifikasi["nada"], { kotak: string; ikon: string }> = {
   ok: { kotak: "border-ok/40", ikon: "bg-ok/15 text-[#15803d]" },
   warn: { kotak: "border-warn/50", ikon: "bg-warn/15 text-[#b45309]" },
@@ -20,7 +20,7 @@ function Ikon({ n }: { n: Notifikasi }) {
 
 export function DaftarNotifikasi({ daftar }: { daftar: Notifikasi[] }) {
   return (
-    <div aria-live="polite" className="pointer-events-none fixed right-4 bottom-24 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-6">
+    <div aria-live="polite" className="pointer-events-none fixed top-4 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
       {daftar.map((n) => (
         <div key={n.id} role="status" className={cx("pop pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3 shadow-xl", GAYA[n.nada].kotak)}>
           <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", GAYA[n.nada].ikon)}>

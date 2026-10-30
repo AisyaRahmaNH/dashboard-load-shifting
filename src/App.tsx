@@ -82,7 +82,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
               </div>
             )}
             <div key={page} className={cx("pop")}>
-              {page === "beranda" && <Beranda sys={tampil} asli={sys} />}
+              {page === "beranda" && <Beranda sys={tampil} />}
               {page === "manual" && <KontrolManual sys={sys} />}
               {page === "otomatis" && <Otomatis sys={tampil} />}
               {page === "riwayat" && <RiwayatData sys={sys} />}

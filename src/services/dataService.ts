@@ -87,7 +87,7 @@ export interface LogEvent {
   /** dari ESP32 palsu (SPEC 7.14) */
   palsu?: boolean;
 }
-/** Perubahan relai terakhir per kanal: keterangan & sorot di Kontrol Perangkat (Beranda). */
+/** Perubahan relai terakhir per kanal (jenis, jam, alasan) untuk notifikasi; dulu juga keterangan di Kontrol Perangkat Beranda. */
 export interface Perubahan {
   ts: number;
   jenis: LogEvent["event"];
@@ -445,12 +445,28 @@ const KATA: Partial<Record<LogEvent["event"], string>> = {
   "Kembali ke AUTO": "kembali ke AUTO",
 };
 
+/** Titik telemetri langsung untuk grafik realtime Beranda (sejak halaman dibuka, ±2 jam terakhir). */
+export interface TitikLangsung {
+  ts: number;
+  pv: number | null;
+  beban: number | null;
+}
+const SIMPAN_LANGSUNG_MS = 2 * 3600_000;
+let titikLangsung: TitikLangsung[] = [];
+export const ambilTitikLangsung = () => titikLangsung;
+
 function gabungLog() {
   set({ events: [...logLokal, ...logFirebase].sort((a, b) => b.ts - a.ts).slice(0, 200) });
 }
 
 const penanganan: Handlers = {
   onTelemetry(t) {
+    // Grafik realtime Beranda (SPEC 7.23): simpan titik ±2 jam terakhir; nilai hanya dari ESP32 (pv_w & ac_w ada bila PZEM terbaca)
+    const akhir = titikLangsung[titikLangsung.length - 1];
+    if (!akhir || t.ts > akhir.ts) {
+      const terukur = t.ac_w !== undefined && Number.isFinite(t.ac_w);
+      titikLangsung = titikLangsung.filter((x) => x.ts > t.ts - SIMPAN_LANGSUNG_MS).concat({ ts: t.ts, pv: terukur ? t.pv_w : null, beban: terukur ? t.ac_w! : null });
+    }
     // Energi dialihkan = rating kanal yang dinyalakan CSTC (mode AUTO) × durasi (SPEC bagian 7.3)
     const td = state.today;
     const dt = tsSebelum ? clamp((t.ts - tsSebelum) / 1000, 0, 90) : 0;
@@ -532,6 +548,7 @@ async function pasangTransport() {
   mulaiPada = now;
   logLokal = [];
   logFirebase = [];
+  titikLangsung = [];
   set({ ready: false, online: demo, sumber: "demo", simulasi: null, scenario: "normal", events: [], notifikasi: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
 
   let t: Transport = new MockTransport();

@@ -1,12 +1,12 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
-import { Area, AreaChart, CartesianGrid, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DAY_CURVE, fmtDate, fmtHour, type SystemState } from "../services/dataService";
-import { jamDesimalWIB, keJamDesimal, sekarang } from "../services/jam";
+import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { DAY_CURVE, ambilTitikLangsung, fmt, fmtClock, fmtClockDetik, fmtDate, fmtHour, type SystemState, type TitikLangsung } from "../services/dataService";
+import { jamDesimalWIB, keJamDesimal, sekarang, useJam } from "../services/jam";
 import { kurvaHarian, useHariGrafik } from "../services/riwayat";
 import { useWaktuTampilan } from "../services/tampilan";
 import { useTampilkanUji } from "../services/dataUji";
 import { barisReplay, hariReplay, useReplay } from "../services/replay";
-import { Card, CardTitle, Skeleton } from "./ui";
+import { Card, CardTitle, Skeleton, cx } from "./ui";
 
 const MENIT_SLOT = 15;
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
@@ -62,6 +62,10 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
   const maks = Math.max(60, ...data.map((d) => Math.max(d.produksi ?? 0, d.konsumsi ?? 0)));
   const jamMulai = keJamDesimal(sys.settings.windowStart);
   const jamSelesai = keJamDesimal(sys.settings.windowEnd);
+  // SPEC 7.23: tampilan Realtime (telemetri MQTT ESP32 tiap ±2 detik) atau Hari ini (riwayat 24 jam)
+  const [pilihan, setPilihan] = useState<"realtime" | "hari">("realtime");
+  const bisaRealtime = !request && !waktu.historis;
+  const realtime = bisaRealtime && pilihan === "realtime";
 
   // Garis kursor mengikuti mouse/jari dengan ketelitian menit; menempel ke batas jendela bila dekat
   const kotak = useRef<HTMLDivElement>(null);
@@ -124,20 +128,41 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
     <Card className="flex h-full flex-col">
       <CardTitle
         right={
-          <div className="flex items-center gap-4 text-sm font-semibold">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold">
             <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-ok" />Produksi</span>
             <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-brand" />Konsumsi</span>
-            <span className="flex items-center gap-2 text-slate-500"><span className="h-3 w-5 rounded-sm bg-warn/25" />Jendela load shifting</span>
+            {!realtime && <span className="flex items-center gap-2 text-slate-500"><span className="h-3 w-5 rounded-sm bg-warn/25" />Jendela load shifting</span>}
+            {bisaRealtime && (
+              <div role="group" aria-label="Rentang grafik" className="flex rounded-xl bg-slate-100 p-1">
+                {(
+                  [
+                    ["realtime", "Realtime (30 menit)"],
+                    ["hari", "Hari ini (24 jam)"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <button
+                    key={k}
+                    aria-pressed={pilihan === k}
+                    onClick={() => setPilihan(k)}
+                    className={cx("rounded-lg px-3 py-1 transition", pilihan === k ? "bg-white text-brand shadow-card" : "text-slate-500 hover:text-ink")}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         }
       >
-        Produksi &amp; Konsumsi Energi <span className="ml-1 text-base font-semibold text-slate-400">· {judulTanggal}</span>
+        Produksi &amp; Konsumsi Energi <span className="ml-1 text-base font-semibold text-slate-400">· {realtime ? "langsung dari ESP32" : judulTanggal}</span>
       </CardTitle>
-      {loading ? (
+      {realtime ? (
+        <GrafikRealtime titik={ambilTitikLangsung()} siap={sys.ready} demo={sys.sumber === "demo"} />
+      ) : loading ? (
         <Skeleton className="h-72 w-full flex-1" />
       ) : (
         <>
-          <div ref={kotak} className="relative min-h-64 w-full flex-1 touch-pan-y" onPointerMove={gerak} onPointerLeave={() => setKursor(null)}>
+          <div ref={kotak} className="relative h-72 w-full touch-pan-y" onPointerMove={gerak} onPointerLeave={() => setKursor(null)}>
             {grafik}
             {kursor && <GarisKursor k={kursor} dalam={dalam} rentang={`${fmtHour(jamMulai)}–${fmtHour(jamSelesai)}`} />}
             {kosong && (
@@ -180,5 +205,55 @@ function GarisKursor({ k, dalam, rentang }: { k: Kursor; dalam: boolean; rentang
         <p className={`text-[11px] font-semibold ${k.tempel ? "text-white" : dalam ? "text-amber-300" : "text-slate-300"}`}>{keterangan}</p>
       </div>
     </div>
+  );
+}
+
+const JENDELA_REALTIME_MS = 30 * 60_000;
+
+/** Grafik realtime (SPEC 7.23): telemetri MQTT ESP32 sampai 30 menit terakhir, bergeser tiap detik. Tanpa taksiran rating. */
+function GrafikRealtime({ titik, siap, demo }: { titik: TitikLangsung[]; siap: boolean; demo: boolean }) {
+  const now = useJam();
+  const akhir = Math.max(now, titik[titik.length - 1]?.ts ?? 0);
+  // Rentang mengikuti lama data: minimal 2 menit, melebar sampai 30 menit (garis langsung terlihat sejak halaman dibuka)
+  const pertama = titik.find((x) => x.ts >= akhir - JENDELA_REALTIME_MS)?.ts ?? akhir;
+  const awal = Math.min(akhir - 2 * 60_000, Math.max(akhir - JENDELA_REALTIME_MS, pertama));
+  const data = titik.filter((x) => x.ts >= awal);
+  const adaNilai = data.some((x) => x.pv !== null || x.beban !== null);
+  const maks = Math.max(60, ...data.map((x) => Math.max(x.pv ?? 0, x.beban ?? 0)));
+  const langkah = akhir - awal <= 5 * 60_000 ? 60_000 : akhir - awal <= 15 * 60_000 ? 180_000 : 300_000;
+  const ticks = Array.from({ length: 12 }, (_, k) => Math.ceil(awal / langkah) * langkah + k * langkah).filter((x) => x <= akhir);
+  const terakhir = [...data].reverse().find((x) => x.pv !== null || x.beban !== null);
+
+  if (!siap) return <Skeleton className="h-72 w-full flex-1" />;
+  return (
+    <>
+      <div className="relative h-72 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 8, right: 28, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
+            <XAxis dataKey="ts" type="number" domain={[awal, akhir]} ticks={ticks} tickFormatter={(x: number) => fmtClock(x)} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} allowDataOverflow />
+            <YAxis domain={[0, Math.ceil(maks / 10) * 10]} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={48} label={{ value: "Watt", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }} />
+            <Tooltip
+              formatter={(v, n) => [v === null ? "—" : `${String(Math.round(Number(v) * 10) / 10).replace(".", ",")} W`, n === "pv" ? "Produksi" : "Konsumsi"]}
+              labelFormatter={(x) => `${fmtClockDetik(Number(x))} WIB`}
+            />
+            <Line dataKey="pv" name="pv" stroke="#22C55E" strokeWidth={2.5} dot={false} isAnimationActive={false} connectNulls={false} />
+            <Line dataKey="beban" name="beban" stroke="#1E88E5" strokeWidth={2.5} dot={false} isAnimationActive={false} connectNulls={false} type="stepAfter" />
+          </LineChart>
+        </ResponsiveContainer>
+        {!adaNilai && (
+          <p className="absolute inset-0 flex items-center justify-center px-6 text-center font-semibold text-slate-400">
+            {data.length
+              ? "ESP32 tersambung, tetapi belum mengirim pv_w & ac_w (PZEM-004T belum terbaca). Garis muncul begitu PZEM terbaca."
+              : "Menunggu telemetri ESP32 (tiap ±2 detik)…"}
+          </p>
+        )}
+      </div>
+      <p className="mt-2 text-xs text-slate-400">
+        {demo ? "Mode DEMO: data tiruan. " : ""}Realtime dari ESP32 lewat MQTT tiap ±2 detik, 30 menit terakhir (sejak halaman ini dibuka). Produksi = pv_w dari
+        firmware, konsumsi = daya AC PZEM-004T.
+        {terakhir && ` Terakhir ${fmtClockDetik(terakhir.ts)}: produksi ${terakhir.pv === null ? "—" : fmt(terakhir.pv, 1)} W, konsumsi ${terakhir.beban === null ? "—" : fmt(terakhir.beban, 1)} W.`}
+      </p>
+    </>
   );
 }
