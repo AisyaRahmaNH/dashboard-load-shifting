@@ -494,10 +494,10 @@ const penanganan: Handlers = {
         baru.push([id, pr[id]!]);
       });
       if (baru.length) state = { ...state, today: { ...state.today, lastChange: lc, perubahan: pr } };
-      if (s.proteksi && !sebelum.proteksi) beriNotifikasi({ judul: "Proteksi aki aktif", isi: "Semua kanal dimatikan, termasuk yang MANUAL", nada: "danger" });
-      else if (!s.proteksi && sebelum.proteksi) beriNotifikasi({ judul: "Proteksi aki selesai", isi: "Tegangan aki kembali aman", nada: "ok" });
-      else
-        baru.forEach(([id, p]) =>
+      // Notifikasi proteksi aki dimatikan (permintaan Aisya 30 Okt 2026, SPEC 7.24): saat proteksi aktif/selesai tidak ada
+      // notifikasi sama sekali; banner merah proteksi di Beranda tetap tampil
+      if (s.proteksi === sebelum.proteksi)
+        baru.filter(([, p]) => p.oleh !== "Proteksi").forEach(([id, p]) =>
           beriNotifikasi({
             judul: `${p.oleh}: ${CHANNEL_META[id].code} ${CHANNEL_META[id].name} ${KATA[p.jenis] ?? p.jenis}`,
             isi: p.alasan ?? "",

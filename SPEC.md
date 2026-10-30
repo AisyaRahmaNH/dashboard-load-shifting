@@ -503,7 +503,7 @@ terlihat di Beranda. Ditambahkan (berlaku di semua sumber data, termasuk DEMO):
   Saat layar baru dibuka, keterangan diisi dari log kejadian Firebase (tanpa alasan).
 - **Sorot ±5 detik** (bingkai biru + denyut, mati bila pengguna memilih kurangi animasi) pada kanal yang baru berubah.
 - **Notifikasi pojok kanan atas** (sejak 30 Okt 2026; semula kanan bawah) (`src/components/Notifikasi.tsx`, semua halaman), maks 3, hilang sendiri ±6 detik:
-  `CSTC: CH2 Pemanas Akuarium dinyalakan` + alasan; proteksi aktif/selesai jadi satu notifikasi.
+  `CSTC: CH2 Pemanas Akuarium dinyalakan` + alasan. Notifikasi proteksi aki **dimatikan** sejak 30 Okt 2026 (7.24).
 Diuji di halaman uji sementara dengan simulator DEMO: MANUAL ON, kembali ke AUTO, keputusan CSTC, proteksi aktif/selesai;
 notifikasi hilang < 7 s; `tsc` & build lulus. Belum diuji dengan ESP32 palsu + login admin.
 
@@ -657,6 +657,13 @@ Permintaan Aisya:
   grafik kini selebar penuh (tinggi tetap `h-72`).
 - Diuji: `tsc` & build lulus; halaman uji DEMO 1366×768: 2 garis tergambar, notifikasi muncul 15 px dari atas.
   Belum diuji dengan ESP32 asli (garis baru muncul bila PZEM terbaca, lihat 7.22).
+
+### 7.24 Notifikasi proteksi aki dimatikan (30 Okt 2026)
+
+Permintaan Aisya. Saat proteksi aki aktif atau selesai, dashboard **tidak memunculkan notifikasi apa pun** (tidak ada
+"Proteksi aki aktif/selesai", juga tidak ada notifikasi kanal yang dimatikan/dipulihkan oleh proteksi). Notifikasi CSTC dan
+pengguna tetap. Peringatan lain tetap tampil: banner/teks "Beban diputus oleh proteksi aki" di Beranda, log kejadian
+Riwayat Data. Diuji di halaman uji DEMO (skenario proteksi): proteksi aktif, tidak ada notifikasi; `tsc` & build lulus.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -875,3 +882,4 @@ akhir menggantikan `logo-a02*`.
 | 29 Okt 2026 | Claude | Kartu Kinerja: pilihan Uji ESP32 palsu dihapus, hanya alat asli (7.21) |
 | 29 Okt 2026 | Claude | Font Plus Jakarta Sans + ukuran & kontras teks ≥ 4,5:1 (6.2); beban tampil "—" bila PZEM tidak terbaca, diagnosis uji ESP32 asli (7.22) |
 | 30 Okt 2026 | Claude | Notifikasi pindah ke kanan atas; grafik Realtime 30 menit dari telemetri ESP32 (pv_w, ac_w); Kontrol Perangkat dihapus dari Beranda (7.23) |
+| 30 Okt 2026 | Claude | Notifikasi proteksi aki dimatikan; banner proteksi & log kejadian tetap (7.24) |

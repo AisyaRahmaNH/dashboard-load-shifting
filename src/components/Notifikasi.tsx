@@ -1,8 +1,8 @@
-import { Hand, Power, PowerOff, ShieldAlert, ShieldCheck, X } from "lucide-react";
+import { Hand, Power, PowerOff, X } from "lucide-react";
 import { tutupNotifikasi, type Notifikasi } from "../services/dataService";
 import { cx } from "./ui";
 
-/** Notifikasi pojok kanan atas (perubahan kanal oleh CSTC/pengguna/proteksi), hilang sendiri ±6 detik. */
+/** Notifikasi pojok kanan atas (perubahan kanal oleh CSTC/pengguna; proteksi aki tidak dinotifikasi), hilang sendiri ±6 detik. */
 const GAYA: Record<Notifikasi["nada"], { kotak: string; ikon: string }> = {
   ok: { kotak: "border-ok/40", ikon: "bg-ok/15 text-[#15803d]" },
   warn: { kotak: "border-warn/50", ikon: "bg-warn/15 text-[#b45309]" },
@@ -12,8 +12,6 @@ const GAYA: Record<Notifikasi["nada"], { kotak: string; ikon: string }> = {
 
 function Ikon({ n }: { n: Notifikasi }) {
   const c = "h-5 w-5";
-  if (n.nada === "danger") return <ShieldAlert className={c} />;
-  if (n.judul.startsWith("Proteksi")) return <ShieldCheck className={c} />;
   if (n.nada === "info") return <Hand className={c} />;
   return n.nada === "ok" ? <Power className={c} /> : <PowerOff className={c} />;
 }
