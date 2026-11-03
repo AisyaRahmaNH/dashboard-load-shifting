@@ -176,7 +176,8 @@ rumah/rumah1/
   rahasia/mqtt: {url, username, password, prefix}     ← hanya admin/anggota yang bisa baca
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
                tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?}   ← 2 kolom terakhir sejak 3 Nov 2026
-  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, palsu?}
+  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, ac_w?, ac_v?, ac_kwh?, ac_pf?, palsu?}
+  (ac_*: sejak 3 Nov 2026, 7.30: ac_w rata-rata 60 s, ac_v/ac_kwh/ac_pf nilai terakhir; hanya bila PZEM-004T terbaca)
   (pv_w + pv_ukur: true = rata-rata daya sumber INA226 #2, hanya bila sensor terpasang, 7.29)
   kejadian/<push-id>: {ts, kanal, jenis, sumber, uid, palsu?}
   (palsu: true hanya dari ESP32 palsu, sejak 22 Okt 2026; firmware asli TIDAK menulisnya. Data sebelum 23 Okt 2026
@@ -835,6 +836,22 @@ sisa ±1–2% karena layar PZEM membulatkan tegangan ke 0,1 V. Kurang tepat untu
 73%). SoC coulomb counting firmware (7.27) **tidak berubah** dan tetap diutamakan; nilai awal firmware dari tegangan tetap
 tabel VRLA. `tsc` & build lulus.
 
+### 7.30 Unduh CSV data sensor asli (3 Nov 2026)
+
+Permintaan Aisya: daya aki & konsumsi bisa di-log ke CSV, semua data asli yang bisa diambil (PZEM & INA).
+- **Dashboard merekam setiap telemetri ESP32** (±2 s) selama halaman terbuka, maks 24 jam (43.200 baris), hilang bila
+  halaman dimuat ulang (`ambilRekaman`, `csvRekaman` di `dataService.ts`; `src/services/unduh.ts`).
+- Tombol **Unduh CSV (n baris sejak hh:mm)** di bawah grafik Realtime Beranda dan di Riwayat Data → Log Kejadian (tombol
+  lama jadi "Unduh log kejadian"). Nama file `data-lsh-a02-<tanggal>-<jammenit>.csv`.
+- Kolom (hanya nilai terukur/dilaporkan alat, **tanpa taksiran** `pv_w` lama & `load_w`): `waktu_wib, ts_ms, aki_v,
+  aki_a, aki_w` (INA226), `soc_pct, soc_kalibrasi, ah_keluar`, `ac_v, ac_w, ac_kwh, ac_pf` (PZEM-004T), `sumber_v,
+  sumber_a, sumber_w` (INA226 #2, kosong bila tidak terpasang), `limit, kuras, proteksi, ch1..ch3 (0/1) + mode,
+  sumber_data` (mqtt/demo/firebase). Pemisah koma, desimal titik.
+- **Firmware** (belum di-upload): riwayat Firebase tiap 60 s kini ikut `ac_w` (rata-rata), `ac_v`, `ac_kwh`, `ac_pf`
+  (nilai terakhir) bila PZEM terbaca; ESP32 palsu juga. Riwayat Firebase hanya tertulis bila kunci Firebase di
+  `rahasia.h` terisi.
+- Diuji DEMO: CSV 25 kolom berisi data INA226, SoC, PZEM tiruan, status relai; `tsc` & build lulus.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -1073,5 +1090,6 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | 7.31 dibatalkan: SoC dashboard kembali mengikuti firmware (coulomb counting; cadangan tabel VRLA firmware), bukan PZEM-015 |
 | 3 Nov 2026 | Claude | Tegangan aki 0 V = VBS INA226 lepas: firmware fail-safe + `v_ok:false`, dashboard banner & "—" (bukan SoC 0%), arah arus pita mati ±0,1 A (5.1, 7.30) |
 | 3 Nov 2026 | Claude | Keputusan kelompok: INA226 #2 + shunt #2 tidak dipakai; dokumen & 3D sensor sumber jadi arsip (3, 7.29, bagian 8) |
+| 3 Nov 2026 | Claude | Unduh CSV data sensor asli (INA226, SoC, PZEM-004T, INA226 #2 bila ada, relai) sejak halaman dibuka; firmware & ESP32 palsu menulis `ac_*` ke riwayat Firebase (5.2, 7.30) |
 | 3 Nov 2026 | Claude | Kartu Panel Surya dihapus; grafik Beranda "Daya Aki & Konsumsi" (daya aki v × i INA226 menggantikan taksiran panel); Simulasi Beban tanpa taksiran panel (7.28) |
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |

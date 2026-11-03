@@ -9,7 +9,7 @@
 import { useSyncExternalStore } from "react";
 import { get, onValue, ref } from "firebase/database";
 import { db } from "../lib/firebase";
-import { bagianWIB, jamDesimalWIB, keJamDesimal } from "./jam";
+import { ZONA, bagianWIB, jamDesimalWIB, keJamDesimal } from "./jam";
 import { getTampilkanUji } from "./dataUji";
 import type { Peran } from "./sesi";
 import {
@@ -508,6 +508,43 @@ let titikLangsung: TitikLangsung[] = [];
 export const ambilTitikLangsung = () => titikLangsung;
 
 /**
+ * Rekaman telemetri ASLI selama halaman terbuka (SPEC 7.30) untuk Unduh CSV: tiap pesan ESP32 (±2 s) + status relai.
+ * Maks 24 jam (43.200 baris); hilang bila halaman dimuat ulang.
+ */
+export interface BarisRekam {
+  t: Telemetry;
+  s: Status;
+}
+const REKAM_MAKS = 43_200;
+let rekaman: BarisRekam[] = [];
+export const ambilRekaman = () => rekaman;
+
+const fmtWaktuCsv = new Intl.DateTimeFormat("sv-SE", { timeZone: ZONA, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+const kolom = (x: number | undefined, d: number) => (x === undefined || !Number.isFinite(x) ? "" : x.toFixed(d));
+/**
+ * CSV rekaman: hanya nilai terukur/dilaporkan alat, tanpa taksiran (pv_w taksiran & load_w tidak diekspor).
+ * Pemisah koma, desimal titik (Excel Indonesia: Data → From Text/CSV, pilih desimal titik).
+ */
+export function csvRekaman(): string {
+  const kepala = [
+    "waktu_wib", "ts_ms", "aki_v", "aki_a", "aki_w", "soc_pct", "soc_kalibrasi", "ah_keluar",
+    "ac_v", "ac_w", "ac_kwh", "ac_pf", "sumber_v", "sumber_a", "sumber_w",
+    "limit", "kuras", "proteksi", "ch1", "ch1_mode", "ch2", "ch2_mode", "ch3", "ch3_mode", "sumber_data",
+  ];
+  const baris = rekaman.map(({ t, s }) => {
+    const ukur = !!t.pv_ukur;
+    return [
+      fmtWaktuCsv.format(t.ts), t.ts, kolom(t.v, 3), kolom(t.i, 3), kolom(t.v * t.i, 2), kolom(t.soc, 1), t.soc_kal === undefined ? "" : t.soc_kal ? 1 : 0, kolom(t.ah_keluar, 3),
+      kolom(t.ac_v, 1), kolom(t.ac_w, 1), kolom(t.ac_kwh, 3), kolom(t.ac_pf, 2), ukur ? kolom(t.pv_v, 2) : "", ukur ? kolom(t.pv_i, 3) : "", ukur ? kolom(t.pv_w, 1) : "",
+      t.limit ? 1 : 0, t.kuras ? 1 : 0, s.proteksi ? 1 : 0,
+      ...CHANNEL_IDS.flatMap((id) => [s[id].on ? 1 : 0, s[id].mode]),
+      state.sumber,
+    ].join(",");
+  });
+  return [kepala.join(","), ...baris].join("\n");
+}
+
+/**
  * Sesi pengisian aki (SPEC 7.27): mulai saat arus masuk > 0,3 A, selesai bila tidak mengisi > 60 detik.
  * Ah & Wh masuk dihitung dashboard dari telemetri selama halaman terbuka.
  */
@@ -569,6 +606,8 @@ const penanganan: Handlers = {
         .filter((x) => x.ts > t.ts - SIMPAN_LANGSUNG_MS)
         .concat({ ts: t.ts, beban: terukur ? t.ac_w! : null, sumberW: sumberTerukur(t), v: t.v, i: t.i });
       catatSesiIsi(t);
+      rekaman.push({ t, s: state.status });
+      if (rekaman.length > REKAM_MAKS + 1000) rekaman = rekaman.slice(-REKAM_MAKS);
       terimaTerakhir = Date.now();
       ukurHambatan(t, terimaTerakhir);
     }
@@ -658,6 +697,7 @@ async function pasangTransport() {
   logFirebase = [];
   titikLangsung = [];
   sesiIsi = null;
+  rekaman = [];
   ukurR = null;
   daftarR = [];
   set({ ready: false, online: demo, sumber: "demo", simulasi: null, scenario: "normal", events: [], notifikasi: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });

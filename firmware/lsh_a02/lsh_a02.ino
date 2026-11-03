@@ -219,6 +219,8 @@ double sumV = 0, sumI = 0, sumP = 0;
 int    nSampel = 0;
 double sumPv = 0;   // rata-rata daya sumber terukur (INA226 #2) untuk riwayat
 int    nPv = 0;
+double sumAcW = 0;  // rata-rata daya AC PZEM-004T untuk riwayat (SPEC 7.30)
+int    nAc = 0;
 bool   limitTerakhir = false, kurasTerakhir = false;
 
 // Antrean kejadian AUTO ON/OFF yang belum terkirim ke Firebase
@@ -830,6 +832,10 @@ void kumpulkanRiwayat() {
     sumPv += sumberV * sumberA;
     nPv++;
   }
+  if (acValid) {
+    sumAcW += acW;
+    nAc++;
+  }
   limitTerakhir = bateraiV >= teganganPenuh();
   kurasTerakhir = teganganOk && bateraiV < TEGANGAN_AMAN;
 }
@@ -839,6 +845,9 @@ void tulisRiwayat() {
   if (nSampel == 0) return;
   double v = sumV / nSampel, i = sumI / nSampel, p = sumP / nSampel;
   double pv = nPv ? sumPv / nPv : -1;
+  double acRata = nAc ? sumAcW / nAc : -1;
+  sumAcW = 0;
+  nAc = 0;
   sumV = sumI = sumP = 0;
   nSampel = 0;
   sumPv = 0;
@@ -846,7 +855,7 @@ void tulisRiwayat() {
 
   if (!fbSiap || WiFi.status() != WL_CONNECTED || !waktuValid()) return;
 
-  char isi[340];
+  char isi[440];
   int n = snprintf(isi, sizeof(isi),
     "{\"v\":%.2f,\"i\":%.2f,\"p\":%.1f,\"limit\":%s,\"kuras\":%s,\"proteksi\":false,"
     "\"ch1\":%s,\"ch2\":%s,\"ch3\":%s,\"m1\":\"%s\",\"m2\":\"%s\",\"m3\":\"%s\"",
@@ -856,6 +865,8 @@ void tulisRiwayat() {
     kanal[2].otomatis ? "AUTO" : "MANUAL");
   if (!isnan(socAh)) n += snprintf(isi + n, sizeof(isi) - n, ",\"soc\":%.1f", socPersen());
   if (pv >= 0) n += snprintf(isi + n, sizeof(isi) - n, ",\"pv_w\":%.1f,\"pv_ukur\":true", pv);
+  // PZEM-004T: daya rata-rata 60 s + nilai terakhir V, kWh, PF (SPEC 7.30)
+  if (acRata >= 0) n += snprintf(isi + n, sizeof(isi) - n, ",\"ac_w\":%.1f,\"ac_v\":%.1f,\"ac_kwh\":%.3f,\"ac_pf\":%.2f", acRata, acV, acKwh, acPf);
   snprintf(isi + n, sizeof(isi) - n, "}");
 
   char tanggal[12];

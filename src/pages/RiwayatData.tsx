@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Crosshair, Download, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { TombolUnduhRekaman } from "../components/EnergyChart";
+import { unduhTeks } from "../services/unduh";
 import {
   CHANNEL_IDS,
   CHANNEL_META,
@@ -154,14 +156,11 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     return [...live, ...h.logs];
   }, [h, sys.events, demo, range]);
 
-  const download = () => {
-    const csv = ["waktu,kanal,kejadian,sumber", ...logs.map((l) => `${new Date(l.ts).toISOString()},${l.channel},${l.event},${l.source}`)].join("\n");
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
-    a.download = `log-lsh-a02-${tanggalWIB(sekarang())}.csv`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  };
+  const download = () =>
+    unduhTeks(
+      `log-lsh-a02-${tanggalWIB(sekarang())}.csv`,
+      ["waktu,kanal,kejadian,sumber", ...logs.map((l) => `${new Date(l.ts).toISOString()},${l.channel},${l.event},${l.source}`)].join("\n"),
+    );
 
   return (
     <div className="flex flex-col gap-5">
@@ -300,9 +299,13 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
       <Card>
         <CardTitle
           right={
-            <button className={btnGhost} onClick={download}>
-              <Download className="h-4 w-4" /> Unduh CSV
-            </button>
+            <div className="flex flex-wrap gap-2">
+              {/* SPEC 7.30: data sensor asli sejak halaman dibuka (tiap ±2 s) */}
+              <TombolUnduhRekaman />
+              <button className={btnGhost} onClick={download}>
+                <Download className="h-4 w-4" /> Unduh log kejadian
+              </button>
+            </div>
           }
         >
           Log Kejadian

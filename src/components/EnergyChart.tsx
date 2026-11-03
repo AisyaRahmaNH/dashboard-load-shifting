@@ -1,12 +1,15 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DAY_CURVE, TEGANGAN_SENSOR_MIN_V, ambilTitikLangsung, fmt, fmtClock, fmtClockDetik, fmtDate, fmtHour, type SystemState, type TitikLangsung } from "../services/dataService";
+import { Download } from "lucide-react";
+import { DAY_CURVE, TEGANGAN_SENSOR_MIN_V, ambilRekaman, ambilTitikLangsung, csvRekaman, fmt, fmtClock, fmtClockDetik, fmtDate, fmtHour, type SystemState, type TitikLangsung } from "../services/dataService";
 import { jamDesimalWIB, keJamDesimal, sekarang, useJam } from "../services/jam";
 import { kurvaHarian, useHariGrafik } from "../services/riwayat";
 import { useWaktuTampilan } from "../services/tampilan";
 import { useTampilkanUji } from "../services/dataUji";
 import { barisReplay, hariReplay, useReplay } from "../services/replay";
-import { Card, CardTitle, Skeleton, cx } from "./ui";
+import { Card, CardTitle, Skeleton, btnGhost, cx } from "./ui";
+import { unduhTeks } from "../services/unduh";
+import { tanggalWIB } from "../services/sumberAsli";
 
 const MENIT_SLOT = 15;
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
@@ -217,6 +220,22 @@ function GarisKursor({ k, dalam, rentang }: { k: Kursor; dalam: boolean; rentang
 
 const JENDELA_REALTIME_MS = 30 * 60_000;
 
+/** Unduh semua telemetri asli sejak halaman dibuka (SPEC 7.30): INA226, PZEM-004T, SoC, INA226 #2, relai. */
+export function TombolUnduhRekaman() {
+  useJam(); // perbarui jumlah baris tiap detik
+  const r = ambilRekaman();
+  return (
+    <button
+      className={cx(btnGhost, "shrink-0 px-3 py-1.5 text-sm")}
+      disabled={!r.length}
+      onClick={() => unduhTeks(`data-lsh-a02-${tanggalWIB(sekarang())}-${fmtClock(sekarang()).replace(":", "")}.csv`, csvRekaman())}
+      title="Tegangan, arus, daya aki (INA226), SoC, PZEM-004T (V, W, kWh, PF), sumber INA226 #2 bila ada, status relai"
+    >
+      <Download className="h-4 w-4" /> Unduh CSV ({r.length.toLocaleString("id-ID")} baris{r.length ? ` sejak ${fmtClock(r[0].t.ts)}` : ""})
+    </button>
+  );
+}
+
 /** Grafik realtime (SPEC 7.23): telemetri MQTT ESP32 sampai 30 menit terakhir, bergeser tiap detik. Tanpa taksiran rating. */
 function GrafikRealtime({ titik, siap, demo }: { titik: TitikLangsung[]; siap: boolean; demo: boolean }) {
   const now = useJam();
@@ -258,12 +277,15 @@ function GrafikRealtime({ titik, siap, demo }: { titik: TitikLangsung[]; siap: b
           <p className="absolute inset-0 flex items-center justify-center px-6 text-center font-semibold text-slate-400">Menunggu telemetri ESP32 (tiap ±2 detik)…</p>
         )}
       </div>
-      <p className="mt-2 text-xs text-slate-400">
+      <div className="mt-2 flex flex-wrap items-start gap-3">
+      <p className="min-w-[16rem] flex-1 text-xs text-slate-400">
         {demo ? "Mode DEMO: data tiruan. " : ""}Realtime dari ESP32 lewat MQTT tiap ±2 detik, 30 menit terakhir (sejak halaman ini dibuka). Daya aki = tegangan ×
         arus INA226 (+ mengisi, − menyuplai), konsumsi = daya AC PZEM-004T{adaBeban ? "" : " (belum terbaca, garis biru muncul begitu PZEM terbaca)"}
         {adaSumber ? ", sumber = daya keluaran SCC/charger INA226 #2" : ""}.
         {terakhir && ` Terakhir ${fmtClockDetik(terakhir.ts)}: daya aki ${fmt(terakhir.v * terakhir.i, 1)} W, konsumsi ${terakhir.beban === null ? "—" : fmt(terakhir.beban, 1)} W.`}
       </p>
+      <TombolUnduhRekaman />
+      </div>
     </>
   );
 }

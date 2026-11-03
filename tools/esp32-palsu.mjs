@@ -491,6 +491,11 @@ setInterval(() => {
     soc: akhir.soc,
     pv_w: rata("pv_w"),
     pv_ukur: true,
+    // PZEM-004T tiruan (SPEC 7.30): daya rata-rata + nilai terakhir
+    ac_w: rata("ac_w"),
+    ac_v: akhir.ac_v,
+    ac_kwh: akhir.ac_kwh,
+    ac_pf: akhir.ac_pf,
     palsu: true,
     ...Object.fromEntries(KANAL.map((k, n) => [k, s.kanal[k].on]).concat(KANAL.map((k, n) => [`m${n + 1}`, s.kanal[k].mode]))),
   };
