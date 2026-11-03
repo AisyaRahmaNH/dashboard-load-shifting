@@ -849,13 +849,21 @@ export const sumberTerukur = (t: Telemetry) => (t.pv_ukur && Number.isFinite(t.p
 export const sohAki = (kapasitasAh: number) => Math.round((kapasitasAh / KAPASITAS_LABEL_AH) * 100);
 
 /**
- * Perkiraan SoC dari tegangan, disamakan dengan layar PZEM-015 di pintu box (keputusan Aisya 3 Nov 2026, SPEC 7.31):
- * garis lurus 10 V = 0% → 14 V = 100% (dari dua foto PZEM-015: 13,1 V = 79%, 12,9 V = 74%). Hanya dipakai bila
- * firmware belum mengirim `soc` (coulomb counting). Kurang tepat untuk aki VRLA, tetapi angkanya kembar dengan layar alat.
+ * Perkiraan SoC aki VRLA 12 V dari tegangan, SAMA dengan tabel firmware `socDariTegangan()` (SPEC 7.31: kembali mengikuti
+ * firmware, bukan rumus PZEM-015). Hanya dipakai bila firmware belum mengirim `soc` (coulomb counting).
  */
-export const SOC_LINEAR_V = { min: 10, maks: 14 };
+const TABEL_SOC_V: [number, number][] = [[11.8, 0], [12.0, 10], [12.2, 25], [12.4, 45], [12.6, 65], [12.8, 85], [13.2, 93], [13.6, 100]];
 export function batteryPct(v: number) {
-  return Math.round(Math.min(100, Math.max(0, ((v - SOC_LINEAR_V.min) / (SOC_LINEAR_V.maks - SOC_LINEAR_V.min)) * 100)));
+  const pts = TABEL_SOC_V;
+  if (v <= pts[0][0]) return 0;
+  for (let k = 1; k < pts.length; k++) {
+    if (v <= pts[k][0]) {
+      const [x0, y0] = pts[k - 1];
+      const [x1, y1] = pts[k];
+      return Math.round(y0 + ((v - x0) / (x1 - x0)) * (y1 - y0));
+    }
+  }
+  return 100;
 }
 
 /* --------------------------- Format & utilitas --------------------------- */

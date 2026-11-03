@@ -820,7 +820,11 @@ menyala lagi. PZEM-004T **tidak** memengaruhi relai.
   `ARUS_CHARGING_POSITIF`), lalu isi `OFFSET_ARUS_A` (SPEC 3.1).
 - Diuji: halaman uji DEMO `?vnol=1` (tiruan 0 V), `tsc` & build lulus. Firmware belum dikompilasi/di-upload.
 
-### 7.31 Perkiraan SoC dari tegangan = rumus PZEM-015 (3 Nov 2026)
+### 7.31 Perkiraan SoC dari tegangan = rumus PZEM-015 (3 Nov 2026) · **DIBATALKAN**
+
+> ⚠️ **Dibatalkan Aisya (3 Nov 2026): SoC dashboard kembali mengikuti firmware, bukan PZEM-015.** `batteryPct` memakai lagi
+> tabel VRLA yang sama dengan `socDariTegangan()` firmware (11,8 V = 0% … 13,6 V = 100%), label "perkiraan dari tegangan
+> (tabel firmware)"; bila firmware mengirim `soc` (coulomb counting) itu yang dipakai. Layar PZEM-015 boleh berbeda.
 
 Temuan Aisya: dashboard 90% sementara layar PZEM-015 77% pada tegangan yang sama (±13,05 V). Sebab: dashboard memakai
 tabel aki VRLA (12,8 V = 85%, 13,2 V = 93%), PZEM-015 tampaknya garis lurus ±10 V = 0% → 14 V = 100% (dua foto: 13,1 V = 79%,
@@ -1066,6 +1070,7 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Panduan wiring 3D 8 langkah sensor sumber (`docs/maket/papan-uji-sensor-sumber-3d.html`, format papan uji kelompok) (7.29) |
 | 3 Nov 2026 | Claude | Firmware membaca INA226 #2 (opsional, `pv_v`/`pv_i`/`pv_w`/`pv_ukur`), ESP32 palsu & DEMO ikut; dashboard menampilkan sumber terukur (kartu, Alur Energi, garis Sumber) hanya bila `pv_ukur` (5.1, 5.2, 7.29) |
 | 3 Nov 2026 | Claude | Perkiraan SoC dari tegangan disamakan dengan PZEM-015: linear 10–14 V (keputusan Aisya, 7.31) |
+| 3 Nov 2026 | Claude | 7.31 dibatalkan: SoC dashboard kembali mengikuti firmware (coulomb counting; cadangan tabel VRLA firmware), bukan PZEM-015 |
 | 3 Nov 2026 | Claude | Tegangan aki 0 V = VBS INA226 lepas: firmware fail-safe + `v_ok:false`, dashboard banner & "—" (bukan SoC 0%), arah arus pita mati ±0,1 A (5.1, 7.30) |
 | 3 Nov 2026 | Claude | Keputusan kelompok: INA226 #2 + shunt #2 tidak dipakai; dokumen & 3D sensor sumber jadi arsip (3, 7.29, bagian 8) |
 | 3 Nov 2026 | Claude | Kartu Panel Surya dihapus; grafik Beranda "Daya Aki & Konsumsi" (daya aki v × i INA226 menggantikan taksiran panel); Simulasi Beban tanpa taksiran panel (7.28) |

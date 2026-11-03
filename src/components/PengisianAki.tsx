@@ -103,7 +103,7 @@ export function PengisianAki({ sys, loading, offline }: { sys: SystemState; load
                 label="SoC"
                 nilai={soc.pct === null ? "—" : String(soc.pct)}
                 satuan="%"
-                ket={soc.pct === null ? "tegangan aki tidak terbaca" : soc.sumber === "esp32" ? (soc.kal ? "coulomb counting ESP32" : "ESP32, belum terkalibrasi penuh") : "perkiraan dari tegangan (rumus PZEM-015)"}
+                ket={soc.pct === null ? "tegangan aki tidak terbaca" : soc.sumber === "esp32" ? (soc.kal ? "coulomb counting ESP32" : "ESP32, belum terkalibrasi penuh") : "perkiraan dari tegangan (tabel firmware)"}
               />
               <Angka
                 label={sesi?.aktif ? `Masuk sejak ${fmtClock(sesi.mulai)}` : sesi ? `Sesi terakhir ${fmtClock(sesi.mulai)}–${fmtClock(sesi.akhir)}` : "Energi masuk"}
