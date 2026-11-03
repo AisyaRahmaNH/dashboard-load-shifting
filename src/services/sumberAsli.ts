@@ -164,6 +164,11 @@ export class MqttTransport implements Transport {
     this.tungguMs = p.settings.waitSec * 1000;
   }
 
+  kirimSoc(persen: number, selesai?: (galat?: Error) => void) {
+    if (!this.c?.connected) return selesai?.(new Error("belum tersambung ke broker"));
+    this.c.publish(this.T("cmd/soc"), JSON.stringify({ soc: Math.round(persen) }), { qos: 1 }, (e) => selesai?.(e ?? undefined));
+  }
+
   kirimConfig({ settings: s, priority }: { settings: Settings; priority: ChannelId[] }) {
     if (!this.c?.connected) return console.warn("Config tidak terkirim: belum tersambung ke broker");
     const config = { floatV: s.floatV, kurasA: s.kurasA, protV: s.protV, waitSec: s.waitSec, windowStart: s.windowStart, windowEnd: s.windowEnd, priority, kapasitasAh: s.kapasitasAh };

@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { BatteryCharging, Cpu, Plug, Sun, TriangleAlert, Zap, House } from "lucide-react";
+import { BatteryCharging, Plug, Sun, TriangleAlert, Zap, House } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, dayaBeban, fmt, fmtClock, teksDaya, type Status, type Telemetry } from "../services/dataService";
 import { useReplay } from "../services/replay";
 import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
 
-function Node({ icon, label, watt, color, extra }: { icon: ReactNode; label: string; watt: string; color: string; extra?: ReactNode }) {
+function Node({ icon, label, watt, color, extra }: { icon: ReactNode; label: string; watt?: string; color: string; extra?: ReactNode }) {
   return (
     <div className="flex w-28 shrink-0 flex-col items-center gap-1.5 text-center">
       <div
@@ -14,7 +14,7 @@ function Node({ icon, label, watt, color, extra }: { icon: ReactNode; label: str
         {icon}
       </div>
       <p className="text-sm font-semibold text-slate-500">{label}</p>
-      <p className="text-xl leading-none font-extrabold">{watt}</p>
+      {watt && <p className="text-xl leading-none font-extrabold">{watt}</p>}
       {extra}
     </div>
   );
@@ -46,12 +46,14 @@ function Link({ active, reverse, color, label, labelColor, speed = 1.6 }: { acti
   );
 }
 
-/** `charger` = aki diisi charger aki saat expo (Pengaturan → Sumber pengisian, SPEC 7.27), bukan panel. */
+/**
+ * Alur energi dari angka TERUKUR saja (SPEC 7.28): sumber pengisian (panel + SCC, atau charger aki saat expo) tidak punya
+ * sensor, jadi tanpa angka watt; statusnya dari arus & tegangan aki INA226. Baterai dari INA226, beban dari PZEM-004T.
+ * `charger` = aki diisi charger aki saat expo (Pengaturan → Sumber pengisian, SPEC 7.27), bukan panel.
+ */
 export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Telemetry; s: Status; offline: boolean; loading: boolean; charger?: boolean }) {
   const charging = t.i > 0.08;
   const discharging = t.i < -0.08;
-  const pvActive = t.pv_w > 1;
-  const speed = Math.max(0.7, 2.2 - t.pv_w / 30);
   const simulasi = useReplay().mode === "request"; // SPEC 7.16: label jujur saat menampilkan simulasi
   const beban = dayaBeban(t, s); // SPEC 7.19: beban dari PZEM-004T
   return (
@@ -75,16 +77,22 @@ export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Tel
         <Skeleton className="h-44 w-full" />
       ) : (
         <div className="my-auto overflow-x-auto pb-1">
-          <div className="flex min-w-[48rem] items-start justify-between pt-2">
-            <Node icon={charger ? <Plug /> : <Sun />} label={charger ? "Charger Aki" : "Panel Surya"} watt={`${fmt(t.pv_w, 0)} W`} color="#22C55E" />
-            <Link active={pvActive} color="#22C55E" speed={speed} />
-            <Node icon={<Cpu />} label="SCC PWM" watt={`${fmt(t.pv_w * 0.97, 0)} W`} color="#1E88E5" extra={t.limit && <span className="rounded bg-warn/15 px-1.5 text-xs font-bold text-[#b45309]">MEMBATASI</span>} />
+          <div className="flex min-w-[40rem] items-start justify-between pt-2">
+            <Node
+              icon={charger ? <Plug /> : <Sun />}
+              label={charger ? "Charger Aki" : "Panel + SCC"}
+              color="#22C55E"
+              extra={
+                <span className={cx("rounded px-1.5 text-xs font-bold", t.limit ? "bg-warn/15 text-[#b45309]" : charging ? "bg-ok/12 text-[#15803d]" : "bg-slate-100 text-slate-500")}>
+                  {t.limit ? "MEMBATASI (aki penuh)" : charging ? "MENGISI" : "TIDAK MENGISI"}
+                </span>
+              }
+            />
             <Link
-              active={charging || discharging}
-              reverse={discharging}
-              color={discharging ? "#F59E0B" : "#22C55E"}
-              label={charging ? "Mengisi Baterai" : discharging ? "Baterai Menyuplai" : "Float – arus ≈ 0"}
-              labelColor={charging ? "#16a34a" : discharging ? "#d97706" : "#64748b"}
+              active={charging}
+              color="#22C55E"
+              label={charging ? "Mengisi Baterai" : t.limit ? "Float – arus ≈ 0" : undefined}
+              labelColor={charging ? "#16a34a" : "#64748b"}
               speed={Math.max(0.8, 2.4 - Math.abs(t.i))}
             />
             <Node
@@ -93,7 +101,13 @@ export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Tel
               watt={`${t.i >= 0 ? "+" : "−"}${fmt(Math.abs(t.v * t.i), 0)} W`}
               color={discharging ? "#F59E0B" : "#22C55E"}
             />
-            <Link active={beban.total > 0.5} color="#1E88E5" speed={Math.max(0.7, 2.2 - beban.total / 30)} />
+            <Link
+              active={beban.total > 0.5}
+              color={discharging ? "#F59E0B" : "#1E88E5"}
+              label={discharging ? "Baterai Menyuplai" : undefined}
+              labelColor="#d97706"
+              speed={Math.max(0.7, 2.2 - beban.total / 30)}
+            />
             <div className="flex w-52 shrink-0 flex-col gap-2 rounded-2xl border-2 border-brand/25 bg-brand/5 p-3">
               <div className="flex items-center justify-between">
                 <span className="flex items-center gap-2 font-bold text-brand">

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { BatteryFull, Check, Lock, Monitor, Plug, Radio, Save, Sun } from "lucide-react";
-import { KAPASITAS_LABEL_AH, ambilHambatan, fmt, fmtClock, saveSettings, setScenario, sohAki, type Scenario, type Settings, type SystemState } from "../services/dataService";
+import { KAPASITAS_LABEL_AH, ambilHambatan, fmt, fmtClock, samakanSoc, saveSettings, socAki, setScenario, sohAki, type Scenario, type Settings, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { layarDidukung, setLayarMenyala, useLayarMenyala, useStatusLayar } from "../services/layar";
 import { setTampilkanUji, useTampilkanUji } from "../services/dataUji";
@@ -58,6 +58,11 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
   const tampilkanUji = useTampilkanUji();
   const statusLayar = useStatusLayar();
   const hambatan = ambilHambatan();
+  // SPEC 7.27: samakan SoC ESP32 dengan angka SoC di layar PZEM-015 (tidak lewat tombol Simpan)
+  const [socPzem, setSocPzem] = useState("");
+  const [pesanSoc, setPesanSoc] = useState<{ ok: boolean; teks: string } | null>(null);
+  const t = sys.telemetry;
+  const soc = socAki(t);
   // Teks isian angka disimpan apa adanya selama mengetik, supaya "0," tidak langsung berubah jadi "0".
   const [teks, setTeks] = useState<Record<KunciAngka, string>>(() => ({
     floatV: keTeks(sys.settings.floatV),
@@ -253,6 +258,83 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
                 Charger aki = expo di dalam gedung: kartu & alur energi berlabel "Charger Aki". Charger dipasang di BUS (titik keluaran SCC) supaya
                 arusnya terbaca INA226.
               </p>
+            </div>
+          </div>
+
+          <div className="mt-5 grid grid-cols-1 gap-5 border-t border-slate-100 pt-5 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <p className="font-bold">Cocokkan dengan layar PZEM-015</p>
+              <p className="text-sm text-slate-500">
+                PZEM-015 dan INA226 memakai shunt yang sama, jadi tegangan, arus, dan daya harus hampir sama. Layar PZEM-015 tidak dibaca ESP32.
+              </p>
+              <div className="mt-2 overflow-x-auto">
+                <table className="w-full min-w-[30rem] text-left text-sm">
+                  <thead className="text-slate-500">
+                    <tr>
+                      <th className="py-1.5 pr-3 font-semibold">Di layar PZEM-015</th>
+                      <th className="py-1.5 pr-3 font-semibold">Dashboard (INA226) sekarang</th>
+                      <th className="py-1.5 font-semibold">Catatan</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    <tr>
+                      <td className="py-1.5 pr-3">VOLTAGE</td>
+                      <td className="py-1.5 pr-3 font-bold">{fmt(t.v, 2)} V</td>
+                      <td className="py-1.5 text-slate-500">selisih wajar ±0,1 V</td>
+                    </tr>
+                    <tr>
+                      <td className="py-1.5 pr-3">CURRENT</td>
+                      <td className="py-1.5 pr-3 font-bold">
+                        {Math.abs(t.i) < 1 ? `${Math.round(Math.abs(t.i) * 1000)} mA` : `${fmt(Math.abs(t.i), 2)} A`} {t.i >= 0 ? "(masuk)" : "(keluar)"}
+                      </td>
+                      <td className="py-1.5 text-slate-500">PZEM-015 tidak memberi tanda +/−; selisih jauh = cek offset arus (SPEC 3.1)</td>
+                    </tr>
+                    <tr>
+                      <td className="py-1.5 pr-3">POWER</td>
+                      <td className="py-1.5 pr-3 font-bold">{fmt(Math.abs(t.p), 2)} W</td>
+                      <td className="py-1.5 text-slate-500">tegangan × arus</td>
+                    </tr>
+                    <tr>
+                      <td className="py-1.5 pr-3">CAPACITY (Ah)</td>
+                      <td className="py-1.5 pr-3 font-bold">{t.ah_keluar !== undefined ? `${fmt(t.ah_keluar, 2)} Ah keluar sejak penuh` : "–"}</td>
+                      <td className="py-1.5 text-slate-500">PZEM-015 menghitung Ah sejak meternya direset (lihat RUNNING TIME), jadi bisa berbeda</td>
+                    </tr>
+                    <tr>
+                      <td className="py-1.5 pr-3">SOC</td>
+                      <td className="py-1.5 pr-3 font-bold">{soc.pct}%</td>
+                      <td className="py-1.5 text-slate-500">samakan dengan tombol di kanan; kapasitas di PZEM-015 sebaiknya sama dengan kapasitas di atas</td>
+                    </tr>
+                    <tr>
+                      <td className="py-1.5 pr-3">EXT RESISTANCE</td>
+                      <td className="py-1.5 pr-3 font-bold">{Math.abs(t.i) > 0.05 ? `${fmt(t.v / Math.abs(t.i), 1)} Ω` : "–"}</td>
+                      <td className="py-1.5 text-slate-500">= tegangan ÷ arus beban, <b>bukan</b> hambatan dalam aki (bukan SoH)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div className="flex flex-col gap-2">
+              <Field label="SoC di layar PZEM-015" unit="%" hint="ESP32 lalu melanjutkan hitungan (coulomb counting) dari angka ini. Tetap disetel 100% otomatis saat aki penuh.">
+                <input className={input} inputMode="numeric" value={socPzem} onChange={(e) => {
+                    setSocPzem(e.target.value.replace(/[^\d]/g, "").slice(0, 3));
+                    setPesanSoc(null);
+                  }}
+                />
+              </Field>
+              <button
+                type="button"
+                className={btnPrimary}
+                disabled={socPzem === "" || !sys.online}
+                onClick={async () => {
+                  const n = Number(socPzem);
+                  if (!(n >= 0 && n <= 100)) return setPesanSoc({ ok: false, teks: "SoC harus 0–100%." });
+                  const g = await samakanSoc(n);
+                  setPesanSoc(g ? { ok: false, teks: g } : { ok: true, teks: `Terkirim: SoC ESP32 disamakan menjadi ${n}%.` });
+                }}
+              >
+                Samakan SoC
+              </button>
+              {pesanSoc && <p className={cx("text-sm font-semibold", pesanSoc.ok ? "text-[#15803d]" : "text-danger")}>{pesanSoc.teks}</p>}
             </div>
           </div>
         </Card>

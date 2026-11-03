@@ -416,6 +416,16 @@ client.on("message", (topic, buf) => {
     return;
   }
   const k = topic.split("/").pop();
+  if (k === "soc") {
+    // Samakan SoC dengan layar PZEM-015 (SPEC 7.27), sama seperti firmware
+    try {
+      const persen = Number(JSON.parse(buf.toString()).soc);
+      if (persen >= 0 && persen <= 100) (s.soc = persen / 100), console.log(`  ⇐ SoC disamakan dengan PZEM-015: ${persen}%`);
+    } catch {
+      console.log("Perintah cmd/soc bukan JSON, diabaikan");
+    }
+    return;
+  }
   if (!KANAL.includes(k)) return;
   let c;
   try {

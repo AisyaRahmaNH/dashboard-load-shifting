@@ -142,6 +142,7 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri). **Sejak 3 Nov 2026 (7.27):** `soc` (% SoC coulomb counting INA226), `soc_kal` (bool, pernah dikalibrasi 100%), `ah_keluar` (Ah bersih keluar sejak penuh); boleh tidak ada (dashboard menaksir dari tegangan) | tidak / 0 |
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
+| `lsh/a02-demo/cmd/soc` | web → ESP32, saat admin menekan **Samakan SoC** (Pengaturan, sejak 3 Nov 2026) | `{"soc":79}` = SoC di layar PZEM-015; ESP32 menyetel hitungan coulomb counting ke nilai ini (`soc_kal` = true, simpan NVS). ESP32 palsu ikut | tidak / 1 |
 | `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27}` (`kapasitasAh` sejak 3 Nov 2026, 5–60 Ah). ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 | `lsh/a02-demo/simulasi` | **khusus ESP32 palsu** → web, tiap 5 s | `{"ts_sim":1782876600000,"percepat":20,"sumber":"profil langit Dess","ts":1760668800000}` (`ts_sim` = jam simulasi, ms Unix; `ts` = jam asli saat dikirim). Dihapus (payload kosong, retain) saat ESP32 palsu berhenti. **Firmware asli tidak mengirim topik ini** | **ya** / 0 |
@@ -733,9 +734,26 @@ charger, bukan matahari, karena stan di dalam gedung).
 - **Rules Firebase** (`firebase/database.rules.json`) menerima `kapasitas_ah` & `sumber_isi`. ⚠️ **Aisya perlu menempel
   ulang Rules ke Firebase Console** (Realtime Database → Rules → Publish). Sebelum itu, kedua nilai ditolak; pengaturan
   lain tetap tersimpan (disimpan terpisah) dan muncul pesan.
+- **Samakan dengan layar PZEM-015** (permintaan Aisya, 3 Nov 2026; foto layar: 13,1 V, 524 mA, 6,86 W, 4,71 Ah,
+  EXT RESISTANCE 25,0 Ω, SoC 79%, 005:43). Pengaturan → Aki & Pengisian: tabel pembanding layar PZEM-015 vs INA226
+  sekarang (V, arus mA/A + arah, W, Ah, SoC, EXT RESISTANCE) + isian **SoC di layar PZEM-015** + tombol **Samakan SoC**
+  → MQTT `cmd/soc` → ESP32 melanjutkan coulomb counting dari angka itu (tetap disetel 100% saat penuh). Catatan:
+  EXT RESISTANCE = V ÷ I beban (13,1 ÷ 0,524 = 25 Ω), **bukan** hambatan dalam aki; CAPACITY = Ah terhitung sejak meter
+  direset (RUNNING TIME), bisa beda dengan `ah_keluar`; PZEM-015 tidak memberi tanda +/− arus. Layar PZEM-015 tetap tidak
+  dibaca ESP32 (tidak ada jalur data). Diuji DEMO: 86% → 79% setelah Samakan.
 - Diuji: halaman uji DEMO (kartu SoC 86% "coulomb counting", Pengisian Aki tahap Mengisi + grafik V/I, Pengaturan
   Aki & Pengisian), `esp32-palsu --uji` jalan, `tsc` & build lulus. **Belum diuji**: firmware di alat, label Charger Aki
   sambil login, Rules baru.
+
+### 7.28 Alur Energi tanpa angka panel "gaib" (3 Nov 2026)
+
+Pertanyaan Aisya: "panel dibaca dari mana?" Jawab: **tidak diukur**. Tidak ada sensor di sisi panel/masukan SCC; `pv_w` =
+taksiran `p + load_w + P_idle` (firmware) atau `p + beban rating` (dashboard), dan "SCC PWM" = `pv_w × 0,97`. Atas
+permintaan Aisya angka itu dihapus dari **Alur Energi**: simpul sumber jadi **Panel + SCC** (atau **Charger Aki**) tanpa
+watt, dengan status dari INA226 (MENGISI bila I > 0,08 A, MEMBATASI (aki penuh) bila `limit`, selain itu TIDAK MENGISI);
+garis "Mengisi Baterai" ke aki, garis "Baterai Menyuplai" ke beban saat arus aki negatif. Baterai (INA226) dan beban
+(PZEM-004T) tetap angka terukur. `pv_w` masih dipakai di kartu Panel Surya/Charger Aki (berlabel taksiran), garis Produksi
+grafik, dan Simulasi Beban (keputusan Aisya berikutnya). Diuji DEMO, `tsc` & build lulus.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -964,4 +982,6 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Simulasi Beban: profil beban harian per jam dari kurva beban 2014 (6 hari), jam simulasi + Putar; alat besar jadi beban tambahan (7.25) |
 | 3 Nov 2026 | Claude | Kurva Natal dihapus dari profil beban harian, tersisa 5 (7.25) |
 | 3 Nov 2026 | Claude | Header Langsung \| History: tombol Request diganti History + pemilih tanggal; Request tetap dari Simulator Otomatis (7.26) |
+| 3 Nov 2026 | Claude | Samakan SoC dengan layar PZEM-015 (`cmd/soc`) + tabel pembanding PZEM-015 vs INA226 di Pengaturan (5.1, 7.27) |
+| 3 Nov 2026 | Claude | Alur Energi: angka Panel Surya & SCC (taksiran `pv_w`) dihapus, simpul Panel + SCC/Charger Aki berstatus dari INA226 (7.28) |
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |

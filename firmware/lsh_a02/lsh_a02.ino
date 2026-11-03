@@ -24,7 +24,8 @@
  *    (charger/SCC sudah membatasi arus = aki penuh).
  *  - Nilai awal tanpa riwayat: taksiran dari tegangan (belum terkalibrasi).
  *  - Disimpan di NVS tiap 10 menit & saat penuh, tetap ada setelah restart.
- *  - Dikirim di telemetri: soc (%), soc_kal (pernah dikalibrasi penuh),
+ *  - Bisa disamakan dengan layar PZEM-015: dashboard kirim cmd/soc {"soc":79}.
+ *  - Dikirim di telemetri: soc (%), soc_kal (pernah dikalibrasi penuh / disamakan),
  *    ah_keluar (Ah bersih keluar sejak terakhir penuh, untuk uji kapasitas/SoH).
  *
  *  Yang bisa diubah dari dashboard (halaman Pengaturan -> MQTT config,
@@ -438,6 +439,22 @@ void muatSoc() {
                 socKal ? "terkalibrasi" : "belum terkalibrasi penuh");
 }
 
+// cmd/soc: {"soc":79} dari dashboard (Pengaturan -> Samakan dengan PZEM-015). Tidak retained.
+void terimaSoc(const byte* data, unsigned int len) {
+  JsonDocument doc;
+  if (deserializeJson(doc, data, len) || !doc["soc"].is<float>()) {
+    Serial.println("[SOC] Perintah samakan SoC tidak valid, diabaikan.");
+    return;
+  }
+  float persen = doc["soc"];
+  if (persen < 0 || persen > 100) return;
+  socAh    = kapasitasAh * persen / 100.0;
+  ahKeluar = kapasitasAh - socAh;
+  socKal   = true;   // titik acuan dari PZEM-015
+  simpanSoc();
+  Serial.printf("[SOC] Disamakan dengan PZEM-015: %.0f%% (%.2f Ah dari %.1f Ah)\n", persen, socAh, kapasitasAh);
+}
+
 // Dipanggil tiap sampel INA226 baru (±2 s)
 void hitungSoc() {
   unsigned long now = millis();
@@ -597,7 +614,12 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
     return;
   }
   if (t.startsWith(topikCmdAwal)) {
-    int k = indeksKanal(t.substring(topikCmdAwal.length()).c_str());
+    String nama = t.substring(topikCmdAwal.length());
+    if (nama == "soc") {
+      terimaSoc(payload, length);
+      return;
+    }
+    int k = indeksKanal(nama.c_str());
     if (k >= 0) terimaPerintah(k, payload, length);
   }
   // status dikirim dari loop(), bukan dari sini (buffer PubSubClient dipakai bersama)

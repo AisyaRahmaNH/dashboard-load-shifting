@@ -141,6 +141,8 @@ export interface Transport {
   kirimConfig?(p: { settings: Settings; priority: ChannelId[] }): void;
   configure(p: { settings: Settings; priority: ChannelId[] }): void;
   setScenario?(s: Scenario): void;
+  /** Samakan SoC ESP32 dengan layar PZEM-015 (MQTT `cmd/soc`, tidak retained; SPEC 7.27). */
+  kirimSoc?(persen: number, selesai?: (galat?: Error) => void): void;
 }
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -183,6 +185,11 @@ class MockTransport implements Transport {
   /** Mode DEMO dipercepat: paling lama 15 detik, walau pengaturan asli 600 detik. */
   private tungguMs() {
     return Math.min(this.settings.waitSec, 15) * 1000;
+  }
+
+  kirimSoc(persen: number, selesai?: (galat?: Error) => void) {
+    this.socAh = (persen / 100) * (this.settings?.kapasitasAh ?? KAPASITAS_LABEL_AH);
+    selesai?.();
   }
 
   setScenario(s: Scenario) {
@@ -776,6 +783,13 @@ export function setPriority(priority: ChannelId[]) {
   transport?.configure({ settings: state.settings, priority });
   transport?.kirimConfig?.({ settings: state.settings, priority });
   if (db && sesiAktif) simpanPrioritas(db, sesiAktif.rumahId, priority).catch((e) => console.warn("Gagal menyimpan prioritas:", e.message));
+}
+/** Samakan SoC ESP32 dengan angka SoC di layar PZEM-015 (admin). Mengembalikan pesan galat, atau null. */
+export function samakanSoc(persen: number): Promise<string | null> {
+  return new Promise((selesai) => {
+    if (!transport?.kirimSoc) return selesai("Tidak tersambung ke broker MQTT (tamu/Firebase tidak bisa mengirim).");
+    transport.kirimSoc(persen, (galat) => selesai(galat ? `Gagal mengirim: ${galat.message}` : null));
+  });
 }
 /** Skenario khusus hanya ada di Mode DEMO. */
 export function setScenario(s: Scenario) {
