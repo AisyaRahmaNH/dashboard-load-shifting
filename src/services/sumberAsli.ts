@@ -133,6 +133,10 @@ export class MqttTransport implements Transport {
                 ac_w: angkaAtau(t.ac_w),
                 ac_kwh: angkaAtau(t.ac_kwh),
                 ac_pf: angkaAtau(t.ac_pf),
+                pv_v: angkaAtau(t.pv_v),
+                pv_i: angkaAtau(t.pv_i),
+                pv_ukur: t.pv_ukur === true && angkaAtau(t.pv_w) !== undefined ? true : undefined,
+                v_ok: typeof t.v_ok === "boolean" ? t.v_ok : undefined,
                 soc: angkaAtau(t.soc),
                 soc_kal: typeof t.soc_kal === "boolean" ? t.soc_kal : undefined,
                 ah_keluar: angkaAtau(t.ah_keluar),
@@ -191,13 +195,20 @@ export interface BarisRiwayat {
   m2?: string;
   m3?: string;
   soc?: number;
+  /** daya sumber rata-rata INA226 #2 (SPEC 7.29); hanya dipakai bila pv_ukur */
+  pv_w?: number;
+  pv_ukur?: boolean;
   palsu?: boolean;
 }
 
 export function dariBaris(detik: string, b: BarisRiwayat) {
   const kanal = (on?: boolean, m?: string): ChannelState => (m === "MANUAL" ? { mode: "MANUAL", on: !!on, want: !!on } : { mode: "AUTO", on: !!on });
   const status: Status = { ch1: kanal(b.ch1, b.m1), ch2: kanal(b.ch2, b.m2), ch3: kanal(b.ch3, b.m3), proteksi: !!b.proteksi };
-  const telemetri = lengkapi({ v: b.v, i: b.i, p: b.p, limit: !!b.limit, kuras: !!b.kuras, ts: Number(detik) * 1000, soc: angkaAtau(b.soc) }, status);
+  const ukur = b.pv_ukur === true && angkaAtau(b.pv_w) !== undefined;
+  const telemetri = lengkapi(
+    { v: b.v, i: b.i, p: b.p, limit: !!b.limit, kuras: !!b.kuras, ts: Number(detik) * 1000, soc: angkaAtau(b.soc), ...(ukur ? { pv_w: b.pv_w, pv_ukur: true } : {}) },
+    status,
+  );
   return { status, telemetri };
 }
 

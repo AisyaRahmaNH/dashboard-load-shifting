@@ -1,6 +1,6 @@
 import { BatteryMedium, Plug } from "lucide-react";
 import type { ReactNode } from "react";
-import { fmt, type Telemetry } from "../services/dataService";
+import { fmt, teganganValid, type Telemetry } from "../services/dataService";
 import { Card, CardTitle, Skeleton, cx } from "./ui";
 
 /**
@@ -12,6 +12,7 @@ export function PengukuranListrik({ t, offline, loading }: { t: Telemetry; offli
   const pf = t.ac_pf ?? 0;
   const acA = adaAc && t.ac_v! > 0 && pf > 0 ? t.ac_w! / (t.ac_v! * pf) : 0;
   const ac = (n: number | undefined, d: number) => (adaAc && n !== undefined ? fmt(n, d) : "—");
+  const vOk = teganganValid(t); // SPEC 7.30
 
   return (
     <Card offline={offline}>
@@ -26,11 +27,15 @@ export function PengukuranListrik({ t, offline, loading }: { t: Telemetry; offli
             sumber="INA226 + shunt 50 A/75 mV"
             warna="ok"
             nilai={[
-              ["Tegangan", fmt(t.v, 2), "V"],
+              ["Tegangan", vOk ? fmt(t.v, 2) : "—", "V"],
               ["Arus", `${t.i >= 0 ? "+" : "−"}${fmt(Math.abs(t.i), 2)}`, "A"],
-              ["Daya", `${t.p >= 0 ? "+" : "−"}${fmt(Math.abs(t.p), 1)}`, "W"],
+              ["Daya", vOk ? `${t.p >= 0 ? "+" : "−"}${fmt(Math.abs(t.p), 1)}` : "—", "W"],
             ]}
-            catatan="+ = aki mengisi, − = aki terkuras. Layar PZEM-015 di pintu box membaca shunt yang sama sebagai pembanding langsung di alat (tidak dikirim ke dashboard)."
+            catatan={
+              vOk
+                ? "+ = aki mengisi, − = aki terkuras. Layar PZEM-015 di pintu box membaca shunt yang sama sebagai pembanding langsung di alat (tidak dikirim ke dashboard)."
+                : `Tegangan INA226 terbaca ${fmt(t.v, 2)} V: pin VBS tidak mendapat tegangan (cek fuse F5 dan kabel W12b F5 → VBS). Arus tetap terbaca. Bandingkan dengan layar PZEM-015.`
+            }
           />
           <Panel
             icon={<Plug className="h-5 w-5" />}

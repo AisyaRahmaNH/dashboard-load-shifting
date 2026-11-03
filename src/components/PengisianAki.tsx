@@ -1,6 +1,6 @@
 import { BatteryCharging, Plug, Sun } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { ARUS_ISI_A, ambilSesiIsi, ambilTitikLangsung, fmt, fmtClock, fmtClockDetik, socAki, type SystemState, type Telemetry } from "../services/dataService";
+import { ARUS_ISI_A, TEGANGAN_SENSOR_MIN_V, ambilSesiIsi, ambilTitikLangsung, fmt, fmtClock, fmtClockDetik, socAki, teganganValid, type SystemState, type Telemetry } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { Card, CardTitle, Skeleton, cx } from "./ui";
 
@@ -40,8 +40,11 @@ export function PengisianAki({ sys, loading, offline }: { sys: SystemState; load
   const titik = semua.filter((x) => x.ts >= awal);
   const langkah = akhir - awal <= 5 * 60_000 ? 60_000 : akhir - awal <= 15 * 60_000 ? 180_000 : 300_000;
   const ticks = Array.from({ length: 12 }, (_, k) => Math.ceil(awal / langkah) * langkah + k * langkah).filter((x) => x <= akhir);
-  const vMin = Math.min(12, ...titik.map((x) => x.v));
-  const vMaks = Math.max(14, ...titik.map((x) => x.v));
+  // SPEC 7.30: titik dengan tegangan < 5 V (VBS tidak tersambung) tidak digambar
+  const vSah = titik.filter((x) => x.v >= TEGANGAN_SENSOR_MIN_V).map((x) => x.v);
+  const vMin = Math.min(12, ...vSah);
+  const vMaks = Math.max(14, ...vSah);
+  const vOk = teganganValid(t);
   const iMaks = Math.max(1, ...titik.map((x) => Math.abs(x.i)));
 
   return (
@@ -90,12 +93,17 @@ export function PengisianAki({ sys, loading, offline }: { sys: SystemState; load
 
             <div className="grid grid-cols-2 gap-3">
               <Angka label="Arus aki" nilai={`${t.i >= 0 ? "+" : "−"}${fmt(Math.abs(t.i), 2)}`} satuan="A" ket="+ = masuk ke aki (INA226)" />
-              <Angka label="Daya aki" nilai={`${t.p >= 0 ? "+" : "−"}${fmt(Math.abs(t.p), 1)}`} satuan="W" ket={`tegangan ${fmt(t.v, 2)} V`} />
+              <Angka
+                label="Daya aki"
+                nilai={vOk ? `${t.p >= 0 ? "+" : "−"}${fmt(Math.abs(t.p), 1)}` : "—"}
+                satuan="W"
+                ket={vOk ? `tegangan ${fmt(t.v, 2)} V` : "tegangan tidak terbaca (VBS)"}
+              />
               <Angka
                 label="SoC"
-                nilai={String(soc.pct)}
+                nilai={soc.pct === null ? "—" : String(soc.pct)}
                 satuan="%"
-                ket={soc.sumber === "esp32" ? (soc.kal ? "coulomb counting ESP32" : "ESP32, belum terkalibrasi penuh") : "perkiraan dari tegangan"}
+                ket={soc.pct === null ? "tegangan aki tidak terbaca" : soc.sumber === "esp32" ? (soc.kal ? "coulomb counting ESP32" : "ESP32, belum terkalibrasi penuh") : "perkiraan dari tegangan (rumus PZEM-015)"}
               />
               <Angka
                 label={sesi?.aktif ? `Masuk sejak ${fmtClock(sesi.mulai)}` : sesi ? `Sesi terakhir ${fmtClock(sesi.mulai)}–${fmtClock(sesi.akhir)}` : "Energi masuk"}
@@ -150,7 +158,7 @@ export function PengisianAki({ sys, loading, offline }: { sys: SystemState; load
                     formatter={(v, n) => (n === "v" ? [`${fmt(Number(v), 2)} V`, "Tegangan aki"] : [`${fmt(Number(v), 2)} A`, "Arus aki"])}
                     labelFormatter={(x) => `${fmtClockDetik(Number(x))} WIB`}
                   />
-                  <Line yAxisId="v" dataKey="v" name="v" stroke="#1E88E5" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+                  <Line yAxisId="v" dataKey={(x: { v: number }) => (x.v >= TEGANGAN_SENSOR_MIN_V ? x.v : null)} name="v" stroke="#1E88E5" strokeWidth={2.5} dot={false} isAnimationActive={false} />
                   <Line yAxisId="i" dataKey="i" name="i" stroke="#F59E0B" strokeWidth={2.5} dot={false} isAnimationActive={false} type="stepAfter" />
                 </LineChart>
               </ResponsiveContainer>

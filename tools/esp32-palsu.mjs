@@ -144,7 +144,11 @@ function langkahFisika() {
     v,
     i,
     p: Math.round(v * i * 10) / 10,
+    // INA226 #2 tiruan (SPEC 7.29): daya sumber di keluaran SCC, tegangan ≈ tegangan aki
     pv_w: r1(Math.max(0, v * i + loadW + (nyala.length ? 4 : 0))),
+    pv_v: v,
+    pv_i: r2(Math.max(0, v * i + loadW + (nyala.length ? 4 : 0)) / v),
+    pv_ukur: true,
     load_w: r1(loadW),
     ac_v: r1(220 + (acak() - 0.5) * 4),
     ac_w: r1(acW),
@@ -485,6 +489,8 @@ setInterval(() => {
     kuras: akhir.kuras,
     proteksi: s.proteksi,
     soc: akhir.soc,
+    pv_w: rata("pv_w"),
+    pv_ukur: true,
     palsu: true,
     ...Object.fromEntries(KANAL.map((k, n) => [k, s.kanal[k].on]).concat(KANAL.map((k, n) => [`m${n + 1}`, s.kanal[k].mode]))),
   };

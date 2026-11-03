@@ -24,6 +24,8 @@ alamat yang sama dari HP. Tanggal expo: *belum ditentukan* (SPEC bagian 9).
   - arus charger **±2–3 A** (mirip panel 50 Wp). Charger besar (mis. 10 A) membuat semua beban menyala terus;
   - **tegangan float charger** dicatat dan diisi sama persis di Pengaturan → Tegangan float;
   - charger dipasang di **BUS** (titik keluaran SCC), **bukan** langsung di kutub aki, supaya arusnya terbaca shunt INA226;
+    sensor sumber INA226 #2 **tidak dipakai** (keputusan kelompok 3 Nov 2026), jadi charger cukup + ke BUS + (disarankan
+    lewat fuse inline 5 A), − ke BUS −;
   - uji sekali: aki penuh → header/Otomatis menunjukkan *limit* → beban menyala bergiliran.
 - [ ] **Firmware SoC (SPEC 7.27)** sudah di-upload, lalu aki diisi **penuh sekali** (arus charger < 0,3 A selama 5 menit)
       supaya SoC terkalibrasi 100%. Beranda → kartu Baterai harus menulis "coulomb counting ESP32" (bukan "belum kalibrasi").

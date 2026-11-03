@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { BatteryCharging, Plug, Sun, TriangleAlert, Zap, House } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, dayaBeban, fmt, fmtClock, teksDaya, type Status, type Telemetry } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, arahArus, dayaBeban, fmt, fmtClock, sumberTerukur, teganganValid, teksDaya, type Status, type Telemetry } from "../services/dataService";
 import { useReplay } from "../services/replay";
 import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
 
@@ -52,10 +52,12 @@ function Link({ active, reverse, color, label, labelColor, speed = 1.6 }: { acti
  * `charger` = aki diisi charger aki saat expo (Pengaturan → Sumber pengisian, SPEC 7.27), bukan panel.
  */
 export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Telemetry; s: Status; offline: boolean; loading: boolean; charger?: boolean }) {
-  const charging = t.i > 0.08;
-  const discharging = t.i < -0.08;
+  const charging = arahArus(t.i) === "isi";
+  const discharging = arahArus(t.i) === "suplai";
+  const vOk = teganganValid(t); // SPEC 7.30
   const simulasi = useReplay().mode === "request"; // SPEC 7.16: label jujur saat menampilkan simulasi
   const beban = dayaBeban(t, s); // SPEC 7.19: beban dari PZEM-004T
+  const sumberW = sumberTerukur(t); // SPEC 7.29: watt sumber hanya bila diukur INA226 #2
   return (
     <Card offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(t.ts)}`} className="flex h-full flex-col">
       <CardTitle
@@ -81,6 +83,7 @@ export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Tel
             <Node
               icon={charger ? <Plug /> : <Sun />}
               label={charger ? "Charger Aki" : "Panel + SCC"}
+              watt={sumberW === null ? undefined : `${fmt(sumberW, 0)} W`}
               color="#22C55E"
               extra={
                 <span className={cx("rounded px-1.5 text-xs font-bold", t.limit ? "bg-warn/15 text-[#b45309]" : charging ? "bg-ok/12 text-[#15803d]" : "bg-slate-100 text-slate-500")}>
@@ -98,7 +101,8 @@ export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Tel
             <Node
               icon={<BatteryCharging />}
               label="Baterai"
-              watt={`${t.i >= 0 ? "+" : "−"}${fmt(Math.abs(t.v * t.i), 0)} W`}
+              watt={vOk ? `${t.i >= 0 ? "+" : "−"}${fmt(Math.abs(t.v * t.i), 0)} W` : "— W"}
+              extra={!vOk && <span className="rounded bg-danger/12 px-1.5 text-xs font-bold text-danger">V TIDAK TERBACA</span>}
               color={discharging ? "#F59E0B" : "#22C55E"}
             />
             <Link

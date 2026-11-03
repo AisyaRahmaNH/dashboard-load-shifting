@@ -25,6 +25,11 @@
  *  - Nilai awal tanpa riwayat: taksiran dari tegangan (belum terkalibrasi).
  *  - Disimpan di NVS tiap 10 menit & saat penuh, tetap ada setelah restart.
  *  - Bisa disamakan dengan layar PZEM-015: dashboard kirim cmd/soc {"soc":79}.
+ *
+ *  Sensor daya sumber (SPEC 7.29, opsional): INA226 #2 alamat 0x41 + shunt #2
+ *  10 A/75 mV di kabel + SCC BAT+ -> F2 (ikut mengukur charger expo).
+ *  Bila terdeteksi: telemetri pv_v, pv_i, pv_w TERUKUR + "pv_ukur":true.
+ *  Bila tidak ada: pv_w tetap taksiran lama (tanpa pv_ukur), alat tetap jalan.
  *  - Dikirim di telemetri: soc (%), soc_kal (pernah dikalibrasi penuh / disamakan),
  *    ah_keluar (Ah bersih keluar sejak terakhir penuh, untuk uji kapasitas/SoH).
  *
@@ -52,6 +57,8 @@
  *
  *  Wiring (PCB baseboard, SPEC bagian 3):
  *  - INA226 lewat header H5: SDA GPIO21, SCL GPIO22, 3,3 V, GND
+ *  - INA226 #2 (opsional, 0x41: A0 -> VS) paralel di I2C yang sama; shunt #2 di kabel + SCC BAT+ -> F2,
+ *    IN+ sisi SCC, IN- sisi F2, VBS -> IN- (docs/panduan-sensor-sumber.md)
  *    Shunt eksternal 50 A / 75 mV di kabel negatif aki (R100 modul dilepas)
  *  - PZEM-004T: TX PZEM -> GPIO16, RX PZEM <- GPIO17, VCC 3,3 V (H2 pin 1)
  *  - Relay (urutan sesuai modul terpasang, uji 29 Okt 2026, SPEC 7.18):
@@ -109,6 +116,14 @@ const float R_SHUNT_OHM           = 0.0015;
 const float SHUNT_FULLSCALE_mV    = 81.92;
 const bool  ARUS_CHARGING_POSITIF = true;   // + = aki diisi, - = aki menyuplai beban
 const float OFFSET_ARUS_A         = 0.0;    // isi dari prosedur kalibrasi (SPEC 3.1)
+// Tegangan bus < ini = pin VBS INA226 tidak mendapat tegangan (F5 / kabel W12b), BUKAN aki kosong (SPEC 7.30)
+const float TEGANGAN_SENSOR_MIN   = 5.0;
+
+// ---------- INA226 #2: daya sumber (SCC/charger), opsional (SPEC 7.29) ----------
+#define INA2_I2C_ADDR 0x41                  // A0 -> VS
+const float R_SHUNT2_OHM        = 0.0075;   // shunt #2 10 A / 75 mV
+const float ARUS_SUMBER_MIN_A   = 0.02;     // di bawah ini dianggap 0 (derau)
+const unsigned long INA2_COBA_MS = 30000;   // coba deteksi ulang tiap 30 s bila belum ada
 
 // ---------- Logika tegangan baterai ----------
 // Celah 13,5 -> 12,7 V = hysteresis: di antara dua nilai ini status beban ditahan.
@@ -146,6 +161,7 @@ WiFiClientSecure netMqtt;
 PubSubClient     mqtt(netMqtt);
 PZEM004Tv30      pzem(PZEM_SERIAL, PZEM_RX_PIN, PZEM_TX_PIN);
 INA226_WE        ina226(INA_I2C_ADDR);
+INA226_WE        inaSumber(INA2_I2C_ADDR);
 Preferences      pref;
 
 // Kanal: otomatis = mode AUTO; want = perintah MANUAL terakhir dari dashboard
@@ -163,6 +179,13 @@ bool  adaDataBaterai = false;
 float bateraiV       = 0.0;
 float bateraiA       = NAN;
 unsigned long lastBattValid = 0;
+bool  teganganOk     = false;   // VBS terbaca wajar (>= TEGANGAN_SENSOR_MIN)
+unsigned long lastPesanVbs = 0;
+
+// Sumber (INA226 #2)
+bool  inaSumberSiap = false, adaSumber = false;
+float sumberV = 0, sumberA = 0;
+unsigned long lastSumberValid = 0, lastSumberCoba = 0;
 
 // SoC (coulomb counting)
 float kapasitasAh = KAPASITAS_AH_BAWAAN;
@@ -194,6 +217,8 @@ unsigned long fbLoginSejak = 0, fbCobaTerakhir = 0, fbKejadianCoba = 0;
 // Riwayat (rata-rata 30 sampel untuk Firebase)
 double sumV = 0, sumI = 0, sumP = 0;
 int    nSampel = 0;
+double sumPv = 0;   // rata-rata daya sumber terukur (INA226 #2) untuk riwayat
+int    nPv = 0;
 bool   limitTerakhir = false, kurasTerakhir = false;
 
 // Antrean kejadian AUTO ON/OFF yang belum terkirim ke Firebase
@@ -333,11 +358,13 @@ int jumlahAutoOn() {
 
 // Dipanggil tiap 2 detik. sampelBaru = true jika INA226 baru saja terbaca valid.
 void jalankanLoadShifting(bool sampelBaru) {
-  bool dataValid = adaDataBaterai && (millis() - lastBattValid < BATT_DATA_TIMEOUT);
+  bool dataValid = adaDataBaterai && (millis() - lastBattValid < BATT_DATA_TIMEOUT) && teganganOk;
 
   if (!dataValid) {
-    // Fail-safe: tanpa data tegangan, semua kanal AUTO dimatikan
-    if (jumlahAutoOn() > 0) Serial.println("[AUTO] Data baterai hilang -> semua kanal AUTO dimatikan.");
+    // Fail-safe: tanpa data tegangan (INA226 hilang ATAU VBS 0 V), semua kanal AUTO dimatikan
+    if (jumlahAutoOn() > 0)
+      Serial.println(teganganOk || !adaDataBaterai ? "[AUTO] Data baterai hilang -> semua kanal AUTO dimatikan."
+                                                   : "[AUTO] Tegangan aki tidak terbaca (VBS) -> semua kanal AUTO dimatikan.");
     for (int k = 0; k < JUMLAH_KANAL; k++) {
       if (kanal[k].otomatis) setKanal(k, false, true);
     }
@@ -462,6 +489,7 @@ void hitungSoc() {
   bool celah = lastSocTick == 0 || now - lastSocTick > 10000;   // data terputus: jangan integrasikan
   lastSocTick = now;
 
+  if (isnan(socAh) && !teganganOk) return;   // VBS 0 V: tunggu tegangan terbaca dulu
   if (isnan(socAh)) {   // pertama kali tanpa NVS: taksir dari tegangan
     socAh = kapasitasAh * socDariTegangan(bateraiV) / 100.0;
     Serial.printf("[SOC] Nilai awal dari tegangan %.2f V: %.0f%% (belum terkalibrasi)\n", bateraiV, socPersen());
@@ -506,20 +534,28 @@ void publishTelemetri() {
     "{\"v\":%.2f,\"i\":%.2f,\"p\":%.1f,\"limit\":%s,\"kuras\":%s,\"ts\":%lld",
     bateraiV, i, p,
     bateraiV >= teganganPenuh() ? "true" : "false",   // "penuh" menurut logika ini
-    bateraiV <  TEGANGAN_AMAN   ? "true" : "false",   // "terkuras" menurut logika ini
+    teganganOk && bateraiV < TEGANGAN_AMAN ? "true" : "false",   // "terkuras" menurut logika ini
     epochMs());
+  if (!teganganOk) len += snprintf(buf + len, sizeof(buf) - len, ",\"v_ok\":false");   // SPEC 7.30
 
   if (!isnan(socAh)) {
     len += snprintf(buf + len, sizeof(buf) - len, ",\"soc\":%.1f,\"soc_kal\":%s,\"ah_keluar\":%.2f",
                     socPersen(), socKal ? "true" : "false", ahKeluar);
   }
+  if (sumberValid()) {
+    // INA226 #2: daya sumber TERUKUR (SPEC 7.29)
+    len += snprintf(buf + len, sizeof(buf) - len, ",\"pv_v\":%.2f,\"pv_i\":%.2f,\"pv_w\":%.1f,\"pv_ukur\":true",
+                    sumberV, sumberA, sumberV * sumberA);
+  }
   if (acValid) {
     float loadW = acW / EFISIENSI_INVERTER;
-    float pvW   = p + loadW + P_IDLE_INVERTER_W;
-    if (pvW < 0) pvW = 0;
     len += snprintf(buf + len, sizeof(buf) - len,
-      ",\"ac_v\":%.1f,\"ac_w\":%.1f,\"ac_kwh\":%.3f,\"ac_pf\":%.2f,\"load_w\":%.1f,\"pv_w\":%.1f",
-      acV, acW, acKwh, acPf, loadW, pvW);
+      ",\"ac_v\":%.1f,\"ac_w\":%.1f,\"ac_kwh\":%.3f,\"ac_pf\":%.2f,\"load_w\":%.1f",
+      acV, acW, acKwh, acPf, loadW);
+    if (!sumberValid()) {   // tanpa INA226 #2: taksiran lama (dashboard tidak menampilkannya)
+      float pvW = p + loadW + P_IDLE_INVERTER_W;
+      len += snprintf(buf + len, sizeof(buf) - len, ",\"pv_w\":%.1f", pvW < 0 ? 0 : pvW);
+    }
   }
   snprintf(buf + len, sizeof(buf) - len, "}");
 
@@ -790,16 +826,23 @@ void kumpulkanRiwayat() {
   sumI += i;
   sumP += bateraiV * i;
   nSampel++;
+  if (sumberValid()) {
+    sumPv += sumberV * sumberA;
+    nPv++;
+  }
   limitTerakhir = bateraiV >= teganganPenuh();
-  kurasTerakhir = bateraiV <  TEGANGAN_AMAN;
+  kurasTerakhir = teganganOk && bateraiV < TEGANGAN_AMAN;
 }
 
 // rumah/<r>/telemetri/<YYYY-MM-DD WIB>/<detik-unix> tiap 60 s
 void tulisRiwayat() {
   if (nSampel == 0) return;
   double v = sumV / nSampel, i = sumI / nSampel, p = sumP / nSampel;
+  double pv = nPv ? sumPv / nPv : -1;
   sumV = sumI = sumP = 0;
   nSampel = 0;
+  sumPv = 0;
+  nPv = 0;
 
   if (!fbSiap || WiFi.status() != WL_CONNECTED || !waktuValid()) return;
 
@@ -812,6 +855,7 @@ void tulisRiwayat() {
     kanal[0].otomatis ? "AUTO" : "MANUAL", kanal[1].otomatis ? "AUTO" : "MANUAL",
     kanal[2].otomatis ? "AUTO" : "MANUAL");
   if (!isnan(socAh)) n += snprintf(isi + n, sizeof(isi) - n, ",\"soc\":%.1f", socPersen());
+  if (pv >= 0) n += snprintf(isi + n, sizeof(isi) - n, ",\"pv_w\":%.1f,\"pv_ukur\":true", pv);
   snprintf(isi + n, sizeof(isi) - n, "}");
 
   char tanggal[12];
@@ -895,9 +939,60 @@ bool bacaBaterai() {
 
   bateraiV = bus_V;
   bateraiA = arusValid ? (ARUS_CHARGING_POSITIF ? cur_mA : -cur_mA) / 1000.0 - OFFSET_ARUS_A : NAN;
+  teganganOk = bus_V >= TEGANGAN_SENSOR_MIN;
+  if (!teganganOk && millis() - lastPesanVbs > 30000) {
+    lastPesanVbs = millis();
+    Serial.printf("[INA226] Tegangan aki terbaca %.2f V: pin VBS tidak mendapat tegangan. Cek F5 -> VBS (W12b). Arus tetap terbaca.\n", bus_V);
+  }
 
   adaDataBaterai = true;
   lastBattValid  = millis();
+  return true;
+}
+
+// ============================================================
+// INA226 #2 — DAYA SUMBER (SCC / CHARGER), OPSIONAL (SPEC 7.29)
+// ============================================================
+
+bool initINASumber() {
+  if (!inaSumber.init()) return false;
+  inaSumber.setResistorRange(R_SHUNT2_OHM);
+  inaSumber.setAverage(INA226_AVERAGE_512);        // SCC PWM memotong arus: rata-rata ±1 detik
+  inaSumber.setConversionTime(INA226_CONV_TIME_1100);
+  inaSumber.setMeasureMode(INA226_CONTINUOUS);
+  return true;
+}
+
+bool sumberValid() { return adaSumber && millis() - lastSumberValid < BATT_DATA_TIMEOUT; }
+
+// true bila INA226 #2 baru terbaca valid. Tidak ada sensor -> false, logika lain tetap jalan.
+bool bacaSumber() {
+  if (!inaSumberSiap) {
+    if (lastSumberCoba != 0 && millis() - lastSumberCoba < INA2_COBA_MS) return false;
+    lastSumberCoba = millis();
+    inaSumberSiap = initINASumber();
+    Serial.println(inaSumberSiap ? "[INA226#2] Terdeteksi di 0x41 (daya sumber terukur)."
+                                 : "[INA226#2] Tidak ada di 0x41 -> pv_w tetap taksiran.");
+    if (!inaSumberSiap) return false;
+  }
+  inaSumber.readAndClearFlags();
+  float shunt_mV = inaSumber.getShuntVoltage_mV();
+  float bus_V    = inaSumber.getBusVoltage_V();
+  float cur_mA   = inaSumber.getCurrent_mA();
+  if (inaSumber.getI2cErrorCode() != 0) {
+    Serial.println("[INA226#2] Error I2C, dicoba lagi nanti.");
+    inaSumberSiap = false;
+    return false;
+  }
+  if (inaSumber.overflow || fabs(shunt_mV) >= SHUNT_FULLSCALE_mV * 0.99) {
+    Serial.println("[INA226#2] PERINGATAN: arus sumber di luar batas ukur shunt #2.");
+    return false;
+  }
+  float a = cur_mA / 1000.0;
+  sumberV = bus_V;
+  sumberA = fabs(a) < ARUS_SUMBER_MIN_A ? 0.0 : a;
+  adaSumber = true;
+  lastSumberValid = millis();
   return true;
 }
 
@@ -929,6 +1024,7 @@ void tampilkanStatus() {
     Serial.printf("%s=%s(%c) ", ID_KANAL[k], kanal[k].on ? "ON " : "off", kanal[k].otomatis ? 'A' : 'M');
   }
   if (!isnan(socAh)) Serial.printf("| SoC %.1f%%%s ", socPersen(), socKal ? "" : "(blm kal)");
+  if (sumberValid()) Serial.printf("| Sumber %.2f V %.2f A %.1f W ", sumberV, sumberA, sumberV * sumberA);
   if (acValid) Serial.printf("| AC %.1f V %.1f W PF %.2f", acV, acW, acPf);
   Serial.printf(" | MQTT %s FB %s\n", mqtt.connected() ? "ok" : "--", fbSiap ? "ok" : "--");
 }
@@ -1023,6 +1119,7 @@ void loop() {
 
     bool sampelBaru = bacaBaterai();
     if (sampelBaru) hitungSoc();
+    bacaSumber();   // INA226 #2, opsional
     jalankanLoadShifting(sampelBaru);   // tetap jalan walau offline
     bacaPzem();
     if (sampelBaru) kumpulkanRiwayat();

@@ -48,6 +48,7 @@ menyalakan **beban fleksibel** secara berurutan (kaskade) sesuai prioritas. Ini 
 | MCU | ESP32 DevKitC (WROOM-32D) di PCB baseboard | Catu PCB LM7805 (5 V) + LM1117 (3,3 V) |
 | Sensor DC | INA226 (I²C 0x40) + shunt 50 A/75 mV (0,0015 Ω, dipakai bersama PZEM-015) | R100 bawaan dilepas. Shunt di kabel negatif aki |
 | Meter DC (layar) | PZEM-015 | Layar di pintu box, **tidak dibaca ESP32**; sense dari shunt yang sama |
+| Sensor sumber (**TIDAK DIPAKAI**, keputusan kelompok 3 Nov 2026) | INA226 #2 (I²C **0x41**) + shunt #2 **10 A/75 mV** | Kabel **+** SCC BAT+ → shunt #2 → F2 → BUS+; ikut mengukur charger expo. Panduan `docs/panduan-sensor-sumber.md` (7.29) |
 | Meter AC | **PZEM-004T + CT** (dibaca ESP32, UART2) | CT dijepit di inti **L saja** sebelum percabangan ke relai → total daya AC ketiga beban (V, I, P, kWh, PF, f). L dan N sama-sama masuk CT = terbaca 0 A |
 | Relai | SONGLE SRD-05VDC-SL-C 4 kanal | Aktif-LOW, memutus L, pakai terminal NO (fail-safe). **Hanya 3 kanal dipakai** (IN4 tidak dipakai) |
 | Beban | CH1 pompa 25 W · CH2 pemanas 25 W · CH3 LED 10 W | Total 60 W > daya panel 50 W |
@@ -139,7 +140,7 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 
 | Topik | Arah | Payload | Retain / QoS |
 |---|---|---|---|
-| `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri). **Sejak 3 Nov 2026 (7.27):** `soc` (% SoC coulomb counting INA226), `soc_kal` (bool, pernah dikalibrasi 100%), `ah_keluar` (Ah bersih keluar sejak penuh); boleh tidak ada (dashboard menaksir dari tegangan) | tidak / 0 |
+| `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri). **`v_ok:false`** (7.30) bila tegangan bus < 5 V (VBS INA226 tidak tersambung). **Sejak 3 Nov 2026 (7.27):** `soc` (% SoC coulomb counting INA226), `soc_kal` (bool, pernah dikalibrasi 100%), `ah_keluar` (Ah bersih keluar sejak penuh); boleh tidak ada (dashboard menaksir dari tegangan). **Sejak 3 Nov 2026 (7.29):** bila INA226 #2 (0x41) terpasang: `pv_v`, `pv_i`, `pv_w` **terukur** + `"pv_ukur":true`; tanpa sensor `pv_w` tetap taksiran (tanpa `pv_ukur`) dan dashboard tidak menampilkannya | tidak / 0 |
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
 | `lsh/a02-demo/cmd/soc` | web → ESP32, saat admin menekan **Samakan SoC** (Pengaturan, sejak 3 Nov 2026) | `{"soc":79}` = SoC di layar PZEM-015; ESP32 menyetel hitungan coulomb counting ke nilai ini (`soc_kal` = true, simpan NVS). ESP32 palsu ikut | tidak / 1 |
@@ -175,7 +176,8 @@ rumah/rumah1/
   rahasia/mqtt: {url, username, password, prefix}     ← hanya admin/anggota yang bisa baca
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
                tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?}   ← 2 kolom terakhir sejak 3 Nov 2026
-  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, palsu?}
+  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, palsu?}
+  (pv_w + pv_ukur: true = rata-rata daya sumber INA226 #2, hanya bila sensor terpasang, 7.29)
   kejadian/<push-id>: {ts, kanal, jenis, sumber, uid, palsu?}
   (palsu: true hanya dari ESP32 palsu, sejak 22 Okt 2026; firmware asli TIDAK menulisnya. Data sebelum 23 Okt 2026
    dianggap ESP32 palsu oleh statistik kinerja, lihat 7.13)
@@ -760,6 +762,75 @@ rata-rata v × i per 15 menit; DEMO `DAY_CURVE.aki`); Simulasi Beban menulis "Da
 Simulator digital twin (Otomatis, mode Request) karena itu simulasi cuaca Dess berlabel SIMULASI. Diuji DEMO, `tsc` &
 build lulus.
 
+### 7.29 Rencana sensor daya sumber + maket 3D Rev 4.1 (3 Nov 2026)
+
+> ⚠️ **Keputusan kelompok (3 Nov 2026): INA226 #2 + shunt #2 TIDAK dipakai.** Daya panel/charger tidak diukur; dashboard
+> tetap tanpa angka sumber (7.28). Kode firmware/dashboard INA226 #2 bersifat opsional (tanpa sensor → tidak tampil,
+> CSTC tetap jalan). Dokumen di bawah, `docs/panduan-sensor-sumber.md`, dan dua file 3D sensor jadi **arsip**.
+> Charger expo tetap dipakai sesuai strategi A (bagian 8): + ke BUS +, − ke BUS −, arus terbaca INA226 #1.
+
+Pertanyaan Aisya: bisakah membaca watt panel → SCC, sensor apa dan di mana, tambahkan ke 3D + langkahnya.
+- **Rekomendasi: 1 sensor** = INA226 #2 (alamat **0x41**: A0 → VS) + **shunt #2 10 A/75 mV** di kabel **+** antara
+  SCC BAT+ dan F2 (sisi tinggi; R100 modul dilepas; VBS → IN−; I²C paralel INA226 #1 di H5, 3,3 V). Alasan: SCC PWM →
+  arus keluar ≈ arus panel; aman (±13 V, negatif bersama); ikut mengukur **charger expo** (+ lewat fuse inline 5 A ke
+  baut masuk shunt #2, − ke BUS−). Sensor di kabel panel (opsi B) tidak dipilih: tegangan PWM berdenyut, SCC bisa memutus
+  sisi negatif, dan 0 W saat expo.
+- **Maket 3D baru** `docs/maket/maket-load-shifter-rev4-1-sensor.html` (salinan Rev 4.0, yang asli tidak diubah):
+  shunt #2 (label 17) di bawah terminal BAT SCC, INA226 #2 (label 16) di kanan INA226 #1, kabel sense dipilin + I²C,
+  tombol **Charger expo** (charger di lantai, label 18, kabel ke grommet DC, fuse inline, aliran energi, simulasi sumber
+  36 W), info komponen, inverter dikoreksi **300 W**. `.glb` **tidak** diperbarui (tidak ada pengekspor di halaman).
+- **Panduan** `docs/panduan-sensor-sumber.md`: daftar belanja, urutan matikan (F1 → F2 → F3 → F4) & nyalakan
+  (F3 → F2 → F4 → F1), pasang shunt/sense/I²C/charger, uji (A = mV ÷ 7,5; I²C 0x40 & 0x41), masalah umum.
+- **Firmware siap (Aisya: "Ya, siapkan", 3 Nov 2026)**, belum dikompilasi/di-upload: `INA226_WE inaSumber(0x41)`,
+  `R_SHUNT2_OHM` 0,0075, rata-rata 512 × 1,1 ms (±1 s, karena SCC PWM), **opsional** (tidak ada → coba ulang tiap 30 s,
+  CSTC tetap jalan), arus < 0,02 A = 0. Telemetri `pv_v`, `pv_i`, `pv_w`, `pv_ukur:true`; riwayat Firebase `pv_w`
+  (rata-rata) + `pv_ukur`; Serial "Sumber x V x A x W". Tanpa sensor: `pv_w` taksiran lama tanpa `pv_ukur`.
+- **ESP32 palsu & DEMO** mengirim sumber tiruan `pv_v`, `pv_i`, `pv_ukur:true` (riwayat palsu juga).
+- **Dashboard** (`sumberTerukur(t)` = `pv_w` hanya bila `pv_ukur`): kartu **Panel Surya/Charger Aki** muncul lagi
+  ("terukur INA226 #2 · V × A", grid 4 kartu) hanya bila terukur, selain itu tetap 3 kartu; simpul Panel + SCC di Alur
+  Energi menampilkan watt bila terukur; grafik Beranda: garis **Sumber (INA226 #2)** oranye di Realtime & 24 jam (24 jam
+  = rata-rata hanya baris `pv_ukur`); riwayat Firebase meneruskan `pv_w` hanya bila `pv_ukur`. Diuji DEMO: 4 kartu
+  (Panel Surya 44,1 W, 13,25 V × 3,33 A), Alur Energi 44 W, 3 garis realtime, 3 area 24 jam; `tsc` & build lulus.
+- **Panduan wiring 3D langkah demi langkah** (Aisya: "buatkan seperti ini" dengan contoh `papan-uji-3d-offline.html`
+  kelompok, 15 langkah): `docs/maket/papan-uji-sensor-sumber-3d.html`, papan uji yang sama, **8 langkah**: 1 siapkan
+  INA226 #2 (R100, A0 → VS), 2 matikan (urutan cabut fuse), 3 W8a1/W8a2 SCC BAT+ → shunt #2 → F2 (W8a lama dilepas),
+  4 W21 sense dipilin + W22 VBS → IN−, 5 W23 I²C paralel, 6 W24 charger expo (F6 inline 5 A, + ke baut kanan shunt #2,
+  − ke BUS − ATAS j3), 7 pasang fuse (F3 → F2 → F4/F5 → F1 → F6), 8 uji (mV ÷ 7,5, Serial 0x41, dashboard). Kabel papan
+  uji lama tampil samar, kabel baru terang; mode Bertahap/Langkah ini/Semua. Diuji: tanpa galat konsol, langkah 3–6 dicek.
+- **Belum**: pembelian & pemasangan (tim hardware), kompilasi/upload firmware & uji di alat (I²C 0x40 + 0x41).
+  Diuji maket: terbuka tanpa galat konsol, tampilan isi box & charger dicek di browser.
+
+### 7.30 Tegangan aki 0 V = VBS INA226 tidak tersambung (3 Nov 2026)
+
+Temuan uji alat Aisya (15:19): dashboard **0,00 V**, SoC 0%, arus +0,06 A, relai AUTO tidak pernah menyala; layar
+PZEM-015 di saat yang sama **12,9 V, 104 mA, 1,34 W**. PZEM-015 slot 1 dan VBS INA226 sama-sama dari **F5**, jadi F5 baik;
+yang putus/longgar **kabel W12b (F5 → VBS) atau pin VBS INA226**. INA226 tetap membaca arus (IN+/IN−), jadi telemetri
+masih jalan. Firmware lama menganggap 0 V sebagai aki terkuras (< 12,7 V) → semua relai AUTO dilepas dan tidak pernah
+menyala lagi. PZEM-004T **tidak** memengaruhi relai.
+- **Firmware**: `TEGANGAN_SENSOR_MIN` 5 V; `teganganOk = bus_V ≥ 5`. Bila tidak: Serial
+  `[INA226] Tegangan aki terbaca x V: pin VBS tidak mendapat tegangan. Cek F5 -> VBS (W12b)` (tiap 30 s), CSTC fail-safe
+  (AUTO OFF, pesan "Tegangan aki tidak terbaca (VBS)"), `kuras` tidak dinyalakan, SoC tidak ditaksir dari 0 V,
+  telemetri menambah **`"v_ok":false`**.
+- **Dashboard** (`teganganValid(t)` = `v_ok !== false && v ≥ 5`, juga untuk firmware lama): banner merah di atas halaman
+  (cek F5 & W12b, relai AUTO tidak akan menyala); kartu Baterai "—" + petunjuk (bukan SoC 0%); Alur Energi baterai
+  "— W · V TIDAK TERBACA"; Pengukuran Listrik & Pengisian Aki tegangan/daya "—"; grafik tidak menggambar titik < 5 V.
+- **Arah arus pita mati ±0,1 A** (`arahArus`): kartu Arus Aki & Alur Energi menulis Mengisi / Menyuplai beban /
+  **Diam (±0,1 A)**; kartu Arus Aki 2 desimal. Catatan: INA226 +0,06 A sedangkan PZEM-015 104 mA (keluar) → setelah VBS
+  diperbaiki, uji dengan beban MANUAL ON: bila INA226 positif saat aki menyuplai, tukar IN+/IN− (atau
+  `ARUS_CHARGING_POSITIF`), lalu isi `OFFSET_ARUS_A` (SPEC 3.1).
+- Diuji: halaman uji DEMO `?vnol=1` (tiruan 0 V), `tsc` & build lulus. Firmware belum dikompilasi/di-upload.
+
+### 7.31 Perkiraan SoC dari tegangan = rumus PZEM-015 (3 Nov 2026)
+
+Temuan Aisya: dashboard 90% sementara layar PZEM-015 77% pada tegangan yang sama (±13,05 V). Sebab: dashboard memakai
+tabel aki VRLA (12,8 V = 85%, 13,2 V = 93%), PZEM-015 tampaknya garis lurus ±10 V = 0% → 14 V = 100% (dua foto: 13,1 V = 79%,
+12,9 V = 74%; pengaturan meter belum dicek). Keduanya tebakan dari tegangan, bukan SoC sebenarnya.
+**Keputusan Aisya (opsi B):** perkiraan tegangan di dashboard (`batteryPct`, dipakai `socAki` bila firmware belum
+mengirim `soc`) disamakan: **linear 10–14 V** (`SOC_LINEAR_V`), label "perkiraan dari tegangan (rumus PZEM-015)". Selisih
+sisa ±1–2% karena layar PZEM membulatkan tegangan ke 0,1 V. Kurang tepat untuk VRLA (12,9 V diam ≈ hampir penuh, rumus ini
+73%). SoC coulomb counting firmware (7.27) **tidak berubah** dan tetap diutamakan; nilai awal firmware dari tegangan tetap
+tabel VRLA. `tsc` & build lulus.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -784,6 +855,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   **B** = cerita matahari/musim/awan lewat mode **Request** (7.16: seluruh dashboard memutar cuaca asli Dess, bisa
   dipercepat, bertanggal), dimulai dari Simulator halaman Otomatis (header kini Langsung | History, 7.26).
   Langkah di `docs/checklist-expo.md`.
+- **INA226 #2 + shunt #2 tidak dipakai** (keputusan kelompok, 3 Nov 2026, 7.29): daya sumber tidak diukur; demo
+  charging memakai INA226 #1 (kartu Pengisian Aki: arus/daya aki, SoC).
 - **SoC dari coulomb counting firmware (INA226), bukan PZEM** (masukan pembimbing, 3 Nov 2026, 7.27): PZEM-004T di sisi
   AC dan PZEM-015 tidak dibaca ESP32. SoH = kapasitas terukur ÷ 27 Ah (uji kapasitas) + hambatan dalam dari loncatan
   arus relai. Demo charging expo = charger di BUS + kartu Pengisian Aki; tanpa perkiraan "penuh dalam X menit".
@@ -989,5 +1062,11 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Header Langsung \| History: tombol Request diganti History + pemilih tanggal; Request tetap dari Simulator Otomatis (7.26) |
 | 3 Nov 2026 | Claude | Samakan SoC dengan layar PZEM-015 (`cmd/soc`) + tabel pembanding PZEM-015 vs INA226 di Pengaturan (5.1, 7.27) |
 | 3 Nov 2026 | Claude | Alur Energi: angka Panel Surya & SCC (taksiran `pv_w`) dihapus, simpul Panel + SCC/Charger Aki berstatus dari INA226 (7.28) |
+| 3 Nov 2026 | Claude | Rencana sensor sumber INA226 #2 0x41 + shunt #2 10 A/75 mV, maket 3D Rev 4.1 (+ charger expo, inverter 300 W), panduan pemasangan (3, 7.29) |
+| 3 Nov 2026 | Claude | Panduan wiring 3D 8 langkah sensor sumber (`docs/maket/papan-uji-sensor-sumber-3d.html`, format papan uji kelompok) (7.29) |
+| 3 Nov 2026 | Claude | Firmware membaca INA226 #2 (opsional, `pv_v`/`pv_i`/`pv_w`/`pv_ukur`), ESP32 palsu & DEMO ikut; dashboard menampilkan sumber terukur (kartu, Alur Energi, garis Sumber) hanya bila `pv_ukur` (5.1, 5.2, 7.29) |
+| 3 Nov 2026 | Claude | Perkiraan SoC dari tegangan disamakan dengan PZEM-015: linear 10–14 V (keputusan Aisya, 7.31) |
+| 3 Nov 2026 | Claude | Tegangan aki 0 V = VBS INA226 lepas: firmware fail-safe + `v_ok:false`, dashboard banner & "—" (bukan SoC 0%), arah arus pita mati ±0,1 A (5.1, 7.30) |
+| 3 Nov 2026 | Claude | Keputusan kelompok: INA226 #2 + shunt #2 tidak dipakai; dokumen & 3D sensor sumber jadi arsip (3, 7.29, bagian 8) |
 | 3 Nov 2026 | Claude | Kartu Panel Surya dihapus; grafik Beranda "Daya Aki & Konsumsi" (daya aki v × i INA226 menggantikan taksiran panel); Simulasi Beban tanpa taksiran panel (7.28) |
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |

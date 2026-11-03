@@ -54,12 +54,18 @@ export interface Telemetry {
   ac_w?: number;
   ac_kwh?: number;
   ac_pf?: number;
+  /** false = pin VBS INA226 tidak mendapat tegangan (firmware SPEC 7.30); firmware lama: dideteksi dari v < 5 V */
+  v_ok?: boolean;
   /** SoC aki (%) dari coulomb counting firmware (SPEC 7.27), opsional: firmware lama tidak mengirim */
   soc?: number;
   /** SoC pernah dikalibrasi 100% oleh charger/SCC */
   soc_kal?: boolean;
   /** Ah bersih keluar sejak terakhir penuh (uji kapasitas/SoH) */
   ah_keluar?: number;
+  /** INA226 #2 di keluaran SCC (SPEC 7.29), opsional: tegangan & arus sumber; `pv_ukur` = `pv_w` hasil ukur, bukan taksiran */
+  pv_v?: number;
+  pv_i?: number;
+  pv_ukur?: boolean;
 }
 export interface ChannelState {
   mode: "AUTO" | "MANUAL";
@@ -306,6 +312,10 @@ class MockTransport implements Transport {
       i,
       p: this.v * i,
       pv_w: pv,
+      // INA226 #2 tiruan (SPEC 7.29): daya sumber di keluaran SCC
+      pv_v: this.v,
+      pv_i: pv / this.v,
+      pv_ukur: true,
       load_w: this.loadW(),
       ac_v: 220 + (Math.random() - 0.5) * 4,
       ac_w: acW,
@@ -487,6 +497,8 @@ const KATA: Partial<Record<LogEvent["event"], string>> = {
 export interface TitikLangsung {
   ts: number;
   beban: number | null;
+  /** daya sumber terukur INA226 #2 (SPEC 7.29), null bila sensor tidak ada */
+  sumberW: number | null;
   /** tegangan & arus aki INA226 (kartu Pengisian Aki, SPEC 7.27) */
   v: number;
   i: number;
@@ -555,7 +567,7 @@ const penanganan: Handlers = {
       const terukur = t.ac_w !== undefined && Number.isFinite(t.ac_w);
       titikLangsung = titikLangsung
         .filter((x) => x.ts > t.ts - SIMPAN_LANGSUNG_MS)
-        .concat({ ts: t.ts, beban: terukur ? t.ac_w! : null, v: t.v, i: t.i });
+        .concat({ ts: t.ts, beban: terukur ? t.ac_w! : null, sumberW: sumberTerukur(t), v: t.v, i: t.i });
       catatSesiIsi(t);
       terimaTerakhir = Date.now();
       ukurHambatan(t, terimaTerakhir);
@@ -819,25 +831,31 @@ export function logicStep(t: Telemetry, s: Status): 1 | 2 | 3 | 4 {
  * SoC aki untuk layar (SPEC 7.27): dari coulomb counting ESP32 bila ada (`soc`), selain itu taksiran kasar dari tegangan.
  * `kal` = firmware pernah mengkalibrasi 100% saat charger/SCC membatasi arus.
  */
-export function socAki(t: Telemetry): { pct: number; sumber: "esp32" | "tegangan"; kal: boolean } {
+export function socAki(t: Telemetry): { pct: number | null; sumber: "esp32" | "tegangan"; kal: boolean } {
   if (t.soc !== undefined && Number.isFinite(t.soc)) return { pct: Math.round(Math.min(100, Math.max(0, t.soc))), sumber: "esp32", kal: !!t.soc_kal };
-  return { pct: batteryPct(t.v), sumber: "tegangan", kal: false };
+  return { pct: teganganValid(t) ? batteryPct(t.v) : null, sumber: "tegangan", kal: false };
 }
+/**
+ * Tegangan aki terbaca wajar? (SPEC 7.30) Aki 12 V tidak mungkin < 5 V; angka itu berarti pin VBS INA226 tidak mendapat
+ * tegangan (fuse F5 / kabel W12b), bukan aki kosong. Arus tetap terbaca karena lewat pin IN+/IN−.
+ */
+export const TEGANGAN_SENSOR_MIN_V = 5;
+export const teganganValid = (t: Telemetry) => t.v_ok !== false && t.v >= TEGANGAN_SENSOR_MIN_V;
+/** Arah arus aki dengan pita mati ±0,1 A (derau/offset INA226): "isi" | "suplai" | "diam". */
+export const arahArus = (i: number) => (i > 0.1 ? "isi" : i < -0.1 ? "suplai" : "diam");
+/** Daya sumber (SCC/charger) TERUKUR INA226 #2, atau null bila hanya taksiran (SPEC 7.29). */
+export const sumberTerukur = (t: Telemetry) => (t.pv_ukur && Number.isFinite(t.pv_w) ? t.pv_w : null);
 /** SoH (%) = kapasitas terukur ÷ kapasitas label. */
 export const sohAki = (kapasitasAh: number) => Math.round((kapasitasAh / KAPASITAS_LABEL_AH) * 100);
 
+/**
+ * Perkiraan SoC dari tegangan, disamakan dengan layar PZEM-015 di pintu box (keputusan Aisya 3 Nov 2026, SPEC 7.31):
+ * garis lurus 10 V = 0% → 14 V = 100% (dari dua foto PZEM-015: 13,1 V = 79%, 12,9 V = 74%). Hanya dipakai bila
+ * firmware belum mengirim `soc` (coulomb counting). Kurang tepat untuk aki VRLA, tetapi angkanya kembar dengan layar alat.
+ */
+export const SOC_LINEAR_V = { min: 10, maks: 14 };
 export function batteryPct(v: number) {
-  // perkiraan kasar SoC aki timbal 12 V dari tegangan
-  const pts: [number, number][] = [[11.8, 0], [12.0, 10], [12.2, 25], [12.4, 45], [12.6, 65], [12.8, 85], [13.2, 93], [13.6, 100]];
-  if (v <= pts[0][0]) return 0;
-  for (let k = 1; k < pts.length; k++) {
-    if (v <= pts[k][0]) {
-      const [x0, y0] = pts[k - 1];
-      const [x1, y1] = pts[k];
-      return Math.round(y0 + ((v - x0) / (x1 - x0)) * (y1 - y0));
-    }
-  }
-  return 100;
+  return Math.round(Math.min(100, Math.max(0, ((v - SOC_LINEAR_V.min) / (SOC_LINEAR_V.maks - SOC_LINEAR_V.min)) * 100)));
 }
 
 /* --------------------------- Format & utilitas --------------------------- */
@@ -900,6 +918,8 @@ export interface DayPoint {
   /** daya aki (W): + mengisi, − menyuplai beban (SPEC 7.28) */
   aki: number;
   konsumsi: number;
+  /** daya sumber INA226 #2 tiruan (SPEC 7.29) */
+  sumberW: number;
 }
 export function buildDayCurve(): DayPoint[] {
   const out: DayPoint[] = [];
@@ -908,7 +928,7 @@ export function buildDayCurve(): DayPoint[] {
     const pv = h <= 18.5 ? 48 * Math.pow(Math.sin(Math.PI * x), 1.25) : 0;
     const wobble = 1 + 0.05 * Math.sin(h * 5.3);
     const load = h < 9 ? 6 : h < 10 ? 25 : h < 11 ? 35 : h < 15.5 ? 50 : h < 16 ? 25 : h < 20 ? 14 : 10;
-    out.push({ label: fmtHour(h), hour: h, aki: Math.round((pv * wobble - load / 0.9) * 10) / 10, konsumsi: load });
+    out.push({ label: fmtHour(h), hour: h, aki: Math.round((pv * wobble - load / 0.9) * 10) / 10, konsumsi: load, sumberW: Math.round(pv * wobble * 10) / 10 });
   }
   return out;
 }

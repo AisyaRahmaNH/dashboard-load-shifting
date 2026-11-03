@@ -301,7 +301,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
                     </tr>
                     <tr>
                       <td className="py-1.5 pr-3">SOC</td>
-                      <td className="py-1.5 pr-3 font-bold">{soc.pct}%</td>
+                      <td className="py-1.5 pr-3 font-bold">{soc.pct === null ? "— (tegangan tidak terbaca)" : `${soc.pct}%`}</td>
                       <td className="py-1.5 text-slate-500">samakan dengan tombol di kanan; kapasitas di PZEM-015 sebaiknya sama dengan kapasitas di atas</td>
                     </tr>
                     <tr>

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState, type PointerEvent } from "react";
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { DAY_CURVE, ambilTitikLangsung, fmt, fmtClock, fmtClockDetik, fmtDate, fmtHour, type SystemState, type TitikLangsung } from "../services/dataService";
+import { DAY_CURVE, TEGANGAN_SENSOR_MIN_V, ambilTitikLangsung, fmt, fmtClock, fmtClockDetik, fmtDate, fmtHour, type SystemState, type TitikLangsung } from "../services/dataService";
 import { jamDesimalWIB, keJamDesimal, sekarang, useJam } from "../services/jam";
 import { kurvaHarian, useHariGrafik } from "../services/riwayat";
 import { useWaktuTampilan } from "../services/tampilan";
@@ -59,14 +59,17 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
   const loading = request ? !barisRep : !sys.ready || (!demo && !baris);
   const kosong = !demo && !request && baris?.length === 0;
   const judulTanggal = `${fmtDate(awal + 12 * 3600_000)} ${waktu.tanggal.slice(0, 4)}`;
-  const maks = Math.max(60, ...data.map((d) => Math.max(d.aki ?? 0, d.konsumsi ?? 0)));
+  const maks = Math.max(60, ...data.map((d) => Math.max(d.aki ?? 0, d.konsumsi ?? 0, d.sumberW ?? 0)));
   const min = Math.min(0, ...data.map((d) => d.aki ?? 0));
+  // SPEC 7.29: garis sumber hanya bila ada data terukur INA226 #2
+  const adaSumber = data.some((d) => d.sumberW !== null && d.sumberW !== undefined);
   const jamMulai = keJamDesimal(sys.settings.windowStart);
   const jamSelesai = keJamDesimal(sys.settings.windowEnd);
   // SPEC 7.23: tampilan Realtime (telemetri MQTT ESP32 tiap ±2 detik) atau Hari ini (riwayat 24 jam)
   const [pilihan, setPilihan] = useState<"realtime" | "hari">("realtime");
   const bisaRealtime = !request && !waktu.historis;
   const realtime = bisaRealtime && pilihan === "realtime";
+  const sumberTampil = realtime ? ambilTitikLangsung().some((x) => x.sumberW !== null) : adaSumber;
 
   // Garis kursor mengikuti mouse/jari dengan ketelitian menit; menempel ke batas jendela bila dekat
   const kotak = useRef<HTMLDivElement>(null);
@@ -112,6 +115,7 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
           <Tooltip content={<Tip />} cursor={false} />
           <ReferenceLine y={0} stroke="#94a3b8" />
           <Area type="monotone" dataKey="aki" name="Daya aki" stroke="#22C55E" strokeWidth={2.5} fill="url(#gProd)" isAnimationActive={false} connectNulls={false} />
+          {adaSumber && <Area type="monotone" dataKey="sumberW" name="Sumber (INA226 #2)" stroke="#F59E0B" strokeWidth={2.5} fill="none" isAnimationActive={false} connectNulls={false} />}
           <Area type="stepAfter" dataKey="konsumsi" name="Konsumsi" stroke="#1E88E5" strokeWidth={2.5} fill="url(#gCons)" isAnimationActive={false} connectNulls={false} />
           {!demo && jamSekarang !== null && <ReferenceLine x={jamSekarang} stroke="#0B2545" strokeDasharray="4 3" label={{ value: `Sekarang ${fmtHour(jamSekarang)}`, position: "insideTopRight", fill: "#0B2545", fontSize: 11, fontWeight: 700 }} />}
           {aktif && (
@@ -123,7 +127,7 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
         </AreaChart>
       </ResponsiveContainer>
     ),
-    [data, maks, min, demo, jamSekarang, jamMulai, jamSelesai, aktif],
+    [data, maks, min, adaSumber, demo, jamSekarang, jamMulai, jamSelesai, aktif],
   );
 
   return (
@@ -131,6 +135,7 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
       <CardTitle
         right={
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm font-semibold">
+            {sumberTampil && <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-warn" />Sumber (INA226 #2)</span>}
             <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-ok" />Daya aki (+ mengisi / − menyuplai)</span>
             <span className="flex items-center gap-2"><span className="h-3 w-3 rounded-full bg-brand" />Konsumsi</span>
             {!realtime && <span className="flex items-center gap-2 text-slate-500"><span className="h-3 w-5 rounded-sm bg-warn/25" />Jendela load shifting</span>}
@@ -181,7 +186,7 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
                 ? `MODE REQUEST: simulasi purwarupa 50 Wp dengan cuaca asli Dess ${hariReplay(waktu.tanggal)?.tanggalData ?? ""}, langkah 5 menit, rata-rata ${MENIT_SLOT} menit. Daya aki & konsumsi dari simulasi CSTC.`
               : sumber === "dess"
                 ? `SIMULASI purwarupa 50 Wp dengan cuaca asli Dess ${tanggalData ?? ""} (tanggal ini tidak punya riwayat alat), rata-rata ${MENIT_SLOT} menit. Daya aki & konsumsi dari simulasi CSTC.`
-                : `Riwayat alat (Firebase, WIB), rata-rata tiap ${MENIT_SLOT} menit. Daya aki = tegangan × arus INA226 (terukur), konsumsi = rating kanal yang menyala (taksiran). Bagian kosong = alat mati.`}
+                : `Riwayat alat (Firebase, WIB), rata-rata tiap ${MENIT_SLOT} menit. Daya aki = tegangan × arus INA226 (terukur), konsumsi = rating kanal yang menyala (taksiran)${adaSumber ? ", sumber = INA226 #2 (terukur)" : ""}. Bagian kosong = alat mati.`}
           </p>
         </>
       )}
@@ -221,8 +226,11 @@ function GrafikRealtime({ titik, siap, demo }: { titik: TitikLangsung[]; siap: b
   const awal = Math.min(akhir - 2 * 60_000, Math.max(akhir - JENDELA_REALTIME_MS, pertama));
   const data = titik.filter((x) => x.ts >= awal);
   const adaBeban = data.some((x) => x.beban !== null);
-  const maks = Math.max(60, ...data.map((x) => Math.max(x.v * x.i, x.beban ?? 0)));
-  const min = Math.min(0, ...data.map((x) => x.v * x.i));
+  const adaSumber = data.some((x) => x.sumberW !== null);
+  // SPEC 7.30: daya aki hanya bila tegangan terbaca wajar (≥ 5 V)
+  const dayaAki = (x: TitikLangsung) => (x.v >= TEGANGAN_SENSOR_MIN_V ? Math.round(x.v * x.i * 10) / 10 : null);
+  const maks = Math.max(60, ...data.map((x) => Math.max(dayaAki(x) ?? 0, x.beban ?? 0, x.sumberW ?? 0)));
+  const min = Math.min(0, ...data.map((x) => dayaAki(x) ?? 0));
   const langkah = akhir - awal <= 5 * 60_000 ? 60_000 : akhir - awal <= 15 * 60_000 ? 180_000 : 300_000;
   const ticks = Array.from({ length: 12 }, (_, k) => Math.ceil(awal / langkah) * langkah + k * langkah).filter((x) => x <= akhir);
   const terakhir = data[data.length - 1];
@@ -237,11 +245,12 @@ function GrafikRealtime({ titik, siap, demo }: { titik: TitikLangsung[]; siap: b
             <XAxis dataKey="ts" type="number" domain={[awal, akhir]} ticks={ticks} tickFormatter={(x: number) => fmtClock(x)} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={{ stroke: "#cbd5e1" }} allowDataOverflow />
             <YAxis domain={[Math.floor(min / 10) * 10, Math.ceil(maks / 10) * 10]} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} width={48} label={{ value: "Watt", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }} />
             <Tooltip
-              formatter={(v, n) => [v === null ? "—" : `${String(Math.round(Number(v) * 10) / 10).replace(".", ",")} W`, n === "aki" ? "Daya aki" : "Konsumsi"]}
+              formatter={(v, n) => [v === null ? "—" : `${String(Math.round(Number(v) * 10) / 10).replace(".", ",")} W`, n === "aki" ? "Daya aki" : n === "sumber" ? "Sumber (INA226 #2)" : "Konsumsi"]}
               labelFormatter={(x) => `${fmtClockDetik(Number(x))} WIB`}
             />
             <ReferenceLine y={0} stroke="#94a3b8" />
-            <Line dataKey={(x: TitikLangsung) => Math.round(x.v * x.i * 10) / 10} name="aki" stroke="#22C55E" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+            <Line dataKey={dayaAki} name="aki" stroke="#22C55E" strokeWidth={2.5} dot={false} isAnimationActive={false} />
+            {adaSumber && <Line dataKey="sumberW" name="sumber" stroke="#F59E0B" strokeWidth={2.5} dot={false} isAnimationActive={false} connectNulls={false} />}
             <Line dataKey="beban" name="beban" stroke="#1E88E5" strokeWidth={2.5} dot={false} isAnimationActive={false} connectNulls={false} type="stepAfter" />
           </LineChart>
         </ResponsiveContainer>
@@ -251,7 +260,8 @@ function GrafikRealtime({ titik, siap, demo }: { titik: TitikLangsung[]; siap: b
       </div>
       <p className="mt-2 text-xs text-slate-400">
         {demo ? "Mode DEMO: data tiruan. " : ""}Realtime dari ESP32 lewat MQTT tiap ±2 detik, 30 menit terakhir (sejak halaman ini dibuka). Daya aki = tegangan ×
-        arus INA226 (+ mengisi, − menyuplai), konsumsi = daya AC PZEM-004T{adaBeban ? "" : " (belum terbaca, garis biru muncul begitu PZEM terbaca)"}.
+        arus INA226 (+ mengisi, − menyuplai), konsumsi = daya AC PZEM-004T{adaBeban ? "" : " (belum terbaca, garis biru muncul begitu PZEM terbaca)"}
+        {adaSumber ? ", sumber = daya keluaran SCC/charger INA226 #2" : ""}.
         {terakhir && ` Terakhir ${fmtClockDetik(terakhir.ts)}: daya aki ${fmt(terakhir.v * terakhir.i, 1)} W, konsumsi ${terakhir.beban === null ? "—" : fmt(terakhir.beban, 1)} W.`}
       </p>
     </>

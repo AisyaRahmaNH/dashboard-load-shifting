@@ -20,7 +20,9 @@ export interface Baris {
   ts: number;
   v: number;
   i: number;
-  pv_w: number; // taksiran: daya aki + beban
+  pv_w: number; // taksiran: daya aki + beban, atau terukur INA226 #2 bila pvUkur
+  /** pv_w hasil ukur INA226 #2 (SPEC 7.29) */
+  pvUkur?: boolean;
   load_w: number; // taksiran: rating kanal yang menyala
   on: Record<ChannelId, boolean>;
   auto: Record<ChannelId, boolean>;
@@ -35,6 +37,7 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     v: telemetri.v,
     i: telemetri.i,
     pv_w: telemetri.pv_w,
+    pvUkur: !!telemetri.pv_ukur,
     load_w: telemetri.load_w,
     on: { ch1: status.ch1.on, ch2: status.ch2.on, ch3: status.ch3.on },
     auto: { ch1: status.ch1.mode === "AUTO", ch2: status.ch2.mode === "AUTO", ch3: status.ch3.mode === "AUTO" },
@@ -220,14 +223,19 @@ export interface TitikHarian {
   /** daya aki terukur INA226 (v × i): + mengisi, − menyuplai (SPEC 7.28, menggantikan taksiran panel) */
   aki: number | null;
   konsumsi: number | null;
+  /** daya sumber terukur INA226 #2 (SPEC 7.29); null bila slot tanpa baris terukur */
+  sumberW: number | null;
 }
 /** Kurva 24 jam untuk Beranda: rata-rata per `menitSlot` menit, x = jam desimal WIB (titik tengah slot). */
 export function kurvaHarian(baris: Baris[], awal: number, menitSlot = 15): TitikHarian[] {
   const jumlah = (24 * 60) / menitSlot;
+  // Sumber dirata-rata terpisah: hanya baris yang benar-benar diukur INA226 #2
+  const sumber = rataSlot(baris.filter((b) => b.pvUkur), awal, menitSlot * MENIT, jumlah, (b) => ({ w: b.pv_w }));
   return rataSlot(baris, awal, menitSlot * MENIT, jumlah, (b) => ({ aki: b.v * b.i, load: b.load_w })).map((s, k) => ({
     hour: ((k + 0.5) * menitSlot) / 60,
     aki: s ? r1(s.aki) : null,
     konsumsi: s ? r1(s.load) : null,
+    sumberW: sumber[k] ? r1(sumber[k]!.w) : null,
   }));
 }
 

@@ -18,8 +18,8 @@ import Login from "./pages/Login";
 import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
 import { useJagaLayar } from "./services/layar";
 import { setModeWaktu, usePilihanWaktu } from "./services/tampilan";
-import { ChevronLeft, ChevronRight, FlaskConical, History } from "lucide-react";
-import { fmtDate } from "./services/dataService";
+import { ChevronLeft, ChevronRight, FlaskConical, History, TriangleAlert } from "lucide-react";
+import { fmt, fmtDate, teganganValid } from "./services/dataService";
 import { sekarang } from "./services/jam";
 import { tanggalWIB } from "./services/sumberAsli";
 
@@ -87,6 +87,17 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
             <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} simulasi={sys.simulasi} />
             {replay.mode === "request" && <ReplayBar r={replay} />}
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
+            {/* SPEC 7.30: tegangan 0 V = VBS INA226 tidak tersambung; firmware mematikan semua kanal AUTO sampai terbaca */}
+            {sys.online && sys.ready && replay.mode !== "request" && !teganganValid(sys.telemetry) && (
+              <div role="alert" className="flex flex-wrap items-start gap-3 rounded-2xl bg-danger/10 px-4 py-3 font-semibold text-danger">
+                <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" />
+                <p className="flex-1">
+                  Tegangan aki tidak terbaca ({fmt(sys.telemetry.v, 2)} V), padahal arus masih terbaca. Pin <b>VBS INA226</b> tidak mendapat
+                  tegangan: cek fuse <b>F5</b> dan kabel <b>W12b</b> (F5 → VBS). Selama ini relai AUTO <b>tidak akan menyala</b> karena
+                  firmware menganggap data aki tidak aman. Bila layar PZEM-015 menunjukkan tegangan normal, F5 baik dan masalahnya di kabel/pin VBS.
+                </p>
+              </div>
+            )}
             {sim.aktif && page !== "simulasi" && (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-warn/15 px-4 py-3 font-semibold text-[#92400e]">
                 <FlaskConical className="h-5 w-5 shrink-0" />

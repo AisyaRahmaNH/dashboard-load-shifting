@@ -104,8 +104,11 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `kuras` | `i < −kurasA` |
 | `ts` | waktu **milidetik Unix** (UTC) dari NTP, mis. `time(nullptr) * 1000LL` |
 | `soc` | (sejak 3 Nov 2026, SPEC 7.27) SoC aki % dari **coulomb counting** arus INA226 (Ah masuk × 0,9, Ah keluar) terhadap `kapasitasAh`; kalibrasi 100% saat V ≥ float − 0,1 dan \|I\| < 0,3 A selama 5 menit; simpan di NVS |
+| `v_ok` | (sejak 3 Nov 2026, SPEC 7.30) `false` bila tegangan bus INA226 < 5 V (pin VBS tidak mendapat tegangan); tidak dikirim bila normal. CSTC fail-safe: semua AUTO OFF |
 | `soc_kal` | `true` bila SoC pernah dikalibrasi 100% (sebelum itu nilai awal = taksiran tegangan) |
 | `ah_keluar` | Ah bersih keluar sejak terakhir penuh (tidak dibatasi), untuk uji kapasitas/SoH |
+| `pv_v`, `pv_i` | (sejak 3 Nov 2026, SPEC 7.29, **hanya bila INA226 #2 0x41 terpasang**) tegangan (V) & arus (A) sumber di keluaran SCC/charger, shunt #2 10 A/75 mV, rata-rata ±1 s |
+| `pv_ukur` | `true` = `pv_w` adalah **hasil ukur** INA226 #2 (`pv_v × pv_i`). Tanpa sensor: kolom ini tidak dikirim dan `pv_w` = taksiran lama (dashboard tidak menampilkannya). Riwayat Firebase: `pv_w` rata-rata + `pv_ukur` |
 
 ### Isi `status`
 
