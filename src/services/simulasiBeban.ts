@@ -18,7 +18,8 @@ export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
 
 /**
  * Profil beban harian (MW), dibaca dari grafik kurva beban sistem 2014 kiriman Aisya (Hari Kerja 21 Okt, Tahun Baru,
- * HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt, Natal), satu titik tiap jam xx.30, ketelitian ±200 MW.
+ * HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt; Natal dihapus atas permintaan Aisya 3 Nov 2026), satu titik tiap jam xx.30,
+ * ketelitian ±200 MW.
  * Hanya BENTUKNYA yang dipakai: dinormalkan ke rata-rata harian lalu dikali konsumsi rumah (kWh/hari) ÷ 24.
  */
 export interface Profil {
@@ -33,7 +34,6 @@ export const PROFIL: Profil[] = [
   { id: "hutri", nama: "HUT RI", warna: "#65A30D", mw: [16200, 15800, 15200, 15000, 15300, 15600, 14200, 13400, 13300, 13600, 13900, 14000, 14000, 14100, 14100, 14000, 14600, 16300, 18300, 18400, 18100, 17000, 15900, 15300] },
   { id: "idulfitri", nama: "Idul Fitri", warna: "#7C3AED", mw: [12400, 12000, 11700, 11800, 12500, 13000, 10300, 9700, 9400, 9500, 9700, 9900, 10300, 10400, 10400, 10600, 11200, 13000, 14200, 14100, 13800, 13000, 12100, 11800] },
   { id: "iduladha", nama: "Idul Adha", warna: "#0891B2", mw: [16000, 15700, 15300, 15000, 15200, 15000, 12100, 12300, 12700, 13300, 14000, 14300, 14400, 14600, 14700, 15000, 15700, 17800, 19300, 19200, 19000, 18200, 17000, 16000] },
-  { id: "natal", nama: "Natal", warna: "#EA580C", mw: [17400, 17000, 16600, 16400, 16600, 16900, 15700, 16100, 16500, 16900, 17000, 16700, 16700, 17000, 16900, 17000, 17300, 18700, 19700, 19500, 19300, 18800, 17800, 16700] },
 ];
 const rataMw = (p: Profil) => p.mw.reduce((a, x) => a + x, 0) / p.mw.length;
 /** Nilai kurva (MW) pada menit ke-`menit` sejak 00.00, interpolasi linear antar-titik xx.30, melingkar 24 jam. */

@@ -18,8 +18,13 @@ import Login from "./pages/Login";
 import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
 import { useJagaLayar } from "./services/layar";
 import { setModeWaktu, usePilihanWaktu } from "./services/tampilan";
-import { FlaskConical, History } from "lucide-react";
+import { ChevronLeft, ChevronRight, FlaskConical, History } from "lucide-react";
 import { fmtDate } from "./services/dataService";
+import { sekarang } from "./services/jam";
+import { tanggalWIB } from "./services/sumberAsli";
+
+/** Tanggal WIB "YYYY-MM-DD" digeser n hari. */
+const geserTanggal = (t: string, n: number) => tanggalWIB(Date.parse(`${t}T12:00:00+07:00`) + n * 86_400_000);
 
 export default function App() {
   return (
@@ -41,6 +46,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "simulasi", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
   const waktu = usePilihanWaktu();
   const tsHistoris = Date.parse(`${waktu.tanggal}T12:00:00+07:00`);
+  const hariIni = tanggalWIB(sekarang());
 
   // Simulasi Beban (SPEC 7.25): dihentikan saat keluar (semua kanal kembali AUTO, sebelum sumber data ditutup);
   // menutup/memuat ulang tab saat simulasi aktif meminta konfirmasi karena relai tetap MANUAL
@@ -90,13 +96,35 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
                 </button>
               </div>
             )}
-            {waktu.mode === "historis" && (
+            {waktu.mode === "historis" && replay.mode !== "request" && (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3 font-semibold text-brand">
                 <History className="h-5 w-5 shrink-0" />
-                <p className="flex-1">
-                  Mode historis: grafik menampilkan <b>{fmtDate(tsHistoris)} {waktu.tanggal.slice(0, 4)}</b>. Kartu, kontrol, dan relai tetap
+                <p className="min-w-[16rem] flex-1">
+                  Mode History: grafik menampilkan <b>{fmtDate(tsHistoris)} {waktu.tanggal.slice(0, 4)}</b>. Kartu, kontrol, dan relai tetap
                   menunjukkan kondisi alat <b>sekarang</b>; alat berjalan normal.
                 </p>
+                {/* SPEC 7.26: pilih tanggal riwayat (sampai hari ini) */}
+                <div className="flex items-center gap-1">
+                  <button aria-label="Hari sebelumnya" className="rounded-lg p-1.5 hover:bg-white" onClick={() => setModeWaktu("historis", geserTanggal(waktu.tanggal, -1))}>
+                    <ChevronLeft className="h-5 w-5" />
+                  </button>
+                  <input
+                    type="date"
+                    aria-label="Tanggal riwayat"
+                    value={waktu.tanggal}
+                    max={hariIni}
+                    onChange={(e) => e.target.value && setModeWaktu("historis", e.target.value > hariIni ? hariIni : e.target.value)}
+                    className="rounded-lg border border-brand/30 bg-white px-2 py-1 font-semibold text-ink"
+                  />
+                  <button
+                    aria-label="Hari berikutnya"
+                    disabled={waktu.tanggal >= hariIni}
+                    className="rounded-lg p-1.5 hover:bg-white disabled:opacity-40"
+                    onClick={() => setModeWaktu("historis", geserTanggal(waktu.tanggal, 1))}
+                  >
+                    <ChevronRight className="h-5 w-5" />
+                  </button>
+                </div>
                 <button className="rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-brand shadow-card hover:bg-slate-50" onClick={() => setModeWaktu("langsung")}>
                   Kembali ke Langsung
                 </button>

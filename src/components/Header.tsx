@@ -1,8 +1,9 @@
-import { Eye, FlaskConical, House, LogOut, Moon, Radio, Sun, UserRound, Wifi, WifiOff } from "lucide-react";
+import { Eye, FlaskConical, History, House, LogOut, Moon, Radio, Sun, UserRound, Wifi, WifiOff } from "lucide-react";
 import { fmtClock, fmtClockDetik, fmtDate, fmtUmur, type InfoSimulasi } from "../services/dataService";
-import { bagianWIB, useJam } from "../services/jam";
-import { setModeWaktu } from "../services/tampilan";
-import { keLangsung, mulaiRequest, useReplay } from "../services/replay";
+import { bagianWIB, sekarang, useJam } from "../services/jam";
+import { setModeWaktu, usePilihanWaktu } from "../services/tampilan";
+import { keLangsung, useReplay } from "../services/replay";
+import { tanggalWIB } from "../services/sumberAsli";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
 import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
@@ -54,17 +55,20 @@ function BadgeSimulasi({ simulasi, now }: { simulasi: InfoSimulasi | null; now: 
 }
 
 /**
- * Dua mode tampilan (SPEC 7.16): Langsung = data alat sekarang; Request = seluruh dashboard memutar simulasi cuaca asli
- * Dess yang bisa dipercepat (bilah di bawah header). Keduanya tidak mengubah mode AUTO/MANUAL alat.
+ * Dua mode tampilan (SPEC 7.26): Langsung = data alat sekarang; History = grafik menampilkan riwayat tanggal pilihan
+ * (bawaan kemarin, tanggal diganti di bilah biru di bawah header). Tombol Request dihapus sejak ada menu Simulasi Beban;
+ * replay Request masih bisa dimulai dari Simulator di halaman Otomatis. Keduanya tidak mengubah mode AUTO/MANUAL alat.
  */
 function PilihanWaktu() {
   const r = useReplay();
+  const w = usePilihanWaktu();
+  const request = r.mode === "request";
   const tombol = (aktif: boolean, warna: string) =>
     cx("flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition", aktif ? `${warna} text-white shadow` : "text-slate-500 hover:bg-slate-50");
   return (
     <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1 shadow-card" role="group" aria-label="Mode tampilan">
       <button
-        className={tombol(r.mode === "langsung", "bg-ok")}
+        className={tombol(!request && w.mode === "langsung", "bg-ok")}
         onClick={() => {
           keLangsung();
           setModeWaktu("langsung");
@@ -72,8 +76,14 @@ function PilihanWaktu() {
       >
         <Radio className="h-4 w-4" /> Langsung
       </button>
-      <button className={tombol(r.mode === "request", "bg-warn")} onClick={() => r.mode !== "request" && mulaiRequest()}>
-        <FlaskConical className="h-4 w-4" /> Request
+      <button
+        className={tombol(!request && w.mode === "historis", "bg-brand")}
+        onClick={() => {
+          keLangsung();
+          setModeWaktu("historis", w.mode === "historis" ? w.tanggal : tanggalWIB(sekarang() - 86_400_000));
+        }}
+      >
+        <History className="h-4 w-4" /> History
       </button>
     </div>
   );

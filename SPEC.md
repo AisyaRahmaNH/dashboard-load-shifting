@@ -242,7 +242,7 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi pemanas dihapus 29 Okt 2026, 7.18).
 3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
 3a. **Simulasi Beban** (sejak 3 Nov 2026, 7.25): demo proteksi beban lebih, beban rumah 4,95 kWp diskalakan 1 : 99; relai nyata
-   ikut diputus/dinyalakan. Terpisah dari mode Langsung/Request.
+   ikut diputus/dinyalakan. Terpisah dari mode Langsung/History (header).
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
 5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
 
@@ -575,7 +575,8 @@ berikutnya**; **seluruh dashboard** ikut simulasi.
 - `src/services/replay.ts`: satu mesin replay global. Mulai tanggal pilihan pukul 06.00, SoC awal 80 %, hari berikutnya
   memakai SoC akhir hari sebelumnya; `simulasikanHari` (CSTC v2, parameter Pengaturan aktif) diambil tiap 5 menit;
   maju menurut waktu nyata (`performance.now`), layar diperbarui ±4×/detik; hari berikutnya dihitung lebih awal.
-- Header: tombol **Langsung | Request** (menggantikan Historis). `src/components/ReplayBar.tsx`: tanggal panjang + jam
+- Header: tombol **Langsung | Request** (menggantikan Historis). ⚠️ Sejak 3 Nov 2026 tombol Request di header diganti
+  **History** (7.26); Request hanya dari tombol Simulator di halaman Otomatis. `src/components/ReplayBar.tsx`: tanggal panjang + jam
   simulasi + "hari ke-N", jalur 00.00–24.00 (geser saat jeda), Putar/Jeda, Ulang, 1×–16×, **Tanggal mulai**, Kembali ke
   Langsung.
 - Saat Request, `App.tsx` memberi halaman `sysReplay(sys)`: kartu Beranda, alur energi (berlabel "Simulasi"), pengukuran
@@ -674,7 +675,8 @@ Masukan dosen: demo sistem proteksi, beban besar ditambahkan → beban lain otom
   konsumsi ±15 kWh/hari (rata-rata 0,63 kW → 6,3 W purwarupa). Aki 12 V 27 Ah = 324 Wh ≙ ±32 kWh rumah (±16 kWh terpakai,
   aki timbal ±50%), lebih besar dari baterai rumah biasa (5–10 kWh). Relai CH1/CH2/CH3 25/25/10 W ≙ 2,5/2,5/1 kW.
 - **Profil beban harian menurut jam** (permintaan Aisya, 3 Nov 2026): bentuk kurva dari grafik beban sistem 2014 kiriman
-  Aisya (MW, skala jaringan; Hari kerja 21 Okt, Tahun Baru, HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt, Natal),
+  Aisya (MW, skala jaringan; Hari kerja 21 Okt, Tahun Baru, HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt; kurva Natal
+  dihapus 3 Nov 2026 karena pemilik rumah belum tentu merayakan),
   dibaca per jam xx.30 (±200 MW) → `PROFIL` di `simulasiBeban.ts`. Beban profil = konsumsi rumah (bawaan 15 kWh/hari,
   slider 5–60) ÷ 24 × (kurva jam itu ÷ rata-rata kurva). Jam simulasi: slider 00.00–23.30 atau Putar (30 menit tiap 2 s).
   Hari kerja 15 kWh: 0,55 kW pukul 03.30 (5,5 W) s.d. 0,71 kW pukul 18.30 (7,2 W). **Kurva sistem datar** (puncak ±14% di
@@ -696,6 +698,18 @@ Masukan dosen: demo sistem proteksi, beban besar ditambahkan → beban lain otom
 - Diuji di halaman uji DEMO: 3 kanal ON (59,6 W) → CH3 diputus; + AC → CH2 diputus; AC mati → CH3 pulih; Selesai →
   AUTO; profil Hari kerja + CH1+CH2: pukul 03.30 54,1 W aman, pukul 18.30 56,5 W → CH2 diputus; 375 px tanpa gulir
   samping; `tsc` & build lulus. Belum diuji dengan ESP32 asli dan sambil login.
+
+### 7.26 Header: Request diganti History (3 Nov 2026)
+
+Permintaan Aisya: karena sudah ada menu Simulasi Beban, tombol **Request** di header tidak perlu; diganti **History**.
+- Header **Langsung | History**. History = mode historis lama (`tampilan.ts`, SPEC 7.8): grafik menampilkan riwayat
+  Firebase tanggal pilihan (bawaan **kemarin**); kartu, kontrol, dan relai tetap kondisi alat sekarang.
+- Bilah biru di bawah header: pemilih tanggal (`input date`, maks hari ini) + tombol hari sebelumnya/berikutnya + Kembali
+  ke Langsung. Tab Realtime grafik Beranda disembunyikan di History.
+- Replay **Request** (7.16) tidak dihapus: masih bisa dimulai dari Simulator digital twin di halaman Otomatis; bilah
+  Request punya tombol Kembali ke Langsung.
+- Diuji di halaman uji DEMO: tombol History aktif, judul grafik 2 Nov 2026, tab Realtime hilang. Grafik riwayat belum
+  diuji sambil login (halaman uji tanpa Firebase); jalur baca riwayat sama dengan yang diuji Aisya di 6B.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -719,7 +733,7 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   dipercepat lewat Pengaturan → waktu tunggu 15–30 s. Syarat: arus charger ±2–3 A (mirip Imp panel 2,75 A),
   `float_v` = float charger, charger dipasang di BUS (titik keluaran SCC) supaya arusnya lewat shunt INA226.
   **B** = cerita matahari/musim/awan lewat mode **Request** (7.16: seluruh dashboard memutar cuaca asli Dess, bisa
-  dipercepat, bertanggal); tombol Historis sudah diganti Request.
+  dipercepat, bertanggal), dimulai dari Simulator halaman Otomatis (header kini Langsung | History, 7.26).
   Langkah di `docs/checklist-expo.md`.
 - **Tanpa forecasting** (Aisya, 28 Okt 2026): dashboard tidak menampilkan prediksi beban/SoC/PV; replay memakai cuaca
   terukur Dess + keputusan CSTC v2. Gaya replay & mode gelap mengikuti permintaan kelompok (7.15).
@@ -919,3 +933,5 @@ akhir menggantikan `logo-a02*`.
 | 30 Okt 2026 | Claude | Notifikasi proteksi aki dimatikan; banner proteksi & log kejadian tetap (7.24) |
 | 3 Nov 2026 | Claude | Menu Simulasi Beban Rumah: demo proteksi beban lebih skala 1 : 99, relai nyata diputus/dipulihkan (6.1, 7.25, bagian 8) |
 | 3 Nov 2026 | Claude | Simulasi Beban: profil beban harian per jam dari kurva beban 2014 (6 hari), jam simulasi + Putar; alat besar jadi beban tambahan (7.25) |
+| 3 Nov 2026 | Claude | Kurva Natal dihapus dari profil beban harian, tersisa 5 (7.25) |
+| 3 Nov 2026 | Claude | Header Langsung \| History: tombol Request diganti History + pemilih tanggal; Request tetap dari Simulator Otomatis (7.26) |
