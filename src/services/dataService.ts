@@ -21,6 +21,7 @@ import {
   prioritasValid,
   ringkasanHariIni,
   simpanPengaturan,
+  simpanPengaturanAki,
   simpanPrioritas,
   type AkunMqtt,
 } from "./sumberAsli";
@@ -28,6 +29,8 @@ import {
 /* ------------------------------ Tipe data ------------------------------ */
 export type ChannelId = "ch1" | "ch2" | "ch3";
 export const CHANNEL_IDS: ChannelId[] = ["ch1", "ch2", "ch3"];
+/** Kapasitas aki menurut label: 3 × 12 V 9 Ah paralel (SPEC 3). */
+export const KAPASITAS_LABEL_AH = 27;
 export const CHANNEL_META: Record<
   ChannelId,
   { code: string; name: string; short: string; watt: number; icon: "pump" | "heater" | "lamp" }
@@ -51,6 +54,12 @@ export interface Telemetry {
   ac_w?: number;
   ac_kwh?: number;
   ac_pf?: number;
+  /** SoC aki (%) dari coulomb counting firmware (SPEC 7.27), opsional: firmware lama tidak mengirim */
+  soc?: number;
+  /** SoC pernah dikalibrasi 100% oleh charger/SCC */
+  soc_kal?: boolean;
+  /** Ah bersih keluar sejak terakhir penuh (uji kapasitas/SoH) */
+  ah_keluar?: number;
 }
 export interface ChannelState {
   mode: "AUTO" | "MANUAL";
@@ -75,6 +84,10 @@ export interface Settings {
   windowStart: string;
   windowEnd: string;
   tarif: number;
+  /** Kapasitas aki terukur (Ah) untuk SoC & SoH; label 27 Ah (SPEC 7.27) */
+  kapasitasAh: number;
+  /** Sumber pengisian aki: panel surya, atau charger aki saat expo (label kartu & alur energi) */
+  sumberIsi: "panel" | "charger";
   demo: boolean;
   broker: string;
   topicPrefix: string;
@@ -139,6 +152,7 @@ class MockTransport implements Transport {
   private n = 0;
   private v = 13.2;
   private acKwh = 0.412; // PZEM-004T tiruan: energi kumulatif sejak alat dinyalakan
+  private socAh = 0.86 * KAPASITAS_LABEL_AH; // SoC tiruan (coulomb counting, SPEC 7.27)
   private scenario: Scenario = "normal";
   private settings!: Settings;
   private priority: ChannelId[] = ["ch1", "ch2", "ch3"];
@@ -274,6 +288,9 @@ class MockTransport implements Transport {
     // PZEM-004T tiruan (SPEC 5.1): beban resistif, sedikit derau
     const acW = this.loadW() ? this.loadW() * (0.97 + Math.random() * 0.04) : 0;
     if (!silent) this.acKwh += (acW * 2) / 3_600_000;
+    const kap = this.settings?.kapasitasAh ?? KAPASITAS_LABEL_AH;
+    if (!silent) this.socAh = Math.min(kap, Math.max(0, this.socAh + ((i > 0 ? i * 0.9 : i) * 2) / 3600));
+    if (this.scenario === "proteksi") this.socAh = Math.min(this.socAh, 0.05 * kap);
 
     this.h.onMeta({ nextDecisionAt: this.nextAt });
     this.h.onStatus(structuredClone(this.status));
@@ -287,6 +304,9 @@ class MockTransport implements Transport {
       ac_w: acW,
       ac_kwh: this.acKwh,
       ac_pf: acW ? 0.95 + Math.random() * 0.03 : 0,
+      soc: Math.round((this.socAh / kap) * 1000) / 10,
+      soc_kal: true,
+      ah_keluar: Math.round((kap - this.socAh) * 100) / 100,
       limit,
       kuras,
       ts: Date.now(),
@@ -375,6 +395,8 @@ let state: SystemState = {
     windowStart: "07:30",
     windowEnd: "15:45",
     tarif: 1444.7,
+    kapasitasAh: KAPASITAS_LABEL_AH,
+    sumberIsi: "panel",
     demo: bacaDemo(),
     broker: "",
     topicPrefix: "lsh/a02-demo",
@@ -459,10 +481,61 @@ export interface TitikLangsung {
   ts: number;
   pv: number | null;
   beban: number | null;
+  /** tegangan & arus aki INA226 (kartu Pengisian Aki, SPEC 7.27) */
+  v: number;
+  i: number;
 }
 const SIMPAN_LANGSUNG_MS = 2 * 3600_000;
 let titikLangsung: TitikLangsung[] = [];
 export const ambilTitikLangsung = () => titikLangsung;
+
+/**
+ * Sesi pengisian aki (SPEC 7.27): mulai saat arus masuk > 0,3 A, selesai bila tidak mengisi > 60 detik.
+ * Ah & Wh masuk dihitung dashboard dari telemetri selama halaman terbuka.
+ */
+export interface SesiIsi {
+  mulai: number;
+  akhir: number;
+  ahMasuk: number;
+  whMasuk: number;
+  socAwal: number | null;
+  aktif: boolean;
+}
+export const ARUS_ISI_A = 0.3;
+
+/**
+ * Hambatan dalam aki (SPEC 7.27, indikator SoH): saat relai berpindah, arus aki melompat sehingga R = −ΔV ÷ ΔI.
+ * Diambil dari telemetri sebelum & sesudah perpindahan (≤ 6 detik), |ΔI| ≥ 0,5 A; tampil median 15 ukuran terakhir.
+ */
+let ukurR: { v: number; i: number; terima: number } | null = null;
+let daftarR: number[] = [];
+let terimaTerakhir = 0;
+export function ambilHambatan() {
+  if (!daftarR.length) return null;
+  const urut = [...daftarR].sort((a, b) => a - b);
+  return { mohm: urut[Math.floor(urut.length / 2)] * 1000, n: urut.length };
+}
+function ukurHambatan(t: Telemetry, now: number) {
+  if (!ukurR) return;
+  const awal = ukurR;
+  if (now - awal.terima > 6000) return void (ukurR = null);
+  const dI = t.i - awal.i;
+  if (Math.abs(dI) < 0.5) return; // relai belum terbaca berpindah; tunggu telemetri berikutnya
+  const r = -(t.v - awal.v) / dI;
+  if (r > 0.001 && r < 0.5) daftarR = [...daftarR, r].slice(-15);
+  ukurR = null;
+}
+let sesiIsi: SesiIsi | null = null;
+export const ambilSesiIsi = () => sesiIsi;
+function catatSesiIsi(t: Telemetry) {
+  if (t.i > ARUS_ISI_A) {
+    if (!sesiIsi?.aktif) sesiIsi = { mulai: t.ts, akhir: t.ts, ahMasuk: 0, whMasuk: 0, socAwal: t.soc ?? null, aktif: true };
+    else {
+      const dtJam = Math.min(Math.max(0, t.ts - sesiIsi.akhir), 10_000) / 3_600_000;
+      sesiIsi = { ...sesiIsi, akhir: t.ts, ahMasuk: sesiIsi.ahMasuk + t.i * dtJam, whMasuk: sesiIsi.whMasuk + t.i * t.v * dtJam };
+    }
+  } else if (sesiIsi?.aktif && t.ts - sesiIsi.akhir > 60_000) sesiIsi = { ...sesiIsi, aktif: false };
+}
 
 function gabungLog() {
   set({ events: [...logLokal, ...logFirebase].sort((a, b) => b.ts - a.ts).slice(0, 200) });
@@ -474,7 +547,12 @@ const penanganan: Handlers = {
     const akhir = titikLangsung[titikLangsung.length - 1];
     if (!akhir || t.ts > akhir.ts) {
       const terukur = t.ac_w !== undefined && Number.isFinite(t.ac_w);
-      titikLangsung = titikLangsung.filter((x) => x.ts > t.ts - SIMPAN_LANGSUNG_MS).concat({ ts: t.ts, pv: terukur ? t.pv_w : null, beban: terukur ? t.ac_w! : null });
+      titikLangsung = titikLangsung
+        .filter((x) => x.ts > t.ts - SIMPAN_LANGSUNG_MS)
+        .concat({ ts: t.ts, pv: terukur ? t.pv_w : null, beban: terukur ? t.ac_w! : null, v: t.v, i: t.i });
+      catatSesiIsi(t);
+      terimaTerakhir = Date.now();
+      ukurHambatan(t, terimaTerakhir);
     }
     // Energi dialihkan = rating kanal yang dinyalakan CSTC (mode AUTO) × durasi (SPEC bagian 7.3)
     const td = state.today;
@@ -503,6 +581,9 @@ const penanganan: Handlers = {
         baru.push([id, pr[id]!]);
       });
       if (baru.length) state = { ...state, today: { ...state.today, lastChange: lc, perubahan: pr } };
+      // Hambatan dalam: patokan = telemetri terakhir sebelum relai berpindah (bila masih segar, ≤ 3 detik)
+      if (CHANNEL_IDS.some((id) => sebelum[id].on !== s[id].on) && now - terimaTerakhir <= 3000)
+        ukurR = { v: state.telemetry.v, i: state.telemetry.i, terima: now };
       // Notifikasi proteksi aki dimatikan (permintaan Aisya 30 Okt 2026, SPEC 7.24): saat proteksi aktif/selesai tidak ada
       // notifikasi sama sekali; banner merah proteksi di Beranda tetap tampil
       if (s.proteksi === sebelum.proteksi)
@@ -558,6 +639,9 @@ async function pasangTransport() {
   logLokal = [];
   logFirebase = [];
   titikLangsung = [];
+  sesiIsi = null;
+  ukurR = null;
+  daftarR = [];
   set({ ready: false, online: demo, sumber: "demo", simulasi: null, scenario: "normal", events: [], notifikasi: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
 
   let t: Transport = new MockTransport();
@@ -667,6 +751,16 @@ export async function saveSettings(s: Settings): Promise<string | null> {
       return `Gagal menyimpan ke Firebase: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
+  // Kapasitas aki & sumber pengisian (SPEC 7.27) disimpan terpisah: Rules lama menolak kunci baru, pengaturan lain tetap aman
+  let galatAki: string | null = null;
+  if (db && sesi && (s.kapasitasAh !== state.settings.kapasitasAh || s.sumberIsi !== state.settings.sumberIsi)) {
+    try {
+      await simpanPengaturanAki(db, sesi.rumahId, s);
+    } catch {
+      galatAki =
+        "Pengaturan lain tersimpan, tetapi kapasitas aki & sumber pengisian ditolak Firebase. Perbarui Rules di Firebase Console dengan isi firebase/database.rules.json (SPEC 7.27). Untuk sementara nilainya hanya berlaku di layar ini.";
+    }
+  }
   const demoBerubah = s.demo !== state.settings.demo;
   set({ settings: { ...s, broker: state.settings.broker, topicPrefix: state.settings.topicPrefix } });
   transport?.configure({ settings: state.settings, priority: state.priority });
@@ -675,7 +769,7 @@ export async function saveSettings(s: Settings): Promise<string | null> {
     simpanDemo(s.demo);
     void pasangTransport();
   }
-  return null;
+  return galatAki;
 }
 export function setPriority(priority: ChannelId[]) {
   set({ priority });
@@ -708,6 +802,17 @@ export function logicStep(t: Telemetry, s: Status): 1 | 2 | 3 | 4 {
   if (t.kuras) return 3;
   return 2;
 }
+/**
+ * SoC aki untuk layar (SPEC 7.27): dari coulomb counting ESP32 bila ada (`soc`), selain itu taksiran kasar dari tegangan.
+ * `kal` = firmware pernah mengkalibrasi 100% saat charger/SCC membatasi arus.
+ */
+export function socAki(t: Telemetry): { pct: number; sumber: "esp32" | "tegangan"; kal: boolean } {
+  if (t.soc !== undefined && Number.isFinite(t.soc)) return { pct: Math.round(Math.min(100, Math.max(0, t.soc))), sumber: "esp32", kal: !!t.soc_kal };
+  return { pct: batteryPct(t.v), sumber: "tegangan", kal: false };
+}
+/** SoH (%) = kapasitas terukur ÷ kapasitas label. */
+export const sohAki = (kapasitasAh: number) => Math.round((kapasitasAh / KAPASITAS_LABEL_AH) * 100);
+
 export function batteryPct(v: number) {
   // perkiraan kasar SoC aki timbal 12 V dari tegangan
   const pts: [number, number][] = [[11.8, 0], [12.0, 10], [12.2, 25], [12.4, 45], [12.6, 65], [12.8, 85], [13.2, 93], [13.6, 100]];

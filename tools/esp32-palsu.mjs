@@ -152,6 +152,10 @@ function langkahFisika() {
     ac_pf: nyala.length ? 0.95 : 0,
     limit: v >= P.float_v - 0.1 && Math.abs(i) < 0.15,
     kuras: i < -P.ambang_kuras_a,
+    // SoC coulomb counting seperti firmware (SPEC 7.27); simulasi ini selalu "terkalibrasi"
+    soc: Math.round(s.soc * 1000) / 10,
+    soc_kal: true,
+    ah_keluar: Math.round((1 - s.soc) * (KAPASITAS_WH / 12) * 100) / 100,
     ts: s.waktu,
     palsu: true, // SPEC 5.1/5.2: data ESP32 palsu dipisahkan dari alat asli di statistik kinerja dashboard
   };
@@ -470,6 +474,7 @@ setInterval(() => {
     limit: akhir.limit,
     kuras: akhir.kuras,
     proteksi: s.proteksi,
+    soc: akhir.soc,
     palsu: true,
     ...Object.fromEntries(KANAL.map((k, n) => [k, s.kanal[k].on]).concat(KANAL.map((k, n) => [`m${n + 1}`, s.kanal[k].mode]))),
   };

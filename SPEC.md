@@ -139,10 +139,10 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 
 | Topik | Arah | Payload | Retain / QoS |
 |---|---|---|---|
-| `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri) | tidak / 0 |
+| `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri). **Sejak 3 Nov 2026 (7.27):** `soc` (% SoC coulomb counting INA226), `soc_kal` (bool, pernah dikalibrasi 100%), `ah_keluar` (Ah bersih keluar sejak penuh); boleh tidak ada (dashboard menaksir dari tegangan) | tidak / 0 |
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
-| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"]}`. ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
+| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27}` (`kapasitasAh` sejak 3 Nov 2026, 5–60 Ah). ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 | `lsh/a02-demo/simulasi` | **khusus ESP32 palsu** → web, tiap 5 s | `{"ts_sim":1782876600000,"percepat":20,"sumber":"profil langit Dess","ts":1760668800000}` (`ts_sim` = jam simulasi, ms Unix; `ts` = jam asli saat dikirim). Dihapus (payload kosong, retain) saat ESP32 palsu berhenti. **Firmware asli tidak mengirim topik ini** | **ya** / 0 |
 
@@ -173,8 +173,8 @@ rumah/rumah1/
   nama, anggota/<uid>: {nama, peran: admin|anggota|tamu|perangkat}
   rahasia/mqtt: {url, username, password, prefix}     ← hanya admin/anggota yang bisa baca
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
-               tarif_rp_kwh, prioritas, mode_demo}
-  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, palsu?}
+               tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?}   ← 2 kolom terakhir sejak 3 Nov 2026
+  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, palsu?}
   kejadian/<push-id>: {ts, kanal, jenis, sumber, uid, palsu?}
   (palsu: true hanya dari ESP32 palsu, sejak 22 Okt 2026; firmware asli TIDAK menulisnya. Data sebelum 23 Okt 2026
    dianggap ESP32 palsu oleh statistik kinerja, lihat 7.13)
@@ -184,7 +184,7 @@ rumah/rumah1/
   lalu tempel ulang ke console). Sejak 19 Okt 2026 Rules juga **memvalidasi `pengaturan`** dengan batas yang
   sama dengan halaman Pengaturan (float 12,5–15 V dan > proteksi + 0,5; kuras 0,05–5 A; proteksi 10,5–12,5 V;
   tunggu bilangan bulat 5–3600 s; jam `HH:MM`; tarif > 0; prioritas 3 kanal `ch1..ch3` berbeda; `mode_demo`
-  boolean; kolom lain ditolak) dan `kejadian` (`ts` angka, `sumber` = `Otomatis`/`Pengguna`).
+  boolean; `kapasitas_ah` 5–60; `sumber_isi` `panel`/`charger`; kolom lain ditolak) dan `kejadian` (`ts` angka, `sumber` = `Otomatis`/`Pengguna`).
   Diuji 19 Okt 2026 lewat REST API dengan akun admin: 6 nilai salah ditolak (HTTP 401), nilai benar diizinkan
   (HTTP 200), data server tidak berubah. **Rules Playground di console gagal** ("Failed to parse payload") untuk
   Rules ini walau Publish berhasil, jadi uji lewat REST/dashboard. Ingat: edit langsung di tab **Data** console
@@ -711,6 +711,32 @@ Permintaan Aisya: karena sudah ada menu Simulasi Beban, tombol **Request** di he
 - Diuji di halaman uji DEMO: tombol History aktif, judul grafik 2 Nov 2026, tab Realtime hilang. Grafik riwayat belum
   diuji sambil login (halaman uji tanpa Firebase); jalur baca riwayat sama dengan yang diuji Aisya di 6B.
 
+### 7.27 SoC/SoH aki dan demo charging expo (3 Nov 2026)
+
+Masukan pembimbing: (1) tampilkan SoC/SoH yang akurat dari alat asli; (2) tunjukkan proses charging saat expo (aki diisi
+charger, bukan matahari, karena stan di dalam gedung).
+- **Firmware** (`firmware/lsh_a02/lsh_a02.ino`, belum dikompilasi/di-upload, perlu tim): SoC **coulomb counting** dari
+  arus INA226 tiap 2 s (Ah masuk × 0,9, Ah keluar penuh) terhadap `kapasitasAh` (bawaan 27, dari `config`, NVS).
+  Kalibrasi 100%: V ≥ float − 0,1 dan |I| < 0,3 A selama 5 menit. Nilai awal tanpa NVS = taksiran tegangan
+  (`soc_kal` false). NVS ditulis tiap 10 menit & saat penuh. Telemetri: `soc`, `soc_kal`, `ah_keluar`; riwayat Firebase:
+  `soc`. Serial mencetak `SoC xx%`.
+- **ESP32 palsu**: kirim `soc` (dari model aki), `soc_kal: true`, `ah_keluar`; riwayat `soc`.
+- **Dashboard**: kartu **Baterai (SoC)** di Beranda = SoC % (sumber: "coulomb counting ESP32" / "belum kalibrasi
+  penuh" / "perkiraan dari tegangan" bila firmware lama) + tegangan + SoH. **Pengaturan → Aki & Pengisian**: kapasitas
+  aki terukur (Ah, ikut `config` ke ESP32), SoH = kapasitas ÷ 27 Ah, langkah uji kapasitas + `ah_keluar` langsung,
+  **hambatan dalam** (median −ΔV/ΔI saat relai berpindah, |ΔI| ≥ 0,5 A, ≤ 6 s; selama halaman terbuka), dan **Sumber
+  pengisian: Panel surya / Charger aki**. Charger → kartu "Charger Aki" & simpul alur energi "Charger Aki".
+- **Kartu Pengisian Aki** (Beranda, `src/components/PengisianAki.tsx`): tahap *Mengisi (bulk) → Absorpsi → Penuh
+  (float)*, atau *Mengosongkan/Diam* (dari V & I: I > 0,3 A mengisi; V ≥ float − 0,1 → absorpsi/penuh), arus & daya aki,
+  SoC, sesi pengisian (Ah & Wh masuk sejak arus > 0,3 A, selesai bila tidak mengisi > 60 s; SoC awal → sekarang), grafik
+  tegangan (kiri) & arus (kanan) sampai 30 menit.
+- **Rules Firebase** (`firebase/database.rules.json`) menerima `kapasitas_ah` & `sumber_isi`. ⚠️ **Aisya perlu menempel
+  ulang Rules ke Firebase Console** (Realtime Database → Rules → Publish). Sebelum itu, kedua nilai ditolak; pengaturan
+  lain tetap tersimpan (disimpan terpisah) dan muncul pesan.
+- Diuji: halaman uji DEMO (kartu SoC 86% "coulomb counting", Pengisian Aki tahap Mengisi + grafik V/I, Pengaturan
+  Aki & Pengisian), `esp32-palsu --uji` jalan, `tsc` & build lulus. **Belum diuji**: firmware di alat, label Charger Aki
+  sambil login, Rules baru.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -735,6 +761,9 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   **B** = cerita matahari/musim/awan lewat mode **Request** (7.16: seluruh dashboard memutar cuaca asli Dess, bisa
   dipercepat, bertanggal), dimulai dari Simulator halaman Otomatis (header kini Langsung | History, 7.26).
   Langkah di `docs/checklist-expo.md`.
+- **SoC dari coulomb counting firmware (INA226), bukan PZEM** (masukan pembimbing, 3 Nov 2026, 7.27): PZEM-004T di sisi
+  AC dan PZEM-015 tidak dibaca ESP32. SoH = kapasitas terukur ÷ 27 Ah (uji kapasitas) + hambatan dalam dari loncatan
+  arus relai. Demo charging expo = charger di BUS + kartu Pengisian Aki; tanpa perkiraan "penuh dalam X menit".
 - **Tanpa forecasting** (Aisya, 28 Okt 2026): dashboard tidak menampilkan prediksi beban/SoC/PV; replay memakai cuaca
   terukur Dess + keputusan CSTC v2. Gaya replay & mode gelap mengikuti permintaan kelompok (7.15).
 - **Satu pilihan waktu Langsung/Historis** untuk semua grafik; Historis memakai riwayat alat bila ada, selain itu
@@ -935,3 +964,4 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Simulasi Beban: profil beban harian per jam dari kurva beban 2014 (6 hari), jam simulasi + Putar; alat besar jadi beban tambahan (7.25) |
 | 3 Nov 2026 | Claude | Kurva Natal dihapus dari profil beban harian, tersisa 5 (7.25) |
 | 3 Nov 2026 | Claude | Header Langsung \| History: tombol Request diganti History + pemilih tanggal; Request tetap dari Simulator Otomatis (7.26) |
+| 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |

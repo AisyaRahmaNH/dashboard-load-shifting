@@ -25,6 +25,10 @@ alamat yang sama dari HP. Tanggal expo: *belum ditentukan* (SPEC bagian 9).
   - **tegangan float charger** dicatat dan diisi sama persis di Pengaturan → Tegangan float;
   - charger dipasang di **BUS** (titik keluaran SCC), **bukan** langsung di kutub aki, supaya arusnya terbaca shunt INA226;
   - uji sekali: aki penuh → header/Otomatis menunjukkan *limit* → beban menyala bergiliran.
+- [ ] **Firmware SoC (SPEC 7.27)** sudah di-upload, lalu aki diisi **penuh sekali** (arus charger < 0,3 A selama 5 menit)
+      supaya SoC terkalibrasi 100%. Beranda → kartu Baterai harus menulis "coulomb counting ESP32" (bukan "belum kalibrasi").
+- [ ] **Rules Firebase terbaru** (`firebase/database.rules.json`) sudah di-Publish di Firebase Console, supaya kapasitas aki
+      & sumber pengisian bisa disimpan.
 - [ ] Akun **tamu** (`juri.expo@rumah.local`) bisa login dari HP lain. Catatan: tamu melihat data yang diperbarui tiap **±60 detik**, bukan realtime.
 - [ ] Windows: **Pause updates** 1 minggu (Settings → Windows Update) supaya laptop tidak restart sendiri saat expo.
 
@@ -48,7 +52,10 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 - [ ] Pengaturan → **Mode DEMO: OFF** (memakai data asli).
 - [ ] Pengaturan → **Waktu tunggu keputusan: 20 detik** (siklus CSTC terlihat dalam hitungan menit). *Ini berbeda
       dengan Mode DEMO*: alat tetap asli, hanya jeda keputusannya dipercepat.
-- [ ] Header → **Langsung** (bukan Request).
+- [ ] Header → **Langsung** (bukan History).
+- [ ] Pengaturan → **Aki & Pengisian → Sumber pengisian: Charger aki** → Simpan (kartu & alur energi berlabel "Charger Aki").
+- [ ] Kondisikan aki **±90–95%** (bukan kosong): charger 2,5 A hanya menaikkan SoC ±8%/jam, jadi aki penuh harus terjadi
+      dalam hitungan menit saat demo.
 - [ ] Semua kanal di **Kontrol Manual** kembali ke **AUTO** (klik "Kembalikan semua ke AUTO").
 - [ ] Tekan **F11** (layar penuh), lalu **Ctrl + −** sekali (zoom 90%) supaya Beranda muat satu layar.
 - [ ] Windows: nyalakan **Do not disturb** (Settings → System → Notifications) supaya tidak ada notifikasi muncul.
@@ -60,9 +67,13 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
 2. **Otomatis**: langkah CSTC yang sedang aktif, prioritas kanal, hitung mundur keputusan berikutnya.
 3. **Kontrol Manual**: nyalakan **LED (CH3)** secara MANUAL → relai berbunyi "klik" (bukti kendali dua arah) → kembalikan ke **AUTO**.
 4. **Riwayat Data**: grafik hari ini, timeline kanal, log kejadian.
-5. **Alat asli + charger (strategi A)**: tunjukkan beban menyala bergiliran saat aki penuh. Bila tombol awan sudah ada
-   (SPEC 9): tekan **Awan lewat 2 menit** → beban dilepas satu per satu → charger kembali → beban menyala lagi.
-6. **Cerita matahari, musim, awan (strategi B)**: Header → **Request** → di bilah oranye pilih **Tanggal mulai** hari
+5. **Demo charging (strategi A, SPEC 7.27)**, di Beranda → kartu **Pengisian Aki**:
+   a. Charger **dicabut**, beban menyala → arus aki negatif, tahap **Mengosongkan**.
+   b. Charger **dicolok** → arus melompat ±+2,5 A, tahap **Mengisi**, "Masuk sejak …" Ah/Wh bertambah, grafik tegangan naik.
+   c. Tegangan mencapai float → tahap **Penuh (float)** → CSTC menyalakan beban bergiliran (energi surplus dialihkan,
+      bukan terbuang). Ini inti load shifting.
+   d. (Opsional) Charger dicabut lagi = awan/malam → beban dilepas satu per satu. Pakai stopkontak bersaklar.
+6. **Cerita matahari, musim, awan (strategi B)**: Otomatis → kartu Simulator → **Mulai mode Request** → di bilah oranye pilih **Tanggal mulai** hari
    cerah (mis. 12 Jul 2026) atau mendung (mis. Januari) → atur kecepatan **4×–16×**. Seluruh dashboard (kartu, alur energi,
    grafik, Otomatis → Simulator) memutar simulasi cuaca asli dengan tanggal & jam simulasi di bilah; **Kontrol Perangkat
    tetap alat asli** (label ALAT ASLI). Kembali ke **Langsung** setelah selesai.

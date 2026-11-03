@@ -133,6 +133,9 @@ export class MqttTransport implements Transport {
                 ac_w: angkaAtau(t.ac_w),
                 ac_kwh: angkaAtau(t.ac_kwh),
                 ac_pf: angkaAtau(t.ac_pf),
+                soc: angkaAtau(t.soc),
+                soc_kal: typeof t.soc_kal === "boolean" ? t.soc_kal : undefined,
+                ah_keluar: angkaAtau(t.ah_keluar),
               },
               this.status ?? STATUS_KOSONG,
             ),
@@ -163,7 +166,7 @@ export class MqttTransport implements Transport {
 
   kirimConfig({ settings: s, priority }: { settings: Settings; priority: ChannelId[] }) {
     if (!this.c?.connected) return console.warn("Config tidak terkirim: belum tersambung ke broker");
-    const config = { floatV: s.floatV, kurasA: s.kurasA, protV: s.protV, waitSec: s.waitSec, windowStart: s.windowStart, windowEnd: s.windowEnd, priority };
+    const config = { floatV: s.floatV, kurasA: s.kurasA, protV: s.protV, waitSec: s.waitSec, windowStart: s.windowStart, windowEnd: s.windowEnd, priority, kapasitasAh: s.kapasitasAh };
     this.c.publish(this.T("config"), JSON.stringify(config), { qos: 1, retain: true });
   }
 }
@@ -182,13 +185,14 @@ export interface BarisRiwayat {
   m1?: string;
   m2?: string;
   m3?: string;
+  soc?: number;
   palsu?: boolean;
 }
 
 export function dariBaris(detik: string, b: BarisRiwayat) {
   const kanal = (on?: boolean, m?: string): ChannelState => (m === "MANUAL" ? { mode: "MANUAL", on: !!on, want: !!on } : { mode: "AUTO", on: !!on });
   const status: Status = { ch1: kanal(b.ch1, b.m1), ch2: kanal(b.ch2, b.m2), ch3: kanal(b.ch3, b.m3), proteksi: !!b.proteksi };
-  const telemetri = lengkapi({ v: b.v, i: b.i, p: b.p, limit: !!b.limit, kuras: !!b.kuras, ts: Number(detik) * 1000 }, status);
+  const telemetri = lengkapi({ v: b.v, i: b.i, p: b.p, limit: !!b.limit, kuras: !!b.kuras, ts: Number(detik) * 1000, soc: angkaAtau(b.soc) }, status);
   return { status, telemetri };
 }
 
@@ -253,6 +257,9 @@ export interface PengaturanFb {
   tarif_rp_kwh?: number;
   prioritas?: ChannelId[];
   mode_demo?: boolean;
+  /** SPEC 7.27; perlu Rules Firebase terbaru (firebase/database.rules.json) */
+  kapasitas_ah?: number;
+  sumber_isi?: "panel" | "charger";
 }
 
 export const pengaturanKeSettings = (p: PengaturanFb, lama: Settings): Settings => ({
@@ -264,6 +271,8 @@ export const pengaturanKeSettings = (p: PengaturanFb, lama: Settings): Settings 
   windowStart: p.jam_mulai ?? lama.windowStart,
   windowEnd: p.jam_selesai ?? lama.windowEnd,
   tarif: p.tarif_rp_kwh ?? lama.tarif,
+  kapasitasAh: p.kapasitas_ah ?? lama.kapasitasAh,
+  sumberIsi: p.sumber_isi === "charger" || p.sumber_isi === "panel" ? p.sumber_isi : lama.sumberIsi,
 });
 
 export const prioritasValid = (x: unknown): x is ChannelId[] =>
@@ -279,6 +288,10 @@ export const simpanPengaturan = (db: Database, rumahId: string, s: Settings) =>
     jam_selesai: s.windowEnd,
     tarif_rp_kwh: s.tarif,
   } satisfies PengaturanFb);
+
+/** Disimpan terpisah: bila Rules Firebase belum diperbarui, pengaturan lain tetap tersimpan (SPEC 7.27). */
+export const simpanPengaturanAki = (db: Database, rumahId: string, s: Settings) =>
+  update(ref(db, `rumah/${rumahId}/pengaturan`), { kapasitas_ah: s.kapasitasAh, sumber_isi: s.sumberIsi } satisfies PengaturanFb);
 
 export const simpanPrioritas = (db: Database, rumahId: string, prioritas: ChannelId[]) =>
   set(ref(db, `rumah/${rumahId}/pengaturan/prioritas`), prioritas);

@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
-import { Check, Lock, Monitor, Radio, Save } from "lucide-react";
-import { fmtClock, saveSettings, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
+import { BatteryFull, Check, Lock, Monitor, Plug, Radio, Save, Sun } from "lucide-react";
+import { KAPASITAS_LABEL_AH, ambilHambatan, fmt, fmtClock, saveSettings, setScenario, sohAki, type Scenario, type Settings, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { layarDidukung, setLayarMenyala, useLayarMenyala, useStatusLayar } from "../services/layar";
 import { setTampilkanUji, useTampilkanUji } from "../services/dataUji";
@@ -18,13 +18,14 @@ function Field({ label, hint, unit, children }: { label: string; hint?: string; 
     </label>
   );
 }
-type KunciAngka = "floatV" | "kurasA" | "protV" | "waitSec" | "tarif";
+type KunciAngka = "floatV" | "kurasA" | "protV" | "waitSec" | "tarif" | "kapasitasAh";
 const LABEL_ANGKA: Record<KunciAngka, string> = {
   floatV: "Tegangan float",
   kurasA: "Ambang kuras",
   protV: "Tegangan proteksi",
   waitSec: "Waktu tunggu keputusan",
   tarif: "Tarif listrik",
+  kapasitasAh: "Kapasitas aki terukur",
 };
 const keTeks = (n: number) => String(n).replace(".", ",");
 const keAngka = (t: string) => (t.trim() === "" ? NaN : Number(t.replace(",", ".")));
@@ -40,6 +41,7 @@ function periksa(d: Settings, teks: Record<KunciAngka, string>): string | null {
   if (d.kurasA < 0.05 || d.kurasA > 5) return "Ambang kuras harus antara 0,05 dan 5 A.";
   if (!Number.isInteger(d.waitSec) || d.waitSec < 5 || d.waitSec > 3600) return "Waktu tunggu harus bilangan bulat 5–3600 detik.";
   if (d.tarif <= 0) return "Tarif listrik harus lebih dari 0.";
+  if (d.kapasitasAh < 5 || d.kapasitasAh > 60) return "Kapasitas aki harus antara 5 dan 60 Ah.";
   if (d.windowStart >= d.windowEnd) return "Jam mulai jendela operasi harus sebelum jam selesai.";
   return null;
 }
@@ -55,6 +57,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
   const layarMenyala = useLayarMenyala();
   const tampilkanUji = useTampilkanUji();
   const statusLayar = useStatusLayar();
+  const hambatan = ambilHambatan();
   // Teks isian angka disimpan apa adanya selama mengetik, supaya "0," tidak langsung berubah jadi "0".
   const [teks, setTeks] = useState<Record<KunciAngka, string>>(() => ({
     floatV: keTeks(sys.settings.floatV),
@@ -62,6 +65,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
     protV: keTeks(sys.settings.protV),
     waitSec: keTeks(sys.settings.waitSec),
     tarif: keTeks(sys.settings.tarif),
+    kapasitasAh: keTeks(sys.settings.kapasitasAh),
   }));
   const num = (k: KunciAngka, bulat = false) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const t = e.target.value.replace(bulat ? /[^\d]/g : /[^\d.,]/g, "");
@@ -181,6 +185,77 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
             </Card>
           )}
         </div>
+
+        {/* SPEC 7.27: kapasitas aki (SoC & SoH) dan sumber pengisian (label charger saat expo) */}
+        <Card className="xl:col-span-5">
+          <CardTitle right={<BatteryFull className="h-5 w-5 text-slate-400" />}>Aki &amp; Pengisian</CardTitle>
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+            <div className="flex flex-col gap-3">
+              <Field label="Kapasitas aki terukur" unit="Ah" hint={`Label ${KAPASITAS_LABEL_AH} Ah (3 × 9 Ah). Isi hasil uji kapasitas; dikirim ke ESP32 untuk menghitung SoC.`}>
+                <input className={input} inputMode="decimal" value={teks.kapasitasAh} onChange={num("kapasitasAh")} />
+              </Field>
+              <p className="rounded-xl bg-canvas px-3.5 py-2.5">
+                <span className="text-sm font-semibold text-slate-500">SoH (kesehatan aki)</span>
+                <br />
+                <span className="text-2xl font-extrabold">{sohAki(d.kapasitasAh)}%</span>
+                <span className="ml-2 text-sm text-slate-500">= {fmt(d.kapasitasAh, 1)} ÷ {KAPASITAS_LABEL_AH} Ah</span>
+              </p>
+              <p className="text-sm text-slate-600">
+                Hambatan dalam aki:{" "}
+                <b className="text-ink">{hambatan ? `± ${fmt(hambatan.mohm, 0)} mΩ` : "belum terukur"}</b>
+                <span className="block text-xs text-slate-500">
+                  {hambatan
+                    ? `Median ${hambatan.n} loncatan arus saat relai berpindah (−ΔV ÷ ΔI). Naik seiring aki menua; bandingkan dengan nilai saat aki baru.`
+                    : "Terukur otomatis saat relai berpindah (arus melompat ≥ 0,5 A) selama halaman ini terbuka."}
+                </span>
+              </p>
+            </div>
+            <div className="rounded-xl bg-canvas p-4 text-sm text-slate-600">
+              <p className="font-bold text-ink">Uji kapasitas (sekali, untuk SoH)</p>
+              <ol className="mt-1 list-decimal space-y-1 pl-5">
+                <li>Isi aki sampai penuh: ESP32 menyetel SoC 100% setelah tegangan tinggi dan arus &lt; 0,3 A selama 5 menit.</li>
+                <li>Lepas charger/panel, nyalakan beban MANUAL sampai tegangan berbeban ±11,8 V.</li>
+                <li>Masukkan angka di bawah sebagai kapasitas terukur, lalu Simpan.</li>
+              </ol>
+              <p className="mt-2">
+                Ah keluar sejak penuh (ESP32):{" "}
+                <b className="text-ink">{sys.telemetry.ah_keluar !== undefined ? `${fmt(sys.telemetry.ah_keluar, 2)} Ah` : "– (firmware belum mengirim)"}</b>
+              </p>
+            </div>
+            <div>
+              <p className="font-semibold">Sumber pengisian aki</p>
+              <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="radiogroup" aria-label="Sumber pengisian aki">
+                {(
+                  [
+                    ["panel", "Panel surya", Sun],
+                    ["charger", "Charger aki", Plug],
+                  ] as const
+                ).map(([k, label, Ikon]) => (
+                  <button
+                    key={k}
+                    type="button"
+                    role="radio"
+                    aria-checked={d.sumberIsi === k}
+                    onClick={() => {
+                      setD({ ...d, sumberIsi: k });
+                      setSaved(false);
+                    }}
+                    className={cx(
+                      "flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-bold transition",
+                      d.sumberIsi === k ? "bg-white text-brand shadow" : "text-slate-500 enabled:hover:bg-white",
+                    )}
+                  >
+                    <Ikon className="h-4 w-4" /> {label}
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1.5 text-xs text-slate-500">
+                Charger aki = expo di dalam gedung: kartu & alur energi berlabel "Charger Aki". Charger dipasang di BUS (titik keluaran SCC) supaya
+                arusnya terbaca INA226.
+              </p>
+            </div>
+          </div>
+        </Card>
       </fieldset>
 
       {/* Di luar fieldset: hanya mengatur perangkat ini, jadi boleh untuk semua peran */}
@@ -207,7 +282,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
             <p className="text-sm text-slate-500">
               Mati (bawaan): grafik riwayat, log kejadian, dan ringkasan hari ini hanya memakai data alat asli; hari tanpa data alat dibiarkan
               kosong. Nyala: ikut menampilkan data uji ESP32 palsu. Data tidak dihapus. Hanya berlaku di browser ini. Untuk cerita cuaca saat
-              expo, pakai mode <b>Request</b> di header (selalu simulasi, tidak terpengaruh tombol ini).
+              expo, pakai mode <b>Request</b> dari Simulator di halaman Otomatis (selalu simulasi, tidak terpengaruh tombol ini).
             </p>
           </div>
           <Toggle size="lg" label="Tampilkan data uji dan simulasi" on={tampilkanUji} onChange={setTampilkanUji} />

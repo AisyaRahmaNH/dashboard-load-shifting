@@ -84,7 +84,7 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | Topik | Arah | Kapan | Payload | Retain / QoS |
 |---|---|---|---|---|
 | `…/telemetri` | ESP32 → web | **tiap 2 detik** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` | tidak / 0 |
-| `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"]}` → simpan di **NVS** | **ya** / 1 |
+| `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27}` → simpan di **NVS** | **ya** / 1 |
 | `…/status` | ESP32 → web | saat tersambung **dan** setiap ada perubahan | lihat di bawah | **ya** / 1 |
 | `…/cmd/ch1` `…/cmd/ch2` `…/cmd/ch3` | web → ESP32 | saat pengguna menekan tombol | `{"mode":"MANUAL","on":true}` / `{"mode":"MANUAL","on":false}` / `{"mode":"AUTO"}` | tidak / 1 |
 | `…/online` | ESP32 → web | `1` saat tersambung; `0` lewat LWT saat putus | teks `1` / `0` | **ya** / 1 |
@@ -102,6 +102,9 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `limit` | aki penuh & SCC membatasi (bagian 5) |
 | `kuras` | `i < −kurasA` |
 | `ts` | waktu **milidetik Unix** (UTC) dari NTP, mis. `time(nullptr) * 1000LL` |
+| `soc` | (sejak 3 Nov 2026, SPEC 7.27) SoC aki % dari **coulomb counting** arus INA226 (Ah masuk × 0,9, Ah keluar) terhadap `kapasitasAh`; kalibrasi 100% saat V ≥ float − 0,1 dan \|I\| < 0,3 A selama 5 menit; simpan di NVS |
+| `soc_kal` | `true` bila SoC pernah dikalibrasi 100% (sebelum itu nilai awal = taksiran tegangan) |
+| `ah_keluar` | Ah bersih keluar sejak terakhir penuh (tidak dibatasi), untuk uji kapasitas/SoH |
 
 ### Isi `status`
 
@@ -179,7 +182,7 @@ setelah restart / saat offline. Pemetaan ke kolom Firebase (untuk referensi):
 | `tarif_rp_kwh` | 1444.7 | hanya untuk dashboard, abaikan |
 
 `config` → Firebase: `floatV` = `float_v`, `kurasA` = `ambang_kuras_a`, `protV` = `v_proteksi`, `waitSec` =
-`tunggu_detik`, `windowStart`/`windowEnd` = `jam_mulai`/`jam_selesai`, `priority` = `prioritas`. Simpan juga
+`tunggu_detik`, `windowStart`/`windowEnd` = `jam_mulai`/`jam_selesai`, `priority` = `prioritas`, `kapasitasAh` = `kapasitas_ah`. Simpan juga
 nilai bawaan di kode (tabel di atas; `waitSec` bawaan 60). Nilai sudah diperiksa dashboard & Rules sebelum dikirim.
 
 Rules Firebase hanya mengizinkan akun perangkat **menulis** `telemetri` dan `kejadian`, serta **membaca**

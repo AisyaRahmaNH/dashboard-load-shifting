@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BatteryCharging, Cpu, Sun, TriangleAlert, Zap, House } from "lucide-react";
+import { BatteryCharging, Cpu, Plug, Sun, TriangleAlert, Zap, House } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, dayaBeban, fmt, fmtClock, teksDaya, type Status, type Telemetry } from "../services/dataService";
 import { useReplay } from "../services/replay";
 import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
@@ -46,7 +46,8 @@ function Link({ active, reverse, color, label, labelColor, speed = 1.6 }: { acti
   );
 }
 
-export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status; offline: boolean; loading: boolean }) {
+/** `charger` = aki diisi charger aki saat expo (Pengaturan → Sumber pengisian, SPEC 7.27), bukan panel. */
+export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Telemetry; s: Status; offline: boolean; loading: boolean; charger?: boolean }) {
   const charging = t.i > 0.08;
   const discharging = t.i < -0.08;
   const pvActive = t.pv_w > 1;
@@ -75,7 +76,7 @@ export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status
       ) : (
         <div className="my-auto overflow-x-auto pb-1">
           <div className="flex min-w-[48rem] items-start justify-between pt-2">
-            <Node icon={<Sun />} label="Panel Surya" watt={`${fmt(t.pv_w, 0)} W`} color="#22C55E" />
+            <Node icon={charger ? <Plug /> : <Sun />} label={charger ? "Charger Aki" : "Panel Surya"} watt={`${fmt(t.pv_w, 0)} W`} color="#22C55E" />
             <Link active={pvActive} color="#22C55E" speed={speed} />
             <Node icon={<Cpu />} label="SCC PWM" watt={`${fmt(t.pv_w * 0.97, 0)} W`} color="#1E88E5" extra={t.limit && <span className="rounded bg-warn/15 px-1.5 text-xs font-bold text-[#b45309]">MEMBATASI</span>} />
             <Link

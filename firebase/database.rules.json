@@ -45,6 +45,12 @@
           "mode_demo": {
             ".validate": "newData.isBoolean()"
           },
+          "kapasitas_ah": {
+            ".validate": "newData.isNumber() && newData.val() >= 5 && newData.val() <= 60"
+          },
+          "sumber_isi": {
+            ".validate": "newData.isString() && (newData.val() === 'panel' || newData.val() === 'charger')"
+          },
           "$lain": {
             ".validate": false
           }

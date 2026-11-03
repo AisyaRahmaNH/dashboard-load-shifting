@@ -1,17 +1,20 @@
 import { ArrowRight, BatteryMedium, Coins, Plug, Sun, Zap } from "lucide-react";
-import { CHANNEL_META, batteryPct, dayaBeban, fmt, fmtInt, teksDaya, type SystemState } from "../services/dataService";
+import { CHANNEL_META, dayaBeban, fmt, fmtInt, socAki, sohAki, teksDaya, type SystemState } from "../services/dataService";
 import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
 import { PengukuranListrik } from "../components/PengukuranListrik";
 import { KinerjaLoadShifting } from "../components/KinerjaLoadShifting";
+import { PengisianAki } from "../components/PengisianAki";
 import { Card, CardTitle, Skeleton, cx } from "../components/ui";
 
 export function Beranda({ sys }: { sys: SystemState }) {
   const { telemetry: t, status: s, settings, today } = sys;
   const loading = !sys.ready;
   const offline = !sys.online;
-  const pct = batteryPct(t.v);
+  const soc = socAki(t); // SPEC 7.27: SoC coulomb counting ESP32, cadangan taksiran tegangan
+  const pct = soc.pct;
+  const charger = settings.sumberIsi === "charger";
   const chOn = (["ch1", "ch2", "ch3"] as const).filter((id) => s[id].on).length;
   const charging = t.i >= 0;
   const beban = dayaBeban(t, s); // SPEC 7.19: beban dari PZEM-004T
@@ -23,21 +26,34 @@ export function Beranda({ sys }: { sys: SystemState }) {
           loading={loading}
           offline={offline}
           tone="ok"
-          icon={<Sun />}
-          title="Panel Surya"
+          icon={charger ? <Plug /> : <Sun />}
+          title={charger ? "Charger Aki" : "Panel Surya"}
           value={fmt(t.pv_w, 0)}
           unit="W"
-          sub={sys.sumber === "demo" ? <>dari 50 Wp · {Math.round((t.pv_w / 50) * 100)}% kapasitas</> : <span className="text-xs">taksiran: daya aki + beban</span>}
+          sub={
+            charger ? (
+              <span className="text-xs">pengganti panel saat expo · daya aki + beban</span>
+            ) : sys.sumber === "demo" ? (
+              <>dari 50 Wp · {Math.round((t.pv_w / 50) * 100)}% kapasitas</>
+            ) : (
+              <span className="text-xs">taksiran: daya aki + beban</span>
+            )
+          }
         />
         <StatCard
           loading={loading}
           offline={offline}
           tone={pct < 30 ? "danger" : "ok"}
           icon={<BatteryMedium />}
-          title="Baterai"
-          value={fmt(t.v, 1)}
-          unit="V"
-          sub={<span className="text-xs">perkiraan dari tegangan</span>}
+          title="Baterai (SoC)"
+          value={String(pct)}
+          unit="%"
+          sub={
+            <span className="text-xs">
+              {fmt(t.v, 2)} V · SoH {sohAki(settings.kapasitasAh)}% ·{" "}
+              {soc.sumber === "esp32" ? (soc.kal ? "coulomb counting ESP32" : "ESP32, belum kalibrasi penuh") : "perkiraan dari tegangan"}
+            </span>
+          }
           footer={
             <div className="flex items-center gap-3">
               <div className="h-3 flex-1 overflow-hidden rounded-full bg-slate-200">
@@ -81,7 +97,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
         <div className="xl:col-span-8">
-          <EnergyFlow t={t} s={s} offline={offline} loading={loading} />
+          <EnergyFlow t={t} s={s} offline={offline} loading={loading} charger={charger} />
         </div>
         <div className="xl:col-span-4">
           <Card className="flex h-full flex-col gap-4">
@@ -116,6 +132,9 @@ export function Beranda({ sys }: { sys: SystemState }) {
           </Card>
         </div>
       </div>
+
+      {/* SPEC 7.27: demo charging expo — tahap pengisian, arus & energi masuk, SoC, grafik tegangan/arus */}
+      <PengisianAki sys={sys} loading={loading} offline={offline} />
 
       <PengukuranListrik t={t} offline={offline} loading={loading} />
 
