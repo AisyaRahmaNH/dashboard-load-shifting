@@ -1,11 +1,12 @@
-import { House, SlidersHorizontal, Workflow, History, Settings } from "lucide-react";
+import { House, SlidersHorizontal, Workflow, FlaskConical, History, Settings } from "lucide-react";
 import { cx } from "./ui";
 
-export type PageKey = "beranda" | "manual" | "otomatis" | "riwayat" | "pengaturan";
+export type PageKey = "beranda" | "manual" | "otomatis" | "simulasi" | "riwayat" | "pengaturan";
 export const NAV: { key: PageKey; label: string; icon: typeof House }[] = [
   { key: "beranda", label: "Beranda", icon: House },
   { key: "manual", label: "Kontrol Manual", icon: SlidersHorizontal },
   { key: "otomatis", label: "Otomatis", icon: Workflow },
+  { key: "simulasi", label: "Simulasi Beban", icon: FlaskConical },
   { key: "riwayat", label: "Riwayat Data", icon: History },
   { key: "pengaturan", label: "Pengaturan", icon: Settings },
 ];
@@ -54,7 +55,7 @@ export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: P
             )}
           >
             <I className="h-5 w-5" strokeWidth={1.9} />
-            <span className="w-full truncate text-center">{label.replace("Kontrol ", "").replace(" Data", "")}</span>
+            <span className="w-full truncate text-center">{label.replace("Kontrol ", "").replace(" Data", "").replace(" Beban", "")}</span>
           </button>
         ))}
       </nav>

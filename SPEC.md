@@ -241,6 +241,8 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
    ringkasan energi dialihkan & rupiah. Tanpa kontrol perangkat (sejak 30 Okt 2026, 7.23): nyala/mati beban hanya di Kontrol Manual.
 2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi pemanas dihapus 29 Okt 2026, 7.18).
 3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
+3a. **Simulasi Beban** (sejak 3 Nov 2026, 7.25): demo proteksi beban lebih, beban rumah 4,95 kWp diskalakan 1 : 99; relai nyata
+   ikut diputus/dinyalakan. Terpisah dari mode Langsung/Request.
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
 5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
 
@@ -665,6 +667,36 @@ Permintaan Aisya. Saat proteksi aki aktif atau selesai, dashboard **tidak memunc
 pengguna tetap. Peringatan lain tetap tampil: banner/teks "Beban diputus oleh proteksi aki" di Beranda, log kejadian
 Riwayat Data. Diuji di halaman uji DEMO (skenario proteksi): proteksi aktif, tidak ada notifikasi; `tsc` & build lulus.
 
+### 7.25 Menu Simulasi Beban Rumah: demo proteksi beban lebih (3 Nov 2026)
+
+Masukan dosen: demo sistem proteksi, beban besar ditambahkan → beban lain otomatis terputus, dalam skala rumah.
+- **Skala 1 : 99** (4.950 Wp ÷ 50 Wp), dipakai untuk daya & energi. Rumah percontohan (asumsi, bukan data ukur):
+  konsumsi ±15 kWh/hari (rata-rata 0,63 kW → 6,3 W purwarupa). Aki 12 V 27 Ah = 324 Wh ≙ ±32 kWh rumah (±16 kWh terpakai,
+  aki timbal ±50%), lebih besar dari baterai rumah biasa (5–10 kWh). Relai CH1/CH2/CH3 25/25/10 W ≙ 2,5/2,5/1 kW.
+- **Profil beban harian menurut jam** (permintaan Aisya, 3 Nov 2026): bentuk kurva dari grafik beban sistem 2014 kiriman
+  Aisya (MW, skala jaringan; Hari kerja 21 Okt, Tahun Baru, HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt, Natal),
+  dibaca per jam xx.30 (±200 MW) → `PROFIL` di `simulasiBeban.ts`. Beban profil = konsumsi rumah (bawaan 15 kWh/hari,
+  slider 5–60) ÷ 24 × (kurva jam itu ÷ rata-rata kurva). Jam simulasi: slider 00.00–23.30 atau Putar (30 menit tiap 2 s).
+  Hari kerja 15 kWh: 0,55 kW pukul 03.30 (5,5 W) s.d. 0,71 kW pukul 18.30 (7,2 W). **Kurva sistem datar** (puncak ±14% di
+  atas rata-rata), jadi profil hanya menggeser total beberapa watt; demo memutus relai paling jelas dengan jam puncak +
+  beban tambahan. ⚠️ Sumber asli grafik perlu dicantumkan Aisya di laporan.
+- **Beban tambahan (alat besar)**, angka saja: rice cooker 400 W, mesin cuci 500, AC 1 PK 800, setrika 1.000, microwave
+  1.200, pemanas air 2.500 W (÷ 99) + beban lain bebas; skenario cepat Masak / AC + setrika / Beban besar. Kulkas & TV
+  tidak ada di daftar karena sudah termasuk profil.
+- **Aturan proteksi** (`src/services/simulasiBeban.ts`): total = beban relai (PZEM `ac_w`, atau rating bila PZEM belum
+  terbaca) + profil + beban tambahan. Total > batas selama 2 s → kanal **prioritas terendah** yang menyala MANUAL OFF; jeda 4 s
+  antar-perintah. Pulih: kanal yang diputus, prioritas tertinggi yang muat, dinyalakan lagi bila total + rating ≤ 90% batas
+  selama 10 s. **Batas bawaan 5,5 kW (55,6 W)**, slider 2–8 kW langkah 100 W: 5 kW (50,5 W) terlalu mepet CH1+CH2 = 50 W.
+- **Mulai simulasi** = semua kanal MANUAL (CSTC dijeda); **Selesai** = semua kanal AUTO. Saklar relai di menu ini aktif
+  selama simulasi. Banner kuning di halaman lain saat simulasi aktif; menutup tab meminta konfirmasi; keluar akun
+  menghentikan simulasi. Notifikasi `Simulasi: CH3 Lampu LED MANUAL OFF` + alasan. Hanya admin/anggota.
+- Firebase `kejadian` mencatat perintahnya sebagai `Pengguna` (aturan database hanya menerima Otomatis/Pengguna).
+- Keterbatasan: proteksi hanya berjalan selama dashboard admin terbuka. Proteksi yang tetap bekerja tanpa dashboard
+  perlu di firmware (tahap lanjut: dashboard kirim beban virtual lewat MQTT, ESP32 yang memutus).
+- Diuji di halaman uji DEMO: 3 kanal ON (59,6 W) → CH3 diputus; + AC → CH2 diputus; AC mati → CH3 pulih; Selesai →
+  AUTO; profil Hari kerja + CH1+CH2: pukul 03.30 54,1 W aman, pukul 18.30 56,5 W → CH2 diputus; 375 px tanpa gulir
+  samping; `tsc` & build lulus. Belum diuji dengan ESP32 asli dan sambil login.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -679,6 +711,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   tanpa kartu kredit, Spend Limit 0. Desain topik MQTT tidak berubah. Tutorial:
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
 - **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
+- **Demo proteksi beban lebih** (masukan dosen, 3 Nov 2026, 7.25): skala **1 : 99** dari rasio panel 4.950 Wp ÷ 50 Wp untuk
+  daya & energi; logika dijalankan **dashboard** (browser admin) lewat perintah MANUAL biasa, firmware tidak diubah.
 - **QR "Buka di HP"** dibuat Aisya sendiri dari situs QR gratis yang mengarah ke https://lsh-a02.vercel.app; tidak dibuat di dashboard.
 - **Expo memakai charger aki, bukan panel** (Aisya, 20 Okt 2026), dengan strategi **A + B**:
   **A** = charger berperan "matahari siang" pada alat ASLI (real-time, tidak bisa dipercepat), keputusan CSTC
@@ -883,3 +917,5 @@ akhir menggantikan `logo-a02*`.
 | 29 Okt 2026 | Claude | Font Plus Jakarta Sans + ukuran & kontras teks ≥ 4,5:1 (6.2); beban tampil "—" bila PZEM tidak terbaca, diagnosis uji ESP32 asli (7.22) |
 | 30 Okt 2026 | Claude | Notifikasi pindah ke kanan atas; grafik Realtime 30 menit dari telemetri ESP32 (pv_w, ac_w); Kontrol Perangkat dihapus dari Beranda (7.23) |
 | 30 Okt 2026 | Claude | Notifikasi proteksi aki dimatikan; banner proteksi & log kejadian tetap (7.24) |
+| 3 Nov 2026 | Claude | Menu Simulasi Beban Rumah: demo proteksi beban lebih skala 1 : 99, relai nyata diputus/dipulihkan (6.1, 7.25, bagian 8) |
+| 3 Nov 2026 | Claude | Simulasi Beban: profil beban harian per jam dari kurva beban 2014 (6 hari), jam simulasi + Putar; alat besar jadi beban tambahan (7.25) |

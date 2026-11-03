@@ -12,11 +12,13 @@ import { KontrolManual } from "./pages/KontrolManual";
 import { Otomatis } from "./pages/Otomatis";
 import { RiwayatData } from "./pages/RiwayatData";
 import { Pengaturan } from "./pages/Pengaturan";
+import { SimulasiBeban } from "./pages/SimulasiBeban";
+import { hentikanSimulasi, useSimulasiBeban } from "./services/simulasiBeban";
 import Login from "./pages/Login";
 import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
 import { useJagaLayar } from "./services/layar";
 import { setModeWaktu, usePilihanWaktu } from "./services/tampilan";
-import { History } from "lucide-react";
+import { FlaskConical, History } from "lucide-react";
 import { fmtDate } from "./services/dataService";
 
 export default function App() {
@@ -36,10 +38,20 @@ function Gerbang() {
 function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const sys = useSystem();
   const { bisaKontrol } = useAkses();
-  const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
+  const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "simulasi", "riwayat", "pengaturan"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
   const waktu = usePilihanWaktu();
   const tsHistoris = Date.parse(`${waktu.tanggal}T12:00:00+07:00`);
 
+  // Simulasi Beban (SPEC 7.25): dihentikan saat keluar (semua kanal kembali AUTO, sebelum sumber data ditutup);
+  // menutup/memuat ulang tab saat simulasi aktif meminta konfirmasi karena relai tetap MANUAL
+  const sim = useSimulasiBeban();
+  useEffect(() => () => hentikanSimulasi(), []);
+  useEffect(() => {
+    if (!sim.aktif) return;
+    const tahan = (e: BeforeUnloadEvent) => e.preventDefault();
+    addEventListener("beforeunload", tahan);
+    return () => removeEventListener("beforeunload", tahan);
+  }, [sim.aktif]);
   // Sumber data (MQTT / Firebase / DEMO) berjalan selama login; berhenti saat keluar.
   useEffect(() => mulaiData({ rumahId: sesi.rumahId, uid: sesi.uid, peran: sesi.peran }), [sesi.rumahId, sesi.uid, sesi.peran]);
   useJagaLayar(); // "Layar tetap menyala" (Pengaturan → Layar Perangkat Ini)
@@ -69,6 +81,15 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
             <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} simulasi={sys.simulasi} />
             {replay.mode === "request" && <ReplayBar r={replay} />}
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
+            {sim.aktif && page !== "simulasi" && (
+              <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-warn/15 px-4 py-3 font-semibold text-[#92400e]">
+                <FlaskConical className="h-5 w-5 shrink-0" />
+                <p className="flex-1">Simulasi Beban aktif: relai dikendalikan simulasi dan proteksi beban lebih, CSTC dijeda.</p>
+                <button className="rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-[#92400e] shadow-card hover:bg-slate-50" onClick={() => setPage("simulasi")}>
+                  Buka Simulasi Beban
+                </button>
+              </div>
+            )}
             {waktu.mode === "historis" && (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3 font-semibold text-brand">
                 <History className="h-5 w-5 shrink-0" />
@@ -85,6 +106,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
               {page === "beranda" && <Beranda sys={tampil} />}
               {page === "manual" && <KontrolManual sys={sys} />}
               {page === "otomatis" && <Otomatis sys={tampil} />}
+              {page === "simulasi" && <SimulasiBeban sys={sys} />}
               {page === "riwayat" && <RiwayatData sys={sys} />}
               {page === "pengaturan" && <Pengaturan sys={sys} />}
             </div>

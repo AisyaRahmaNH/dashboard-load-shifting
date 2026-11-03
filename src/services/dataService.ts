@@ -91,7 +91,7 @@ export interface LogEvent {
 export interface Perubahan {
   ts: number;
   jenis: LogEvent["event"];
-  oleh: "CSTC" | "Pengguna" | "Proteksi";
+  oleh: "CSTC" | "Pengguna" | "Proteksi" | "Simulasi";
   alasan?: string;
   /** terjadi saat layar ini terbuka (bukan dibaca dari riwayat) → boleh disorot */
   langsung?: boolean;
@@ -408,14 +408,23 @@ function jamAlatSekarang(now: number) {
   return jamDesimalWIB(sim && now - sim.ts <= 20_000 ? sim.tsSim + (now - sim.ts) * sim.percepat : now);
 }
 
+/** Alasan perintah dari menu Simulasi Beban (SPEC 7.25); dipakai jelaskan() saat status kanal itu berubah (berlaku 10 detik). */
+const tandaPerintah: Partial<Record<ChannelId, { alasan: string; sampai: number }>> = {};
+export function tandaiPerintah(ch: ChannelId, alasan: string) {
+  tandaPerintah[ch] = { alasan, sampai: Date.now() + 10_000 };
+}
+
 /** Jelaskan perubahan satu kanal dari status lama `a` ke status baru `b` (SPEC 4: siapa yang mengubah & kenapa). */
-function jelaskan(a: ChannelState, b: ChannelState, s: Status, sebelum: Status, now: number): Perubahan {
+function jelaskan(id: ChannelId, a: ChannelState, b: ChannelState, s: Status, sebelum: Status, now: number): Perubahan {
   const dasar = { ts: now, langsung: true };
   if (a.mode === "MANUAL" && b.mode === "AUTO") return { ...dasar, jenis: "Kembali ke AUTO", oleh: "Pengguna" };
   if (s.proteksi && !b.on) return { ...dasar, jenis: b.mode === "AUTO" ? "AUTO OFF" : "MANUAL OFF", oleh: "Proteksi", alasan: "tegangan aki di bawah batas proteksi" };
   if (b.mode === "MANUAL") {
     const jenis = (b.want ?? b.on) ? "MANUAL ON" : "MANUAL OFF";
     if (sebelum.proteksi && !s.proteksi) return { ...dasar, jenis, oleh: "Proteksi", alasan: "proteksi selesai, kembali ke pilihan pengguna" };
+    const tanda = tandaPerintah[id];
+    delete tandaPerintah[id];
+    if (tanda && tanda.sampai > now) return { ...dasar, jenis, oleh: "Simulasi", alasan: tanda.alasan };
     return { ...dasar, jenis, oleh: "Pengguna", alasan: "dari Kontrol Manual" };
   }
   const t = state.telemetry;
@@ -490,7 +499,7 @@ const penanganan: Handlers = {
       CHANNEL_IDS.forEach((id) => {
         if (sebelum[id].on === s[id].on && sebelum[id].mode === s[id].mode) return;
         lc[id] = now;
-        pr[id] = jelaskan(sebelum[id], s[id], s, sebelum, now);
+        pr[id] = jelaskan(id, sebelum[id], s[id], s, sebelum, now);
         baru.push([id, pr[id]!]);
       });
       if (baru.length) state = { ...state, today: { ...state.today, lastChange: lc, perubahan: pr } };
@@ -680,6 +689,8 @@ export function setScenario(s: Scenario) {
   set({ scenario: s });
   transport.setScenario(s);
 }
+/** Keadaan sistem di luar React (dipakai mesin Simulasi Beban). */
+export const ambilState = () => state;
 export function useSystem(): SystemState {
   return useSyncExternalStore(
     (l) => {

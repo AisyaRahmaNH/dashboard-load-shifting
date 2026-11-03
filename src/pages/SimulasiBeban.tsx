@@ -1,0 +1,430 @@
+import { Eye, FlaskConical, Info, Pause, Play, Square } from "lucide-react";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClockDetik, type SystemState } from "../services/dataService";
+import { useAkses } from "../services/sesi";
+import {
+  ALAT,
+  PROFIL,
+  PURWARUPA,
+  RUMAH,
+  SKALA,
+  SKENARIO,
+  aturAlat,
+  aturBatas,
+  aturJam,
+  aturKwhHarian,
+  aturLain,
+  aturProfil,
+  aturPutar,
+  aturRelai,
+  hentikanSimulasi,
+  cariProfil,
+  hitung,
+  kePurwarupa,
+  keRumah,
+  mulaiSimulasi,
+  pakaiSkenario,
+  profilRumah,
+  teksJam,
+  teksRumah,
+  type KeadaanSim,
+  useSimulasiBeban,
+} from "../services/simulasiBeban";
+import { Card, CardTitle, ChannelIcon, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
+
+/** Menu Simulasi Beban Rumah (SPEC 7.25): demo proteksi beban lebih, skala rumah 4,95 kWp → purwarupa 50 Wp. */
+export function SimulasiBeban({ sys }: { sys: SystemState }) {
+  const sim = useSimulasiBeban();
+  const { bisaKontrol } = useAkses();
+  const offline = !sys.online;
+  const { relai, profil, tambahan, total, batas } = hitung(sim, sys);
+  const rasio = batas > 0 ? total / batas : 0;
+  const keadaan = rasio > 1 ? "lebih" : rasio > 0.9 ? "dekat" : "aman";
+  const skalaBar = Math.max(batas * 1.4, total * 1.05);
+  const urut = sys.priority;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <PageHeading
+        title="Simulasi Beban Rumah"
+        desc={`Demo proteksi beban lebih: PLTS rumah ${fmt(RUMAH.panelWp / 1000, 2)} kWp diskalakan 1 : ${SKALA} ke purwarupa ${PURWARUPA.panelWp} Wp. Relai nyata ikut diputus/dinyalakan.`}
+        right={
+          sim.aktif ? (
+            <button className={cx(btnPrimary, "bg-danger hover:bg-[#c81e1e]")} onClick={hentikanSimulasi} disabled={!bisaKontrol}>
+              <Square className="h-4 w-4" /> Selesai simulasi
+            </button>
+          ) : (
+            <button className={btnPrimary} onClick={mulaiSimulasi} disabled={!bisaKontrol || offline}>
+              <Play className="h-4 w-4" /> Mulai simulasi
+            </button>
+          )
+        }
+      />
+      {!bisaKontrol && (
+        <p className="flex items-center gap-2 rounded-xl bg-warn/10 px-4 py-3 font-semibold text-[#92400e]">
+          <Eye className="h-5 w-5 shrink-0" /> Mode lihat saja: akun tamu tidak bisa menjalankan simulasi.
+        </p>
+      )}
+      <p className={cx("flex items-start gap-2 rounded-xl px-4 py-3 font-semibold", sim.aktif ? "bg-brand/10 text-brand" : "bg-slate-100 text-slate-600")}>
+        {sim.aktif ? <FlaskConical className="mt-0.5 h-5 w-5 shrink-0" /> : <Info className="mt-0.5 h-5 w-5 shrink-0" />}
+        {sim.aktif
+          ? "Simulasi aktif: semua kanal MANUAL, CSTC dijeda. Bila beban total melewati batas, relai prioritas terendah diputus otomatis. Tekan Selesai untuk mengembalikan semua kanal ke AUTO."
+          : "Simulasi belum berjalan: relai masih dikendalikan CSTC. Alat rumah boleh dipilih dulu, proteksi baru bekerja setelah Mulai simulasi."}
+      </p>
+
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
+        {/* Meter beban total vs batas */}
+        <Card className="xl:col-span-7">
+          <CardTitle
+            right={
+              <span
+                className={cx(
+                  "rounded-full px-3 py-1 text-sm font-bold",
+                  keadaan === "lebih" ? "bg-danger/12 text-danger" : keadaan === "dekat" ? "bg-warn/15 text-[#b45309]" : "bg-ok/15 text-[#15803d]",
+                )}
+              >
+                {keadaan === "lebih" ? "BEBAN LEBIH" : keadaan === "dekat" ? "Mendekati batas" : "Aman"}
+              </span>
+            }
+          >
+            Beban total vs batas
+          </CardTitle>
+          <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
+            <p className="text-5xl font-extrabold tracking-tight">
+              {fmt(total)} <span className="text-2xl text-slate-500">W</span>
+            </p>
+            <p className="pb-1.5 text-lg font-semibold text-slate-500">
+              setara <b className="text-ink">{teksRumah(keRumah(total))}</b> di rumah · batas {fmt(batas)} W ({teksRumah(sim.batasRumah)})
+            </p>
+          </div>
+          <div className="relative mt-4 h-5 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`Beban ${fmt(total)} W dari batas ${fmt(batas)} W`}>
+            <div className="absolute inset-y-0 left-0 bg-brand transition-all" style={{ width: `${(relai.total / skalaBar) * 100}%` }} />
+            <div
+              className="absolute inset-y-0 bg-warn transition-all"
+              style={{ left: `${(relai.total / skalaBar) * 100}%`, width: `${(profil / skalaBar) * 100}%` }}
+            />
+            <div
+              className="absolute inset-y-0 bg-violet-500 transition-all"
+              style={{ left: `${((relai.total + profil) / skalaBar) * 100}%`, width: `${(tambahan / skalaBar) * 100}%` }}
+            />
+            <div className="absolute inset-y-0 w-0.5 bg-danger" style={{ left: `${(batas / skalaBar) * 100}%` }} />
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
+            <p>
+              <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-brand" />
+              <b>Relai nyata {fmt(relai.total)} W</b>
+              <br />
+              <span className="text-slate-500">{relai.sumber === "pzem" ? "terukur PZEM-004T" : "taksiran rating (PZEM belum terbaca)"}</span>
+            </p>
+            <p>
+              <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-warn" />
+              <b>Profil rumah {fmt(profil)} W</b>
+              <br />
+              <span className="text-slate-500">
+                {cariProfil(sim.profil).nama}, pukul {teksJam(sim.menit)}
+              </span>
+            </p>
+            <p>
+              <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-violet-500" />
+              <b>Tambahan {fmt(tambahan)} W</b>
+              <br />
+              <span className="text-slate-500">alat besar ÷ {SKALA}</span>
+            </p>
+            <p>
+              <span className="mr-1.5 inline-block h-3 w-0.5 bg-danger align-middle" /> <b>Batas {fmt(batas)} W</b>
+              <br />
+              <span className="text-slate-500">batas daya rumah {teksRumah(sim.batasRumah)}</span>
+            </p>
+          </div>
+          <label className="mt-5 block">
+            <span className="text-sm font-bold text-slate-600">
+              Batas daya rumah: {teksRumah(sim.batasRumah)} → {fmt(kePurwarupa(sim.batasRumah))} W purwarupa
+            </span>
+            <input
+              type="range"
+              min={2000}
+              max={8000}
+              step={100}
+              value={sim.batasRumah}
+              onChange={(e) => aturBatas(Number(e.target.value))}
+              className="mt-2 w-full accent-brand"
+            />
+          </label>
+          <p className="mt-3 text-sm text-slate-500">
+            Panel sekarang {fmt(sys.telemetry.pv_w)} W (≈ {teksRumah(keRumah(sys.telemetry.pv_w))} rumah) · aki {fmt(sys.telemetry.v, 2)} V
+          </p>
+        </Card>
+
+        {/* Relai nyata */}
+        <Card className="xl:col-span-5" offline={offline} offlineText="Alat terputus: relai tidak bisa dikendalikan">
+          <CardTitle right={<span className="text-sm font-semibold text-slate-500">diputus mulai prioritas terendah</span>}>Relai (beban nyata)</CardTitle>
+          <ul className="flex flex-col gap-3">
+            {urut.map((id, n) => {
+              const c = sys.status[id];
+              const putus = sim.diputus.includes(id);
+              return (
+                <li key={id} className={cx("flex items-center gap-3 rounded-xl border p-3", putus ? "border-danger/50 bg-danger/5" : "border-slate-200")}>
+                  <span className={cx("flex h-11 w-11 shrink-0 items-center justify-center rounded-xl", c.on ? "bg-ok/15 text-ok" : "bg-slate-100 text-slate-400")}>
+                    <ChannelIcon id={id} className="h-6 w-6" />
+                  </span>
+                  <div className="min-w-0 flex-1 leading-tight">
+                    <p className="font-bold">
+                      {CHANNEL_META[id].code} {CHANNEL_META[id].name}
+                    </p>
+                    <p className="text-sm text-slate-500">
+                      Prioritas {n + 1} · {CHANNEL_META[id].watt} W ≈ {teksRumah(keRumah(CHANNEL_META[id].watt))} rumah · {c.mode}
+                    </p>
+                    {putus && <p className="text-sm font-bold text-danger">Diputus proteksi beban lebih</p>}
+                  </div>
+                  <Toggle on={c.on} onChange={(v) => aturRelai(id, v)} disabled={!sim.aktif || !bisaKontrol || offline} label={`Relai ${CHANNEL_META[id].name}`} />
+                </li>
+              );
+            })}
+          </ul>
+          {!sim.aktif && <p className="mt-3 text-sm text-slate-500">Saklar aktif setelah simulasi dimulai.</p>}
+        </Card>
+
+        {/* Profil beban harian menurut jam */}
+        <Card className="xl:col-span-12">
+          <ProfilHarian sim={sim} />
+        </Card>
+
+        {/* Beban tambahan: alat besar */}
+        <Card className="xl:col-span-7">
+          <CardTitle
+            right={
+              <div className="flex flex-wrap gap-2">
+                {SKENARIO.map((s) => (
+                  <button key={s.nama} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-600 hover:bg-slate-200" onClick={() => pakaiSkenario(s.alat)}>
+                    {s.nama}
+                  </button>
+                ))}
+                <button className="rounded-lg px-3 py-1.5 text-sm font-bold text-slate-500 hover:bg-slate-100" onClick={() => pakaiSkenario([])}>
+                  Kosongkan
+                </button>
+              </div>
+            }
+          >
+            Beban tambahan (alat besar)
+          </CardTitle>
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            {ALAT.map((a) => (
+              <div key={a.id} className={cx("flex items-center gap-3 rounded-xl border px-3 py-2", sim.alat[a.id] ? "border-warn/60 bg-warn/8" : "border-slate-200")}>
+                <div className="min-w-0 flex-1 leading-tight">
+                  <p className="font-bold">{a.nama}</p>
+                  <p className="text-sm text-slate-500">
+                    {teksRumah(a.wattRumah)} → {fmt(kePurwarupa(a.wattRumah))} W
+                  </p>
+                </div>
+                <Toggle on={!!sim.alat[a.id]} onChange={(v) => aturAlat(a.id, v)} label={a.nama} />
+              </div>
+            ))}
+          </div>
+          <label className="mt-4 flex flex-wrap items-center gap-3">
+            <span className="text-sm font-bold text-slate-600">Beban lain (W rumah)</span>
+            <input
+              type="number"
+              min={0}
+              max={10000}
+              step={100}
+              value={sim.lain}
+              onChange={(e) => aturLain(Number(e.target.value))}
+              className="w-32 rounded-lg border border-slate-300 px-3 py-1.5 font-semibold"
+            />
+            <span className="text-sm text-slate-500">= {fmt(kePurwarupa(sim.lain))} W purwarupa</span>
+          </label>
+        </Card>
+
+        {/* Kejadian */}
+        <Card className="xl:col-span-5">
+          <CardTitle>Kejadian simulasi</CardTitle>
+          {sim.kejadian.length ? (
+            <ol className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
+              {sim.kejadian.map((e, n) => (
+                <li
+                  key={`${e.ts}-${n}`}
+                  className={cx(
+                    "rounded-lg border-l-4 bg-slate-50 px-3 py-2 text-sm",
+                    e.nada === "danger" ? "border-danger" : e.nada === "ok" ? "border-ok" : "border-brand",
+                  )}
+                >
+                  <span className="font-bold text-slate-500">{fmtClockDetik(e.ts)}</span> {e.teks}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p className="text-slate-500">Belum ada kejadian. Mulai simulasi, lalu putar jam ke beban puncak atau tambahkan alat besar sampai melewati batas.</p>
+          )}
+        </Card>
+      </div>
+
+      {/* Skala */}
+      <Card>
+        <CardTitle>Skala rumah ↔ purwarupa (1 : {SKALA})</CardTitle>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[34rem] text-left">
+            <thead className="text-sm text-slate-500">
+              <tr>
+                <th className="py-2 pr-4 font-semibold">Besaran</th>
+                <th className="py-2 pr-4 font-semibold">Rumah percontohan</th>
+                <th className="py-2 font-semibold">Purwarupa expo</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              <tr>
+                <td className="py-2 pr-4">Panel surya</td>
+                <td className="py-2 pr-4 font-semibold">{fmt(RUMAH.panelWp / 1000, 2)} kWp</td>
+                <td className="py-2 font-semibold">{PURWARUPA.panelWp} Wp</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4">Konsumsi harian (asumsi)</td>
+                <td className="py-2 pr-4 font-semibold">± {sim.kwhHarian} kWh/hari (rata-rata {fmt(sim.kwhHarian / 24, 2)} kW)</td>
+                <td className="py-2 font-semibold">
+                  ± {Math.round((sim.kwhHarian * 1000) / SKALA)} Wh/hari (rata-rata {fmt((sim.kwhHarian * 1000) / 24 / SKALA)} W)
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4">Baterai</td>
+                <td className="py-2 pr-4 font-semibold">setara ± {fmt((PURWARUPA.akiWh * SKALA) / 1000, 0)} kWh (± {fmt((PURWARUPA.akiWh * SKALA) / 2000, 0)} kWh terpakai)</td>
+                <td className="py-2 font-semibold">12 V 27 Ah = {PURWARUPA.akiWh} Wh (aki timbal, ± 50% terpakai)</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4">Batas daya (daya tersambung / inverter)</td>
+                <td className="py-2 pr-4 font-semibold">{teksRumah(sim.batasRumah)}</td>
+                <td className="py-2 font-semibold">{fmt(kePurwarupa(sim.batasRumah))} W (inverter fisik 300 W tidak dipakai sebagai batas)</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4">Beban relai CH1 / CH2 / CH3</td>
+                <td className="py-2 pr-4 font-semibold">{CHANNEL_IDS.map((id) => teksRumah(keRumah(CHANNEL_META[id].watt))).join(" / ")}</td>
+                <td className="py-2 font-semibold">{CHANNEL_IDS.map((id) => CHANNEL_META[id].watt).join(" / ")} W</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p className="mt-3 text-sm text-slate-500">
+          Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian (bawaan{" "}
+          {RUMAH.bebanHarianKwh} kWh) dan daya alat adalah asumsi tipikal rumah tangga, bukan data ukur.
+        </p>
+      </Card>
+    </div>
+  );
+}
+
+/** Profil beban harian (SPEC 7.25): bentuk kurva beban 2014 × konsumsi rumah, jam simulasi bisa digeser/diputar. */
+function ProfilHarian({ sim }: { sim: KeadaanSim }) {
+  const p = cariProfil(sim.profil);
+  const data = Array.from({ length: 49 }, (_, n) => ({ menit: n * 30, profil: profilRumah(p, sim.kwhHarian, n * 30) / 1000 }));
+  const puncak = data.reduce((a, d) => (d.profil > a.profil ? d : a));
+  const terendah = data.reduce((a, d) => (d.profil < a.profil ? d : a));
+  // Sumbu Y mengikuti rentang profil (bukan dari 0) supaya bentuk kurva terlihat; batas daya ada di meter beban di atas
+  const bawah = Math.max(0, Math.floor(terendah.profil * 0.9 * 10) / 10);
+  const atas = Math.ceil(puncak.profil * 1.05 * 10) / 10;
+  return (
+    <>
+      <CardTitle
+        right={
+          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Profil beban harian">
+            {PROFIL.map((x) => (
+              <button
+                key={x.id}
+                role="radio"
+                aria-checked={sim.profil === x.id}
+                onClick={() => aturProfil(x.id)}
+                className={cx(
+                  "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold",
+                  sim.profil === x.id ? "bg-ink text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
+                )}
+              >
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: x.warna }} />
+                {x.nama}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        Profil beban harian rumah
+      </CardTitle>
+      <div className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-2">
+        <div className="flex items-center gap-3">
+          <button
+            className={cx(btnPrimary, "w-32 shrink-0")}
+            onClick={() => aturPutar(!sim.putar)}
+            aria-label={sim.putar ? "Jeda jam simulasi" : "Putar jam simulasi"}
+          >
+            {sim.putar ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+            {sim.putar ? "Jeda" : "Putar"}
+          </button>
+          <label className="flex-1">
+            <span className="text-sm font-bold text-slate-600">
+              Jam simulasi <span className="text-lg text-ink">{teksJam(sim.menit)}</span> · profil {teksRumah(profilRumah(p, sim.kwhHarian, sim.menit))} rumah
+            </span>
+            <input
+              type="range"
+              min={0}
+              max={1410}
+              step={30}
+              value={sim.menit}
+              onChange={(e) => aturJam(Number(e.target.value))}
+              className="mt-1 w-full accent-brand"
+              aria-label="Jam simulasi"
+            />
+          </label>
+        </div>
+        <label>
+          <span className="text-sm font-bold text-slate-600">
+            Konsumsi rumah <span className="text-lg text-ink">{sim.kwhHarian} kWh/hari</span> · puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
+            {teksJam(puncak.menit)}
+          </span>
+          <input
+            type="range"
+            min={5}
+            max={60}
+            step={1}
+            value={sim.kwhHarian}
+            onChange={(e) => aturKwhHarian(Number(e.target.value))}
+            className="mt-1 w-full accent-brand"
+            aria-label="Konsumsi rumah per hari"
+          />
+        </label>
+      </div>
+      <div className="mt-3 h-64 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
+            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
+            <XAxis
+              dataKey="menit"
+              type="number"
+              domain={[0, 1440]}
+              ticks={[0, 180, 360, 540, 720, 900, 1080, 1260, 1440]}
+              tickFormatter={(m: number) => (m === 1440 ? "24.00" : teksJam(m))}
+              tick={{ fontSize: 12, fill: "#64748b" }}
+              tickLine={false}
+              axisLine={{ stroke: "#cbd5e1" }}
+            />
+            <YAxis
+              domain={[bawah, atas]}
+              tickFormatter={(v: number) => fmt(v, 1)}
+              tick={{ fontSize: 12, fill: "#64748b" }}
+              tickLine={false}
+              axisLine={false}
+              width={44}
+              label={{ value: "kW rumah", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }}
+            />
+            <Tooltip
+              formatter={(v) => [`${fmt(Number(v), 2)} kW (${fmt((Number(v) * 1000) / SKALA)} W purwarupa)`, "Profil rumah"]}
+              labelFormatter={(m) => `Pukul ${teksJam(Number(m) % 1440)}`}
+            />
+            <ReferenceLine x={sim.menit} stroke="#0B2545" strokeWidth={2} />
+            <Line dataKey="profil" name="profil" stroke={p.warna} strokeWidth={2.5} dot={false} isAnimationActive={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="mt-2 text-sm text-slate-500">
+        Profil rumah ({p.nama}): terendah {teksRumah(terendah.profil * 1000)} pukul {teksJam(terendah.menit)}, puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
+        {teksJam(puncak.menit)}; garis tegak = jam simulasi. Profil ini ditambah relai yang menyala dan beban tambahan, lalu dibandingkan dengan batas di
+        meter beban. Bentuk kurva dibaca dari grafik beban sistem 2014 (MW, skala jaringan), dinormalkan ke rata-rata harian × konsumsi rumah. Putar = 30
+        menit tiap 2 detik.
+      </p>
+    </>
+  );
+}
