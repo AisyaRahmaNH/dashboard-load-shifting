@@ -151,7 +151,9 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
             />
           </label>
           <p className="mt-3 text-sm text-slate-500">
-            Panel sekarang {fmt(sys.telemetry.pv_w)} W (≈ {teksRumah(keRumah(sys.telemetry.pv_w))} rumah) · aki {fmt(sys.telemetry.v, 2)} V
+            Daya aki sekarang {sys.telemetry.p >= 0 ? "+" : "−"}
+            {fmt(Math.abs(sys.telemetry.p))} W ({sys.telemetry.p >= 0 ? "mengisi" : "menyuplai"}, ≈ {teksRumah(keRumah(Math.abs(sys.telemetry.p)))} rumah) · aki{" "}
+            {fmt(sys.telemetry.v, 2)} V
           </p>
         </Card>
 

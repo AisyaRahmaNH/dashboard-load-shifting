@@ -217,15 +217,16 @@ const r2 = (x: number) => Math.round(x * 100) / 100;
 
 export interface TitikHarian {
   hour: number;
-  produksi: number | null;
+  /** daya aki terukur INA226 (v × i): + mengisi, − menyuplai (SPEC 7.28, menggantikan taksiran panel) */
+  aki: number | null;
   konsumsi: number | null;
 }
 /** Kurva 24 jam untuk Beranda: rata-rata per `menitSlot` menit, x = jam desimal WIB (titik tengah slot). */
 export function kurvaHarian(baris: Baris[], awal: number, menitSlot = 15): TitikHarian[] {
   const jumlah = (24 * 60) / menitSlot;
-  return rataSlot(baris, awal, menitSlot * MENIT, jumlah, (b) => ({ pv: b.pv_w, load: b.load_w })).map((s, k) => ({
+  return rataSlot(baris, awal, menitSlot * MENIT, jumlah, (b) => ({ aki: b.v * b.i, load: b.load_w })).map((s, k) => ({
     hour: ((k + 0.5) * menitSlot) / 60,
-    produksi: s ? r1(s.pv) : null,
+    aki: s ? r1(s.aki) : null,
     konsumsi: s ? r1(s.load) : null,
   }));
 }

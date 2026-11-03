@@ -238,7 +238,7 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 
 ### 6.1 Halaman
 1. **Beranda**: kartu status (panel, baterai, arus aki, beban dari PZEM-004T), alur energi beranimasi, kartu **Pengukuran Listrik**
-   (sisi DC INA226 + sisi AC PZEM-004T), grafik produksi vs konsumsi (tab **Realtime 30 menit** dari telemetri ESP32 / **Hari ini 24 jam**),
+   (sisi DC INA226 + sisi AC PZEM-004T), grafik **daya aki vs konsumsi** (tab **Realtime 30 menit** dari telemetri ESP32 / **Hari ini 24 jam**; sejak 3 Nov 2026 tanpa taksiran panel, 7.28),
    ringkasan energi dialihkan & rupiah. Tanpa kontrol perangkat (sejak 30 Okt 2026, 7.23): nyala/mati beban hanya di Kontrol Manual.
 2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi pemanas dihapus 29 Okt 2026, 7.18).
 3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
@@ -752,8 +752,13 @@ taksiran `p + load_w + P_idle` (firmware) atau `p + beban rating` (dashboard), d
 permintaan Aisya angka itu dihapus dari **Alur Energi**: simpul sumber jadi **Panel + SCC** (atau **Charger Aki**) tanpa
 watt, dengan status dari INA226 (MENGISI bila I > 0,08 A, MEMBATASI (aki penuh) bila `limit`, selain itu TIDAK MENGISI);
 garis "Mengisi Baterai" ke aki, garis "Baterai Menyuplai" ke beban saat arus aki negatif. Baterai (INA226) dan beban
-(PZEM-004T) tetap angka terukur. `pv_w` masih dipakai di kartu Panel Surya/Charger Aki (berlabel taksiran), garis Produksi
-grafik, dan Simulasi Beban (keputusan Aisya berikutnya). Diuji DEMO, `tsc` & build lulus.
+(PZEM-004T) tetap angka terukur. **Lanjutan (Aisya: "hapus semua")**: kartu **Panel Surya/Charger Aki** di Beranda
+dihapus (kartu atas tinggal 3: Baterai (SoC), Arus Aki, Beban); grafik Beranda jadi **"Daya Aki & Konsumsi"**: garis
+Produksi (`pv_w`) diganti **daya aki = v × i INA226** (+ mengisi, − menyuplai, garis nol; realtime & 24 jam; riwayat =
+rata-rata v × i per 15 menit; DEMO `DAY_CURVE.aki`); Simulasi Beban menulis "Daya aki sekarang" bukan "Panel sekarang".
+`pv_w` tetap dikirim firmware/ESP32 palsu (kontrak 5.1) tetapi tidak ditampilkan. Yang masih memakai daya panel: hanya
+Simulator digital twin (Otomatis, mode Request) karena itu simulasi cuaca Dess berlabel SIMULASI. Diuji DEMO, `tsc` &
+build lulus.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -984,4 +989,5 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Header Langsung \| History: tombol Request diganti History + pemilih tanggal; Request tetap dari Simulator Otomatis (7.26) |
 | 3 Nov 2026 | Claude | Samakan SoC dengan layar PZEM-015 (`cmd/soc`) + tabel pembanding PZEM-015 vs INA226 di Pengaturan (5.1, 7.27) |
 | 3 Nov 2026 | Claude | Alur Energi: angka Panel Surya & SCC (taksiran `pv_w`) dihapus, simpul Panel + SCC/Charger Aki berstatus dari INA226 (7.28) |
+| 3 Nov 2026 | Claude | Kartu Panel Surya dihapus; grafik Beranda "Daya Aki & Konsumsi" (daya aki v × i INA226 menggantikan taksiran panel); Simulasi Beban tanpa taksiran panel (7.28) |
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |

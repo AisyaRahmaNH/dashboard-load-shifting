@@ -1,4 +1,4 @@
-import { ArrowRight, BatteryMedium, Coins, Plug, Sun, Zap } from "lucide-react";
+import { ArrowRight, BatteryMedium, Coins, Plug, Zap } from "lucide-react";
 import { CHANNEL_META, dayaBeban, fmt, fmtInt, socAki, sohAki, teksDaya, type SystemState } from "../services/dataService";
 import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
@@ -21,25 +21,8 @@ export function Beranda({ sys }: { sys: SystemState }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard
-          loading={loading}
-          offline={offline}
-          tone="ok"
-          icon={charger ? <Plug /> : <Sun />}
-          title={charger ? "Charger Aki" : "Panel Surya"}
-          value={fmt(t.pv_w, 0)}
-          unit="W"
-          sub={
-            charger ? (
-              <span className="text-xs">pengganti panel saat expo · daya aki + beban</span>
-            ) : sys.sumber === "demo" ? (
-              <>dari 50 Wp · {Math.round((t.pv_w / 50) * 100)}% kapasitas</>
-            ) : (
-              <span className="text-xs">taksiran: daya aki + beban</span>
-            )
-          }
-        />
+      {/* SPEC 7.28: kartu Panel Surya dihapus (daya panel tidak diukur, hanya taksiran) */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatCard
           loading={loading}
           offline={offline}

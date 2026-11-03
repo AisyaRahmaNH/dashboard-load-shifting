@@ -486,7 +486,6 @@ const KATA: Partial<Record<LogEvent["event"], string>> = {
 /** Titik telemetri langsung untuk grafik realtime Beranda (sejak halaman dibuka, ±2 jam terakhir). */
 export interface TitikLangsung {
   ts: number;
-  pv: number | null;
   beban: number | null;
   /** tegangan & arus aki INA226 (kartu Pengisian Aki, SPEC 7.27) */
   v: number;
@@ -550,13 +549,13 @@ function gabungLog() {
 
 const penanganan: Handlers = {
   onTelemetry(t) {
-    // Grafik realtime Beranda (SPEC 7.23): simpan titik ±2 jam terakhir; nilai hanya dari ESP32 (pv_w & ac_w ada bila PZEM terbaca)
+    // Grafik realtime Beranda (SPEC 7.23/7.28): simpan titik ±2 jam terakhir; daya aki (v × i, INA226) & beban (ac_w, PZEM)
     const akhir = titikLangsung[titikLangsung.length - 1];
     if (!akhir || t.ts > akhir.ts) {
       const terukur = t.ac_w !== undefined && Number.isFinite(t.ac_w);
       titikLangsung = titikLangsung
         .filter((x) => x.ts > t.ts - SIMPAN_LANGSUNG_MS)
-        .concat({ ts: t.ts, pv: terukur ? t.pv_w : null, beban: terukur ? t.ac_w! : null, v: t.v, i: t.i });
+        .concat({ ts: t.ts, beban: terukur ? t.ac_w! : null, v: t.v, i: t.i });
       catatSesiIsi(t);
       terimaTerakhir = Date.now();
       ukurHambatan(t, terimaTerakhir);
@@ -898,7 +897,8 @@ export const fmtDuration = (sec: number) => {
 export interface DayPoint {
   label: string;
   hour: number;
-  produksi: number;
+  /** daya aki (W): + mengisi, − menyuplai beban (SPEC 7.28) */
+  aki: number;
   konsumsi: number;
 }
 export function buildDayCurve(): DayPoint[] {
@@ -908,7 +908,7 @@ export function buildDayCurve(): DayPoint[] {
     const pv = h <= 18.5 ? 48 * Math.pow(Math.sin(Math.PI * x), 1.25) : 0;
     const wobble = 1 + 0.05 * Math.sin(h * 5.3);
     const load = h < 9 ? 6 : h < 10 ? 25 : h < 11 ? 35 : h < 15.5 ? 50 : h < 16 ? 25 : h < 20 ? 14 : 10;
-    out.push({ label: fmtHour(h), hour: h, produksi: Math.round(pv * wobble * 10) / 10, konsumsi: load });
+    out.push({ label: fmtHour(h), hour: h, aki: Math.round((pv * wobble - load / 0.9) * 10) / 10, konsumsi: load });
   }
   return out;
 }
