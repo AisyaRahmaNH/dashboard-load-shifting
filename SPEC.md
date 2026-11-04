@@ -251,6 +251,12 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
 5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
 
+**Header** (judul, Langsung/History, badge simulasi, status, akun, tema) **hanya di Beranda & Otomatis** (`HALAMAN_BERHEADER`,
+4 Nov 2026, permintaan Aisya: Simulasi Beban hanya memakai data history/profil, jadi tidak perlu header). Halaman lain
+tanpa header; status Online/Offline + data x dtk lalu, nama & peran, Keluar, dan tombol tema selalu ada di **bagian bawah
+sidebar** (laptop) atau **bilah ringkas di atas halaman** (HP) (`StatusAkun` di `Sidebar.tsx`). Banner History & bilah
+Request ikut header.
+
 Keadaan khusus wajib: banner proteksi merah, overlay "Alat terputus", skeleton loading.
 
 ### 6.2 Gaya
@@ -1162,3 +1168,4 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Kartu Panel Surya dihapus; grafik Beranda "Daya Aki & Konsumsi" (daya aki v × i INA226 menggantikan taksiran panel); Simulasi Beban tanpa taksiran panel (7.28) |
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |
 | 4 Nov 2026 | Claude | UI gaya editorial ala BlackRock: font Archivo (judul & angka padat), label eyebrow, sudut tegas, bayangan → garis tipis; palet warna tetap (6.2) |
+| 4 Nov 2026 | Claude | Header hanya di Beranda & Otomatis; status, akun, tema pindah ke sidebar bawah (HP: bilah ringkas) (6.1) |

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { mulaiData, sendCommand, setScenario, useSystem, type Command } from "./services/dataService";
-import { Sidebar, type PageKey } from "./components/Sidebar";
+import { HALAMAN_BERHEADER, Sidebar, StatusAkun, type PageKey } from "./components/Sidebar";
 import { Header } from "./components/Header";
 import { ProtectionBanner } from "./components/ProtectionBanner";
 import { DaftarNotifikasi } from "./components/Notifikasi";
@@ -47,6 +47,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const waktu = usePilihanWaktu();
   const tsHistoris = Date.parse(`${waktu.tanggal}T12:00:00+07:00`);
   const hariIni = tanggalWIB(sekarang());
+  const pakaiHeader = HALAMAN_BERHEADER.includes(page);
 
   // Simulasi Beban (SPEC 7.25): dihentikan saat keluar (semua kanal kembali AUTO, sebelum sumber data ditutup);
   // menutup/memuat ulang tab saat simulasi aktif meminta konfirmasi karena relai tetap MANUAL
@@ -80,12 +81,19 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   return (
     <CommandContext.Provider value={request}>
       <div className="min-h-screen bg-canvas">
-        <Sidebar page={page} onNavigate={setPage} />
+        <Sidebar page={page} onNavigate={setPage} alat={{ online: sys.online, lastSeen: sys.lastSeen, ready: sys.ready }} />
         <DaftarNotifikasi daftar={sys.notifikasi} />
         <main className="px-4 pt-4 pb-24 md:ml-[15rem] md:px-7 md:py-5">
           <div className="mx-auto flex max-w-[110rem] flex-col gap-5">
-            <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} simulasi={sys.simulasi} />
-            {replay.mode === "request" && <ReplayBar r={replay} />}
+            {/* Header (Langsung/History, badge simulasi) hanya di halaman yang memerlukannya (SPEC 6.1) */}
+            {pakaiHeader ? (
+              <Header online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} simulasi={sys.simulasi} />
+            ) : (
+              <div className="rounded-xl bg-white px-4 py-2.5 shadow-card md:hidden">
+                <StatusAkun online={sys.online} lastSeen={sys.lastSeen} ready={sys.ready} />
+              </div>
+            )}
+            {pakaiHeader && replay.mode === "request" && <ReplayBar r={replay} />}
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
             {/* SPEC 7.30: tegangan 0 V = VBS INA226 tidak tersambung; firmware mematikan semua kanal AUTO sampai terbaca */}
             {sys.online && sys.ready && replay.mode !== "request" && !teganganValid(sys.telemetry) && (
@@ -107,7 +115,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
                 </button>
               </div>
             )}
-            {waktu.mode === "historis" && replay.mode !== "request" && (
+            {pakaiHeader && waktu.mode === "historis" && replay.mode !== "request" && (
               <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3 font-semibold text-brand">
                 <History className="h-5 w-5 shrink-0" />
                 <p className="min-w-[16rem] flex-1">
