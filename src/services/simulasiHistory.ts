@@ -1,5 +1,5 @@
 /**
- * Simulasi Beban mode History (SPEC 7.34): "seandainya" pada hari yang SUDAH lewat (bukan prediksi).
+ * Simulasi Beban mode History (SPEC 7.36): "seandainya" pada hari yang SUDAH lewat (bukan prediksi).
  * Rekaman alat hari itu (relai yang menyala & tegangan aki, riwayat Firebase ±60 s) ditambah profil beban rumah dan
  * beban tambahan pilihan pengguna (jam mulai–selesai), semua ÷ 99. Aturan proteksi beban lebih sama dengan mode Sekarang:
  * total > batas → kanal prioritas terendah yang menyala diputus; dipulihkan bila total + rating ≤ 90% batas.

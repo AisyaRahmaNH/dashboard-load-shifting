@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Crosshair, Download, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, Crosshair, Download, History as IkonHistory, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { TombolUnduhRekaman } from "../components/EnergyChart";
 import { unduhTeks } from "../services/unduh";
 import {
   CHANNEL_IDS,
   CHANNEL_META,
-  ambilRekaman,
   buildHistory,
   fmtClock,
   fmtDate,
@@ -17,9 +16,9 @@ import {
   type SystemState,
 } from "../services/dataService";
 import { sekarang } from "../services/jam";
-import { useWaktuTampilan } from "../services/tampilan";
+import { setModeWaktu, useWaktuTampilan } from "../services/tampilan";
 import { useTampilkanUji } from "../services/dataUji";
-import { barisDariRekaman, sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
+import { csvBaris, csvLog, sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
 import { CuacaSetahun } from "../components/CuacaSetahun";
@@ -61,7 +60,7 @@ const EVENT_STYLE: Record<string, string> = {
   "Alat online": "bg-ok/12 text-[#15803d]",
 };
 
-export function RiwayatData({ sys }: { sys: SystemState }) {
+export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?: (p: "beranda") => void }) {
   const [range, setRange] = useState<RangeKey>("today");
   const [from, setFrom] = useState(() => tanggalWIB(sekarang() - 13 * DAY));
   const [to, setTo] = useState(() => tanggalWIB(sekarang()));
@@ -83,22 +82,20 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     priority: sys.priority,
     batasTs: waktu.historis ? now : waktu.jamAlat,
   });
-  // SPEC 7.32: data langsung sejak halaman dibuka (per menit) melengkapi riwayat Firebase setelah baris Firebase terakhir
-  const langsung = useMemo(
-    () => (demo ? [] : barisDariRekaman(ambilRekaman()).filter((b) => uji || !b.palsu)),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [demo, uji, sys.telemetry.ts],
-  );
-  const terakhirFb = useMemo(() => (riwayat.baris ?? []).reduce((m, b) => Math.max(m, b.ts), 0), [riwayat.baris]);
-  const tambahan = useMemo(() => langsung.filter((b) => b.ts > terakhirFb + 30_000), [langsung, terakhirFb]);
+  // SPEC 7.39: riwayat.baris sudah gabungan Firebase + salinan per menit di browser ini (data ESP32 asli via MQTT)
+  const dalamRentang = useMemo(() => (riwayat.baris ?? []).filter((b) => b.ts >= awal && b.ts < awal + days * DAY), [riwayat.baris, awal, days]);
+  const nBrowser = dalamRentang.filter((b) => b.asal === "browser").length;
+  const nFirebase = dalamRentang.filter((b) => b.asal === "firebase").length;
+  // Baris alat saja (bukan simulasi Dess) untuk diunduh
+  const barisAlat = useMemo(() => dalamRentang.filter((b) => b.asal !== undefined), [dalamRentang]);
   const nHari = (s: string) => Object.entries(riwayat.sumberHari).filter(([t, x]) => x === s && awalTanggal(t) >= awal && awalTanggal(t) < awal + days * DAY).length;
   const hDemo = useMemo(() => (demo ? buildHistory(days, range === "custom" ? new Date(to).getTime() + 18 * 3600000 : now) : null), [demo, days, range, to, now]);
   const hAsli = useMemo(() => {
     if (demo || !riwayat.baris || !riwayat.log) return null;
     // "Alat online/offline" hanya dicatat di layar ini (tidak di Firebase), gabungkan dengan kejadian Firebase
     const lokal = sys.events.filter((l) => (l.event === "Alat online" || l.event === "Alat offline") && l.ts >= awal && l.ts < awal + days * DAY);
-    return susunRiwayat([...riwayat.baris, ...tambahan], awal, days, [...lokal, ...riwayat.log].sort((a, b) => b.ts - a.ts));
-  }, [demo, riwayat.baris, riwayat.log, tambahan, sys.events, awal, days]);
+    return susunRiwayat(riwayat.baris, awal, days, [...lokal, ...riwayat.log].sort((a, b) => b.ts - a.ts));
+  }, [demo, riwayat.baris, riwayat.log, sys.events, awal, days]);
   const h = hDemo ?? hAsli ?? KOSONG(days);
   const memuat = !sys.ready || (!demo && !hAsli);
 
@@ -141,7 +138,7 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     window.addEventListener("mouseup", lepas, true);
     return () => window.removeEventListener("mouseup", lepas, true);
   });
-  const adaData = h.samples.filter((s) => s.v !== null);
+  const adaData = h.samples.filter((s) => s.v !== null || s.i !== null);
   const pad = adaData.length ? Math.max(minSpan / 2, (adaData[adaData.length - 1].t - adaData[0].t) * 0.05) : 0;
   const fokus = adaData.length ? batasi(adaData[0].t - pad, adaData[adaData.length - 1].t + pad) : null;
 
@@ -165,11 +162,17 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     return [...live, ...h.logs];
   }, [h, sys.events, demo, range]);
 
-  const download = () =>
-    unduhTeks(
-      `log-lsh-a02-${tanggalWIB(sekarang())}.csv`,
-      ["waktu,kanal,kejadian,sumber", ...logs.map((l) => `${new Date(l.ts).toISOString()},${l.channel},${l.event},${l.source}`)].join("\n"),
-    );
+  // Nama berkas memakai rentang tanggal yang ditampilkan
+  const tglAwal = tanggalWIB(awal + 12 * 3600_000);
+  const tglAkhir = tanggalWIB(awal + (days - 1) * DAY + 12 * 3600_000);
+  const namaRentang = days === 1 ? tglAkhir : `${tglAwal}_${tglAkhir}`;
+  const download = () => unduhTeks(`log-lsh-a02-${namaRentang}.csv`, csvLog(logs));
+  const unduhData = () => unduhTeks(`riwayat-lsh-a02-${namaRentang}.csv`, csvBaris(barisAlat));
+  /** SPEC 7.39: buka tanggal akhir rentang di Beranda (mode History) */
+  const keBeranda = () => {
+    setModeWaktu("historis", tglAkhir);
+    onNavigate?.("beranda");
+  };
 
   return (
     <div className="flex flex-col gap-5">
@@ -185,8 +188,8 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
               : (uji
                   ? "Dari riwayat Firebase (satu baris per menit, waktu WIB), termasuk data uji ESP32 palsu. Bagian grafik yang kosong = alat mati."
                   : "Hanya data alat asli (riwayat Firebase, satu baris per menit, WIB). Data uji & simulasi disembunyikan; bisa ditampilkan di Pengaturan. Bagian kosong = alat mati.") +
-                (tambahan.length
-                  ? ` Ditambah ${tambahan.length} menit data langsung ESP32 sejak ${fmtClock(tambahan[0].ts)} (sejak halaman dibuka${terakhirFb ? "" : "; riwayat Firebase dari alat belum ada"}).`
+                (nBrowser
+                  ? ` ${nBrowser} menit diisi salinan data langsung ESP32 di browser ini${nFirebase ? "" : " (riwayat Firebase dari alat belum ada: unggah ulang firmware dengan kunci Firebase)"}.`
                   : "")
         }
         right={
@@ -208,6 +211,27 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
           </div>
         }
       />
+
+      {!demo && (
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl bg-brand/10 px-4 py-3 font-semibold text-brand">
+          <IkonHistory className="h-5 w-5 shrink-0" />
+          <p className="min-w-[14rem] flex-1">
+            {waktu.historis
+              ? <>Menampilkan tanggal pilihan Beranda History: <b>{fmtDate(awalTanggal(waktu.tanggal) + 12 * 3600_000)} {waktu.tanggal.slice(0, 4)}</b>.</>
+              : <>Lihat grafik harian {days === 1 ? "tanggal ini" : `tanggal ${fmtDate(awalTanggal(tglAkhir) + 12 * 3600_000)}`} di Beranda (mode History).</>}
+          </p>
+          {waktu.historis && (
+            <button className="rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-brand shadow-card hover:bg-slate-50" onClick={() => setModeWaktu("langsung")}>
+              Kembali ke hari ini
+            </button>
+          )}
+          {onNavigate && (
+            <button className="flex items-center gap-1.5 rounded-xl bg-brand px-3 py-1.5 text-sm font-bold text-white shadow-card hover:opacity-90" onClick={keBeranda}>
+              <ArrowLeft className="h-4 w-4" /> {waktu.historis ? "Kembali ke Beranda" : "Buka di Beranda (History)"}
+            </button>
+          )}
+        </div>
+      )}
 
       <Card>
         <CardTitle
@@ -314,7 +338,13 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
             <div className="flex flex-wrap gap-2">
               {/* SPEC 7.33: data sensor asli sejak halaman dibuka (tiap ±2 s) */}
               <TombolUnduhRekaman />
-              <button className={btnGhost} onClick={download}>
+              {/* SPEC 7.39: data per menit rentang ini (Firebase + salinan browser), termasuk hari-hari sebelumnya */}
+              {!demo && (
+                <button className={btnGhost} disabled={!barisAlat.length} onClick={unduhData} title="Satu baris per menit: tegangan, arus, daya aki, SoC, beban, status relai">
+                  <Download className="h-4 w-4" /> Unduh data rentang ({barisAlat.length.toLocaleString("id-ID")} menit)
+                </button>
+              )}
+              <button className={btnGhost} disabled={!logs.length} onClick={download}>
                 <Download className="h-4 w-4" /> Unduh log kejadian
               </button>
             </div>

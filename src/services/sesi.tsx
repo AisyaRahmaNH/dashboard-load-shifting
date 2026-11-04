@@ -13,7 +13,7 @@ export type Sesi =
   | { status: "ditolak"; email: string; pesan: string }
   | { status: "masuk"; uid: string; email: string; rumahId: string; nama: string; peran: Peran };
 
-const SesiContext = createContext<Sesi>({ status: "memuat" });
+export const SesiContext = createContext<Sesi>({ status: "memuat" });
 
 /** Sesi login + data anggota rumah (nama, peran) dari Realtime Database. */
 export const useRumah = () => useContext(SesiContext);

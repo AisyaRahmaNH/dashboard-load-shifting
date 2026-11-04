@@ -13,12 +13,12 @@ import { jamDesimalWIB, sekarang } from "./jam";
  */
 export const SKALA = 99;
 // Batas bawaan 5,5 kW: CH1+CH2 (50 W) aman, ketiga kanal (60 W) lebih → demo langsung terlihat; 5 kW (50,5 W) terlalu mepet derau PZEM
-// Konsumsi bawaan 21,6 kWh/hari = rata-rata beban rumah terukur data Dess (299 hari lengkap, Agu 2025–Agu 2026), SPEC 7.35
+// Konsumsi bawaan 21,6 kWh/hari = rata-rata beban rumah terukur data Dess (299 hari lengkap, Agu 2025–Agu 2026), SPEC 7.37
 export const RUMAH = { panelWp: 4950, bebanHarianKwh: 21.6, batasW: 5500 };
 export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
 
 /**
- * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.35) = rata-rata `load_w` per jam (W) beban rumah terukur inverter
+ * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.37) = rata-rata `load_w` per jam (W) beban rumah terukur inverter
  * Dess 48 V/5 kVA, 299 hari lengkap 1 Agu 2025–31 Agu 2026 (`data-dess/dess-bersih.csv`, di luar repo); titik jam h
  * = rata-rata h.00–h.59 ≈ pukul h.30. Kurva lain (MW) dibaca dari grafik kurva beban sistem 2014 kiriman Aisya (Hari Kerja 21 Okt, Tahun Baru,
  * HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt; Natal dihapus atas permintaan Aisya 3 Nov 2026), satu titik tiap jam xx.30,
@@ -219,7 +219,7 @@ export function aturBatas(wRumah: number) {
   ubah({ batasRumah: wRumah });
 }
 /**
- * Jam profil mode Sekarang = jam asli WIB (SPEC 7.34): alat tidak bisa memprediksi masa depan, jadi jam tidak bisa
+ * Jam profil mode Sekarang = jam asli WIB (SPEC 7.36): alat tidak bisa memprediksi masa depan, jadi jam tidak bisa
  * diputar/digeser ke depan. Hari yang sudah lewat dihitung di mode History (`simulasiHistory.ts`).
  */
 export const menitSekarang = () => Math.floor(jamDesimalWIB(sekarang()) * 60);

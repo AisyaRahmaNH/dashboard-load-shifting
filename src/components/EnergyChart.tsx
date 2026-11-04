@@ -189,7 +189,7 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
                 ? `MODE REQUEST: simulasi purwarupa 50 Wp dengan cuaca asli Dess ${hariReplay(waktu.tanggal)?.tanggalData ?? ""}, langkah 5 menit, rata-rata ${MENIT_SLOT} menit. Daya aki & konsumsi dari simulasi CSTC.`
               : sumber === "dess"
                 ? `SIMULASI purwarupa 50 Wp dengan cuaca asli Dess ${tanggalData ?? ""} (tanggal ini tidak punya riwayat alat), rata-rata ${MENIT_SLOT} menit. Daya aki & konsumsi dari simulasi CSTC.`
-                : `Riwayat alat (Firebase, WIB), rata-rata tiap ${MENIT_SLOT} menit. Daya aki = tegangan × arus INA226 (terukur), konsumsi = rating kanal yang menyala (taksiran)${adaSumber ? ", sumber = INA226 #2 (terukur)" : ""}. Bagian kosong = alat mati.`}
+                : `Riwayat alat (Firebase; bila kosong, salinan data langsung di browser ini; WIB), rata-rata tiap ${MENIT_SLOT} menit. Daya aki = tegangan × arus INA226 (terukur), konsumsi = rating kanal yang menyala (taksiran)${adaSumber ? ", sumber = INA226 #2 (terukur)" : ""}. Tegangan 0 V (VBS tidak terbaca) tidak dihitung. Bagian kosong = alat mati.`}
           </p>
         </>
       )}

@@ -197,6 +197,9 @@ rumah/rumah1/
 - Peran **tidak** disimpan di Firebase Authentication, tapi di `rumah/rumah1/anggota/<uid>/peran`.
 - Data awal: `firebase/data-awal.template.json` → salin jadi `firebase/data-awal.json` (di-gitignore),
   ganti `UID_*` dengan UID asli, lalu Import JSON. Import **menimpa seluruh database**, cukup sekali.
+- **Salinan browser (bukan Firebase, 7.39)**: localStorage `lsh-rekaman-menit-v1` = array baris per menit
+  `[ts, v, i, vOk 0/1, pv_w, pvUkur 0/1, load_w, soc|null, relai bit ch1..ch3, AUTO bit ch1..ch3]`, maks 14 hari, hanya
+  telemetri ESP32 asli lewat MQTT (bukan palsu, bukan DEMO). Melengkapi menit yang tidak punya baris `telemetri` Firebase.
 
 ### 5.3 Data historis Dess Monitor
 
@@ -917,7 +920,7 @@ risiko). Uji hanya **sistem & beban**; akurasi sensor **tidak diulang** (sudah d
   diganti menjadi **"dicatat dan dijelaskan"** (temuan: firmware berbasis tegangan menyalakan beban lebih besar dari surplus).
 - Target: pengurangan energi terbuang ≥ 50 %, V min ≥ 12,0 V, S1–S6 lulus. Hasil: **belum ada**.
 
-### 7.34 Simulasi Beban: Sekarang vs Hari history, tanpa jam masa depan (4 Nov 2026)
+### 7.36 Simulasi Beban: Sekarang vs Hari history, tanpa jam masa depan (4 Nov 2026)
 
 Permintaan Aisya: bisa memilih hari dari data history; history di Beranda (rekaman apa yang terjadi) berbeda dengan history
 di Simulasi Beban (menambah beban sewaktu-waktu dan melihat apa yang terjadi hari itu seandainya beban rumah ditambah,
@@ -937,7 +940,7 @@ sesuai profil & skala 1 : 99). Alat tidak bisa memprediksi masa depan, hanya sek
 - Diuji DEMO: 3 Nov, contoh beban → 15× relai diputus, energi tambahan 181 Wh (≈ 17,9 kWh rumah), SoC terendah 44%
   (rekaman 68%); 375 px tanpa gulir samping; `tsc` & build lulus. Belum diuji dengan rekaman Firebase asli (perlu login).
 
-### 7.35 Profil beban rumah dari data Dess (4 Nov 2026)
+### 7.37 Profil beban rumah dari data Dess (4 Nov 2026)
 
 Pertanyaan Aisya: apakah kurva profil rumah sudah memakai rata-rata data Dess? Jawab: belum (bentuk PLN 2014 × asumsi 15
 kWh/hari). Dihitung dari `load_w` `C:\capstone\data-dess\dess-bersih.csv` (di luar repo; 97.303 sampel, integrasi pakai
@@ -952,13 +955,50 @@ terendah sore 16–17 (berbeda jauh dari kurva sistem PLN yang puncak 18.30).
 - Dengan bawaan baru: pukul 08.30 profil ±1,3 kW rumah = ±13 W purwarupa (sebelumnya puncak 709 W = 7,2 W).
 - Diuji DEMO (Simulasi Beban, mode Sekarang), `tsc` & build lulus.
 
-### 7.36 Keterangan grafik profil beban diringkas (4 Nov 2026)
+### 7.38 Keterangan grafik profil beban diringkas (4 Nov 2026)
 
 Permintaan Aisya: keterangan panjang di bawah grafik "Profil beban harian rumah" (Simulasi Beban, mode Sekarang) dihapus,
 diganti satu kalimat: "Data dari grafik rata-rata beban harian Indonesia yang sudah dibandingkan dengan grafik penggunaan
-beban rumah tangga user sampel PLTS atap 4,95 kW (Dess)." Rincian sumber & rumus tetap di SPEC 7.25 dan 7.35.
+beban rumah tangga user sampel PLTS atap 4,95 kW (Dess)." Rincian sumber & rumus tetap di SPEC 7.25 dan 7.37.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
+
+### 7.39 Riwayat dengan ESP32 asli + unduh di Beranda History (4 Nov 2026)
+
+Aisya (uji ESP32 asli 4 Nov): grafik Tegangan & Arus, timeline CH1–CH3, dan Energi Teralihkan di Riwayat Data kosong,
+padahal "Unduh CSV" berisi 1.430 baris sejak 07.44; data hari sebelumnya juga kosong. Screenshot: sumbu Y hilang dan
+"Fokus ke data" mati, artinya tidak ada satu pun baris di rentang grafik.
+- **Penyebab yang diketahui**: (1) firmware yang terpasang saat uji belum berisi kunci Firebase (7.32), jadi riwayat
+  `telemetri` & `kejadian` Firebase kosong. Kunci di `rahasia.h` sekarang terisi (dicek tanpa menampilkan nilai);
+  **firmware perlu di-upload ulang**. (2) Penggabungan lama (7.32) hanya menambah data langsung **setelah baris Firebase
+  terakhir**; satu baris Firebase berwaktu rusak/masa depan (atau `ts` bukan angka) membuat semua data langsung terbuang.
+  (3) Data langsung hilang saat halaman dimuat ulang. (4) VBS INA226 0 V (7.30) tergambar sebagai 0 V. Penyebab
+  pasti nomor 2 belum bisa dipastikan (dashboard lokal tidak login); perbaikan menutup semua kemungkinan itu.
+- **Perbaikan**:
+  - `src/services/rekamanLokal.ts` (baru): telemetri ESP32 asli via MQTT diringkas **per menit** (rata-rata V dari
+    sampel bertegangan terbaca, rata-rata I, status relai terakhir) dan disimpan di **localStorage browser, maks 14 hari**
+    (bentuk di 5.2). Tidak hilang saat halaman dimuat ulang. Data ESP32 palsu & DEMO **tidak** disimpan (keputusan 3 Nov).
+    Jam alat yang beda > 10 menit dari jam browser diabaikan.
+  - `gabungLokal` (riwayat.ts): per menit; menit yang punya baris Firebase (± 1 menit) memakai Firebase, menit lain diisi
+    salinan browser. Baris Firebase berwaktu rusak/masa depan dibuang. Dipakai Beranda (grafik harian, `useHariGrafik`),
+    Riwayat Data (`useRiwayat`, termasuk saat diperbesar), dan Simulasi Beban mode History. Gagal baca Firebase
+    (izin/koneksi) tidak lagi membuat grafik "Memuat…" selamanya.
+  - Baris punya `vOk` (tegangan ≥ 5 V); bila VBS 0 V, **garis tegangan & daya aki tidak digambar** (arus tetap). Ingat:
+    selama VBS 0 V firmware tidak menyalakan relai AUTO, jadi timeline kanal & energi teralihkan memang 0.
+  - **Beranda mode History**: banner punya tombol **Data (CSV, N menit)** dan **Log kejadian (CSV)** untuk tanggal
+    pilihan, plus **"Buka di Riwayat Data →"**. `UnduhHari.tsx` (baru), `useKejadian` (log Firebase per rentang).
+  - **Riwayat Data**: tombol **"Unduh data rentang (N menit)"** (Firebase + salinan browser, termasuk hari-hari
+    sebelumnya, tanpa simulasi Dess); log kejadian diunduh dengan waktu **WIB** (sebelumnya UTC ISO); strip tautan
+    **"Buka di Beranda (History)"** (tanggal akhir rentang) / "Kembali ke Beranda" + "Kembali ke hari ini" bila datang
+    dari History. Kolom CSV data: `waktu_wib, ts_ms, aki_v, aki_a, aki_w, tegangan_terbaca, soc_pct, sumber_w_terukur,
+    beban_w, ch1..ch3 + mode, asal (firebase/browser), data_uji`.
+  - `barisDariRekaman` dihapus (diganti salinan per menit). `SesiContext` diekspor (untuk harness uji).
+- Batasan: salinan browser hanya ada di **perangkat yang membuka dashboard saat ESP32 online**; hari saat tidak ada
+  dashboard terbuka hanya bisa dari Firebase (perlu firmware dengan kunci Firebase).
+- Diuji di harness `hasil-simulasi/uji/uji-riwayat.html` (sesi tiruan tanpa izin Firebase = jalur gagal baca): hari ini
+  07.44–08.40 VBS 0 V → arus tergambar, tegangan hanya 08.00–08.20; 7 hari → data kemarin + timeline CH1 + energi 25 Wh;
+  tombol Beranda History "Data (56 menit)" & tautan dua arah jalan; CSV & gabung Firebase (menit tertutup ± 1, baris NaN/
+  masa depan dibuang) dicek; `tsc` & build lulus. **Belum diuji dengan login + ESP32 asli.**
 
 ## 8. Keputusan penting
 
@@ -1004,6 +1044,8 @@ Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi
   → 81 % (13,9/hari)**, 08.00–16.45 → 84 % tetapi aki lebih banyak dikuras beban (27,9 vs 23,5 Wh/hari). Rata-rata
   kurtailmen rumah Dess 14.33–16.47 **tidak dipakai** untuk purwarupa: aki 12 V purwarupa penuh jauh lebih awal
   (simulasi: `limit` pertama rata-rata 10.08), sehingga jendela 14.30–16.45 hanya menyelamatkan 10 %.
+- **Data ESP32 asli disalin per menit di browser** (4 Nov 2026, 7.39) supaya grafik tetap jalan bila riwayat Firebase
+  belum/gagal ditulis firmware; data ESP32 palsu tetap tidak disimpan di mana pun.
 - **Dua meter daya, dua fungsi** (Aisya, 20 Okt 2026): PZEM-015 = layar DC di pintu box (shunt sama dengan INA226),
   PZEM-004T + CT = daya AC beban yang dibaca ESP32. Keduanya terpasang dan aktif.
 
@@ -1210,6 +1252,7 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |
 | 4 Nov 2026 | Claude | UI gaya editorial ala BlackRock: font Archivo (judul & angka padat), label eyebrow, sudut tegas, bayangan → garis tipis; palet warna tetap (6.2) |
 | 4 Nov 2026 | Claude | Header hanya di Beranda & Otomatis; status, akun, tema pindah ke sidebar bawah (HP: bilah ringkas) (6.1) |
-| 4 Nov 2026 | Claude | Simulasi Beban: pilihan Sekarang (jam asli, tanpa Putar) / Hari history (seandainya pada rekaman alat + beban tambahan berjam, tanpa relai) (7.34) |
-| 4 Nov 2026 | Claude | Kurva profil "Rumah Dess" (rata-rata per jam beban terukur Dess setahun) jadi bawaan, konsumsi 21,6 kWh/hari (7.35) |
-| 4 Nov 2026 | Claude | Keterangan grafik profil beban rumah diringkas jadi satu kalimat sumber data (7.36) |
+| 4 Nov 2026 | Claude | Simulasi Beban: pilihan Sekarang (jam asli, tanpa Putar) / Hari history (seandainya pada rekaman alat + beban tambahan berjam, tanpa relai) (7.36) |
+| 4 Nov 2026 | Claude | Kurva profil "Rumah Dess" (rata-rata per jam beban terukur Dess setahun) jadi bawaan, konsumsi 21,6 kWh/hari (7.37) |
+| 4 Nov 2026 | Claude | Keterangan grafik profil beban rumah diringkas jadi satu kalimat sumber data (7.38) |
+| 4 Nov 2026 | Claude | Riwayat jalan dengan ESP32 asli: salinan per menit di browser (14 hari) digabung per menit dengan Firebase, VBS 0 V tidak digambar; Beranda History: unduh data & log + tautan ke/dari Riwayat Data; nomor 7.34–7.36 (4 Nov) digeser ke 7.36–7.38 (7.39) |

@@ -11,6 +11,7 @@ import { Beranda } from "./pages/Beranda";
 import { KontrolManual } from "./pages/KontrolManual";
 import { Otomatis } from "./pages/Otomatis";
 import { RiwayatData } from "./pages/RiwayatData";
+import { UnduhHari } from "./components/UnduhHari";
 import { Pengaturan } from "./pages/Pengaturan";
 import { SimulasiBeban } from "./pages/SimulasiBeban";
 import { hentikanSimulasi, useSimulasiBeban } from "./services/simulasiBeban";
@@ -147,6 +148,10 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
                 <button className="rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-brand shadow-card hover:bg-slate-50" onClick={() => setModeWaktu("langsung")}>
                   Kembali ke Langsung
                 </button>
+                {/* SPEC 7.39: unduh data & log tanggal ini, tautan ke Riwayat Data */}
+                <div className="basis-full">
+                  <UnduhHari sys={sys} tanggal={waktu.tanggal} onRiwayat={() => setPage("riwayat")} />
+                </div>
               </div>
             )}
             <div key={page} className={cx("pop")}>
@@ -154,7 +159,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
               {page === "manual" && <KontrolManual sys={sys} />}
               {page === "otomatis" && <Otomatis sys={tampil} />}
               {page === "simulasi" && <SimulasiBeban sys={sys} />}
-              {page === "riwayat" && <RiwayatData sys={sys} />}
+              {page === "riwayat" && <RiwayatData sys={sys} onNavigate={setPage} />}
               {page === "pengaturan" && <Pengaturan sys={sys} />}
             </div>
           </div>

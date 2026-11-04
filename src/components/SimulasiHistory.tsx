@@ -42,7 +42,7 @@ function useRekamanHari(sys: SystemState, tanggal: string) {
   return demo ? { baris: tiruan?.tanggal === tanggal ? tiruan.baris : null, demo, awal } : { baris: nyata.baris, demo, awal };
 }
 
-/** Simulasi Beban mode History (SPEC 7.34): "seandainya beban rumah ditambah" pada hari yang sudah lewat. */
+/** Simulasi Beban mode History (SPEC 7.36): "seandainya beban rumah ditambah" pada hari yang sudah lewat. */
 export function SimulasiHistory({ sys, sim }: { sys: SystemState; sim: KeadaanSim }) {
   const hariIni = tanggalWIB(sekarang());
   const [tanggal, setTanggal] = useState(() => tanggalWIB(sekarang() - 86_400_000));

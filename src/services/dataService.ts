@@ -11,6 +11,7 @@ import { get, onValue, ref } from "firebase/database";
 import { db } from "../lib/firebase";
 import { ZONA, bagianWIB, jamDesimalWIB, keJamDesimal } from "./jam";
 import { getTampilkanUji } from "./dataUji";
+import { catatTelemetriLokal } from "./rekamanLokal";
 import type { Peran } from "./sesi";
 import {
   FirebaseTransport,
@@ -587,6 +588,8 @@ const penanganan: Handlers = {
         .concat({ ts: t.ts, beban: terukur ? t.ac_w! : null, sumberW: sumberTerukur(t), v: t.v, i: t.i });
       catatSesiIsi(t);
       rekaman.push({ t, s: state.status });
+      // SPEC 7.39: salinan per menit di browser (hanya ESP32 asli lewat MQTT) untuk grafik bila riwayat Firebase kosong
+      if (state.sumber === "mqtt") catatTelemetriLokal(t, state.status);
       if (rekaman.length > REKAM_MAKS + 1000) rekaman = rekaman.slice(-REKAM_MAKS);
     }
     // Energi dialihkan = rating kanal yang dinyalakan CSTC (mode AUTO) × durasi (SPEC bagian 7.3)

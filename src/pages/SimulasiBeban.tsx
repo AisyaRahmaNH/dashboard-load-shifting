@@ -35,7 +35,7 @@ import { Card, CardTitle, ChannelIcon, PageHeading, Toggle, btnPrimary, cx } fro
 import { SimulasiHistory } from "../components/SimulasiHistory";
 
 /**
- * Menu Simulasi Beban Rumah (SPEC 7.25, 7.34): demo proteksi beban lebih, skala rumah 4,95 kWp → purwarupa 50 Wp.
+ * Menu Simulasi Beban Rumah (SPEC 7.25, 7.36): demo proteksi beban lebih, skala rumah 4,95 kWp → purwarupa 50 Wp.
  * Dua sumber data: Sekarang (alat langsung, relai nyata ikut diputus) atau History (seandainya pada hari yang sudah lewat).
  * Alat tidak bisa memprediksi masa depan, jadi tidak ada jam yang diputar ke depan.
  */
@@ -350,7 +350,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
   );
 }
 
-/** Profil beban harian (SPEC 7.25/7.34): bentuk kurva beban 2014 × konsumsi rumah; garis tegak = jam sekarang. */
+/** Profil beban harian (SPEC 7.25/7.36): bentuk kurva beban 2014 × konsumsi rumah; garis tegak = jam sekarang. */
 function ProfilHarian({ sim }: { sim: KeadaanSim }) {
   const p = cariProfil(sim.profil);
   const data = Array.from({ length: 49 }, (_, n) => ({ menit: n * 30, profil: profilRumah(p, sim.kwhHarian, n * 30) / 1000 }));
@@ -438,7 +438,7 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
           </LineChart>
         </ResponsiveContainer>
       </div>
-      {/* Keterangan diringkas atas permintaan Aisya (SPEC 7.36); rincian sumber & rumus ada di SPEC 7.25/7.35 */}
+      {/* Keterangan diringkas atas permintaan Aisya (SPEC 7.38); rincian sumber & rumus ada di SPEC 7.25/7.37 */}
       <p className="mt-2 text-sm text-slate-500">
         Data dari grafik rata-rata beban harian Indonesia yang sudah dibandingkan dengan grafik penggunaan beban rumah tangga user sampel PLTS atap 4,95 kW
         (Dess).

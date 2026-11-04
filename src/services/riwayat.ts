@@ -7,11 +7,12 @@ import { useEffect, useState } from "react";
 import { endAt, get, limitToLast, onValue, orderByKey, query, ref, startAt } from "firebase/database";
 import { db } from "../lib/firebase";
 import { useRumah } from "./sesi";
-import { CHANNEL_IDS, CHANNEL_META, fmtDate, type BarisRekam, type ChannelId, type History, type HistorySample, type LogEvent, type Segments, type Settings } from "./dataService";
+import { CHANNEL_IDS, CHANNEL_META, TEGANGAN_SENSOR_MIN_V, fmtDate, type ChannelId, type History, type HistorySample, type LogEvent, type Segments, type Settings } from "./dataService";
 import { barisDess } from "./hariDess";
 import { dariBaris, kejadianKeLog, tanggalWIB, type BarisRiwayat } from "./sumberAsli";
 import { sekarang } from "./jam";
 import { dataPalsu } from "./dataUji";
+import { barisLokal, useVersiLokal } from "./rekamanLokal";
 
 export const HARI = 86_400_000;
 const MENIT = 60_000;
@@ -28,6 +29,11 @@ export interface Baris {
   auto: Record<ChannelId, boolean>;
   /** dari ESP32 palsu (bertanda atau sebelum AWAL_TANDA_PALSU), SPEC 7.14 */
   palsu: boolean;
+  /** tegangan aki terbaca (≥ 5 V, VBS INA226 tersambung); false → V tidak digambar & daya aki tidak dihitung (SPEC 7.39) */
+  vOk?: boolean;
+  soc?: number;
+  /** asal baris: riwayat Firebase dari ESP32, atau salinan per menit di browser ini (SPEC 7.39) */
+  asal?: "firebase" | "browser";
 }
 
 function keBaris(detik: string, b: BarisRiwayat): Baris {
@@ -42,37 +48,29 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     on: { ch1: status.ch1.on, ch2: status.ch2.on, ch3: status.ch3.on },
     auto: { ch1: status.ch1.mode === "AUTO", ch2: status.ch2.mode === "AUTO", ch3: status.ch3.mode === "AUTO" },
     palsu: dataPalsu(tanggalWIB(telemetri.ts), b.palsu),
+    vOk: Number.isFinite(telemetri.v) && telemetri.v >= TEGANGAN_SENSOR_MIN_V,
+    soc: telemetri.soc,
+    asal: "firebase",
   };
 }
 
 /**
- * Baris per menit dari rekaman telemetri langsung (SPEC 7.32): mengisi Riwayat Data selama halaman terbuka, misalnya saat
- * ESP32 belum menulis riwayat Firebase. Satu baris = 1 menit (rata-rata V & I, status relai terakhir), sama seperti baris
- * Firebase, supaya energi teralihkan (rating × 1 menit) tetap benar.
+ * Gabungkan riwayat Firebase dengan salinan per menit di browser (SPEC 7.39). Menit yang sudah punya baris Firebase
+ * (± 1 menit) memakai Firebase; menit lain (Firebase belum ditulis ESP32 / Wi-Fi putus sebentar) diisi salinan browser.
+ * Baris Firebase dengan waktu rusak (bukan angka / di masa depan) dibuang supaya tidak menutupi data lain.
  */
-export function barisDariRekaman(rekaman: BarisRekam[]): Baris[] {
-  const perMenit = new Map<number, BarisRekam[]>();
-  for (const r of rekaman) {
-    const m = Math.floor(r.t.ts / MENIT);
-    const g = perMenit.get(m);
-    if (g) g.push(r);
-    else perMenit.set(m, [r]);
-  }
-  return [...perMenit.values()].map((g) => {
-    const { t, s } = g[g.length - 1];
-    return {
-      ts: t.ts,
-      v: g.reduce((a, r) => a + r.t.v, 0) / g.length,
-      i: g.reduce((a, r) => a + r.t.i, 0) / g.length,
-      pv_w: t.pv_w,
-      pvUkur: !!t.pv_ukur,
-      load_w: t.load_w,
-      on: { ch1: s.ch1.on, ch2: s.ch2.on, ch3: s.ch3.on },
-      auto: { ch1: s.ch1.mode === "AUTO", ch2: s.ch2.mode === "AUTO", ch3: s.ch3.mode === "AUTO" },
-      palsu: !!t.palsu,
-    };
+export function gabungLokal(fb: Baris[], lokal: Baris[]): Baris[] {
+  const batas = sekarang() + 5 * MENIT;
+  const bersih = fb.filter((b) => Number.isFinite(b.ts) && b.ts <= batas);
+  if (!lokal.length) return bersih;
+  const ada = new Set(bersih.map((b) => Math.floor(b.ts / MENIT)));
+  const tambah = lokal.filter((b) => {
+    const m = Math.floor(b.ts / MENIT);
+    return !ada.has(m) && !ada.has(m - 1) && !ada.has(m + 1);
   });
+  return tambah.length ? [...bersih, ...tambah].sort((a, b) => a.ts - b.ts) : bersih;
 }
+const lokalHari = (awal: number, hari = 1): Baris[] => barisLokal(awal, awal + hari * HARI);
 
 /* --------------------------- memuat dari Firebase --------------------------- */
 // Hari yang sudah lewat tidak berubah lagi, jadi cukup diunduh sekali (hemat kuota Firebase).
@@ -138,15 +136,21 @@ export function useHariGrafik(aktif: boolean, tanggal: string, isi: IsiDess) {
         });
         setAlat(b);
       },
-      (e) => console.warn("Gagal membaca riwayat:", e.message),
+      (e) => {
+        // Gagal baca Firebase (aturan/koneksi): grafik tetap memakai salinan browser
+        console.warn("Gagal membaca riwayat:", e.message);
+        setAlat([]);
+      },
     );
   }, [aktif, rumahId, tanggal]);
 
   const kunci = kunciIsi(isi);
+  const versi = useVersiLokal();
+  const awalHari = Date.parse(`${tanggal}T00:00:00+07:00`);
   useEffect(() => {
     if (alat === null) return setHasil(null);
     let batal = false;
-    lengkapiDess(tanggal, alat, isi)
+    lengkapiDess(tanggal, gabungLokal(alat, lokalHari(awalHari)), isi)
       .then((r) => !batal && setHasil(r))
       .catch((e) => console.warn("Gagal menyiapkan simulasi Dess:", e));
     return () => {
@@ -154,9 +158,9 @@ export function useHariGrafik(aktif: boolean, tanggal: string, isi: IsiDess) {
     };
     // isi diwakili `kunci` supaya objek baru tiap render tidak memicu hitung ulang
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [alat, tanggal, kunci]);
+  }, [alat, tanggal, kunci, versi]);
 
-  return { awal: Date.parse(`${tanggal}T00:00:00+07:00`), baris: hasil?.baris ?? null, sumber: hasil?.sumber ?? null, tanggalData: hasil?.tanggalData ?? null };
+  return { awal: awalHari, baris: hasil?.baris ?? null, sumber: hasil?.sumber ?? null, tanggalData: hasil?.tanggalData ?? null };
 }
 
 /* ------------------------------ kejadian per rentang ------------------------------ */
@@ -180,7 +184,6 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiD
   const rumahId = sesi.status === "masuk" ? sesi.rumahId : null;
   const [baris, setBaris] = useState<Baris[] | null>(null);
   const [sumberHari, setSumberHari] = useState<Record<string, SumberHari | null>>({});
-  const [log, setLog] = useState<LogEvent[] | null>(null);
   const kunci = kunciIsi(isi);
   const [putaran, setPutaran] = useState(0);
   const akhir = awal + hari * HARI;
@@ -192,23 +195,53 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiD
     return () => clearInterval(id);
   }, []);
 
+  // 1) Riwayat Firebase mentah per tanggal (hari ini dimuat ulang tiap 60 s)
+  const [fb, setFb] = useState<{ tanggal: string[]; baris: Baris[][] } | null>(null);
   useEffect(() => {
     if (!aktif || !db || !rumahId) return;
     let batal = false;
     const tanggal = daftarTanggal(akhir - hariMuat * HARI, hariMuat);
-    Promise.all(tanggal.map((t) => muatHari(rumahId, t).then((alat) => lengkapiDess(t, alat, isi))))
+    Promise.all(
+      tanggal.map((t) =>
+        muatHari(rumahId, t).catch((e) => {
+          // Gagal baca Firebase: tanggal ini tetap bisa memakai salinan browser
+          console.warn("Gagal membaca riwayat:", e.message);
+          return [] as Baris[];
+        }),
+      ),
+    ).then((baris) => !batal && setFb({ tanggal, baris }));
+    return () => {
+      batal = true;
+    };
+  }, [aktif, rumahId, akhir, hariMuat, putaran]);
+
+  // 2) Gabung salinan browser (SPEC 7.39), lalu isi hari kosong dengan simulasi Dess bila diizinkan
+  const versi = useVersiLokal();
+  useEffect(() => {
+    if (!fb) return;
+    let batal = false;
+    Promise.all(fb.tanggal.map((t, k) => lengkapiDess(t, gabungLokal(fb.baris[k], lokalHari(Date.parse(`${t}T00:00:00+07:00`))), isi)))
       .then((semua) => {
         if (batal) return;
         setBaris(semua.flatMap((r) => r.baris));
-        setSumberHari(Object.fromEntries(tanggal.map((t, k) => [t, semua[k].sumber])));
+        setSumberHari(Object.fromEntries(fb.tanggal.map((t, k) => [t, semua[k].sumber])));
       })
-      .catch((e) => console.warn("Gagal membaca riwayat:", e.message));
+      .catch((e) => console.warn("Gagal menyiapkan riwayat:", e.message));
     return () => {
       batal = true;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [aktif, rumahId, akhir, hariMuat, putaran, kunci]);
+  }, [fb, versi, kunci]);
 
+  const log = useKejadian(aktif, awal, akhir, uji);
+  return { baris, log, sumberHari };
+}
+
+/** Log kejadian Firebase (AUTO ON/OFF dari ESP32, perintah pengguna) dalam [awal, akhir). */
+export function useKejadian(aktif: boolean, awal: number, akhir: number, uji: boolean) {
+  const sesi = useRumah();
+  const rumahId = sesi.status === "masuk" ? sesi.rumahId : null;
+  const [log, setLog] = useState<LogEvent[] | null>(null);
   useEffect(() => {
     if (!aktif || !db || !rumahId) return;
     setLog(null);
@@ -223,11 +256,43 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiD
         });
         setLog(hasil.sort((a, b) => b.ts - a.ts));
       },
-      (e) => console.warn("Gagal membaca kejadian:", e.message),
+      (e) => {
+        console.warn("Gagal membaca kejadian:", e.message);
+        setLog([]);
+      },
     );
   }, [aktif, rumahId, awal, akhir, uji]);
+  return log;
+}
 
-  return { baris, log, sumberHari };
+/* ------------------------------ unduh CSV ------------------------------ */
+const fmtWaktuWIB = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Jakarta", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
+const angka = (x: number | undefined, d: number) => (x === undefined || !Number.isFinite(x) ? "" : x.toFixed(d));
+
+/**
+ * CSV riwayat per menit (Firebase + salinan browser), SPEC 7.39. Hanya data alat; hari yang diisi simulasi Dess tidak
+ * ikut. Pemisah koma, desimal titik. `beban_w` = PZEM-004T bila firmware mengirim, selain itu taksiran rating kanal.
+ */
+export function csvBaris(baris: Baris[]): string {
+  const kepala = ["waktu_wib", "ts_ms", "aki_v", "aki_a", "aki_w", "tegangan_terbaca", "soc_pct", "sumber_w_terukur", "beban_w", "ch1", "ch1_mode", "ch2", "ch2_mode", "ch3", "ch3_mode", "asal", "data_uji"];
+  const isi = [...baris]
+    .sort((a, b) => a.ts - b.ts)
+    .map((b) => {
+      const ok = b.vOk !== false;
+      return [
+        fmtWaktuWIB.format(b.ts), b.ts, ok ? angka(b.v, 2) : "", angka(b.i, 3), ok ? angka(b.v * b.i, 2) : "", ok ? 1 : 0, angka(b.soc, 1),
+        b.pvUkur ? angka(b.pv_w, 1) : "", angka(b.load_w, 1),
+        ...CHANNEL_IDS.flatMap((k) => [b.on[k] ? 1 : 0, b.auto[k] ? "AUTO" : "MANUAL"]),
+        b.asal ?? "firebase", b.palsu ? 1 : 0,
+      ].join(",");
+    });
+  return [kepala.join(","), ...isi].join("\n");
+}
+
+/** CSV log kejadian, waktu WIB. */
+export function csvLog(logs: LogEvent[]): string {
+  const kutip = (x: string) => (/[",\n]/.test(x) ? `"${x.replace(/"/g, '""')}"` : x);
+  return ["waktu_wib,kanal,kejadian,sumber", ...[...logs].sort((a, b) => a.ts - b.ts).map((l) => [fmtWaktuWIB.format(l.ts), l.channel, kutip(l.event), l.source].join(","))].join("\n");
 }
 
 /* ------------------------------ olah data ------------------------------ */
@@ -260,9 +325,11 @@ export function kurvaHarian(baris: Baris[], awal: number, menitSlot = 15): Titik
   const jumlah = (24 * 60) / menitSlot;
   // Sumber dirata-rata terpisah: hanya baris yang benar-benar diukur INA226 #2
   const sumber = rataSlot(baris.filter((b) => b.pvUkur), awal, menitSlot * MENIT, jumlah, (b) => ({ w: b.pv_w }));
-  return rataSlot(baris, awal, menitSlot * MENIT, jumlah, (b) => ({ aki: b.v * b.i, load: b.load_w })).map((s, k) => ({
+  // SPEC 7.39: daya aki (v × i) hanya dari baris yang tegangannya terbaca (VBS 0 V → bukan 0 W)
+  const aki = rataSlot(baris.filter((b) => b.vOk !== false), awal, menitSlot * MENIT, jumlah, (b) => ({ w: b.v * b.i }));
+  return rataSlot(baris, awal, menitSlot * MENIT, jumlah, (b) => ({ load: b.load_w })).map((s, k) => ({
     hour: ((k + 0.5) * menitSlot) / 60,
-    aki: s ? r1(s.aki) : null,
+    aki: aki[k] ? r1(aki[k]!.w) : null,
     konsumsi: s ? r1(s.load) : null,
     sumberW: sumber[k] ? r1(sumber[k]!.w) : null,
   }));
@@ -274,9 +341,15 @@ export function kurvaHarian(baris: Baris[], awal: number, menitSlot = 15): Titik
  */
 export function sampelVI(baris: Baris[], mulai: number, akhir: number, keX: (ts: number) => number, titik = 300): HistorySample[] {
   const slotMs = Math.max(2 * MENIT, Math.ceil((akhir - mulai) / titik / MENIT) * MENIT);
-  return rataSlot(baris, mulai, slotMs, Math.ceil((akhir - mulai) / slotMs), (b) => ({ v: b.v, i: b.i })).map((s, k) => ({
+  return slotVI(baris, mulai, slotMs, Math.ceil((akhir - mulai) / slotMs), keX);
+}
+
+/** V dari baris bertegangan terbaca saja, I dari semua baris (SPEC 7.39): VBS 0 V tidak digambar sebagai 0 V. */
+function slotVI(baris: Baris[], mulai: number, slotMs: number, jumlah: number, keX: (ts: number) => number): HistorySample[] {
+  const v = rataSlot(baris.filter((b) => b.vOk !== false), mulai, slotMs, jumlah, (b) => ({ v: b.v }));
+  return rataSlot(baris, mulai, slotMs, jumlah, (b) => ({ i: b.i })).map((s, k) => ({
     t: keX(mulai + (k + 0.5) * slotMs),
-    v: s ? r2(s.v) : null,
+    v: v[k] ? r2(v[k]!.v) : null,
     i: s ? r2(s.i) : null,
   }));
 }
@@ -290,15 +363,11 @@ export function susunRiwayat(semua: Baris[], awal: number, hari: number, logs: L
   const single = hari === 1;
   const satuan = single ? 3600_000 : HARI; // x dalam jam (1 hari) atau hari (beberapa hari)
   const keX = (ts: number) => (ts - awal) / satuan;
-  const baris = semua.filter((b) => b.ts >= awal && b.ts < akhir).sort((a, b) => a.ts - b.ts);
+  const baris = semua.filter((b) => Number.isFinite(b.ts) && b.ts >= awal && b.ts < akhir).sort((a, b) => a.ts - b.ts);
 
   // V & I: 5 menit (1 hari), 30 menit (≤ 7 hari), 2 jam (lebih panjang)
   const slotMs = (single ? 5 : hari <= 7 ? 30 : 120) * MENIT;
-  const samples: HistorySample[] = rataSlot(baris, awal, slotMs, Math.ceil((hari * HARI) / slotMs), (b) => ({ v: b.v, i: b.i })).map((s, k) => ({
-    t: keX(awal + (k + 0.5) * slotMs),
-    v: s ? r2(s.v) : null,
-    i: s ? r2(s.i) : null,
-  }));
+  const samples = slotVI(baris, awal, slotMs, Math.ceil((hari * HARI) / slotMs), keX);
 
   // Timeline kanal: potong segmen bila relai OFF atau ada jeda > 3 menit (alat mati)
   const segments: Segments = { ch1: [], ch2: [], ch3: [] };
