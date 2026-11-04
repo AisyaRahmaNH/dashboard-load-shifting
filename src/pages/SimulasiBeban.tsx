@@ -1,6 +1,8 @@
-import { Eye, FlaskConical, Info, Pause, Play, Square } from "lucide-react";
+import { useState } from "react";
+import { Eye, FlaskConical, History, Info, Play, Radio, Square } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClockDetik, type SystemState } from "../services/dataService";
+import { useJam } from "../services/jam";
 import { useAkses } from "../services/sesi";
 import {
   ALAT,
@@ -11,17 +13,16 @@ import {
   SKENARIO,
   aturAlat,
   aturBatas,
-  aturJam,
   aturKwhHarian,
   aturLain,
   aturProfil,
-  aturPutar,
   aturRelai,
   hentikanSimulasi,
   cariProfil,
   hitung,
   kePurwarupa,
   keRumah,
+  menitSekarang,
   mulaiSimulasi,
   pakaiSkenario,
   profilRumah,
@@ -31,10 +32,17 @@ import {
   useSimulasiBeban,
 } from "../services/simulasiBeban";
 import { Card, CardTitle, ChannelIcon, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
+import { SimulasiHistory } from "../components/SimulasiHistory";
 
-/** Menu Simulasi Beban Rumah (SPEC 7.25): demo proteksi beban lebih, skala rumah 4,95 kWp → purwarupa 50 Wp. */
+/**
+ * Menu Simulasi Beban Rumah (SPEC 7.25, 7.34): demo proteksi beban lebih, skala rumah 4,95 kWp → purwarupa 50 Wp.
+ * Dua sumber data: Sekarang (alat langsung, relai nyata ikut diputus) atau History (seandainya pada hari yang sudah lewat).
+ * Alat tidak bisa memprediksi masa depan, jadi tidak ada jam yang diputar ke depan.
+ */
 export function SimulasiBeban({ sys }: { sys: SystemState }) {
   const sim = useSimulasiBeban();
+  const [sumber, setSumber] = useState<"sekarang" | "history">("sekarang");
+  useJam(); // profil mode Sekarang ikut jam asli
   const { bisaKontrol } = useAkses();
   const offline = !sys.online;
   const { relai, profil, tambahan, total, batas } = hitung(sim, sys);
@@ -47,9 +55,32 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Simulasi Beban Rumah"
-        desc={`Demo proteksi beban lebih: PLTS rumah ${fmt(RUMAH.panelWp / 1000, 2)} kWp diskalakan 1 : ${SKALA} ke purwarupa ${PURWARUPA.panelWp} Wp. Relai nyata ikut diputus/dinyalakan.`}
+        desc={
+          sumber === "sekarang"
+            ? `Demo proteksi beban lebih: PLTS rumah ${fmt(RUMAH.panelWp / 1000, 2)} kWp diskalakan 1 : ${SKALA} ke purwarupa ${PURWARUPA.panelWp} Wp. Relai nyata ikut diputus/dinyalakan.`
+            : "Seandainya beban rumah ditambah pada hari yang sudah lewat: rekaman alat + profil rumah + beban tambahan, tanpa menggerakkan relai."
+        }
         right={
-          sim.aktif ? (
+          <div className="flex flex-wrap items-center gap-2">
+            <div role="radiogroup" aria-label="Sumber data simulasi" className="flex rounded-md bg-white p-1 shadow-card">
+              {(
+                [
+                  ["sekarang", "Sekarang", Radio],
+                  ["history", "Hari history", History],
+                ] as const
+              ).map(([k, label, Ikon]) => (
+                <button
+                  key={k}
+                  role="radio"
+                  aria-checked={sumber === k}
+                  onClick={() => setSumber(k)}
+                  className={cx("flex items-center gap-1.5 rounded px-3 py-2 text-sm font-bold transition", sumber === k ? "bg-ink text-white" : "text-slate-500 hover:bg-slate-50")}
+                >
+                  <Ikon className="h-4 w-4" /> {label}
+                </button>
+              ))}
+            </div>
+            {sumber === "sekarang" && (sim.aktif ? (
             <button className={cx(btnPrimary, "bg-danger hover:bg-[#c81e1e]")} onClick={hentikanSimulasi} disabled={!bisaKontrol}>
               <Square className="h-4 w-4" /> Selesai simulasi
             </button>
@@ -57,9 +88,14 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
             <button className={btnPrimary} onClick={mulaiSimulasi} disabled={!bisaKontrol || offline}>
               <Play className="h-4 w-4" /> Mulai simulasi
             </button>
-          )
+            ))}
+          </div>
         }
       />
+      {sumber === "history" ? (
+        <SimulasiHistory sys={sys} sim={sim} />
+      ) : (
+        <>
       {!bisaKontrol && (
         <p className="flex items-center gap-2 rounded-xl bg-warn/10 px-4 py-3 font-semibold text-[#92400e]">
           <Eye className="h-5 w-5 shrink-0" /> Mode lihat saja: akun tamu tidak bisa menjalankan simulasi.
@@ -121,7 +157,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               <b>Profil rumah {fmt(profil)} W</b>
               <br />
               <span className="text-slate-500">
-                {cariProfil(sim.profil).nama}, pukul {teksJam(sim.menit)}
+                {cariProfil(sim.profil).nama}, pukul {teksJam(menitSekarang())}
               </span>
             </p>
             <p>
@@ -255,10 +291,12 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               ))}
             </ol>
           ) : (
-            <p className="text-slate-500">Belum ada kejadian. Mulai simulasi, lalu putar jam ke beban puncak atau tambahkan alat besar sampai melewati batas.</p>
+            <p className="text-slate-500">Belum ada kejadian. Mulai simulasi, lalu tambahkan alat besar sampai melewati batas.</p>
           )}
         </Card>
       </div>
+        </>
+      )}
 
       {/* Skala */}
       <Card>
@@ -312,7 +350,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
   );
 }
 
-/** Profil beban harian (SPEC 7.25): bentuk kurva beban 2014 × konsumsi rumah, jam simulasi bisa digeser/diputar. */
+/** Profil beban harian (SPEC 7.25/7.34): bentuk kurva beban 2014 × konsumsi rumah; garis tegak = jam sekarang. */
 function ProfilHarian({ sim }: { sim: KeadaanSim }) {
   const p = cariProfil(sim.profil);
   const data = Array.from({ length: 49 }, (_, n) => ({ menit: n * 30, profil: profilRumah(p, sim.kwhHarian, n * 30) / 1000 }));
@@ -347,31 +385,10 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
         Profil beban harian rumah
       </CardTitle>
       <div className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-2">
-        <div className="flex items-center gap-3">
-          <button
-            className={cx(btnPrimary, "w-32 shrink-0")}
-            onClick={() => aturPutar(!sim.putar)}
-            aria-label={sim.putar ? "Jeda jam simulasi" : "Putar jam simulasi"}
-          >
-            {sim.putar ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-            {sim.putar ? "Jeda" : "Putar"}
-          </button>
-          <label className="flex-1">
-            <span className="text-sm font-bold text-slate-600">
-              Jam simulasi <span className="text-lg text-ink">{teksJam(sim.menit)}</span> · profil {teksRumah(profilRumah(p, sim.kwhHarian, sim.menit))} rumah
-            </span>
-            <input
-              type="range"
-              min={0}
-              max={1410}
-              step={30}
-              value={sim.menit}
-              onChange={(e) => aturJam(Number(e.target.value))}
-              className="mt-1 w-full accent-brand"
-              aria-label="Jam simulasi"
-            />
-          </label>
-        </div>
+        <p className="self-center text-sm font-bold text-slate-600">
+          Sekarang pukul <span className="text-lg text-ink">{teksJam(menitSekarang())}</span> · profil{" "}
+          {teksRumah(profilRumah(p, sim.kwhHarian, menitSekarang()))} rumah. Untuk melihat jam lain, pakai <b>Hari history</b>.
+        </p>
         <label>
           <span className="text-sm font-bold text-slate-600">
             Konsumsi rumah <span className="text-lg text-ink">{sim.kwhHarian} kWh/hari</span> · puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
@@ -416,16 +433,15 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
               formatter={(v) => [`${fmt(Number(v), 2)} kW (${fmt((Number(v) * 1000) / SKALA)} W purwarupa)`, "Profil rumah"]}
               labelFormatter={(m) => `Pukul ${teksJam(Number(m) % 1440)}`}
             />
-            <ReferenceLine x={sim.menit} stroke="#0B2545" strokeWidth={2} />
+            <ReferenceLine x={menitSekarang()} stroke="#0B2545" strokeWidth={2} />
             <Line dataKey="profil" name="profil" stroke={p.warna} strokeWidth={2.5} dot={false} isAnimationActive={false} />
           </LineChart>
         </ResponsiveContainer>
       </div>
       <p className="mt-2 text-sm text-slate-500">
         Profil rumah ({p.nama}): terendah {teksRumah(terendah.profil * 1000)} pukul {teksJam(terendah.menit)}, puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
-        {teksJam(puncak.menit)}; garis tegak = jam simulasi. Profil ini ditambah relai yang menyala dan beban tambahan, lalu dibandingkan dengan batas di
-        meter beban. Bentuk kurva dibaca dari grafik beban sistem 2014 (MW, skala jaringan), dinormalkan ke rata-rata harian × konsumsi rumah. Putar = 30
-        menit tiap 2 detik.
+        {teksJam(puncak.menit)}; garis tegak = jam sekarang. Profil ini ditambah relai yang menyala dan beban tambahan, lalu dibandingkan dengan batas di
+        meter beban. Bentuk kurva dibaca dari grafik beban sistem 2014 (MW, skala jaringan), dinormalkan ke rata-rata harian × konsumsi rumah.
       </p>
     </>
   );

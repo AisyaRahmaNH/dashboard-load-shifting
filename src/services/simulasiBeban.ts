@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { CHANNEL_IDS, CHANNEL_META, allToAuto, allToManual, ambilState, dayaBeban, fmt, sendCommand, tandaiPerintah, type ChannelId } from "./dataService";
-import { jamDesimalWIB } from "./jam";
+import { jamDesimalWIB, sekarang } from "./jam";
 
 /**
  * Simulasi Beban Rumah (SPEC 7.25): demo proteksi beban lebih untuk dosen/expo.
@@ -85,10 +85,6 @@ export interface KeadaanSim {
   profil: string;
   /** konsumsi rumah per hari (kWh), pengali profil */
   kwhHarian: number;
-  /** jam simulasi, menit sejak 00.00 (kelipatan 30) */
-  menit: number;
-  /** jam simulasi berjalan sendiri (30 menit tiap 2 detik) */
-  putar: boolean;
   /** beban lain (W rumah), bebas diisi */
   lain: number;
   /** batas daya rumah (W), mis. daya tersambung PLN atau kapasitas inverter */
@@ -102,8 +98,6 @@ let k: KeadaanSim = {
   aktif: false,
   profil: "kerja",
   kwhHarian: RUMAH.bebanHarianKwh,
-  menit: Math.floor(jamDesimalWIB(Date.now()) * 2) * 30,
-  putar: false,
   alat: {},
   lain: 0,
   batasRumah: RUMAH.batasW,
@@ -127,7 +121,7 @@ export const teksRumah = (w: number) => (Math.abs(w) >= 1000 ? `${fmt(w / 1000, 
 /** Hitungan beban saat ini (W purwarupa). */
 export function hitung(sim = k, sys = ambilState()) {
   const relai = dayaBeban(sys.telemetry, sys.status);
-  const profilRumahW = profilRumah(cariProfil(sim.profil), sim.kwhHarian, sim.menit);
+  const profilRumahW = profilRumah(cariProfil(sim.profil), sim.kwhHarian, menitSekarang());
   const tambahanRumah = ALAT.reduce((a, x) => a + (sim.alat[x.id] ? x.wattRumah : 0), 0) + sim.lain;
   const profil = kePurwarupa(profilRumahW);
   const tambahan = kePurwarupa(tambahanRumah);
@@ -166,7 +160,7 @@ function langkah() {
       sudahPeringatan = true;
       return;
     }
-    const alasan = `Proteksi beban lebih pukul ${teksJam(k.menit)}: ${fmt(total)} W > batas ${fmt(batas)} W`;
+    const alasan = `Proteksi beban lebih pukul ${teksJam(menitSekarang())}: ${fmt(total)} W > batas ${fmt(batas)} W`;
     perintah(korban, false, alasan);
     ubah({ diputus: [...k.diputus.filter((c) => c !== korban), korban] });
     catat(`${CHANNEL_META[korban].code} ${CHANNEL_META[korban].name} diputus. ${alasan} (setara ${teksRumah(keRumah(total))} > ${teksRumah(k.batasRumah)} di rumah).`, "danger");
@@ -220,19 +214,11 @@ export function aturLain(wRumah: number) {
 export function aturBatas(wRumah: number) {
   ubah({ batasRumah: wRumah });
 }
-/* ------------------------------- jam simulasi ------------------------------- */
-const LANGKAH_MENIT = 30;
-const LANGKAH_MS = 2000;
-let timerJam: ReturnType<typeof setInterval> | null = null;
-/** Putar jam simulasi: 30 menit tiap 2 detik (sehari ±1,6 menit), melingkar setelah 23.30. */
-export function aturPutar(on: boolean) {
-  if (timerJam) clearInterval(timerJam);
-  timerJam = on ? setInterval(() => ubah({ menit: (k.menit + LANGKAH_MENIT) % 1440 }), LANGKAH_MS) : null;
-  ubah({ putar: on });
-}
-export function aturJam(menit: number) {
-  ubah({ menit: ((Math.round(menit / LANGKAH_MENIT) * LANGKAH_MENIT) % 1440 + 1440) % 1440 });
-}
+/**
+ * Jam profil mode Sekarang = jam asli WIB (SPEC 7.34): alat tidak bisa memprediksi masa depan, jadi jam tidak bisa
+ * diputar/digeser ke depan. Hari yang sudah lewat dihitung di mode History (`simulasiHistory.ts`).
+ */
+export const menitSekarang = () => Math.floor(jamDesimalWIB(sekarang()) * 60);
 export function aturProfil(id: string) {
   ubah({ profil: id });
 }

@@ -917,6 +917,26 @@ risiko). Uji hanya **sistem & beban**; akurasi sensor **tidak diulang** (sudah d
   diganti menjadi **"dicatat dan dijelaskan"** (temuan: firmware berbasis tegangan menyalakan beban lebih besar dari surplus).
 - Target: pengurangan energi terbuang ≥ 50 %, V min ≥ 12,0 V, S1–S6 lulus. Hasil: **belum ada**.
 
+### 7.34 Simulasi Beban: Sekarang vs Hari history, tanpa jam masa depan (4 Nov 2026)
+
+Permintaan Aisya: bisa memilih hari dari data history; history di Beranda (rekaman apa yang terjadi) berbeda dengan history
+di Simulasi Beban (menambah beban sewaktu-waktu dan melihat apa yang terjadi hari itu seandainya beban rumah ditambah,
+sesuai profil & skala 1 : 99). Alat tidak bisa memprediksi masa depan, hanya sekarang dan sebelumnya.
+- Halaman Simulasi Beban punya pilihan **Sekarang | Hari history** (kanan atas).
+- **Sekarang**: seperti 7.25 (relai nyata ikut diputus/dipulihkan, tombol Mulai/Selesai), tetapi jam profil = **jam asli
+  WIB** (`menitSekarang()`); tombol Putar & slider jam dihapus (tidak ada jam ke depan).
+- **Hari history** (`src/components/SimulasiHistory.tsx`, `src/services/simulasiHistory.ts`): pilih tanggal (maks hari ini;
+  hari ini hanya sampai jam sekarang) → rekaman alat Firebase hari itu (`useHariGrafik`, hanya data alat, tanpa isian
+  Dess; DEMO memakai hari tiruan Dess berlabel). Per slot 5 menit: relai yang menyala menurut rekaman + profil rumah
+  (pilihan kurva, kWh/hari) + **beban tambahan dengan jam mulai–selesai** (daftar alat atau "beban lain", tombol Contoh:
+  AC 13–15, setrika 18–19, rice cooker 17.00–17.45). Aturan proteksi sama (total > batas → prioritas terendah diputus;
+  pulih bila total + rating ≤ 90% batas). Hasil: ringkasan (menit beban lebih, kali relai diputus, energi tambahan,
+  SoC terendah), grafik bertumpuk relai-seandainya/profil/tambahan + garis relai asli + batas, grafik SoC rekaman
+  (tabel firmware dari tegangan) vs seandainya (beban di luar rekaman diambil dari aki lewat inverter η 0,9 — perkiraan
+  terburuk), daftar kejadian. **Tidak mengirim perintah ke relai.**
+- Diuji DEMO: 3 Nov, contoh beban → 15× relai diputus, energi tambahan 181 Wh (≈ 17,9 kWh rumah), SoC terendah 44%
+  (rekaman 68%); 375 px tanpa gulir samping; `tsc` & build lulus. Belum diuji dengan rekaman Firebase asli (perlu login).
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -1169,3 +1189,4 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |
 | 4 Nov 2026 | Claude | UI gaya editorial ala BlackRock: font Archivo (judul & angka padat), label eyebrow, sudut tegas, bayangan → garis tipis; palet warna tetap (6.2) |
 | 4 Nov 2026 | Claude | Header hanya di Beranda & Otomatis; status, akun, tema pindah ke sidebar bawah (HP: bilah ringkas) (6.1) |
+| 4 Nov 2026 | Claude | Simulasi Beban: pilihan Sekarang (jam asli, tanpa Putar) / Hari history (seandainya pada rekaman alat + beban tambahan berjam, tanpa relai) (7.34) |
