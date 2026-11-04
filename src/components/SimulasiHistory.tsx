@@ -154,7 +154,7 @@ export function SimulasiHistory({ sys, sim }: { sys: SystemState; sim: KeadaanSi
               {demo
                 ? "Mode DEMO: rekaman tiruan purwarupa dari cuaca Dess, bukan rekaman alat."
                 : "Rekaman alat dari riwayat Firebase (±60 detik). Relai yang menyala sesuai rekaman; beban rumah & tambahan dihitung ÷ " + SKALA + "."}{" "}
-              Ini perhitungan <b>seandainya</b> pada hari yang sudah lewat, bukan prediksi, dan tidak menggerakkan relai.
+              Ini perhitungan <b>seandainya</b> pada hari yang sudah lewat dan tidak menggerakkan relai.
             </p>
           </div>
         </div>
@@ -242,7 +242,7 @@ export function SimulasiHistory({ sys, sim }: { sys: SystemState; sim: KeadaanSi
               </div>
               <p className="mt-2 text-xs text-slate-500">
                 Hijau = SoC dari tegangan rekaman (tabel firmware). Merah putus-putus = seandainya beban rumah & tambahan diambil dari aki lewat inverter (η 0,9),
-                perkiraan terburuk karena surplus panel saat SCC membatasi tidak diketahui.
+                kemungkinan terburuk karena surplus panel saat SCC membatasi tidak diketahui.
               </p>
             </Card>
             <Card className="xl:col-span-5">

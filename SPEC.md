@@ -1214,6 +1214,22 @@ Permintaan Aisya (lanjutan 7.49): "buat dalam skala prototipe saja, hapus grafik
 - Diuji di harness `uji-tema?hal=simulasi`: tidak ada kartu profil, meter "Beban rumah 5,0 W · beban rumah Dess 29-08-2026",
   konsumsi 18,3 kWh ↔ 185 Wh; `tsc` & build lulus.
 
+### 7.51 Tanpa kata "prediksi"; isian Pengaturan yang tidak dipakai ESP32 asli dihapus (4 Nov 2026)
+
+Permintaan Aisya: (1) hilangkan kurva beban harian rumah (sudah di 7.50: kartu Profil beban harian dihapus, grafik Dess
+skala 1 : 99; screenshot Aisya masih versi lama sebelum Vercel memperbarui); kurva potensi PV sudah benar tetapi **jangan
+disebut prediksi atau sejenisnya** karena algoritma LSH tidak memakai prediksi. (2) Hapus pengaturan yang tidak dipakai
+ESP32 asli (hanya untuk ESP32 palsu), supaya tidak tampil saat expo.
+- **Grafik Dess** (`GrafikHarianDess.tsx`): legenda "Potensi PV (langit cerah × indeks awan)"; tooltip "PV terbuang"; teks
+  "Data terukur …"; keterangan: potensi PV = daya langit cerah bulan itu dari data Dess × indeks awan hari itu, PV terbuang
+  = potensi − PV terukur saat aki penuh. Kata prediksi / perkiraan / ramalan / "±" dihapus dari layar. Mode Hari history
+  (`SimulasiHistory.tsx`): "bukan prediksi" dihapus, "perkiraan terburuk" → "kemungkinan terburuk".
+- **Pengaturan → Parameter Logika**: isian **Ambang kuras**, **Tegangan proteksi**, dan **Jendela operasi** dihapus dari layar
+  beserta validasinya. Nilainya tetap ada di pengaturan (bawaan / tersimpan Firebase), tetap dipakai ESP32 palsu & simulator
+  dashboard, dan tetap ikut dikirim di `config` (firmware asli mengabaikannya). Yang tampil: SoC nyalakan, SoC lepas, tegangan
+  float, waktu tunggu (keterangan baru: syarat SoC harus bertahan selama ini), tarif listrik.
+- Diuji di harness (`?hal=pengaturan`, `?hal=simulasi`: tidak ada kata terlarang, kartu profil tidak ada); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1489,3 +1505,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Simulasi Beban: grafik Produksi PV, Beban & Baterai rumah Dess (data terukur terbaru per 10 menit, tanpa prediksi) + simulasi load shifting LSH skala rumah (5.3, 7.48) |
 | 4 Nov 2026 | Claude | Profil beban harian rumah = rata-rata Dess Agustus 2026 per 30 menit; kurva PLN/Indonesia/Dess setahun dihapus (7.49) |
 | 4 Nov 2026 | Claude | Simulasi Beban: grafik Dess skala purwarupa (÷99, daya aki), kartu profil beban harian dihapus, meter memakai beban rumah Dess hari terpilih (7.50) |
+| 4 Nov 2026 | Claude | Grafik Dess tanpa kata prediksi/perkiraan; Pengaturan: ambang kuras, tegangan proteksi, jendela operasi dihapus dari layar (7.51) |

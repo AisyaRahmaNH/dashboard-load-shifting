@@ -1,6 +1,6 @@
 /**
  * Grafik "Produksi PV, Beban & Baterai" per hari dalam SKALA PURWARUPA (SPEC 7.48, 7.50), gaya mengikuti dashboard ARIMA
- * kiriman Aisya TANPA prediksi: garis = data TERUKUR inverter rumah Dess per 10 menit (data/dess-harian-10menit.csv)
+ * kiriman Aisya, tanpa garis ramalan (algoritma LSH tidak memakai prediksi): garis = data TERUKUR inverter rumah Dess per 10 menit (data/dess-harian-10menit.csv)
  * ÷ 99 (rasio panel 4.950 Wp : 50 Wp), bawaan hari terbaru. "Load shifting" = simulasi beban LSH (CH1 25 W, CH2 25 W,
  * CH3 10 W) yang menyerap PV terbuang saat aki rumah penuh. PV terbuang = potensi PV (langit cerah bulan itu × indeks
  * awan hari itu, diisi dari jam sekitarnya saat aki penuh; sama dengan simulator purwarupa) − PV terukur.
@@ -131,7 +131,7 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Titik
       <p>Produksi PV: <b>{w1(d.pv)}</b></p>
       <p>Beban rumah: <b>{w1(d.beban)}</b></p>
       <p>Load shifting: <b>{w1(d.flex)}</b></p>
-      {d.penuh && <p>PV terbuang (perkiraan): <b>{w1(d.terbuang)}</b></p>}
+      {d.penuh && <p>PV terbuang: <b>{w1(d.terbuang)}</b></p>}
       <p>Daya aki: <b>{d.aki === null ? "—" : `${d.aki >= 0 ? "+" : ""}${w1(d.aki)}`}</b></p>
       <p className="text-xs text-slate-300">Tegangan aki rumah {d.v === null ? "—" : `${fmt(d.v, 2)} V`} (penanda aki penuh)</p>
     </div>
@@ -226,7 +226,7 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
         Produksi PV, Beban &amp; Baterai (skala purwarupa)
       </CardTitle>
       <p className="-mt-2 mb-3 text-sm text-slate-500">
-        <b className="text-ink">Data terukur, bukan prediksi</b>: inverter rumah Dess (PLTS atap 4,95 kWp), {tanggal ? tglPanjang(tanggal) : "…"}, rata-rata tiap 10 menit
+        <b className="text-ink">Data terukur</b> inverter rumah Dess (PLTS atap 4,95 kWp), {tanggal ? tglPanjang(tanggal) : "…"}, rata-rata tiap 10 menit
         {tanggal === daftar.at(-1) ? " (data terbaru)" : ""}, <b>dibagi {SKALA}</b> ke skala purwarupa 50 Wp. <b>Load shifting</b> (oranye putus-putus) = beban
         relai LSH ({urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) yang menyala saat aki penuh untuk menyerap PV terbuang.
         Beban rumah hari ini juga dipakai meter beban di atas. Garis tegak = jam simulasi.
@@ -290,7 +290,7 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
                 {/* Area oranye = load shifting di atas beban rumah (dasar transparan + tumpukan flex) */}
                 <Area dataKey="beban" stackId="s" stroke="none" fill="transparent" legendType="none" isAnimationActive={false} activeDot={false} />
                 <Area dataKey="flex" stackId="s" stroke="none" fill={SHIFT} fillOpacity={0.22} legendType="none" isAnimationActive={false} activeDot={false} />
-                <Line dataKey="potensi" name="Potensi PV (langit, perkiraan)" stroke={PV} strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="2 4" dot={false} isAnimationActive={false} connectNulls={false} />
+                <Line dataKey="potensi" name="Potensi PV (langit cerah × indeks awan)" stroke={PV} strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="2 4" dot={false} isAnimationActive={false} connectNulls={false} />
                 <Line dataKey="pv" name="Produksi PV (terukur)" stroke={PV} strokeWidth={2.5} dot={false} isAnimationActive={false} connectNulls={false} />
                 <Line dataKey="beban" name="Beban rumah (AC output)" stroke={BEBAN} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
                 <Line dataKey="atas" name="Load shifting (beban + fleksibel)" stroke={SHIFT} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
@@ -332,7 +332,7 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
               {[
                 ["Produksi PV", `${fmtInt(ringkas.pv)} Wh`],
                 ["Beban rumah", `${fmtInt(ringkas.beban)} Wh`],
-                ["Aki penuh", `${fmt(ringkas.jamPenuh, 1)} jam · PV terbuang ±${fmtInt(ringkas.terbuang)} Wh`],
+                ["Aki penuh", `${fmt(ringkas.jamPenuh, 1)} jam · PV terbuang ${fmtInt(ringkas.terbuang)} Wh`],
                 ["Diserap load shifting", `${fmtInt(ringkas.diserap)} Wh (${ringkas.terbuang > 0 ? fmtInt((ringkas.diserap / ringkas.terbuang) * 100) : 0} % dari terbuang)`],
               ].map(([j, n]) => (
                 <div key={j} className={cx("rounded-md bg-slate-50 px-3 py-2")}>
@@ -343,8 +343,8 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
             </div>
           )}
           <p className="mt-3 text-xs text-slate-500">
-            Semua daya = data rumah ÷ {SKALA}. Arsir hijau = aki penuh (tegangan aki rumah ≥ {fmt(V_PENUH, 1)} V saat PV menyala): inverter membatasi PV sehingga sebagian energi terbuang. PV terbuang &amp; garis potensi
-            PV = perkiraan dari pola langit cerah bulan itu × indeks awan hari itu (diisi dari jam sekitarnya), bukan ramalan. Load shifting menyalakan 1 beban per 10 menit,
+            Semua daya = data rumah ÷ {SKALA}. Arsir hijau = aki penuh (tegangan aki rumah ≥ {fmt(V_PENUH, 1)} V saat PV menyala): inverter membatasi PV sehingga sebagian energi terbuang. Potensi PV = daya langit cerah
+            bulan itu dari data Dess × indeks awan hari itu (saat aki penuh diisi dari jam sekitarnya); PV terbuang = potensi PV − PV terukur saat aki penuh. Load shifting menyalakan 1 beban per 10 menit,
             yaitu prioritas tertinggi yang masih muat di PV terbuang (beban yang terlalu besar dilewati), dan melepas 1 per 10 menit bila tidak muat; satu beban
             baru boleh berubah lagi setelah 20 menit (melindungi relai). Dess tidak mengukur SoC (angka "Battery Capacity" inverter hanya peta tegangan), jadi
             baterai ditampilkan sebagai daya aki (tegangan × arus ÷ {SKALA}).

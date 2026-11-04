@@ -38,15 +38,11 @@ function periksa(d: Settings, teks: Record<KunciAngka, string>): string | null {
     if (Number.isNaN(keAngka(teks[k]))) return `${LABEL_ANGKA[k]} belum diisi atau bukan angka.`;
   }
   if (d.floatV < 12.5 || d.floatV > 15) return "Tegangan float harus antara 12,5 dan 15 V.";
-  if (d.protV < 10.5 || d.protV > 12.5) return "Tegangan proteksi harus antara 10,5 dan 12,5 V.";
-  if (d.protV >= d.floatV - 0.5) return "Tegangan proteksi harus jauh di bawah tegangan float.";
-  if (d.kurasA < 0.05 || d.kurasA > 5) return "Ambang kuras harus antara 0,05 dan 5 A.";
   if (!Number.isInteger(d.waitSec) || d.waitSec < 5 || d.waitSec > 3600) return "Waktu tunggu harus bilangan bulat 5–3600 detik.";
   if (d.tarif <= 0) return "Tarif listrik harus lebih dari 0.";
   if (d.kapasitasAh < 5 || d.kapasitasAh > 60) return "Kapasitas aki harus antara 5 dan 60 Ah.";
   if (d.socNyala < 50 || d.socNyala > 100) return "SoC nyalakan beban harus antara 50 dan 100 %.";
   if (d.socLepas < 10 || d.socLepas > d.socNyala - 5) return "SoC lepas beban harus 10 % ke atas dan paling sedikit 5 % di bawah SoC nyalakan beban.";
-  if (d.windowStart >= d.windowEnd) return "Jam mulai jendela operasi harus sebelum jam selesai.";
   return null;
 }
 
@@ -82,10 +78,6 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
     if (!Number.isNaN(n)) setD({ ...d, [k]: n });
     setSaved(false);
     setGalat(null);
-  };
-  const txt = (k: keyof Settings) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setD({ ...d, [k]: e.target.value });
-    setSaved(false);
   };
   const dirty = JSON.stringify({ ...d, broker: "", topicPrefix: "" }) !== JSON.stringify({ ...sys.settings, broker: "", topicPrefix: "" });
   const sumber = { demo: "DEMO (data tiruan)", mqtt: "Broker MQTT (realtime)", firebase: "Riwayat Firebase (tiap ±60 detik)" }[sys.sumber];
@@ -146,15 +138,9 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
               </b>
               . Pengaman cadangan: tegangan &lt; 12,0 V selama 6 detik tetap melepas beban.
             </p>
-            <Field label="Tegangan float" unit="V" hint="Untuk kalibrasi SoC 100 % (tegangan ≥ float − 0,1 dan arus kecil) dan cadangan saat SoC belum terkalibrasi"><input className={input} inputMode="decimal" value={teks.floatV} onChange={num("floatV")} /></Field>
-            <Field label="Ambang kuras" unit="A" hint="Arus negatif yang dianggap terkuras"><input className={input} inputMode="decimal" value={teks.kurasA} onChange={num("kurasA")} /></Field>
-            <Field label="Tegangan proteksi" unit="V" hint="Di bawah/sama dengan ini semua kanal OFF"><input className={input} inputMode="decimal" value={teks.protV} onChange={num("protV")} /></Field>
-            <Field label="Waktu tunggu keputusan" unit="detik" hint="Jeda antar keputusan ON/OFF"><input className={input} inputMode="numeric" value={teks.waitSec} onChange={num("waitSec", true)} /></Field>
-            <Field label="Jendela operasi" hint="Logika load shifting hanya aktif di jam ini">
-              <input type="time" className={input} value={d.windowStart} onChange={txt("windowStart")} />
-              <span className="font-bold text-slate-400">–</span>
-              <input type="time" className={input} value={d.windowEnd} onChange={txt("windowEnd")} />
-            </Field>
+            {/* SPEC 7.51: ambang kuras, tegangan proteksi & jendela operasi dihapus dari layar (tidak dipakai ESP32 asli) */}
+            <Field label="Tegangan float" unit="V" hint="Untuk kalibrasi SoC 100 % (tegangan ≥ float − 0,1 dan arus kecil) dan cadangan saat SoC belum ada"><input className={input} inputMode="decimal" value={teks.floatV} onChange={num("floatV")} /></Field>
+            <Field label="Waktu tunggu keputusan" unit="detik" hint="Syarat SoC harus bertahan selama ini sebelum 1 beban dinyalakan / dilepas"><input className={input} inputMode="numeric" value={teks.waitSec} onChange={num("waitSec", true)} /></Field>
             <Field label="Tarif listrik" unit="Rp/kWh" hint="Dipakai untuk estimasi penghematan"><input className={input} inputMode="decimal" value={teks.tarif} onChange={num("tarif")} /></Field>
           </div>
           <div className="mt-6 flex items-center justify-between gap-4 rounded-xl bg-canvas p-4">
