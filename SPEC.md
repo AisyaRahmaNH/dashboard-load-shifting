@@ -254,9 +254,13 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 Keadaan khusus wajib: banner proteksi merah, overlay "Alat terputus", skeleton loading.
 
 ### 6.2 Gaya
-Sidebar navy `#0B2545 → #13315C`, konten `#E9EEF5`, kartu putih radius 16 px. Aksen: biru
-`#1976D2`, hijau `#22C55E`, kuning `#F59E0B`, merah `#EF4444`. **Font Plus Jakarta Sans** (29 Okt 2026, menggantikan Inter;
-ukuran dasar ≥ 15 px, `text-xs` ±12 px, `text-sm` ±14 px). **Kontras ≥ 4,5:1** untuk semua teks: abu-abu digelapkan dan
+Sidebar navy `#0B2545 → #13315C`, konten `#E9EEF5`, kartu putih. Aksen: biru
+`#1976D2`, hijau `#22C55E`, kuning `#F59E0B`, merah `#EF4444` (palet **tidak diubah**). **Gaya editorial ala situs
+BlackRock** (4 Nov 2026, masukan: "UI jangan terlalu Claude, ambil referensi luar"): font **Archivo** variabel (Google Fonts,
+lebar 62–125%) menggantikan Plus Jakarta Sans; judul `h1–h3` & angka besar (`.font-display`) **dipadatkan 72%** tebal;
+label kartu statistik kapital berjarak (`.eyebrow`); sudut lebih tegas (radius lg 6 px, xl 8 px, 2xl 10 px); bayangan
+kartu diganti **garis tipis 1 px**; tombol radius 6 px huruf tebal; header diberi garis bawah. Ukuran dasar ≥ 15 px,
+`text-xs` ±12 px, `text-sm` ±14 px. **Kontras ≥ 4,5:1** untuk semua teks: abu-abu digelapkan dan
 teks/tombol berwarna memakai nada tua di mode terang (hijau `#15803D`, oranye `#B45309`, merah `#C81E1E`, biru `#1561B8`),
 nada terang di mode gelap (`src/index.css`). Ikon lucide.
 Target layar laptop (1366×768 s.d. 1920×1080, termasuk skala Windows 125–150% ≈ lebar 1280–1536 px), responsif ke ponsel.
@@ -1157,3 +1161,4 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Rencana uji 4 Nov dijadikan satu dokumen bersama (Claude Docs: https://claude.ai/artifact/3cCoRcmKBDqa5VyckECxT7): kondisi, inisialisasi, skema uji, lembar catatan, rumus, hasil; isi sama dengan `docs/rencana-uji-4-nov-2026.md` (7.35) |
 | 3 Nov 2026 | Claude | Kartu Panel Surya dihapus; grafik Beranda "Daya Aki & Konsumsi" (daya aki v × i INA226 menggantikan taksiran panel); Simulasi Beban tanpa taksiran panel (7.28) |
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |
+| 4 Nov 2026 | Claude | UI gaya editorial ala BlackRock: font Archivo (judul & angka padat), label eyebrow, sudut tegas, bayangan → garis tipis; palet warna tetap (6.2) |

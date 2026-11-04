@@ -48,7 +48,7 @@ export function Card({
 export function CardTitle({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="mb-4 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-      <h2 className="text-lg font-bold tracking-tight whitespace-nowrap text-ink">{children}</h2>
+      <h2 className="text-xl font-bold whitespace-nowrap text-ink">{children}</h2>
       {right}
     </div>
   );
@@ -58,8 +58,8 @@ export function PageHeading({ title, desc, right }: { title: string; desc?: stri
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h2 className="text-2xl font-extrabold tracking-tight">{title}</h2>
-        {desc && <p className="mt-0.5 text-slate-500">{desc}</p>}
+        <h2 className="text-3xl leading-none font-extrabold sm:text-4xl">{title}</h2>
+        {desc && <p className="mt-2 text-slate-500">{desc}</p>}
       </div>
       {right}
     </div>
@@ -160,6 +160,6 @@ export function Modal({
 }
 
 export const btnPrimary =
-  "inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 font-semibold text-white transition hover:bg-[#1976d2] active:scale-[0.98] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-md bg-brand px-4 py-2.5 font-bold text-white transition hover:bg-[#1976d2] active:scale-[0.98] disabled:opacity-50";
 export const btnGhost =
-  "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 font-semibold text-ink transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-md border border-slate-300 bg-white px-4 py-2.5 font-bold text-ink transition hover:bg-slate-50 active:scale-[0.98] disabled:opacity-50";

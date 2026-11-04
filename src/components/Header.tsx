@@ -108,13 +108,13 @@ export function TombolTema() {
 export function Header({ online, lastSeen, ready, simulasi }: { online: boolean; lastSeen: number; ready: boolean; simulasi: InfoSimulasi | null }) {
   const now = useJam();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3">
+    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
       <div className="flex items-center gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-card">
           <House className="h-6 w-6 text-brand" strokeWidth={1.9} />
         </div>
         <div className="leading-tight">
-          <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">Load Shifter PLTS 50 Wp</h1>
+          <h1 className="text-2xl leading-none font-extrabold sm:text-3xl">Load Shifter PLTS 50 Wp</h1>
           <p className="text-sm text-slate-500 sm:text-base">Rumah &amp; Akuarium · Pemantauan &amp; Kendali</p>
         </div>
       </div>

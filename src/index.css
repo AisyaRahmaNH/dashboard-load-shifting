@@ -1,9 +1,14 @@
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap");
 @import "tailwindcss";
 
 @theme {
-  /* Plus Jakarta Sans: huruf tebal-bulat, x-height tinggi, buatan desainer Indonesia (SPEC 6.2) */
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Archivo (variabel lebar 62–125%): gaya editorial seperti situs BlackRock. Teks biasa lebar normal,
+     judul & angka besar dipadatkan (condensed, kelas .font-display) — SPEC 6.2, 4 Nov 2026 */
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+  /* Sudut lebih tegas & bayangan diganti garis tipis supaya tidak terasa "templat" (SPEC 6.2) */
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
   /* Teks kecil diperbesar supaya terbaca (sebelumnya 0,75 / 0,875 rem) */
   --text-xs: 0.8125rem;
   --text-xs--line-height: 1.35;
@@ -16,7 +21,20 @@
   --color-ok: #22c55e;
   --color-warn: #f59e0b;
   --color-danger: #ef4444;
-  --shadow-card: 0 1px 2px rgba(11, 37, 69, 0.04), 0 8px 24px -8px rgba(11, 37, 69, 0.1);
+  --shadow-card: 0 0 0 1px rgba(11, 37, 69, 0.09);
+}
+
+/* Judul & angka besar: huruf padat tebal ala headline BlackRock */
+h1, h2, h3, .font-display {
+  font-stretch: 72%;
+  letter-spacing: -0.005em;
+}
+/* Label kecil kapital berjarak (mis. "PRESS RELEASE" di situs referensi) */
+.eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 html {
@@ -78,7 +96,7 @@ html.gelap {
   --color-slate-500: #bac5d5;
   --color-slate-600: #d0d9e5;
   --color-slate-700: #d3dbe6;
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35), 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --shadow-card: 0 0 0 1px #2a3348;
 }
 html.gelap body { color: #f1f5f9; }
 html.gelap .bg-white { background-color: #131826; }

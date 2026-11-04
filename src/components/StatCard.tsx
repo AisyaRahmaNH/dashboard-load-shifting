@@ -32,7 +32,7 @@ export function StatCard({
     <Card offline={offline} compact offlineText="Alat terputus" className="flex flex-col gap-2 !p-4">
       <div className="flex items-center gap-2.5">
         <span className={cx("flex h-9 w-9 items-center justify-center rounded-xl [&_svg]:h-5 [&_svg]:w-5", tones[tone])}>{icon}</span>
-        <p className="font-semibold text-slate-600">{title}</p>
+        <p className="eyebrow text-slate-600">{title}</p>
       </div>
       {loading ? (
         <>
@@ -42,7 +42,7 @@ export function StatCard({
       ) : (
         <>
           <p className="flex items-baseline gap-1.5">
-            <span key={value} className="text-[2.6rem] leading-none font-extrabold tracking-tight">
+            <span key={value} className="font-display text-[2.9rem] leading-none font-extrabold">
               {value}
             </span>
             <span className="text-xl font-bold text-slate-400">{unit}</span>

@@ -19,7 +19,7 @@ export function Sidebar({ page, onNavigate }: { page: PageKey; onNavigate: (p: P
           {/* Logo A-02, sama dengan favicon mode gelap (public/favicon-gelap.svg, SPEC 7.17) */}
           <img src={`${import.meta.env.BASE_URL}favicon-gelap.svg`} alt="Logo A-02" className="h-12 w-12 shrink-0 rounded-xl ring-1 ring-white/15" />
           <div className="leading-tight">
-            <p className="text-lg font-extrabold tracking-tight">LSH-A02</p>
+            <p className="font-display text-2xl leading-none font-extrabold">LSH-A02</p>
             <p className="text-xs text-white/60">Load Shifting Otomatis</p>
           </div>
         </div>
