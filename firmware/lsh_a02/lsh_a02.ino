@@ -29,11 +29,8 @@
  *     tegangan = ada surplus PV) bertahan waitSec (bawaan 60 s), nyalakan
  *     1 kanal AUTO berikutnya sesuai prioritas (bawaan: Pompa -> Pemanas -> LED).
  *     Lalu tunggu waitSec lagi.
- *  3. Jika SoC < BATAS_LEPAS_SOC (90 %) ATAU V < TEGANGAN_AMAN (12,0 V, pengaman)
- *     bertahan 6 detik, lepas kanal AUTO prioritas TERENDAH yang menyala.
- *     Pengaman diturunkan dari 12,7 V (4 Nov 2026, SPEC 7.57): aki timbal hampir penuh
- *     yang ikut menyuplai beban bertegangan ±12,6 V, jadi 12,7 V memutus beban walau
- *     SoC masih ±99 % (nyala-mati). Sekarang yang menentukan pelepasan = SoC.
+ *  3. Jika SoC < BATAS_LEPAS_SOC (90 %) ATAU V < TEGANGAN_AMAN bertahan
+ *     6 detik, lepas kanal AUTO prioritas TERENDAH yang menyala.
  *  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
  *  5. Jika data INA226 hilang > 10 s, semua kanal AUTO dimatikan.
  *  6. Kanal yang dibuat MANUAL dari dashboard tidak diubah logika ini.
@@ -122,7 +119,7 @@ const float OFFSET_ARUS_A         = 0.0;    // isi dari prosedur kalibrasi (SPEC
 
 // ---------- Logika tegangan baterai ----------
 const float FLOAT_V_BAWAAN  = 13.6;   // TEGANGAN_PENUH = floatV - 0,1 = 13,5 V
-const float TEGANGAN_AMAN   = 12.0;   // V, < ini = pengaman (SoC melenceng / aki rusak) -> lepas beban (dulu 12,7, SPEC 7.57)
+const float TEGANGAN_AMAN   = 12.7;   // V, < ini = cadangan proteksi -> lepas beban
 const int   SAMPEL_TURUN    = 3;      // 3 x 2 s = 6 detik stabil sebelum lepas 1 beban
 const unsigned long WAIT_SEC_BAWAAN    = 60;                      // = SAMPEL_NAIK 30 di kode lama
 const unsigned long JEDA_SETELAH_LEPAS = 10UL * 60UL * 1000UL;   // 10 menit

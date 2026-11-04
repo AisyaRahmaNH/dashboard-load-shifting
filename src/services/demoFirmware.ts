@@ -6,8 +6,8 @@
  * 0,90, Peukert 1,15), dan keputusan beban memakai LOGIKA FIRMWARE `jalankanLoadShifting` (firmware/lsh_a02, 7.52):
  *   - status PENUH: V ≥ float − 0,1 dan |I| ≤ 0,54 A (sinkron, ≥ 3 menit) → SoC 100 %; lepas bila SoC < 98 %
  *   - tambah 1 kanal (urut prioritas): PENUH dan V ≥ float − 0,1 bertahan waitSec, tidak dalam 10 menit setelah lepas
- *   - lepas 1 kanal prioritas terendah: SoC < 90 % atau V < 12,0 V (pengaman; 6 detik ≤ 1 langkah). Dulu 12,7 V, yang
- *     memutus beban walau SoC ±99 % setiap kali aki ikut menyuplai (nyala-mati), SPEC 7.57
+ *   - lepas 1 kanal prioritas terendah: SoC < 90 % (6 detik ≤ 1 langkah). Demo TIDAK memakai batas cadangan firmware
+ *     V < 12,7 V (keputusan Aisya, SPEC 7.59): di alat, batas itu bisa memutus lebih awal saat aki ikut menyuplai beban
  * Saat "Kendalikan relai nyata" aktif, setiap perubahan relai di simulasi dikirim ke ESP32 sebagai perintah MQTT
  * `cmd/chN` (MANUAL ON/OFF), bergantian per kanal dan paling cepat 1 perintah per kanal tiap 1,5 detik (melindungi relai).
  */
@@ -29,7 +29,8 @@ export const FW = {
   maksSocHitung: 99.5,
   batasPenuhSoc: 98,
   batasLepasSoc: 90,
-  teganganAman: 12.0,
+  /** batas cadangan firmware (V); ditampilkan saja, tidak dipakai keputusan demo (SPEC 7.59) */
+  teganganAman: 12.7,
   jedaLepasMenit: 10,
 };
 /** Hambatan dalam aki 12 V 27 Ah (Ω, perkiraan tipikal VRLA) untuk tegangan saat berbeban */
@@ -166,10 +167,10 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
 
     // ---- keputusan firmware (jalankanLoadShifting) ----
     const kejadian: KejadianDemo[] = [];
-    if (on.length && (soc < FW.batasLepasSoc || v < FW.teganganAman)) {
+    if (on.length && soc < FW.batasLepasSoc) {
       const t = [...o.prioritas].reverse().find((k) => on.includes(k))!;
       on.splice(on.indexOf(t), 1);
-      kejadian.push({ ch: t, on: false, alasan: soc < FW.batasLepasSoc ? `SoC ${fmt(soc, 1)} % < ${FW.batasLepasSoc} %` : `tegangan ${fmt(v, 2)} V < ${fmt(FW.teganganAman, 1)} V` });
+      kejadian.push({ ch: t, on: false, alasan: `SoC ${fmt(soc, 1)} % < ${FW.batasLepasSoc} %` });
       jedaSampai = s + langkahJeda;
     } else if (penuh && v >= vPenuh && s >= jedaSampai) {
       // Firmware menambah 1 kanal tiap waitSec selama tegangan float tertahan; begitu beban melebihi PV terbuang,

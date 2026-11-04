@@ -1346,6 +1346,8 @@ karena grafiknya paling tepat, tujuannya simulasi umum; (3) hilangkan keterangan
 
 ### 7.57 Pengaman tegangan 12,7 → 12,0 V: relai bertahan sampai SoC < 90 % (4 Nov 2026)
 
+> **Dibatalkan sebagian di 7.59**: firmware & teks kembali 12,7 V; hanya demo yang tidak memakai batas tegangan.
+
 Permintaan Aisya: di rentang aki penuh, selama SoC belum < 90 % relai tetap hidup (tidak nyala-mati), dan garis merah load
 shifting mengikuti nyala relai. Aisya: "siang hari tegangan mengikuti charge SCC, float 13,5 V, tidak kurang dari itu".
 - **Penjelasan**: float 13,5 V adalah batas ATAS yang ditahan SCC hanya saat daya panel ≥ beban. Saat firmware menambah beban
@@ -1381,6 +1383,19 @@ demo, saat PV turun karena aki penuh, beban harus langsung menyala tanpa jeda.
   SoC ±74,5 % (lebih rendah dari 00.00 karena relai ikut menguras), jadi saat hari berulang SoC kembali ke 91,2 %.
 - `tsc` & build lulus; diuji di harness `uji-tema?hal=simulasi` (dan perhitungan terpisah Node).
 
+### 7.59 Firmware tetap 12,7 V; demo melepas beban hanya saat SoC < 90 % (4 Nov 2026)
+
+Permintaan Aisya: "jangan ubah 12,7 V menjadi 12,0 V"; area merah diperpanjang, relai baru mati saat aki < 90 %.
+- **Firmware** `TEGANGAN_AMAN` kembali **12,7 V** (komentar asli), begitu pula halaman Status Aki (`Otomatis.tsx`), Pengaturan
+  (Aturan alat), dan `docs/kontrak-firmware.md` (`kuras`).
+- **Konflik yang dijelaskan ke Aisya** (hitungan data demo): dengan firmware 12,7 V relai lepas 13.50 pada SoC 99,6 % (12,69 V,
+  aki ikut menyuplai) lalu nyala-mati; ON sejak SoC > 90 % membuat nyala-mati di sekitar 90 %; ON saat PENUH + OFF hanya SoC < 90 %
+  memberi area merah utuh. Menurut tabel OCV firmware, aki ±97 % pun sudah < 12,7 V bila menyuplai beban.
+- **Keputusan Aisya**: demo = **ON saat aki PENUH, OFF hanya saat SoC < 90 %** (`demoFirmware.ts`: syarat lepas tanpa tegangan;
+  `FW.teganganAman` 12,7 hanya untuk teks), dengan catatan di grafik: "di alat, batas cadangan firmware tegangan < 12,7 V bisa
+  melepas beban lebih awal saat aki ikut menyuplai beban". Hasil: Pompa ON 13.15 → OFF 16.05 (SoC 89,5 %), area merah utuh.
+- `tsc` & build lulus; diuji di harness `uji-tema?hal=simulasi`.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1394,7 +1409,7 @@ demo, saat PV turun karena aki penuh, beban harus langsung menyala tanpa jeda.
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
 - **Keputusan load shifting di firmware memakai SoC** (Aisya, 4 Nov 2026, 7.41): SoC ≥ 95 % + aki tidak menyuplai → nyala; SoC < 80 % → lepas; tegangan hanya cadangan (sebelum SoC terkalibrasi & pengaman 12,0 V).
 - **Firmware yang dipakai = versi Aisya 4 Nov 2026 (7.52)**, menggantikan 7.41/7.46: nyala bila aki PENUH (sinkron) & tegangan
-  ≥ float − 0,1; lepas bila SoC < 90 % atau V < **12,0 V** (pengaman; semula 12,7 V, diturunkan 7.57); SoC coulomb counting +
+  ≥ float − 0,1; lepas bila SoC < 90 % atau V < **12,7 V** (sempat 12,0 V di 7.57, dikembalikan 7.59 atas keputusan Aisya); SoC coulomb counting +
   Peukert; kapasitas tetap 27 Ah.
 - **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
 - **Demo proteksi beban lebih** (masukan dosen, 3 Nov 2026, 7.25): skala **1 : 99** dari rasio panel 4.950 Wp ÷ 50 Wp untuk
@@ -1667,3 +1682,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Demo cara kerja alat: satu hari (29 Agu 2026) tanpa tanggal, data ±5 KB, kotak keterangan relai dihapus; analisis relai nyala-mati karena syarat V < 12,7 V (7.56) |
 | 4 Nov 2026 | Claude | Pengaman tegangan firmware & demo 12,7 → 12,0 V: relai bertahan sampai SoC < 90 % (Pompa 15.05–16.50 di demo) (7.57) |
 | 4 Nov 2026 | Claude | Demo: aki purwarupa mengikuti aki rumah Dess terukur, Pompa langsung ON 13.15 saat PV dipangkas, OFF 16.05 saat SoC < 90 % (7.58) |
+| 4 Nov 2026 | Claude | Firmware & teks kembali 12,7 V; demo melepas beban hanya saat SoC < 90 % + catatan batas 12,7 V di alat (7.59) |

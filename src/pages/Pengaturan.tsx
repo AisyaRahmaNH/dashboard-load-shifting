@@ -120,7 +120,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
             {/* SPEC 7.52: firmware 4 Nov 2026 tidak memakai ambang SoC dari dashboard; aturannya tetap di firmware */}
             <p className="rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-slate-600 md:col-span-2">
               <b className="text-ink">Aturan alat</b> (tetap di firmware): beban dinyalakan satu per satu saat aki <b>PENUH</b> dan tegangan ≥ float − 0,1 V
-              bertahan selama waktu tunggu; dilepas saat <b>SoC &lt; 90 %</b> (pengaman: tegangan &lt; 12,0 V selama 6 detik). Rumus SoC ada di Kendali → Status Aki dan
+              bertahan selama waktu tunggu; dilepas saat <b>SoC &lt; 90 %</b> atau tegangan &lt; 12,7 V selama 6 detik. Rumus SoC ada di Kendali → Status Aki dan
               Prioritas Beban. Yang bisa diatur dari sini: tegangan float, waktu tunggu, dan urutan prioritas.
             </p>
             {/* SPEC 7.51: ambang kuras, tegangan proteksi & jendela operasi dihapus dari layar (tidak dipakai ESP32 asli) */}

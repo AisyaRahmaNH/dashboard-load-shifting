@@ -161,7 +161,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
         Satu hari <b className="text-ink">data terukur</b> inverter rumah PLTS atap 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah <b>mengikuti aki rumah</b> (daya aki terukur ÷ {SKALA}, rumus SoC firmware): saat aki rumah penuh, PV
         dipangkas inverter dan energinya terbuang, maka relai mengikuti <b>logika firmware</b>: beban (
         {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan satu per satu saat aki PENUH dan tegangan ≥{" "}
-        {fmt(sys.settings.floatV - 0.1, 1)} V, dilepas saat SoC &lt; {FW.batasLepasSoc} % atau tegangan &lt; {fmt(FW.teganganAman, 1)} V. Jam simulasi berjalan
+        {fmt(sys.settings.floatV - 0.1, 1)} V, dan baru dilepas saat SoC &lt; {FW.batasLepasSoc} %. Jam simulasi berjalan
         00.00 → 23.55, tidak mengikuti jam asli.
       </p>
 
@@ -329,7 +329,8 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
             Semua daya = data rumah ÷ {SKALA}. PV yang dipakai purwarupa = PV terukur, atau potensi PV (daya langit cerah bulan itu × indeks awan hari itu) saat aki
             rumah Dess penuh dan PV-nya dibatasi inverter. Aki purwarupa = daya aki rumah terukur ÷ {SKALA}, dikurangi beban relai yang tidak tertutup PV terbuang; SoC = Ah tersisa ÷
             {FW.kapasitasAh} Ah, mengisi × {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi Peukert {fmt(FW.peukert, 2)}. PENUH saat aki rumah penuh (tegangan float
-            tertahan); setelah dikuras relai, PENUH lagi hanya bila kekurangannya sudah terisi. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00
+            tertahan); setelah dikuras relai, PENUH lagi hanya bila kekurangannya sudah terisi. Demo hanya memakai aturan SoC &lt; {FW.batasLepasSoc} %; di alat, batas cadangan firmware
+            tegangan &lt; {fmt(FW.teganganAman, 1)} V bisa melepas beban lebih awal saat aki ikut menyuplai beban. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00
             dihitung mundur dari saat aki rumah pertama kali penuh (SoC 100 %).
           </p>
         </>
