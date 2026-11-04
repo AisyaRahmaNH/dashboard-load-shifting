@@ -50,6 +50,8 @@ export interface HariDess {
   pv: (number | null)[];
   beban: (number | null)[];
   v: (number | null)[];
+  /** daya aki rumah terukur (W, + mengisi / − menyuplai) */
+  aki: (number | null)[];
 }
 export interface KejadianDemo {
   ch: ChannelId;
@@ -98,14 +100,43 @@ export function isiKosong(a: (number | null)[]): (number | null)[] {
   return out;
 }
 
-function satuHari(h: HariDess, awalTs: number, potensiPada: (ts: number) => number, o: OpsiDemo, socAwal: number) {
+/** Perubahan SoC (%) satu langkah untuk daya aki P (W, + mengisi), rumus SoC firmware. */
+function deltaSoc(P: number, soc: number) {
+  const v = P >= 0 ? 13.2 : Math.max(10, ocv(soc) - 0.1);
+  const i = P / v;
+  if (Math.abs(i) < 0.05) return 0; // deadband firmware
+  if (i > 0) return ((i * FW.efisiensiCas * DT_JAM) / FW.kapasitasAh) * 100;
+  const iLepas = -i;
+  const iEfektif = iLepas > FW.arusRatingA ? FW.arusRatingA * Math.pow(iLepas / FW.arusRatingA, FW.peukert) : iLepas;
+  return -((iEfektif * DT_JAM) / FW.kapasitasAh) * 100;
+}
+
+/**
+ * Timeline satu hari (SPEC 7.58). Aki purwarupa MENGIKUTI aki rumah Dess yang terukur (daya aki ÷ 99): saat aki rumah penuh
+ * (V ≥ 52,3 V, PV dipangkas inverter) aki purwarupa juga PENUH, jadi beban langsung dinyalakan tanpa jeda. Beban relai
+ * memakai PV terbuang (potensi − PV terukur) lebih dulu; kekurangannya diambil dari aki purwarupa. Setelah dikuras, aki
+ * purwarupa baru PENUH lagi bila kekurangannya sudah terisi dari PV terbuang (SoC ≥ 99,5 %). SoC pukul 00.00 dihitung
+ * mundur dari saat pertama aki rumah penuh (SoC 100 %); hari tanpa aki penuh mulai dari 70 %.
+ */
+export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (ts: number) => number, o: OpsiDemo): LangkahDemo[] {
+  const h = { pv: isiKosong(hRaw.pv), beban: isiKosong(hRaw.beban), v: isiKosong(hRaw.v), aki: isiKosong(hRaw.aki) };
+  const awalTs = Date.parse(`${tanggal}T00:00:00+07:00`);
   const vPenuh = o.floatV - 0.1;
-  const langkahTunggu = Math.max(1, Math.ceil(o.waitSec / (LANGKAH_MENIT * 60)));
+  const tambahPerLangkah = Math.max(1, Math.floor((LANGKAH_MENIT * 60) / Math.max(1, o.waitSec)));
   const langkahJeda = FW.jedaLepasMenit / LANGKAH_MENIT;
   const watt = (k: ChannelId) => CHANNEL_META[k].watt;
-  let soc = socAwal;
+  const dessPenuh = (s: number) => (h.v[s] ?? 0) >= V_PENUH_DESS && (h.pv[s] ?? 0) > 50;
+  const akiRumah = (s: number) => (h.aki[s] ?? 0) / SKALA;
+
+  // SoC 00.00: mundur dari saat pertama aki rumah penuh
+  const sPenuh = Array.from({ length: N_LANGKAH }, (_, s) => s).find(dessPenuh);
+  let soc = 70;
+  if (sPenuh !== undefined) {
+    soc = 100;
+    for (let s = sPenuh - 1; s >= 0; s--) soc = Math.max(0, Math.min(100, soc - deltaSoc(akiRumah(s), soc)));
+  }
+
   let penuh = false;
-  let hitTambah = 0;
   let jedaSampai = -1;
   const on: ChannelId[] = [];
   const hasil: LangkahDemo[] = [];
@@ -113,95 +144,62 @@ function satuHari(h: HariDess, awalTs: number, potensiPada: (ts: number) => numb
     const pvRumah = h.pv[s];
     const pv = pvRumah === null ? null : pvRumah / SKALA;
     const beban = h.beban[s] === null ? null : h.beban[s]! / SKALA;
-    const vDess = h.v[s];
-    const dessPenuh = vDess !== null && vDess >= V_PENUH_DESS && (pvRumah ?? 0) > 50;
     const potensi = Math.min(50, potensiPada(awalTs + (s * LANGKAH_MENIT + LANGKAH_MENIT / 2) * 60_000) / SKALA);
-    const tersedia = dessPenuh ? Math.max(pv ?? 0, potensi) : (pv ?? 0);
-    const flexSebelum = on.reduce((a, k) => a + watt(k), 0);
-    const net = tersedia - (beban ?? 0) - flexSebelum;
+    const terbuangPv = dessPenuh(s) ? Math.max(0, potensi - (pv ?? 0)) : 0;
+    const tersedia = dessPenuh(s) ? Math.max(pv ?? 0, potensi) : (pv ?? 0);
 
-    // ---- aki purwarupa (rumus SoC firmware) ----
+    // ---- aki purwarupa ----
+    const flex = on.reduce((a, k) => a + watt(k), 0);
+    const kurang = Math.max(0, flex - terbuangPv); // beban relai yang tidak tertutup PV terbuang → dari aki
+    const isiSisa = penuh ? 0 : Math.max(0, terbuangPv - flex); // aki belum penuh: sisa PV terbuang mengisi aki
+    const P = akiRumah(s) - kurang + isiSisa;
+    soc = Math.max(0, Math.min(penuh ? 100 : FW.maksSocHitung, soc + deltaSoc(P, soc)));
     let v: number;
-    let i: number;
-    let terbuang = 0;
-    if (net >= 0) {
-      if (penuh || soc >= FW.maksSocHitung) {
-        // SCC menahan tegangan di float; arus tinggal arus ekor → sinkron PENUH (langkah 5 menit ≥ 3 menit)
-        v = o.floatV;
-        i = Math.min(net / v, 0.3);
-        penuh = true;
-        soc = 100;
-        terbuang = Math.max(0, net - i * v);
-      } else {
-        v = Math.min(o.floatV, ocv(soc) + NAIK_ISI_V);
-        i = net / v;
-        soc = Math.min(FW.maksSocHitung, soc + ((i * FW.efisiensiCas * DT_JAM) / FW.kapasitasAh) * 100);
-        v = Math.min(o.floatV, ocv(soc) + NAIK_ISI_V + R_DALAM * i);
-      }
-    } else {
-      const vKira = Math.max(10, ocv(soc) - 0.1);
-      i = net / vKira; // negatif
-      const iLepas = -i;
-      const iEfektif = iLepas > FW.arusRatingA ? FW.arusRatingA * Math.pow(iLepas / FW.arusRatingA, FW.peukert) : iLepas;
-      soc = Math.max(0, soc - ((iEfektif * DT_JAM) / FW.kapasitasAh) * 100);
-      v = ocv(soc) - R_DALAM * iLepas;
-    }
+    if (dessPenuh(s) && kurang === 0 && (penuh || soc >= FW.maksSocHitung)) {
+      penuh = true; // sinkron PENUH: tegangan float tertahan & arus kecil
+      soc = 100;
+      v = o.floatV;
+    } else if (P >= 0) v = Math.min(o.floatV, ocv(soc) + NAIK_ISI_V);
+    else v = ocv(soc) - R_DALAM * (-P / 12.4);
     if (penuh && soc < FW.batasPenuhSoc) penuh = false;
+    const i = P / v;
 
     // ---- keputusan firmware (jalankanLoadShifting) ----
     const kejadian: KejadianDemo[] = [];
-    const tambah = penuh && v >= vPenuh;
-    const lepas = soc < FW.batasLepasSoc || v < FW.teganganAman;
-    hitTambah = tambah ? hitTambah + 1 : 0;
-    const terakhir = [...o.prioritas].reverse().find((k) => on.includes(k));
-    const berikut = o.prioritas.find((k) => !on.includes(k));
-    if (terakhir && lepas) {
-      on.splice(on.indexOf(terakhir), 1);
-      kejadian.push({
-        ch: terakhir,
-        on: false,
-        alasan: soc < FW.batasLepasSoc ? `SoC ${fmt(soc, 1)} % < ${FW.batasLepasSoc} %` : `tegangan ${fmt(v, 2)} V < ${fmt(FW.teganganAman, 1)} V`,
-      });
+    if (on.length && (soc < FW.batasLepasSoc || v < FW.teganganAman)) {
+      const t = [...o.prioritas].reverse().find((k) => on.includes(k))!;
+      on.splice(on.indexOf(t), 1);
+      kejadian.push({ ch: t, on: false, alasan: soc < FW.batasLepasSoc ? `SoC ${fmt(soc, 1)} % < ${FW.batasLepasSoc} %` : `tegangan ${fmt(v, 2)} V < ${fmt(FW.teganganAman, 1)} V` });
       jedaSampai = s + langkahJeda;
-      hitTambah = 0;
-    } else if (berikut && hitTambah >= langkahTunggu && s >= jedaSampai) {
-      on.push(berikut);
-      kejadian.push({ ch: berikut, on: true, alasan: `aki PENUH & ${fmt(v, 2)} V ≥ ${fmt(vPenuh, 2)} V selama ${o.waitSec} s` });
-      hitTambah = 0;
+    } else if (penuh && v >= vPenuh && s >= jedaSampai) {
+      // Firmware menambah 1 kanal tiap waitSec selama tegangan float tertahan; begitu beban melebihi PV terbuang,
+      // aki ikut menyuplai, tegangan turun, dan penambahan berhenti
+      for (let n = 0; n < tambahPerLangkah; n++) {
+        const b = o.prioritas.find((k) => !on.includes(k));
+        if (!b) break;
+        on.push(b);
+        kejadian.push({ ch: b, on: true, alasan: `aki PENUH & ${fmt(v, 2)} V ≥ ${fmt(vPenuh, 2)} V (PV dipangkas, ada energi terbuang)` });
+        if (on.reduce((a, k) => a + watt(k), 0) > terbuangPv) break;
+      }
     }
-    const status = Object.fromEntries(CHANNEL_IDS.map((k) => [k, on.includes(k)])) as Record<ChannelId, boolean>;
+    const flexSesudah = on.reduce((a, k) => a + watt(k), 0);
     hasil.push({
       menit: s * LANGKAH_MENIT,
       pv,
       potensi: (pv ?? 0) > 0 || potensi > 0 ? potensi : null,
       tersedia,
       beban,
-      flex: on.reduce((a, k) => a + watt(k), 0),
-      on: status,
+      flex: flexSesudah,
+      on: Object.fromEntries(CHANNEL_IDS.map((k) => [k, on.includes(k)])) as Record<ChannelId, boolean>,
       soc,
       v,
       i,
       penuh,
-      terbuang,
+      terbuang: Math.max(0, terbuangPv - flexSesudah),
       kejadian,
     });
   }
   return hasil;
-}
-
-/**
- * Timeline satu hari. SoC pukul 00.00 dicari supaya hari itu berulang (SoC akhir ≈ awal), seperti dashboard HTML rujukan,
- * jadi kurva harian stabil dan tidak bergantung pada tebakan SoC awal.
- */
-export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (ts: number) => number, o: OpsiDemo): LangkahDemo[] {
-  const h = { pv: isiKosong(hRaw.pv), beban: isiKosong(hRaw.beban), v: isiKosong(hRaw.v) };
-  const awalTs = Date.parse(`${tanggal}T00:00:00+07:00`);
-  let socAwal = 70;
-  for (let n = 0; n < 25; n++) {
-    const r = satuHari(h, awalTs, potensiPada, o, socAwal);
-    socAwal = (socAwal + r[r.length - 1].soc) / 2;
-  }
-  return satuHari(h, awalTs, potensiPada, o, socAwal);
 }
 
 /* ------------------------------------ pemutar ------------------------------------ */

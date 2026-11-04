@@ -1361,6 +1361,26 @@ shifting mengikuti nyala relai. Aisya: "siang hari tegangan mengikuti charge SCC
   Dicoba SoC awal 80/90/100 % → urutan relai acak, jadi tetap SoC awal "hari berulang".
 - `tsc` & build lulus; diuji di harness `uji-tema?hal=simulasi`.
 
+### 7.58 Demo: aki purwarupa mengikuti aki rumah Dess, beban langsung menyala saat PV dipangkas (4 Nov 2026)
+
+Masukan Aisya (dengan grafik aplikasi Dess: PV1 Input Power turun tajam ±13.30 saat Battery Voltage datar 52,5 V, beban AC
+±0,1 kW): saat aki penuh, inverter otomatis memangkas PV; begitu ada beban, PV terlihat naik lagi. Fungsi alat = memakai energi
+yang terbuang saat jeda pengisian itu dengan menyalakan beban fleksibel (pompa, pemanas air, charger kendaraan listrik). Di
+demo, saat PV turun karena aki penuh, beban harus langsung menyala tanpa jeda.
+- **Penyebab jeda**: aki purwarupa sebelumnya disimulasikan mandiri (SoC awal "hari berulang", ikut menyuplai beban rumah ÷ 99),
+  sehingga baru penuh ±15.00, padahal aki rumah Dess sudah penuh 13.15.
+- **Model baru** (`simulasikanHari`, `demoFirmware.ts`): daya aki purwarupa = **daya aki rumah terukur ÷ 99** (kolom `aki`
+  data Dess) − beban relai yang tidak tertutup PV terbuang (+ sisa PV terbuang untuk mengisi aki yang belum penuh). PV terbuang =
+  potensi PV − PV terukur saat aki rumah penuh (V ≥ 52,3 V). SoC 00.00 dihitung **mundur** dari saat pertama aki rumah penuh
+  (SoC 100 %) dengan rumus SoC firmware (29 Agu: 91,2 %), jadi aki purwarupa PENUH tepat saat aki rumah penuh. Setelah dikuras
+  relai, PENUH lagi hanya bila kekurangannya sudah terisi (SoC ≥ 99,5 %) dan tegangan float tertahan. Penambahan beban: tiap
+  waitSec selama float tertahan; berhenti begitu beban melebihi PV terbuang (aki ikut menyuplai). Lepas: SoC < 90 % (pengaman
+  12,0 V, 7.57).
+- **Hasil 29 Agu**: CH1 Pompa ON **13.15** (aki PENUH, PV dipangkas), bertahan, OFF **16.05** (SoC 89,5 % < 90 %); SoC 17.00
+  ±89,7 %; 71 Wh dialihkan ke relai, sisa PV terbuang 0 Wh; garis merah tinggi terus selama relai hidup. Catatan: di akhir hari
+  SoC ±74,5 % (lebih rendah dari 00.00 karena relai ikut menguras), jadi saat hari berulang SoC kembali ke 91,2 %.
+- `tsc` & build lulus; diuji di harness `uji-tema?hal=simulasi` (dan perhitungan terpisah Node).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1646,3 +1666,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Demo Simulasi Cara Kerja Alat: data Dess 5 menit, aki & relai ikut logika firmware, jam 00.00–23.55 1–100×, relai nyata bergantian via MQTT (5.3, 7.55) |
 | 4 Nov 2026 | Claude | Demo cara kerja alat: satu hari (29 Agu 2026) tanpa tanggal, data ±5 KB, kotak keterangan relai dihapus; analisis relai nyala-mati karena syarat V < 12,7 V (7.56) |
 | 4 Nov 2026 | Claude | Pengaman tegangan firmware & demo 12,7 → 12,0 V: relai bertahan sampai SoC < 90 % (Pompa 15.05–16.50 di demo) (7.57) |
+| 4 Nov 2026 | Claude | Demo: aki purwarupa mengikuti aki rumah Dess terukur, Pompa langsung ON 13.15 saat PV dipangkas, OFF 16.05 saat SoC < 90 % (7.58) |

@@ -45,8 +45,8 @@ function bacaCsv(teks: string) {
   const [, ...baris] = teks.trim().split(/\r?\n/);
   const m = new Map<string, HariDess>();
   for (const b of baris) {
-    const [t, pv, beban, v] = b.split(",");
-    m.set(t, { pv: deret(pv), beban: deret(beban), v: deret(v, 100) });
+    const [t, pv, beban, v, aki] = b.split(",");
+    m.set(t, { pv: deret(pv), beban: deret(beban), v: deret(v, 100), aki: deret(aki) });
   }
   return m;
 }
@@ -158,7 +158,8 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
         Simulasi Cara Kerja Alat: PV, Beban &amp; Baterai (skala purwarupa)
       </CardTitle>
       <p className="-mt-2 mb-3 text-sm text-slate-500">
-        Satu hari <b className="text-ink">data terukur</b> inverter rumah PLTS atap 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah dihitung dengan rumus SoC firmware, dan relai mengikuti <b>logika firmware</b>: beban (
+        Satu hari <b className="text-ink">data terukur</b> inverter rumah PLTS atap 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah <b>mengikuti aki rumah</b> (daya aki terukur ÷ {SKALA}, rumus SoC firmware): saat aki rumah penuh, PV
+        dipangkas inverter dan energinya terbuang, maka relai mengikuti <b>logika firmware</b>: beban (
         {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan satu per satu saat aki PENUH dan tegangan ≥{" "}
         {fmt(sys.settings.floatV - 0.1, 1)} V, dilepas saat SoC &lt; {FW.batasLepasSoc} % atau tegangan &lt; {fmt(FW.teganganAman, 1)} V. Jam simulasi berjalan
         00.00 → 23.55, tidak mengikuti jam asli.
@@ -326,9 +327,10 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
           </div>
           <p className="mt-3 text-xs text-slate-500">
             Semua daya = data rumah ÷ {SKALA}. PV yang dipakai purwarupa = PV terukur, atau potensi PV (daya langit cerah bulan itu × indeks awan hari itu) saat aki
-            rumah Dess penuh dan PV-nya dibatasi inverter. Aki: SoC = Ah tersisa ÷ {FW.kapasitasAh} Ah; mengisi × {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi
-            Peukert {fmt(FW.peukert, 2)}; PENUH saat tegangan float tertahan dan arus ≤ {fmt(FW.arusEkorA, 2)} A. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00
-            dipilih supaya hari berulang (SoC akhir ≈ awal).
+            rumah Dess penuh dan PV-nya dibatasi inverter. Aki purwarupa = daya aki rumah terukur ÷ {SKALA}, dikurangi beban relai yang tidak tertutup PV terbuang; SoC = Ah tersisa ÷
+            {FW.kapasitasAh} Ah, mengisi × {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi Peukert {fmt(FW.peukert, 2)}. PENUH saat aki rumah penuh (tegangan float
+            tertahan); setelah dikuras relai, PENUH lagi hanya bila kekurangannya sudah terisi. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00
+            dihitung mundur dari saat aki rumah pertama kali penuh (SoC 100 %).
           </p>
         </>
       )}
