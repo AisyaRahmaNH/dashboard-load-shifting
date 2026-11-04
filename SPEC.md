@@ -1200,6 +1200,20 @@ pukul 08.30–09.00, ±1,29 kW pukul 22.00; terendah ±0,64 kW pukul 16.30). Nam
 file tidak masuk repo. `nilaiKurva` mendukung n titik per hari (48 = tiap 30 menit). Tombol pilihan kurva di mode Sekarang &
 Hari history dihapus; keterangan grafik diganti sumber data ini. Diuji di harness; `tsc` & build lulus.
 
+### 7.50 Grafik Dess dalam skala purwarupa; grafik profil beban harian dihapus (4 Nov 2026)
+
+Permintaan Aisya (lanjutan 7.49): "buat dalam skala prototipe saja, hapus grafik profil beban harian rumah".
+- **Grafik Produksi PV, Beban & Baterai** (7.48) kini dalam **skala purwarupa**: semua daya rumah ÷ 99 (sumbu 0–50 W); load
+  shifting memakai rating relai asli (Pompa 25 W, Pemanas 25 W, LED 10 W); grafik bawah = **daya aki (W, + mengisi /
+  − menyuplai)** karena Dess tidak mengukur SoC; arsir aki penuh tetap dari tegangan aki rumah ≥ 52,3 V (tampil di tooltip).
+  Ringkasan harian dalam Wh (29 Agu 2026: PV 217 Wh, beban 185 Wh, PV terbuang ±32 Wh, diserap 15 Wh = 46 %).
+- **Kartu "Profil beban harian rumah" dihapus** dari mode Sekarang. Kontrol **kecepatan jam 1–16×** pindah ke kartu grafik Dess.
+  Beban rumah di **meter beban** kini = **beban rumah terukur hari Dess yang dipilih** di grafik itu pada jam simulasi
+  (`KeadaanSim.kurvaHari`, `aturKurvaHari`; cadangan = kurva profil 7.49 bila data belum dimuat). Tabel skala "Konsumsi
+  harian" = kWh hari itu. Kurva profil "Rumah Dess · Agustus 2026" (7.49) tetap dipakai mode **Hari history**.
+- Diuji di harness `uji-tema?hal=simulasi`: tidak ada kartu profil, meter "Beban rumah 5,0 W · beban rumah Dess 29-08-2026",
+  konsumsi 18,3 kWh ↔ 185 Wh; `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1474,3 +1488,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Teks bilah atas jadi "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI UGM" (6.1) |
 | 4 Nov 2026 | Claude | Simulasi Beban: grafik Produksi PV, Beban & Baterai rumah Dess (data terukur terbaru per 10 menit, tanpa prediksi) + simulasi load shifting LSH skala rumah (5.3, 7.48) |
 | 4 Nov 2026 | Claude | Profil beban harian rumah = rata-rata Dess Agustus 2026 per 30 menit; kurva PLN/Indonesia/Dess setahun dihapus (7.49) |
+| 4 Nov 2026 | Claude | Simulasi Beban: grafik Dess skala purwarupa (÷99, daya aki), kartu profil beban harian dihapus, meter memakai beban rumah Dess hari terpilih (7.50) |

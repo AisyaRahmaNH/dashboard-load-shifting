@@ -1,17 +1,18 @@
 /**
- * Grafik "Produksi PV, Beban & Baterai" rumah Dess per hari (SPEC 7.48), gaya mengikuti dashboard ARIMA kiriman Aisya
- * TANPA prediksi: semua garis = data TERUKUR inverter Dess per 10 menit (data/dess-harian-10menit.csv), bawaan hari
- * terbaru. Satu-satunya hitungan: "Load shifting" = simulasi beban fleksibel LSH skala rumah (rating relai × 99) yang
- * menyerap PV terbuang saat aki rumah penuh. PV terbuang = potensi PV (langit cerah bulan itu × indeks awan hari itu,
- * diisi dari jam sekitarnya saat aki penuh; sama dengan simulator purwarupa) − PV terukur.
- * Tidak ada sumbu ganda: daya (W) dan tegangan aki (V) digambar di dua grafik yang sumbu waktunya sejajar.
+ * Grafik "Produksi PV, Beban & Baterai" per hari dalam SKALA PURWARUPA (SPEC 7.48, 7.50), gaya mengikuti dashboard ARIMA
+ * kiriman Aisya TANPA prediksi: garis = data TERUKUR inverter rumah Dess per 10 menit (data/dess-harian-10menit.csv)
+ * ÷ 99 (rasio panel 4.950 Wp : 50 Wp), bawaan hari terbaru. "Load shifting" = simulasi beban LSH (CH1 25 W, CH2 25 W,
+ * CH3 10 W) yang menyerap PV terbuang saat aki rumah penuh. PV terbuang = potensi PV (langit cerah bulan itu × indeks
+ * awan hari itu, diisi dari jam sekitarnya saat aki penuh; sama dengan simulator purwarupa) − PV terukur.
+ * Beban rumah hari terpilih juga dipakai meter Simulasi Beban (`aturKurvaHari`), menggantikan grafik profil tiruan.
+ * Tidak ada sumbu ganda: daya (W) dan daya aki (W) digambar di dua grafik yang sumbu waktunya sejajar.
  */
 import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Area, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CHANNEL_META, fmt, fmtInt, type ChannelId } from "../services/dataService";
 import { muatProfil } from "../services/hariDess";
-import { SKALA, menitSekarang, teksJam, type KeadaanSim } from "../services/simulasiBeban";
+import { KECEPATAN, SKALA, aturKecepatan, aturKurvaHari, keJamAsli, menitSekarang, teksJam, type KeadaanSim } from "../services/simulasiBeban";
 import { Card, CardTitle, Skeleton, cx } from "./ui";
 
 const PV = "#CA8A04";
@@ -22,8 +23,6 @@ const N_SLOT = 144;
 const SLOT_MENIT = 10;
 /** SPEC 5.3: aki LFP rumah penuh ±52,5 V; ≥ 52,3 V di siang hari = inverter mulai membatasi PV (energi terbuang) */
 const V_PENUH = 52.3;
-const V_FLOAT = 52.5;
-const V_CUTOFF = 45.5;
 const PANEL_WP = 4950;
 const JEDA_SLOT = 2;
 
@@ -90,9 +89,22 @@ function susun(h: Hari, tanggal: string, potensiPada: (ts: number) => number, pr
       on.push(berikut);
       ubah[berikut] = s;
     }
-    const flex = jumlah();
-    const beban = h.beban[s];
-    return { jam: (s * SLOT_MENIT + SLOT_MENIT / 2) / 60, pv, beban, flex, atas: beban === null ? null : beban + flex, potensi: (pv ?? 0) > 0 || potensi > 0 ? potensi : null, terbuang, v, aki: h.aki[s], penuh };
+    // Tampil dalam skala purwarupa: W rumah ÷ 99; beban fleksibel = rating relai asli (25/25/10 W)
+    const kecil = (x: number | null) => (x === null ? null : x / SKALA);
+    const flex = jumlah() / SKALA;
+    const beban = kecil(h.beban[s]);
+    return {
+      jam: (s * SLOT_MENIT + SLOT_MENIT / 2) / 60,
+      pv: kecil(pv),
+      beban,
+      flex,
+      atas: beban === null ? null : beban + flex,
+      potensi: (pv ?? 0) > 0 || potensi > 0 ? potensi / SKALA : null,
+      terbuang: terbuang / SKALA,
+      v,
+      aki: kecil(h.aki[s]),
+      penuh,
+    };
   });
 }
 
@@ -104,6 +116,8 @@ const adaPenuh = (h: Hari) => h.v.some((v, s) => v !== null && v >= V_PENUH && (
 const sumbu = { tick: { fontSize: 12, fill: "#64748b" }, tickLine: false } as const;
 const TICKS = [0, 3, 6, 9, 12, 15, 18, 21, 24];
 const jamTeks = (j: number) => (j >= 24 ? "24.00" : teksJam(Math.round(j * 60)));
+/** "12,3 W" (skala purwarupa) */
+const w1 = (x: number | null) => (x === null ? "—" : `${fmt(x, 1)} W`);
 
 function Tip({ active, payload }: { active?: boolean; payload?: { payload: Titik }[] }) {
   const d = payload?.[0]?.payload;
@@ -114,11 +128,12 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Titik
       <p className="mb-1 font-bold">
         {teksJam(mulai)}–{teksJam(mulai + SLOT_MENIT)} WIB{d.penuh ? " · aki penuh" : ""}
       </p>
-      <p>Produksi PV: <b>{d.pv === null ? "—" : `${fmtInt(d.pv)} W`}</b></p>
-      <p>Beban rumah: <b>{d.beban === null ? "—" : `${fmtInt(d.beban)} W`}</b></p>
-      <p>Load shifting: <b>{fmtInt(d.flex)} W</b></p>
-      {d.penuh && <p>PV terbuang (perkiraan): <b>{fmtInt(d.terbuang)} W</b></p>}
-      <p>Tegangan aki: <b>{d.v === null ? "—" : `${fmt(d.v, 2)} V`}</b></p>
+      <p>Produksi PV: <b>{w1(d.pv)}</b></p>
+      <p>Beban rumah: <b>{w1(d.beban)}</b></p>
+      <p>Load shifting: <b>{w1(d.flex)}</b></p>
+      {d.penuh && <p>PV terbuang (perkiraan): <b>{w1(d.terbuang)}</b></p>}
+      <p>Daya aki: <b>{d.aki === null ? "—" : `${d.aki >= 0 ? "+" : ""}${w1(d.aki)}`}</b></p>
+      <p className="text-xs text-slate-300">Tegangan aki rumah {d.v === null ? "—" : `${fmt(d.v, 2)} V`} (penanda aki penuh)</p>
     </div>
   );
 }
@@ -141,6 +156,10 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
   }, []);
 
   const daftar = useMemo(() => (hari ? [...hari.keys()].sort() : []), [hari]);
+  // SPEC 7.50: meter Simulasi Beban memakai beban rumah terukur hari ini (W rumah) pada jam profil
+  useEffect(() => {
+    if (hari && tanggal && hari.get(tanggal)) aturKurvaHari(tanggal, hari.get(tanggal)!.beban);
+  }, [hari, tanggal]);
   const hariPenuh = useMemo(() => new Set(hari ? daftar.filter((t) => adaPenuh(hari.get(t)!)) : []), [hari, daftar]);
   const penuhTerakhir = useMemo(() => [...hariPenuh].sort().at(-1) ?? null, [hariPenuh]);
   const urut = prioritas.length ? prioritas : (["ch1", "ch2", "ch3"] as ChannelId[]);
@@ -149,10 +168,12 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [hari, tanggal, potensiPada, urut.join()],
   );
-  const kwh = (f: (d: Titik) => number | null) => titik.reduce((a, d) => a + (f(d) ?? 0), 0) * (SLOT_MENIT / 60) / 1000;
+  const wh = (f: (d: Titik) => number | null) => titik.reduce((a, d) => a + (f(d) ?? 0), 0) * (SLOT_MENIT / 60);
   const ringkas = titik.length
-    ? { pv: kwh((d) => d.pv), beban: kwh((d) => d.beban), terbuang: kwh((d) => d.terbuang), diserap: kwh((d) => d.flex), jamPenuh: titik.filter((d) => d.penuh).length * (SLOT_MENIT / 60) }
+    ? { pv: wh((d) => d.pv), beban: wh((d) => d.beban), terbuang: wh((d) => d.terbuang), diserap: wh((d) => d.flex), jamPenuh: titik.filter((d) => d.penuh).length * (SLOT_MENIT / 60) }
     : null;
+  const akiMaks = Math.max(5, ...titik.map((d) => Math.abs(d.aki ?? 0)));
+  const batasAki = Math.ceil(akiMaks / 5) * 5;
 
   // Garis waktu = jam profil Simulasi Beban (ikut kecepatan 1–16×), nilai di bawah grafik = slot jam itu
   const menit = menitSekarang();
@@ -202,14 +223,41 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
           </div>
         }
       >
-        Produksi PV, Beban &amp; Baterai Rumah Dess
+        Produksi PV, Beban &amp; Baterai (skala purwarupa)
       </CardTitle>
       <p className="-mt-2 mb-3 text-sm text-slate-500">
         <b className="text-ink">Data terukur, bukan prediksi</b>: inverter rumah Dess (PLTS atap 4,95 kWp), {tanggal ? tglPanjang(tanggal) : "…"}, rata-rata tiap 10 menit
-        {tanggal === daftar.at(-1) ? " (data terbaru)" : ""}. <b>Load shifting</b> (oranye putus-putus) = simulasi beban fleksibel LSH skala rumah
-        ({urut.map((k) => `${CHANNEL_META[k].short} ${fmt((CHANNEL_META[k].watt * SKALA) / 1000, 1)} kW`).join(" → ")}) yang menyala saat aki penuh untuk menyerap PV
-        terbuang. Garis tegak = jam profil simulasi.
+        {tanggal === daftar.at(-1) ? " (data terbaru)" : ""}, <b>dibagi {SKALA}</b> ke skala purwarupa 50 Wp. <b>Load shifting</b> (oranye putus-putus) = beban
+        relai LSH ({urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) yang menyala saat aki penuh untuk menyerap PV terbuang.
+        Beban rumah hari ini juga dipakai meter beban di atas. Garis tegak = jam simulasi.
       </p>
+      {/* Kecepatan jam simulasi (SPEC 7.44), pindahan dari kartu profil beban yang dihapus (7.50) */}
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span className="text-sm font-bold text-slate-600">
+          {sim.jam ? "Jam simulasi" : "Sekarang"} pukul <span className="text-lg text-ink">{teksJam(menitSekarang())}</span>
+        </span>
+        <div className="flex divide-x divide-slate-300 overflow-hidden rounded-md border border-slate-300" role="radiogroup" aria-label="Kecepatan jam simulasi">
+          {KECEPATAN.map((x) => (
+            <button
+              key={x}
+              role="radio"
+              aria-checked={sim.percepat === x}
+              onClick={() => aturKecepatan(x)}
+              className={cx("px-3 py-1.5 text-sm font-bold tabular-nums", sim.percepat === x ? "bg-ink text-white" : "bg-white text-slate-600 hover:bg-slate-100")}
+            >
+              {x}×
+            </button>
+          ))}
+        </div>
+        {sim.jam && (
+          <button onClick={keJamAsli} className="text-sm font-bold text-brand hover:underline">
+            Kembali ke jam sekarang
+          </button>
+        )}
+        <span className="text-xs text-slate-500">
+          {sim.jam ? `1 jam simulasi = ${fmt(60 / sim.percepat, 1)} menit asli; aki, relai & PZEM tetap data alat sekarang.` : "Jam mengikuti jam asli. Percepat untuk demo."}
+        </span>
+      </div>
 
       {tanggal && hari && !hariPenuh.has(tanggal) && (
         <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-warn bg-warn/10 px-3 py-2 text-sm text-[#92400e]">
@@ -236,7 +284,7 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
                   <ReferenceArea key={a} x1={a} x2={b} fill="#15803D" fillOpacity={0.06} ifOverflow="hidden" />
                 ))}
                 <XAxis dataKey="jam" type="number" domain={[0, 24]} ticks={TICKS} tickFormatter={jamTeks} {...sumbu} />
-                <YAxis width={52} domain={[0, 5000]} ticks={[0, 1250, 2500, 3750, 5000]} tickFormatter={(x: number) => fmtInt(x)} {...sumbu} axisLine={false} />
+                <YAxis width={52} domain={[0, 50]} ticks={[0, 12.5, 25, 37.5, 50]} tickFormatter={(x: number) => fmt(x, x % 1 ? 1 : 0)} {...sumbu} axisLine={false} />
                 <Tooltip content={<Tip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
                 <Legend verticalAlign="top" align="right" height={30} iconType="plainline" itemSorter={urutLegenda} wrapperStyle={{ fontSize: 12 }} />
                 {/* Area oranye = load shifting di atas beban rumah (dasar transparan + tumpukan flex) */}
@@ -250,8 +298,8 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
               </ComposedChart>
             </ResponsiveContainer>
           </div>
-          {/* Grafik kedua: tegangan aki (satuan berbeda → grafik terpisah, sumbu waktu sejajar) */}
-          <p className="mt-2 ml-[52px] text-sm font-bold">Baterai aktual: tegangan aki rumah (V)</p>
+          {/* Grafik kedua: daya aki (arti berbeda → grafik terpisah, sumbu waktu sejajar) */}
+          <p className="mt-2 ml-[52px] text-sm font-bold">Baterai aktual: daya aki (W) · + mengisi, − menyuplai beban</p>
           <div className="h-36">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={titik} margin={{ top: 6, right: 16, left: 0, bottom: 0 }}>
@@ -260,11 +308,11 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
                   <ReferenceArea key={a} x1={a} x2={b} fill="#15803D" fillOpacity={0.06} ifOverflow="hidden" />
                 ))}
                 <XAxis dataKey="jam" type="number" domain={[0, 24]} ticks={TICKS} tickFormatter={jamTeks} {...sumbu} />
-                <YAxis width={52} domain={[46, 54]} ticks={[46, 48, 50, 52, 54]} interval={0} {...sumbu} axisLine={false} />
+                <YAxis width={52} domain={[-batasAki, batasAki]} ticks={[-batasAki, 0, batasAki]} tickFormatter={(x: number) => fmt(x, 0)} interval={0} {...sumbu} axisLine={false} />
                 <Tooltip content={<Tip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
-                <ReferenceLine y={V_FLOAT} stroke={AKI} strokeDasharray="4 4" label={{ value: "penuh 52,5 V", position: "insideTopRight", fontSize: 11, fill: "#15803D" }} />
+                <ReferenceLine y={0} stroke="#94a3b8" />
                 <ReferenceLine x={jamKursor} stroke="#64748b" strokeDasharray="4 4" />
-                <Line dataKey="v" name="Tegangan aki" stroke={AKI} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
+                <Line dataKey="aki" name="Daya aki" stroke={AKI} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
               </LineChart>
             </ResponsiveContainer>
           </div>
@@ -272,20 +320,20 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
           {kini && (
             <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t border-slate-200 pt-3 text-sm text-slate-500 tabular-nums">
               <span>Waktu: <b className="text-ink">{teksJam(menit)}</b>{sim.jam ? ` (simulasi ×${sim.percepat})` : ""}</span>
-              <span>PV: <b className="text-ink">{kini.pv === null ? "—" : `${fmtInt(kini.pv)} W`}</b></span>
-              <span>Beban rumah: <b className="text-ink">{kini.beban === null ? "—" : `${fmtInt(kini.beban)} W`}</b></span>
-              <span>Load shifting: <b className="text-ink">{fmtInt(kini.flex)} W</b></span>
-              <span>Surplus (PV − beban): <b className="text-ink">{kini.pv === null || kini.beban === null ? "—" : `${fmtInt(kini.pv - kini.beban)} W`}</b></span>
-              <span>Aki: <b className="text-ink">{kini.v === null ? "—" : `${fmt(kini.v, 2)} V`}</b>{kini.aki !== null ? ` · ${kini.aki >= 0 ? "+" : ""}${fmtInt(kini.aki)} W` : ""}{kini.penuh ? " · penuh" : ""}</span>
+              <span>PV: <b className="text-ink">{w1(kini.pv)}</b></span>
+              <span>Beban rumah: <b className="text-ink">{w1(kini.beban)}</b></span>
+              <span>Load shifting: <b className="text-ink">{w1(kini.flex)}</b></span>
+              <span>Surplus (PV − beban): <b className="text-ink">{kini.pv === null || kini.beban === null ? "—" : w1(kini.pv - kini.beban)}</b></span>
+              <span>Aki: <b className="text-ink">{kini.aki === null ? "—" : `${kini.aki >= 0 ? "+" : ""}${w1(kini.aki)}`}</b>{kini.penuh ? " · penuh" : ""}</span>
             </div>
           )}
           {ringkas && (
             <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
               {[
-                ["Produksi PV", `${fmt(ringkas.pv, 1)} kWh`],
-                ["Beban rumah", `${fmt(ringkas.beban, 1)} kWh`],
-                ["Aki penuh", `${fmt(ringkas.jamPenuh, 1)} jam · PV terbuang ±${fmt(ringkas.terbuang, 1)} kWh`],
-                ["Diserap load shifting", `${fmt(ringkas.diserap, 1)} kWh (${ringkas.terbuang > 0 ? fmtInt((ringkas.diserap / ringkas.terbuang) * 100) : 0} % dari terbuang)`],
+                ["Produksi PV", `${fmtInt(ringkas.pv)} Wh`],
+                ["Beban rumah", `${fmtInt(ringkas.beban)} Wh`],
+                ["Aki penuh", `${fmt(ringkas.jamPenuh, 1)} jam · PV terbuang ±${fmtInt(ringkas.terbuang)} Wh`],
+                ["Diserap load shifting", `${fmtInt(ringkas.diserap)} Wh (${ringkas.terbuang > 0 ? fmtInt((ringkas.diserap / ringkas.terbuang) * 100) : 0} % dari terbuang)`],
               ].map(([j, n]) => (
                 <div key={j} className={cx("rounded-md bg-slate-50 px-3 py-2")}>
                   <p className="eyebrow text-slate-500">{j}</p>
@@ -295,11 +343,11 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
             </div>
           )}
           <p className="mt-3 text-xs text-slate-500">
-            Arsir hijau = aki penuh (tegangan ≥ {fmt(V_PENUH, 1)} V saat PV menyala): inverter membatasi PV sehingga sebagian energi terbuang. PV terbuang &amp; garis potensi
+            Semua daya = data rumah ÷ {SKALA}. Arsir hijau = aki penuh (tegangan aki rumah ≥ {fmt(V_PENUH, 1)} V saat PV menyala): inverter membatasi PV sehingga sebagian energi terbuang. PV terbuang &amp; garis potensi
             PV = perkiraan dari pola langit cerah bulan itu × indeks awan hari itu (diisi dari jam sekitarnya), bukan ramalan. Load shifting menyalakan 1 beban per 10 menit,
             yaitu prioritas tertinggi yang masih muat di PV terbuang (beban yang terlalu besar dilewati), dan melepas 1 per 10 menit bila tidak muat; satu beban
             baru boleh berubah lagi setelah 20 menit (melindungi relai). Dess tidak mengukur SoC (angka "Battery Capacity" inverter hanya peta tegangan), jadi
-            baterai ditampilkan sebagai tegangan; penuh ±{fmt(V_FLOAT, 1)} V, cut-off {fmt(V_CUTOFF, 1)} V.
+            baterai ditampilkan sebagai daya aki (tegangan × arus ÷ {SKALA}).
           </p>
         </>
       )}

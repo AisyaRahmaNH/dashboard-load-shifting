@@ -39,7 +39,7 @@ export const PROFIL: Profil[] = [
     id: "dess-agu26",
     nama: "Rumah Dess · Agustus 2026",
     warna: "#1561B8",
-    // rata-rata AC Output Active Power (W) per 30 menit, 31 hari lengkap 1–31 Agu 2026 (ekspor Excel inverter, SPEC 7.49)
+    // rata-rata AC Output Active Power (W) per 30 menit, 31 hari lengkap 1–31 Agu 2026 (ekspor Excel inverter, SPEC 7.50)
     mw: [1088, 1017, 946, 929, 864, 838, 835, 759, 782, 775, 753, 754, 838, 918, 956, 1031, 1175, 1343, 1299, 1166, 925, 867, 806, 803, 797, 707, 703, 784, 779, 718, 671, 745, 689, 640, 672, 728, 806, 872, 939, 991, 966, 1133, 1160, 1233, 1292, 1174, 1200, 1193],
   },
 ];
@@ -106,6 +106,11 @@ export interface KeadaanSim {
   percepat: Kecepatan;
   /** jam profil disimulasikan: menit profil pada waktu asli `real`; null = jam asli WIB */
   jam: { menit: number; real: number } | null;
+  /**
+   * Beban rumah TERUKUR satu hari Dess (W rumah, 144 × 10 menit) dari grafik "Produksi PV, Beban & Baterai" (SPEC 7.50).
+   * Bila ada, meter memakai ini sebagai beban rumah pada jam profil (menggantikan kurva profil tiruan); null = kurva profil.
+   */
+  kurvaHari: { tanggal: string; w: (number | null)[] } | null;
   kejadian: KejadianSim[];
 }
 
@@ -115,6 +120,7 @@ let k: KeadaanSim = {
   kwhHarian: RUMAH.bebanHarianKwh,
   percepat: 1,
   jam: null,
+  kurvaHari: null,
   alat: {},
   lain: 0,
   batasRumah: RUMAH.batasW,
@@ -138,7 +144,8 @@ export const teksRumah = (w: number) => (Math.abs(w) >= 1000 ? `${fmt(w / 1000, 
 /** Hitungan beban saat ini (W purwarupa). */
 export function hitung(sim = k, sys = ambilState()) {
   const relai = dayaBeban(sys.telemetry, sys.status);
-  const profilRumahW = profilRumah(cariProfil(sim.profil), sim.kwhHarian, menitSekarang());
+  const dariHari = sim.kurvaHari?.w[Math.min(143, Math.floor(menitSekarang() / 10))];
+  const profilRumahW = dariHari ?? profilRumah(cariProfil(sim.profil), sim.kwhHarian, menitSekarang());
   const tambahanRumah = ALAT.reduce((a, x) => a + (sim.alat[x.id] ? x.wattRumah : 0), 0) + sim.lain;
   const profil = kePurwarupa(profilRumahW);
   const tambahan = kePurwarupa(tambahanRumah);
@@ -258,6 +265,13 @@ export function keJamAsli() {
   ubah({ percepat: 1, jam: null });
   catat(`Jam profil kembali ke jam asli (${teksJam(menitSekarang())}).`, "info");
 }
+/** Pakai beban rumah terukur hari Dess (W rumah per 10 menit) sebagai beban rumah simulasi (SPEC 7.50). */
+export function aturKurvaHari(tanggal: string, w: (number | null)[]) {
+  if (k.kurvaHari?.tanggal === tanggal) return;
+  ubah({ kurvaHari: { tanggal, w } });
+}
+/** Energi beban rumah satu hari dari kurva 10 menit (kWh rumah). */
+export const kwhKurva = (w: (number | null)[]) => w.reduce<number>((a, x) => a + (x ?? 0), 0) / 6 / 1000;
 export function aturProfil(id: string) {
   ubah({ profil: id });
 }

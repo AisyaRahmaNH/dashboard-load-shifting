@@ -1,37 +1,29 @@
 import { useState } from "react";
 import { Eye, FlaskConical, History, Info, Play, Radio, Square } from "lucide-react";
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClockDetik, type SystemState } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { useAkses } from "../services/sesi";
 import {
   ALAT,
-  PROFIL,
   PURWARUPA,
   RUMAH,
   SKALA,
   SKENARIO,
   aturAlat,
   aturBatas,
-  aturKwhHarian,
   aturLain,
-  aturProfil,
   aturRelai,
   hentikanSimulasi,
   cariProfil,
   hitung,
+  kwhKurva,
   kePurwarupa,
   keRumah,
   menitSekarang,
-  KECEPATAN,
-  aturKecepatan,
-  keJamAsli,
   mulaiSimulasi,
   pakaiSkenario,
-  profilRumah,
   teksJam,
   teksRumah,
-  type KeadaanSim,
   useSimulasiBeban,
 } from "../services/simulasiBeban";
 import { Card, CardTitle, ChannelIcon, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
@@ -45,6 +37,8 @@ import { GrafikHarianDess } from "../components/GrafikHarianDess";
  */
 export function SimulasiBeban({ sys }: { sys: SystemState }) {
   const sim = useSimulasiBeban();
+  // Konsumsi harian di tabel skala: beban rumah hari Dess terpilih (SPEC 7.50), cadangan rata-rata setahun (RUMAH.bebanHarianKwh)
+  const kwhRumah = sim.kurvaHari ? kwhKurva(sim.kurvaHari.w) : RUMAH.bebanHarianKwh;
   const [sumber, setSumber] = useState<"sekarang" | "history">("sekarang");
   useJam(); // profil mode Sekarang ikut jam asli
   const { bisaKontrol } = useAkses();
@@ -158,10 +152,10 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
             </p>
             <p>
               <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-warn" />
-              <b>Profil rumah {fmt(profil)} W</b>
+              <b>Beban rumah {fmt(profil)} W</b>
               <br />
               <span className="text-slate-500">
-                {cariProfil(sim.profil).nama}, pukul {teksJam(menitSekarang())}
+                {sim.kurvaHari ? `beban rumah Dess ${sim.kurvaHari.tanggal.split("-").reverse().join("-")}` : cariProfil(sim.profil).nama}, pukul {teksJam(menitSekarang())}
                 {sim.jam ? ` (simulasi ×${sim.percepat})` : ""}
               </span>
             </p>
@@ -227,12 +221,8 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
           {!sim.aktif && <p className="mt-3 text-sm text-slate-500">Saklar aktif setelah simulasi dimulai.</p>}
         </Card>
 
-        {/* Profil beban harian menurut jam */}
-        <Card className="xl:col-span-12">
-          <ProfilHarian sim={sim} />
-        </Card>
-
-        {/* SPEC 7.48: PV, beban & baterai rumah Dess terukur (hari terbaru) + simulasi load shifting LSH skala rumah */}
+        {/* SPEC 7.48/7.50: PV, beban & baterai rumah Dess terukur ÷ 99 (skala purwarupa) + simulasi load shifting LSH.
+            Grafik profil beban harian tiruan dihapus (7.50); beban rumah meter = beban rumah hari Dess yang dipilih di sini. */}
         <div className="xl:col-span-12">
           <GrafikHarianDess sim={sim} prioritas={sys.priority} />
         </div>
@@ -328,9 +318,9 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               </tr>
               <tr>
                 <td className="py-2 pr-4">Konsumsi harian</td>
-                <td className="py-2 pr-4 font-semibold">± {fmt(sim.kwhHarian, 1)} kWh/hari (rata-rata {fmt(sim.kwhHarian / 24, 2)} kW)</td>
+                <td className="py-2 pr-4 font-semibold">± {fmt(kwhRumah, 1)} kWh/hari (rata-rata {fmt(kwhRumah / 24, 2)} kW)</td>
                 <td className="py-2 font-semibold">
-                  ± {Math.round((sim.kwhHarian * 1000) / SKALA)} Wh/hari (rata-rata {fmt((sim.kwhHarian * 1000) / 24 / SKALA)} W)
+                  ± {Math.round((kwhRumah * 1000) / SKALA)} Wh/hari (rata-rata {fmt((kwhRumah * 1000) / 24 / SKALA)} W)
                 </td>
               </tr>
               <tr>
@@ -352,117 +342,11 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
           </table>
         </div>
         <p className="mt-3 text-sm text-slate-500">
-          Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian (bawaan{" "}
-          {fmt(RUMAH.bebanHarianKwh, 1)} kWh) = rata-rata beban rumah terukur data Dess setahun; daya alat besar adalah asumsi tipikal.
+          Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian ={" "}
+          {sim.kurvaHari ? `beban rumah terukur Dess ${sim.kurvaHari.tanggal.split("-").reverse().join("-")} (grafik di atas)` : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`};
+          daya alat besar adalah asumsi tipikal.
         </p>
       </Card>
     </div>
-  );
-}
-
-/** Profil beban harian (SPEC 7.25/7.36): bentuk kurva pilihan × konsumsi rumah; garis tegak = jam profil (asli atau dipercepat, SPEC 7.44). */
-function ProfilHarian({ sim }: { sim: KeadaanSim }) {
-  const p = cariProfil(sim.profil);
-  const data = Array.from({ length: 97 }, (_, n) => ({ menit: n * 15, profil: profilRumah(p, sim.kwhHarian, n * 15) / 1000 }));
-  const puncak = data.reduce((a, d) => (d.profil > a.profil ? d : a));
-  const terendah = data.reduce((a, d) => (d.profil < a.profil ? d : a));
-  // Sumbu Y mengikuti rentang profil (bukan dari 0) supaya bentuk kurva terlihat; batas daya ada di meter beban di atas
-  const bawah = Math.max(0, Math.floor(terendah.profil * 0.9 * 10) / 10);
-  const atas = Math.ceil(puncak.profil * 1.05 * 10) / 10;
-  return (
-    <>
-      <CardTitle
-      >
-        Profil beban harian rumah
-      </CardTitle>
-      <div className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-2">
-        {/* SPEC 7.44: jam profil bisa dipercepat; data alat tetap data sekarang */}
-        <div className="self-center">
-          <p className="text-sm font-bold text-slate-600">
-            {sim.jam ? "Jam simulasi" : "Sekarang"} pukul <span className="text-lg text-ink">{teksJam(menitSekarang())}</span>
-            {sim.jam && <span className="ml-1.5 rounded bg-warn/15 px-1.5 py-0.5 text-xs text-[#92400e]">×{sim.percepat}</span>} · profil{" "}
-            {teksRumah(profilRumah(p, sim.kwhHarian, menitSekarang()))} rumah
-          </p>
-          <div className="mt-2 flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-slate-500">Kecepatan jam</span>
-            <div className="flex divide-x divide-slate-300 overflow-hidden rounded-md border border-slate-300" role="radiogroup" aria-label="Kecepatan jam profil">
-              {KECEPATAN.map((x) => (
-                <button
-                  key={x}
-                  role="radio"
-                  aria-checked={sim.percepat === x}
-                  onClick={() => aturKecepatan(x)}
-                  className={cx("px-3 py-1.5 text-sm font-bold tabular-nums", sim.percepat === x ? "bg-ink text-white" : "bg-white text-slate-600 hover:bg-slate-100")}
-                >
-                  {x}×
-                </button>
-              ))}
-            </div>
-            {sim.jam && (
-              <button onClick={keJamAsli} className="text-sm font-bold text-brand hover:underline">
-                Kembali ke jam sekarang
-              </button>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-slate-500">
-            {sim.jam
-              ? `Hanya jam kurva beban rumah yang dipercepat (1 jam profil = ${fmt(60 / sim.percepat, 1)} menit asli); aki, panel, dan relai tetap data alat sekarang.`
-              : "Jam profil mengikuti jam asli. Percepat untuk melihat beban puncak lebih cepat saat demo."}
-          </p>
-        </div>
-        <label>
-          <span className="text-sm font-bold text-slate-600">
-            Konsumsi rumah <span className="text-lg text-ink">{fmt(sim.kwhHarian, 1)} kWh/hari</span> · puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
-            {teksJam(puncak.menit)}
-          </span>
-          <input
-            type="range"
-            min={5}
-            max={60}
-            step={0.1}
-            value={sim.kwhHarian}
-            onChange={(e) => aturKwhHarian(Number(e.target.value))}
-            className="mt-1 w-full accent-brand"
-            aria-label="Konsumsi rumah per hari"
-          />
-        </label>
-      </div>
-      <div className="mt-3 h-64 w-full">
-        <ResponsiveContainer width="100%" height="100%">
-          <LineChart data={data} margin={{ top: 8, right: 16, left: 0, bottom: 0 }}>
-            <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
-            <XAxis
-              dataKey="menit"
-              type="number"
-              domain={[0, 1440]}
-              ticks={[0, 180, 360, 540, 720, 900, 1080, 1260, 1440]}
-              tickFormatter={(m: number) => (m === 1440 ? "24.00" : teksJam(m))}
-              tick={{ fontSize: 12, fill: "#64748b" }}
-              tickLine={false}
-              axisLine={{ stroke: "#cbd5e1" }}
-            />
-            <YAxis
-              domain={[bawah, atas]}
-              tickFormatter={(v: number) => fmt(v, 1)}
-              tick={{ fontSize: 12, fill: "#64748b" }}
-              tickLine={false}
-              axisLine={false}
-              width={44}
-              label={{ value: "kW rumah", angle: -90, position: "insideLeft", fill: "#64748b", fontSize: 12 }}
-            />
-            <Tooltip
-              formatter={(v) => [`${fmt(Number(v), 2)} kW (${fmt((Number(v) * 1000) / SKALA)} W purwarupa)`, "Profil rumah"]}
-              labelFormatter={(m) => `Pukul ${teksJam(Number(m) % 1440)}`}
-            />
-            <ReferenceLine x={menitSekarang()} stroke="#0B2545" strokeWidth={2} />
-            <Line dataKey="profil" name="profil" stroke={p.warna} strokeWidth={2.5} dot={false} isAnimationActive={false} />
-          </LineChart>
-        </ResponsiveContainer>
-      </div>
-      {/* Keterangan diringkas atas permintaan Aisya (SPEC 7.38); rincian sumber & rumus ada di SPEC 7.25/7.37 */}
-      <p className="mt-2 text-sm text-slate-500">
-        Gambaran beban rumah sebenarnya: rata-rata daya keluaran AC inverter rumah Dess (PLTS atap 4,95 kWp) per 30 menit, 31 hari 1–31 Agustus 2026 (±22 kWh/hari), dinormalkan ke konsumsi di atas.
-      </p>
-    </>
   );
 }
