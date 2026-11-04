@@ -97,8 +97,8 @@ export function SimulasiHistory({ sys, sim }: { sys: SystemState; sim: KeadaanSi
               </div>
             </div>
             <label>
-              <span className="text-sm font-bold text-slate-600">Konsumsi rumah {sim.kwhHarian} kWh/hari</span>
-              <input type="range" min={5} max={60} step={1} value={sim.kwhHarian} onChange={(e) => aturKwhHarian(Number(e.target.value))} className="mt-1 w-full accent-brand" />
+              <span className="text-sm font-bold text-slate-600">Konsumsi rumah {fmt(sim.kwhHarian, 1)} kWh/hari</span>
+              <input type="range" min={5} max={60} step={0.1} value={sim.kwhHarian} onChange={(e) => aturKwhHarian(Number(e.target.value))} className="mt-1 w-full accent-brand" />
             </label>
             <label>
               <span className="text-sm font-bold text-slate-600">

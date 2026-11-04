@@ -13,11 +13,14 @@ import { jamDesimalWIB, sekarang } from "./jam";
  */
 export const SKALA = 99;
 // Batas bawaan 5,5 kW: CH1+CH2 (50 W) aman, ketiga kanal (60 W) lebih → demo langsung terlihat; 5 kW (50,5 W) terlalu mepet derau PZEM
-export const RUMAH = { panelWp: 4950, bebanHarianKwh: 15, batasW: 5500 };
+// Konsumsi bawaan 21,6 kWh/hari = rata-rata beban rumah terukur data Dess (299 hari lengkap, Agu 2025–Agu 2026), SPEC 7.35
+export const RUMAH = { panelWp: 4950, bebanHarianKwh: 21.6, batasW: 5500 };
 export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
 
 /**
- * Profil beban harian (MW), dibaca dari grafik kurva beban sistem 2014 kiriman Aisya (Hari Kerja 21 Okt, Tahun Baru,
+ * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.35) = rata-rata `load_w` per jam (W) beban rumah terukur inverter
+ * Dess 48 V/5 kVA, 299 hari lengkap 1 Agu 2025–31 Agu 2026 (`data-dess/dess-bersih.csv`, di luar repo); titik jam h
+ * = rata-rata h.00–h.59 ≈ pukul h.30. Kurva lain (MW) dibaca dari grafik kurva beban sistem 2014 kiriman Aisya (Hari Kerja 21 Okt, Tahun Baru,
  * HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt; Natal dihapus atas permintaan Aisya 3 Nov 2026), satu titik tiap jam xx.30,
  * ketelitian ±200 MW.
  * Hanya BENTUKNYA yang dipakai: dinormalkan ke rata-rata harian lalu dikali konsumsi rumah (kWh/hari) ÷ 24.
@@ -29,6 +32,7 @@ export interface Profil {
   mw: number[];
 }
 export const PROFIL: Profil[] = [
+  { id: "dess", nama: "Rumah Dess", warna: "#0F766E", mw: [1146, 1014, 908, 843, 808, 762, 886, 1068, 1295, 1230, 937, 777, 702, 660, 623, 589, 571, 582, 708, 818, 981, 1127, 1226, 1220] },
   { id: "kerja", nama: "Hari kerja", warna: "#EF4444", mw: [19000, 18700, 18400, 18200, 18700, 19100, 18300, 19600, 21200, 21800, 22400, 22300, 21400, 22900, 22700, 22400, 22100, 22500, 23900, 23600, 23400, 22300, 21000, 19800] },
   { id: "tahunbaru", nama: "Tahun Baru", warna: "#B45309", mw: [14000, 13600, 13200, 12900, 13000, 13100, 12500, 12600, 12800, 12900, 12900, 12800, 12700, 12700, 12700, 12800, 13300, 14700, 16500, 16700, 16300, 15500, 14600, 13800] },
   { id: "hutri", nama: "HUT RI", warna: "#65A30D", mw: [16200, 15800, 15200, 15000, 15300, 15600, 14200, 13400, 13300, 13600, 13900, 14000, 14000, 14100, 14100, 14000, 14600, 16300, 18300, 18400, 18100, 17000, 15900, 15300] },
@@ -96,7 +100,7 @@ export interface KeadaanSim {
 
 let k: KeadaanSim = {
   aktif: false,
-  profil: "kerja",
+  profil: "dess",
   kwhHarian: RUMAH.bebanHarianKwh,
   alat: {},
   lain: 0,

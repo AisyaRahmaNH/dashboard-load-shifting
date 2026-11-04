@@ -317,8 +317,8 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
                 <td className="py-2 font-semibold">{PURWARUPA.panelWp} Wp</td>
               </tr>
               <tr>
-                <td className="py-2 pr-4">Konsumsi harian (asumsi)</td>
-                <td className="py-2 pr-4 font-semibold">± {sim.kwhHarian} kWh/hari (rata-rata {fmt(sim.kwhHarian / 24, 2)} kW)</td>
+                <td className="py-2 pr-4">Konsumsi harian</td>
+                <td className="py-2 pr-4 font-semibold">± {fmt(sim.kwhHarian, 1)} kWh/hari (rata-rata {fmt(sim.kwhHarian / 24, 2)} kW)</td>
                 <td className="py-2 font-semibold">
                   ± {Math.round((sim.kwhHarian * 1000) / SKALA)} Wh/hari (rata-rata {fmt((sim.kwhHarian * 1000) / 24 / SKALA)} W)
                 </td>
@@ -343,7 +343,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         </div>
         <p className="mt-3 text-sm text-slate-500">
           Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian (bawaan{" "}
-          {RUMAH.bebanHarianKwh} kWh) dan daya alat adalah asumsi tipikal rumah tangga, bukan data ukur.
+          {fmt(RUMAH.bebanHarianKwh, 1)} kWh) = rata-rata beban rumah terukur data Dess setahun; daya alat besar adalah asumsi tipikal.
         </p>
       </Card>
     </div>
@@ -391,14 +391,14 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
         </p>
         <label>
           <span className="text-sm font-bold text-slate-600">
-            Konsumsi rumah <span className="text-lg text-ink">{sim.kwhHarian} kWh/hari</span> · puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
+            Konsumsi rumah <span className="text-lg text-ink">{fmt(sim.kwhHarian, 1)} kWh/hari</span> · puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
             {teksJam(puncak.menit)}
           </span>
           <input
             type="range"
             min={5}
             max={60}
-            step={1}
+            step={0.1}
             value={sim.kwhHarian}
             onChange={(e) => aturKwhHarian(Number(e.target.value))}
             className="mt-1 w-full accent-brand"
@@ -441,7 +441,10 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
       <p className="mt-2 text-sm text-slate-500">
         Profil rumah ({p.nama}): terendah {teksRumah(terendah.profil * 1000)} pukul {teksJam(terendah.menit)}, puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
         {teksJam(puncak.menit)}; garis tegak = jam sekarang. Profil ini ditambah relai yang menyala dan beban tambahan, lalu dibandingkan dengan batas di
-        meter beban. Bentuk kurva dibaca dari grafik beban sistem 2014 (MW, skala jaringan), dinormalkan ke rata-rata harian × konsumsi rumah.
+        meter beban.{" "}
+        {p.id === "dess"
+          ? "Bentuk kurva = rata-rata per jam beban rumah terukur data Dess (inverter 48 V/5 kVA, 299 hari Agu 2025–Agu 2026), dinormalkan ke rata-rata harian × konsumsi rumah."
+          : "Bentuk kurva dibaca dari grafik beban sistem 2014 (MW, skala jaringan), dinormalkan ke rata-rata harian × konsumsi rumah."}
       </p>
     </>
   );

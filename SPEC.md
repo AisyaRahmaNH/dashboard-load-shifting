@@ -937,6 +937,21 @@ sesuai profil & skala 1 : 99). Alat tidak bisa memprediksi masa depan, hanya sek
 - Diuji DEMO: 3 Nov, contoh beban → 15× relai diputus, energi tambahan 181 Wh (≈ 17,9 kWh rumah), SoC terendah 44%
   (rekaman 68%); 375 px tanpa gulir samping; `tsc` & build lulus. Belum diuji dengan rekaman Firebase asli (perlu login).
 
+### 7.35 Profil beban rumah dari data Dess (4 Nov 2026)
+
+Pertanyaan Aisya: apakah kurva profil rumah sudah memakai rata-rata data Dess? Jawab: belum (bentuk PLN 2014 × asumsi 15
+kWh/hari). Dihitung dari `load_w` `C:\capstone\data-dess\dess-bersih.csv` (di luar repo; 97.303 sampel, integrasi pakai
+selisih waktu asli, celah > 30 menit dilewati): **299 hari lengkap (≥ 22 jam data), rata-rata 21,6 kWh/hari** (median 21,4;
+7,9–38,2), beban rata-rata 895 W. Rata-rata per jam (W, jam 00…23): 1146, 1014, 908, 843, 808, 762, 886, 1068, **1295**,
+1230, 937, 777, 702, 660, 623, 589, **571**, 582, 708, 818, 981, 1127, 1226, 1220 → puncak pagi 08–09 dan malam 22–24,
+terendah sore 16–17 (berbeda jauh dari kurva sistem PLN yang puncak 18.30).
+- **Keputusan Aisya:** kurva **"Rumah Dess"** ditambahkan dan jadi **bawaan**; konsumsi bawaan **21,6 kWh/hari** (slider
+  langkah 0,1). Kurva PLN (Hari kerja, Tahun Baru, HUT RI, Idul Fitri, Idul Adha) tetap sebagai pembanding.
+- Catatan: Agu–Sep 2025 hampir tanpa data siang (5.3); `load_w` = beban yang dilayani inverter (beban langsung PLN tanpa
+  inverter tidak tercatat).
+- Dengan bawaan baru: pukul 08.30 profil ±1,3 kW rumah = ±13 W purwarupa (sebelumnya puncak 709 W = 7,2 W).
+- Diuji DEMO (Simulasi Beban, mode Sekarang), `tsc` & build lulus.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -1190,3 +1205,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | UI gaya editorial ala BlackRock: font Archivo (judul & angka padat), label eyebrow, sudut tegas, bayangan → garis tipis; palet warna tetap (6.2) |
 | 4 Nov 2026 | Claude | Header hanya di Beranda & Otomatis; status, akun, tema pindah ke sidebar bawah (HP: bilah ringkas) (6.1) |
 | 4 Nov 2026 | Claude | Simulasi Beban: pilihan Sekarang (jam asli, tanpa Putar) / Hari history (seandainya pada rekaman alat + beban tambahan berjam, tanpa relai) (7.34) |
+| 4 Nov 2026 | Claude | Kurva profil "Rumah Dess" (rata-rata per jam beban terukur Dess setahun) jadi bawaan, konsumsi 21,6 kWh/hari (7.35) |
