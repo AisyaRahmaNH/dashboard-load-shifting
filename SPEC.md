@@ -952,6 +952,12 @@ terendah sore 16–17 (berbeda jauh dari kurva sistem PLN yang puncak 18.30).
 - Dengan bawaan baru: pukul 08.30 profil ±1,3 kW rumah = ±13 W purwarupa (sebelumnya puncak 709 W = 7,2 W).
 - Diuji DEMO (Simulasi Beban, mode Sekarang), `tsc` & build lulus.
 
+### 7.36 Keterangan grafik profil beban diringkas (4 Nov 2026)
+
+Permintaan Aisya: keterangan panjang di bawah grafik "Profil beban harian rumah" (Simulasi Beban, mode Sekarang) dihapus,
+diganti satu kalimat: "Data dari grafik rata-rata beban harian Indonesia yang sudah dibandingkan dengan grafik penggunaan
+beban rumah tangga user sampel PLTS atap 4,95 kW (Dess)." Rincian sumber & rumus tetap di SPEC 7.25 dan 7.35.
+
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
 ## 8. Keputusan penting
@@ -1206,3 +1212,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Header hanya di Beranda & Otomatis; status, akun, tema pindah ke sidebar bawah (HP: bilah ringkas) (6.1) |
 | 4 Nov 2026 | Claude | Simulasi Beban: pilihan Sekarang (jam asli, tanpa Putar) / Hari history (seandainya pada rekaman alat + beban tambahan berjam, tanpa relai) (7.34) |
 | 4 Nov 2026 | Claude | Kurva profil "Rumah Dess" (rata-rata per jam beban terukur Dess setahun) jadi bawaan, konsumsi 21,6 kWh/hari (7.35) |
+| 4 Nov 2026 | Claude | Keterangan grafik profil beban rumah diringkas jadi satu kalimat sumber data (7.36) |

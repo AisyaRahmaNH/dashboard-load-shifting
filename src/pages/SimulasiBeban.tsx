@@ -438,13 +438,10 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
           </LineChart>
         </ResponsiveContainer>
       </div>
+      {/* Keterangan diringkas atas permintaan Aisya (SPEC 7.36); rincian sumber & rumus ada di SPEC 7.25/7.35 */}
       <p className="mt-2 text-sm text-slate-500">
-        Profil rumah ({p.nama}): terendah {teksRumah(terendah.profil * 1000)} pukul {teksJam(terendah.menit)}, puncak {teksRumah(puncak.profil * 1000)} pukul{" "}
-        {teksJam(puncak.menit)}; garis tegak = jam sekarang. Profil ini ditambah relai yang menyala dan beban tambahan, lalu dibandingkan dengan batas di
-        meter beban.{" "}
-        {p.id === "dess"
-          ? "Bentuk kurva = rata-rata per jam beban rumah terukur data Dess (inverter 48 V/5 kVA, 299 hari Agu 2025–Agu 2026), dinormalkan ke rata-rata harian × konsumsi rumah."
-          : "Bentuk kurva dibaca dari grafik beban sistem 2014 (MW, skala jaringan), dinormalkan ke rata-rata harian × konsumsi rumah."}
+        Data dari grafik rata-rata beban harian Indonesia yang sudah dibandingkan dengan grafik penggunaan beban rumah tangga user sampel PLTS atap 4,95 kW
+        (Dess).
       </p>
     </>
   );
