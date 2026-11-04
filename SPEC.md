@@ -1279,6 +1279,21 @@ Permintaan Aisya: "Ya, sesuaikan".
 - Diuji di harness (`?hal=otomatis`: langkah Tahan aktif pada SoC 86 %, perhitungan ±18 j 44 m sampai 99,5 % cocok;
   `?hal=pengaturan`: isian SoC/kapasitas tidak ada); `tsc` & build lulus. Belum diuji dengan firmware baru di alat.
 
+### 7.54 Tanpa keterangan kuning, simulasi sampai 100×, Kontrol Manual tanpa batasan aki (4 Nov 2026)
+
+Permintaan Aisya: (1) hilangkan komentar kuning; (2) simulasi lebih cepat (×32, ×64, ×100); (3) Kontrol Manual jangan diberi
+batasan aki, semua tergantung pengguna.
+- **Grafik Dess** (Simulasi Beban): kotak kuning "aki rumah tidak sampai penuh … Lihat hari aki penuh terakhir" dihapus; tanda
+  "· aki penuh" di daftar tanggal tetap.
+- **Kecepatan jam simulasi**: `KECEPATAN = [1, 2, 4, 8, 16, 32, 64, 100]` (`simulasiBeban.ts`); 100× → 1 hari simulasi = 14,4
+  menit asli. Hanya jam simulasi yang dipercepat; mesin proteksi beban lebih tetap memakai detik asli. Replay Request
+  (`replay.ts`) tetap 1–16×.
+- **Kontrol Manual**: catatan kuning "Mode manual … Hanya proteksi aki (≤ protV) yang tetap bisa mematikannya" dan tanda relai
+  "ditimpa proteksi" (`blocked`) dihapus; kanal MANUAL sepenuhnya keputusan pengguna. Sesuai firmware 7.52 yang tidak
+  menimpa kanal MANUAL. Catatan: ESP32 palsu / simulator CSTC v2 masih mematikan semua kanal saat proteksi (hanya simulasi).
+- Diuji di harness (`?hal=simulasi`: 100× maju 10 menit dalam 6 detik, kotak kuning tidak ada; `?hal=manual`: CH1 MANUAL ON
+  tanpa catatan); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1559,3 +1574,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Grafik Dess tanpa kata prediksi/perkiraan; Pengaturan: ambang kuras, tegangan proteksi, jendela operasi dihapus dari layar (7.51) |
 | 4 Nov 2026 | Claude | Firmware diganti versi Aisya (SoC coulomb counting + Peukert, nyala saat aki PENUH, lepas SoC < 90 %); password dipindah ke rahasia.h; pin relai {27,26,25} (7.52) |
 | 4 Nov 2026 | Claude | Dashboard disesuaikan firmware 4 Nov: Status Aki (aturan PENUH/SoC < 90 %, rumus Peukert), Pengaturan tanpa isian SoC & kapasitas, kontrak firmware (7.53) |
+| 4 Nov 2026 | Claude | Kotak kuning grafik Dess dihapus; kecepatan simulasi sampai 100×; Kontrol Manual tanpa batasan/catatan proteksi aki (7.54) |

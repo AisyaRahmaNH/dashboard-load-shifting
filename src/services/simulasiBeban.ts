@@ -243,7 +243,7 @@ export function aturBatas(wRumah: number) {
  * dipercepat HANYA jam profil beban rumah (kurva tiruan), mulai dari jam saat tombol ditekan; data alat (aki, panel,
  * relai, PZEM) tetap data sekarang, bukan ramalan. Hari yang sudah lewat dihitung di mode History (`simulasiHistory.ts`).
  */
-export const KECEPATAN = [1, 2, 4, 8, 16] as const;
+export const KECEPATAN = [1, 2, 4, 8, 16, 32, 64, 100] as const;
 export type Kecepatan = (typeof KECEPATAN)[number];
 const HARI_MENIT = 1440;
 function menitTepat(sim = k) {

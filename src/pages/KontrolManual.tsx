@@ -1,4 +1,4 @@
-import { Eye, Info, RotateCcw } from "lucide-react";
+import { Eye, RotateCcw } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, allToAuto, dayaBeban, fmt, teksDaya, fmtClock, fmtDuration, type ChannelId, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { Card, ChannelIcon, PageHeading, RelayDot, btnGhost, cx, useCommand } from "../components/ui";
@@ -32,7 +32,6 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
         {CHANNEL_IDS.map((id) => {
           const c = sys.status[id];
           const current = c.mode === "AUTO" ? "AUTO" : c.want ? "MANUAL ON" : "MANUAL OFF";
-          const blocked = sys.status.proteksi && c.mode === "MANUAL" && c.want;
           return (
             <Card key={id} offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(sys.lastSeen)}`} className="flex flex-col gap-5">
               <div className="flex items-center gap-4">
@@ -44,8 +43,8 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
                   <h3 className="text-xl font-extrabold">{CHANNEL_META[id].name}</h3>
                 </div>
                 <div className="ml-auto flex flex-col items-end gap-1">
-                  <RelayDot on={c.on} blocked={blocked} />
-                  <span className={cx("text-xs font-bold", c.on ? "text-ok" : blocked ? "text-danger" : "text-slate-400")}>
+                  <RelayDot on={c.on} />
+                  <span className={cx("text-xs font-bold", c.on ? "text-ok" : "text-slate-400")}>
                     {c.on ? "RELAI ON" : "RELAI OFF"}
                   </span>
                 </div>
@@ -75,13 +74,7 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
                 ))}
               </div>
 
-              {c.mode === "MANUAL" && (
-                <p className="flex items-start gap-2 rounded-xl bg-warn/10 px-3.5 py-2.5 text-sm font-semibold text-[#92400e]">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0" />
-                  {blocked ? "Proteksi aki aktif – perintah ON sementara ditimpa. " : ""}
-                  Mode manual: kanal ini tidak akan dinyalakan atau dimatikan otomatis. Hanya proteksi aki (≤ {fmt(sys.settings.protV, 1)} V) yang tetap bisa mematikannya.
-                </p>
-              )}
+              {/* SPEC 7.54: MANUAL sepenuhnya keputusan pengguna, tanpa batasan aki (firmware juga tidak menimpa kanal MANUAL) */}
 
               <dl className="mt-auto grid grid-cols-3 gap-3 border-t border-slate-100 pt-4">
                 <div>

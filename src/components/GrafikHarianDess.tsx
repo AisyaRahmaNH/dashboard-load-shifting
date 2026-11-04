@@ -161,7 +161,6 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
     if (hari && tanggal && hari.get(tanggal)) aturKurvaHari(tanggal, hari.get(tanggal)!.beban);
   }, [hari, tanggal]);
   const hariPenuh = useMemo(() => new Set(hari ? daftar.filter((t) => adaPenuh(hari.get(t)!)) : []), [hari, daftar]);
-  const penuhTerakhir = useMemo(() => [...hariPenuh].sort().at(-1) ?? null, [hariPenuh]);
   const urut = prioritas.length ? prioritas : (["ch1", "ch2", "ch3"] as ChannelId[]);
   const titik = useMemo(
     () => (hari && tanggal && potensiPada && hari.get(tanggal) ? susun(hari.get(tanggal)!, tanggal, potensiPada, urut) : []),
@@ -259,19 +258,6 @@ export function GrafikHarianDess({ sim, prioritas }: { sim: KeadaanSim; priorita
         </span>
       </div>
 
-      {tanggal && hari && !hariPenuh.has(tanggal) && (
-        <p className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-l-4 border-warn bg-warn/10 px-3 py-2 text-sm text-[#92400e]">
-          <span>
-            Pada tanggal ini aki rumah <b>tidak sampai penuh</b>, jadi tidak ada PV terbuang dan load shifting tidak menyala (beban fleksibel hanya untuk
-            energi yang terbuang). {hariPenuh.size} dari {daftar.length} hari data pernah penuh.
-          </span>
-          {penuhTerakhir && (
-            <button className="font-bold text-brand hover:underline" onClick={() => setTanggal(penuhTerakhir)}>
-              Lihat hari aki penuh terakhir ({tglPanjang(penuhTerakhir)})
-            </button>
-          )}
-        </p>
-      )}
       {!titik.length ? (
         <Skeleton className="h-96 w-full" />
       ) : (
