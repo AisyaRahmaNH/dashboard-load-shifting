@@ -22,6 +22,7 @@ import { csvBaris, csvLog, sampelVI, susunRiwayat, useRiwayat } from "../service
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
 import { CuacaSetahun } from "../components/CuacaSetahun";
+import { BebanAkiDess } from "../components/BebanAkiDess";
 
 const RANGES: { key: RangeKey; label: string }[] = [
   { key: "today", label: "Hari ini" },
@@ -383,6 +384,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
       </Card>
 
       <CuacaSetahun />
+      <BebanAkiDess />
     </div>
   );
 }

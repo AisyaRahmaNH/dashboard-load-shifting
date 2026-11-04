@@ -230,6 +230,7 @@ python data/bandingkan_satelit.py data/ringkasan-harian.csv <nasa-power-jam.csv>
 | `data/indeks-langit-15menit.csv` | tanggal, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
 | `data/ringkasan-harian.csv` | tanggal, `lengkap` (≥ 22 jam), `pv_kwh_per_kwp`, `k_harian`, `kategori` (cerah ≥ 0,8 / berawan / mendung < 0,5), `aki_penuh`, `jam_penuh_pertama`, `jam_terbatas` |
 | `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah; MERRA-2: `nasa_hujan_mm` per hari, hari berkode rusak > 100 mm/jam dibuang, mis. 2 Jul 2026) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar). Dipakai kartu **Cuaca Setahun** di Riwayat Data |
+| `data/beban-aki-bulanan.csv`, `data/beban-aki-perjam.csv` | Hasil `data/beban_aki_dess.py` (7.40): per bulan (hari lengkap ≥ 22 jam) rata-rata harian beban, PV, energi aki masuk/keluar, tegangan aki rata/min/maks, puncak beban; per jam (periode 12 = Sep 2025–Agu 2026, 13 = Agu 2025–Agu 2026) beban W, daya aki W (+ mengisi), tegangan aki. Dipakai kartu **Rata-rata Beban & Aki Rumah Dess** di Riwayat Data |
 
 Hasil cocok dengan `analisis-data-dess.pdf`: 97.303 sampel, 299 hari lengkap, 21,35 kWh/hari (4,31 kWh/kWp),
 44 hari penuh, 100 jam terbatas (PDF 99), aki mulai penuh 12.41–16.43 median 14.43. Validasi satelit (hari
@@ -1000,6 +1001,24 @@ padahal "Unduh CSV" berisi 1.430 baris sejak 07.44; data hari sebelumnya juga ko
   tombol Beranda History "Data (56 menit)" & tautan dua arah jalan; CSV & gabung Firebase (menit tertutup ± 1, baris NaN/
   masa depan dibuang) dicek; `tsc` & build lulus. **Belum diuji dengan login + ESP32 asli.**
 
+### 7.40 Grafik rata-rata beban & aki rumah Dess setahun / 13 bulan (4 Nov 2026)
+
+Permintaan Aisya: grafik rata-rata beban dan baterai dari data Dess 1 tahun sampai 13 bulan.
+- Skrip baru `data/beban_aki_dess.py dess-bersih.csv -o data` → `data/beban-aki-bulanan.csv` & `data/beban-aki-perjam.csv`
+  (tanpa nomor seri). Energi = daya × selisih waktu asli (celah > 30 menit dilewati); arus aki Dess + = mengisi.
+- Hasil (299 hari lengkap): beban **21,6 kWh/hari** (sama dengan 7.37), PV 21,4 kWh/hari, aki **mengisi 11,9 / menyuplai
+  10,8 kWh/hari**, tegangan aki rata-rata 49,2 V (rata-rata terendah harian 48,0 V, tertinggi 50,9 V), puncak beban harian
+  rata-rata ±2,5 kW. Per bulan beban 17,2 (Jul 26) – 24,5 kWh/hari (Des 25). Per jam: aki menyuplai sejak ±16.00 sampai
+  ±06.00 (puncak −1,1 kW pukul 22), mengisi 07–15 (puncak +2,1 kW pukul 11). Agu & Sep 2025 hanya 1 hari lengkap.
+- Kartu **Rata-rata Beban & Aki Rumah Dess** (`src/components/BebanAkiDess.tsx`) di Riwayat Data, di bawah Cuaca Setahun:
+  pilihan **1 tahun** (Sep 2025–Agu 2026, bawaan) / **13 bulan** (Agu 2025–Agu 2026); 4 angka ringkas; 4 grafik satu
+  satuan per grafik (tanpa sumbu ganda): energi per hari tiap bulan (beban, aki mengisi, aki menyuplai; bulan < 10 hari
+  lengkap pucat), daya rata-rata per jam (beban & daya aki), tegangan aki per bulan (rata, terendah & tertinggi harian),
+  tegangan aki per jam; tabel per bulan bisa dibuka. Warna divalidasi skrip dataviz (biru `#1E88E5`, hijau `#15803D`,
+  jingga `#F59E0B`: lolos buta warna; jingga kontras rendah → ada tabel). Yang ditampilkan tegangan, bukan "Battery
+  Capacity" Dess (bukan SoC, 5.3).
+- Diuji di harness Riwayat (1 tahun & 13 bulan, tabel, lebar 375 px tanpa gulir samping); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1256,3 +1275,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Kurva profil "Rumah Dess" (rata-rata per jam beban terukur Dess setahun) jadi bawaan, konsumsi 21,6 kWh/hari (7.37) |
 | 4 Nov 2026 | Claude | Keterangan grafik profil beban rumah diringkas jadi satu kalimat sumber data (7.38) |
 | 4 Nov 2026 | Claude | Riwayat jalan dengan ESP32 asli: salinan per menit di browser (14 hari) digabung per menit dengan Firebase, VBS 0 V tidak digambar; Beranda History: unduh data & log + tautan ke/dari Riwayat Data; nomor 7.34–7.36 (4 Nov) digeser ke 7.36–7.38 (7.39) |
+| 4 Nov 2026 | Claude | Grafik rata-rata beban & aki rumah Dess 1 tahun / 13 bulan di Riwayat Data (`data/beban_aki_dess.py`, `BebanAkiDess.tsx`) (7.40) |
