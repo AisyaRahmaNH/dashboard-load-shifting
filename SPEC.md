@@ -1081,6 +1081,24 @@ header yang diambil dari PDF banner. PDF dibuat dengan Edge headless (`--print-t
 - Warna grafik divalidasi skrip dataviz: biru `#1f6fb2` + oranye `#d9661f` lolos buta warna; hijau–merah/oranye tidak
   dipakai berpasangan di grafik.
 
+### 7.44 Simulasi Beban: jam dipercepat 1–16× + kurva rumah tangga Indonesia (4 Nov 2026)
+
+Permintaan Aisya: Simulasi Beban bisa dipercepat 1×, 2×, 4×, 8×, 16×, dan memakai kurva rata-rata pemakaian beban (beban
+puncak) rumah tangga Indonesia sesuai gambar kiriman (Load in MW, 0–24 jam).
+- **Kurva baru "Rumah tangga Indonesia" jadi bawaan** (menggantikan "Rumah Dess" sebagai bawaan 7.37; Dess & kurva PLN
+  2014 tetap bisa dipilih). Dibaca tiap jam xx.30 (MW ×1000, ±0,2): 1,10 · 1,10 · 1,25 · 1,80 · 2,40 · 3,20 · 4,00 ·
+  **4,30 (07.30)** · 3,90 · 2,90 · 2,20 · 2,30 · 3,60 · 3,95 · 3,80 · 3,80 · 4,40 · 5,60 · **5,80 (18.30)** · 3,40 · 3,00 ·
+  2,60 · 1,90 · 1,00. Dinormalkan seperti kurva lain; dengan 21,6 kWh/hari puncak ±1,7 kW rumah (±17 W purwarupa) pukul 18.30.
+- **Kecepatan jam profil 1× / 2× / 4× / 8× / 16×** (mode Sekarang, kartu Profil beban harian). Bawaan 1× = jam asli WIB.
+  Memilih kecepatan lain membuat **jam simulasi** yang lanjut dari menit saat itu (tidak meloncat); 16× → satu hari profil
+  = 90 menit asli. Ditandai "Jam simulasi … ×N" di kartu profil & meter beban; tombol **Kembali ke jam sekarang**; setiap
+  ganti kecepatan dicatat di log simulasi. **Yang dipercepat hanya kurva beban rumah tiruan**; data alat (aki, panel, relai,
+  PZEM) tetap data sekarang, jadi tidak bertentangan dengan keputusan 7.36 (alat tidak meramal masa depan). Mesin proteksi
+  (2 s lebih → putus, 10 s aman → pulih) tetap memakai detik asli. Mode Hari history tidak berubah.
+- Kode: `KECEPATAN`, `aturKecepatan`, `keJamAsli`, `KeadaanSim.percepat/jam` di `simulasiBeban.ts`; kontrol tersegmen di
+  `SimulasiBeban.tsx`. Diuji di harness `uji-tema?hal=simulasi`: 16× maju ±2 menit profil dalam 8 detik, kembali ke jam
+  asli benar; `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1348,3 +1366,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Saran isi 2 poster A3 pendukung X-Banner; catatan beda ambang banner vs firmware & filter INA226 belum di repo (9) |
 | 4 Nov 2026 | Claude | UI: sidebar diganti navigasi atas dengan menu berkolom (Notion/XM) + panel navy layar penuh di HP (Harvard); header datar tanpa status/akun ganda (6.1, 6.2, 7.42) |
 | 4 Nov 2026 | Claude | Draf 2 poster A3 (`docs/poster/`: cara kerja & bukti-dampak, HTML + PDF); isian hasil uji, testimoni, QR masih kosong (7.43) |
+| 4 Nov 2026 | Claude | Simulasi Beban: kurva "Rumah tangga Indonesia" (gambar kiriman Aisya) jadi bawaan; jam profil bisa dipercepat 1/2/4/8/16× (7.44) |

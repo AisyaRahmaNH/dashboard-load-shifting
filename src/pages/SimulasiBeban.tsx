@@ -23,6 +23,9 @@ import {
   kePurwarupa,
   keRumah,
   menitSekarang,
+  KECEPATAN,
+  aturKecepatan,
+  keJamAsli,
   mulaiSimulasi,
   pakaiSkenario,
   profilRumah,
@@ -158,6 +161,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               <br />
               <span className="text-slate-500">
                 {cariProfil(sim.profil).nama}, pukul {teksJam(menitSekarang())}
+                {sim.jam ? ` (simulasi ×${sim.percepat})` : ""}
               </span>
             </p>
             <p>
@@ -350,7 +354,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
   );
 }
 
-/** Profil beban harian (SPEC 7.25/7.36): bentuk kurva beban 2014 × konsumsi rumah; garis tegak = jam sekarang. */
+/** Profil beban harian (SPEC 7.25/7.36): bentuk kurva pilihan × konsumsi rumah; garis tegak = jam profil (asli atau dipercepat, SPEC 7.44). */
 function ProfilHarian({ sim }: { sim: KeadaanSim }) {
   const p = cariProfil(sim.profil);
   const data = Array.from({ length: 49 }, (_, n) => ({ menit: n * 30, profil: profilRumah(p, sim.kwhHarian, n * 30) / 1000 }));
@@ -385,10 +389,40 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
         Profil beban harian rumah
       </CardTitle>
       <div className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-2">
-        <p className="self-center text-sm font-bold text-slate-600">
-          Sekarang pukul <span className="text-lg text-ink">{teksJam(menitSekarang())}</span> · profil{" "}
-          {teksRumah(profilRumah(p, sim.kwhHarian, menitSekarang()))} rumah. Untuk melihat jam lain, pakai <b>Hari history</b>.
-        </p>
+        {/* SPEC 7.44: jam profil bisa dipercepat; data alat tetap data sekarang */}
+        <div className="self-center">
+          <p className="text-sm font-bold text-slate-600">
+            {sim.jam ? "Jam simulasi" : "Sekarang"} pukul <span className="text-lg text-ink">{teksJam(menitSekarang())}</span>
+            {sim.jam && <span className="ml-1.5 rounded bg-warn/15 px-1.5 py-0.5 text-xs text-[#92400e]">×{sim.percepat}</span>} · profil{" "}
+            {teksRumah(profilRumah(p, sim.kwhHarian, menitSekarang()))} rumah
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold text-slate-500">Kecepatan jam</span>
+            <div className="flex divide-x divide-slate-300 overflow-hidden rounded-md border border-slate-300" role="radiogroup" aria-label="Kecepatan jam profil">
+              {KECEPATAN.map((x) => (
+                <button
+                  key={x}
+                  role="radio"
+                  aria-checked={sim.percepat === x}
+                  onClick={() => aturKecepatan(x)}
+                  className={cx("px-3 py-1.5 text-sm font-bold tabular-nums", sim.percepat === x ? "bg-ink text-white" : "bg-white text-slate-600 hover:bg-slate-100")}
+                >
+                  {x}×
+                </button>
+              ))}
+            </div>
+            {sim.jam && (
+              <button onClick={keJamAsli} className="text-sm font-bold text-brand hover:underline">
+                Kembali ke jam sekarang
+              </button>
+            )}
+          </div>
+          <p className="mt-1 text-xs text-slate-500">
+            {sim.jam
+              ? `Hanya jam kurva beban rumah yang dipercepat (1 jam profil = ${fmt(60 / sim.percepat, 1)} menit asli); aki, panel, dan relai tetap data alat sekarang.`
+              : "Jam profil mengikuti jam asli. Percepat untuk melihat beban puncak lebih cepat saat demo."}
+          </p>
+        </div>
         <label>
           <span className="text-sm font-bold text-slate-600">
             Konsumsi rumah <span className="text-lg text-ink">{fmt(sim.kwhHarian, 1)} kWh/hari</span> · puncak {teksRumah(puncak.profil * 1000)} pukul{" "}

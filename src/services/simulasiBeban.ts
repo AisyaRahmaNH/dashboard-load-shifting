@@ -23,6 +23,9 @@ export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
  * = rata-rata h.00–h.59 ≈ pukul h.30. Kurva lain (MW) dibaca dari grafik kurva beban sistem 2014 kiriman Aisya (Hari Kerja 21 Okt, Tahun Baru,
  * HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt; Natal dihapus atas permintaan Aisya 3 Nov 2026), satu titik tiap jam xx.30,
  * ketelitian ±200 MW.
+ * "Rumah tangga Indonesia" (bawaan sejak 4 Nov 2026, SPEC 7.44) = kurva beban harian rata-rata rumah tangga kiriman Aisya
+ * (Load in MW, 0–24 jam: naik pagi ±4,3 pukul 07, turun ±2 pukul 11, ±4 siang, puncak malam ±6 pukul 18, terendah ±1 dini
+ * hari), dibaca per jam xx.30, ketelitian ±0,2 (×1000).
  * Hanya BENTUKNYA yang dipakai: dinormalkan ke rata-rata harian lalu dikali konsumsi rumah (kWh/hari) ÷ 24.
  */
 export interface Profil {
@@ -32,6 +35,7 @@ export interface Profil {
   mw: number[];
 }
 export const PROFIL: Profil[] = [
+  { id: "rt", nama: "Rumah tangga Indonesia", warna: "#1561B8", mw: [1100, 1100, 1250, 1800, 2400, 3200, 4000, 4300, 3900, 2900, 2200, 2300, 3600, 3950, 3800, 3800, 4400, 5600, 5800, 3400, 3000, 2600, 1900, 1000] },
   { id: "dess", nama: "Rumah Dess", warna: "#0F766E", mw: [1146, 1014, 908, 843, 808, 762, 886, 1068, 1295, 1230, 937, 777, 702, 660, 623, 589, 571, 582, 708, 818, 981, 1127, 1226, 1220] },
   { id: "kerja", nama: "Hari kerja", warna: "#EF4444", mw: [19000, 18700, 18400, 18200, 18700, 19100, 18300, 19600, 21200, 21800, 22400, 22300, 21400, 22900, 22700, 22400, 22100, 22500, 23900, 23600, 23400, 22300, 21000, 19800] },
   { id: "tahunbaru", nama: "Tahun Baru", warna: "#B45309", mw: [14000, 13600, 13200, 12900, 13000, 13100, 12500, 12600, 12800, 12900, 12900, 12800, 12700, 12700, 12700, 12800, 13300, 14700, 16500, 16700, 16300, 15500, 14600, 13800] },
@@ -95,13 +99,19 @@ export interface KeadaanSim {
   batasRumah: number;
   /** kanal yang diputus proteksi beban lebih, urut waktu */
   diputus: ChannelId[];
+  /** kecepatan jam profil (SPEC 7.44): 1 = sama dengan jam asli */
+  percepat: Kecepatan;
+  /** jam profil disimulasikan: menit profil pada waktu asli `real`; null = jam asli WIB */
+  jam: { menit: number; real: number } | null;
   kejadian: KejadianSim[];
 }
 
 let k: KeadaanSim = {
   aktif: false,
-  profil: "dess",
+  profil: "rt",
   kwhHarian: RUMAH.bebanHarianKwh,
+  percepat: 1,
+  jam: null,
   alat: {},
   lain: 0,
   batasRumah: RUMAH.batasW,
@@ -219,10 +229,32 @@ export function aturBatas(wRumah: number) {
   ubah({ batasRumah: wRumah });
 }
 /**
- * Jam profil mode Sekarang = jam asli WIB (SPEC 7.36): alat tidak bisa memprediksi masa depan, jadi jam tidak bisa
- * diputar/digeser ke depan. Hari yang sudah lewat dihitung di mode History (`simulasiHistory.ts`).
+ * Jam profil mode Sekarang (SPEC 7.36, 7.44). Bawaan = jam asli WIB. Bisa dipercepat 2×/4×/8×/16× untuk demo: yang
+ * dipercepat HANYA jam profil beban rumah (kurva tiruan), mulai dari jam saat tombol ditekan; data alat (aki, panel,
+ * relai, PZEM) tetap data sekarang, bukan ramalan. Hari yang sudah lewat dihitung di mode History (`simulasiHistory.ts`).
  */
-export const menitSekarang = () => Math.floor(jamDesimalWIB(sekarang()) * 60);
+export const KECEPATAN = [1, 2, 4, 8, 16] as const;
+export type Kecepatan = (typeof KECEPATAN)[number];
+const HARI_MENIT = 1440;
+function menitTepat(sim = k) {
+  if (!sim.jam) return jamDesimalWIB(sekarang()) * 60;
+  const m = sim.jam.menit + ((sekarang() - sim.jam.real) / 60_000) * sim.percepat;
+  return ((m % HARI_MENIT) + HARI_MENIT) % HARI_MENIT;
+}
+export const menitSekarang = () => Math.floor(menitTepat());
+/** Ganti kecepatan; jam profil lanjut dari menit saat ini (tidak meloncat). */
+export function aturKecepatan(x: Kecepatan) {
+  if (x === k.percepat) return;
+  if (x === 1 && !k.jam) return ubah({ percepat: 1 });
+  ubah({ percepat: x, jam: { menit: menitTepat(), real: sekarang() } });
+  catat(`Jam profil ${x === 1 ? "berjalan normal (1×)" : `dipercepat ${x}×`} mulai pukul ${teksJam(menitSekarang())}.`, "info");
+}
+/** Kembali ke jam asli WIB, kecepatan 1×. */
+export function keJamAsli() {
+  if (!k.jam && k.percepat === 1) return;
+  ubah({ percepat: 1, jam: null });
+  catat(`Jam profil kembali ke jam asli (${teksJam(menitSekarang())}).`, "info");
+}
 export function aturProfil(id: string) {
   ubah({ profil: id });
 }
