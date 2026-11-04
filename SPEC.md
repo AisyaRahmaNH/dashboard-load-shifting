@@ -83,6 +83,11 @@ Prosedur: `docs/prosedur-kalibrasi.md`. Sampai diisi, firmware & dashboard memak
 
 ## 4. Logika kendali: **CSTC v2** (satu algoritma untuk firmware, ESP32 palsu, dan twin dashboard)
 
+> ⚠️ **Sejak 4 Nov 2026 firmware alat memutuskan berdasarkan SoC** (keputusan Aisya, bagian 7.41): nyala bila SoC ≥
+> `socNyala` (95 %) dan arus aki ≥ −0,1 A selama `waitSec`; lepas bila SoC < `socLepas` (80 %) selama `waitSec`; pengaman
+> V < 12,0 V selama 6 s; tegangan dipakai hanya sampai SoC terkalibrasi. Tabel di bawah = rancangan CSTC v2 (ESP32 palsu &
+> simulator dashboard), **belum** sama dengan firmware.
+
 Disepakati kelompok (`docs/integrasi-sistem.pdf` Rev 1.0 panel G, 19 Okt 2026). Dievaluasi **tiap 2 detik**, urut:
 
 | Langkah | Syarat | Aksi |
@@ -145,7 +150,7 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
 | `lsh/a02-demo/cmd/soc` | web → ESP32, saat admin menekan **Samakan SoC** (Pengaturan, sejak 3 Nov 2026) | `{"soc":79}` = SoC di layar PZEM-015; ESP32 menyetel hitungan coulomb counting ke nilai ini (`soc_kal` = true, simpan NVS). ESP32 palsu ikut | tidak / 1 |
-| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27}` (`kapasitasAh` sejak 3 Nov 2026, 5–60 Ah). ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
+| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}` (`kapasitasAh` sejak 3 Nov 2026, 5–60 Ah; `socNyala` 50–100 % & `socLepas` 10 % sampai `socNyala` − 5 sejak 4 Nov 2026, 7.41). ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 | `lsh/a02-demo/simulasi` | **khusus ESP32 palsu** → web, tiap 5 s | `{"ts_sim":1782876600000,"percepat":20,"sumber":"profil langit Dess","ts":1760668800000}` (`ts_sim` = jam simulasi, ms Unix; `ts` = jam asli saat dikirim). Dihapus (payload kosong, retain) saat ESP32 palsu berhenti. **Firmware asli tidak mengirim topik ini** | **ya** / 0 |
 
@@ -176,7 +181,7 @@ rumah/rumah1/
   nama, anggota/<uid>: {nama, peran: admin|anggota|tamu|perangkat}
   rahasia/mqtt: {url, username, password, prefix}     ← hanya admin/anggota yang bisa baca
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
-               tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?}   ← 2 kolom terakhir sejak 3 Nov 2026
+               tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?, soc_nyala?, soc_lepas?}   ← 2 kolom terakhir sejak 3 Nov 2026
   telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, ac_w?, ac_v?, ac_kwh?, ac_pf?, palsu?}
   (ac_*: sejak 3 Nov 2026, 7.33: ac_w rata-rata 60 s, ac_v/ac_kwh/ac_pf nilai terakhir; hanya bila PZEM-004T terbaca)
   (pv_w + pv_ukur: true = rata-rata daya sumber INA226 #2, hanya bila sensor terpasang, 7.29)
@@ -189,7 +194,7 @@ rumah/rumah1/
   lalu tempel ulang ke console). Sejak 19 Okt 2026 Rules juga **memvalidasi `pengaturan`** dengan batas yang
   sama dengan halaman Pengaturan (float 12,5–15 V dan > proteksi + 0,5; kuras 0,05–5 A; proteksi 10,5–12,5 V;
   tunggu bilangan bulat 5–3600 s; jam `HH:MM`; tarif > 0; prioritas 3 kanal `ch1..ch3` berbeda; `mode_demo`
-  boolean; `kapasitas_ah` 5–60; `sumber_isi` `panel`/`charger`; kolom lain ditolak) dan `kejadian` (`ts` angka, `sumber` = `Otomatis`/`Pengguna`).
+  boolean; `kapasitas_ah` 5–60; `sumber_isi` `panel`/`charger`; `soc_nyala` 50–100; `soc_lepas` 10–95; kolom lain ditolak) dan `kejadian` (`ts` angka, `sumber` = `Otomatis`/`Pengguna`).
   Diuji 19 Okt 2026 lewat REST API dengan akun admin: 6 nilai salah ditolak (HTTP 401), nilai benar diizinkan
   (HTTP 200), data server tidak berubah. **Rules Playground di console gagal** ("Failed to parse payload") untuk
   Rules ini walau Publish berhasil, jadi uji lewat REST/dashboard. Ingat: edit langsung di tab **Data** console
@@ -255,16 +260,20 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
 5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
 
-**Header** (judul, Langsung/History, badge simulasi, status, akun, tema) **hanya di Beranda & Otomatis** (`HALAMAN_BERHEADER`,
-4 Nov 2026, permintaan Aisya: Simulasi Beban hanya memakai data history/profil, jadi tidak perlu header). Halaman lain
-tanpa header; status Online/Offline + data x dtk lalu, nama & peran, Keluar, dan tombol tema selalu ada di **bagian bawah
-sidebar** (laptop) atau **bilah ringkas di atas halaman** (HP) (`StatusAkun` di `Sidebar.tsx`). Banner History & bilah
-Request ikut header.
+**Navigasi atas** (`NavAtas.tsx`, sejak 4 Nov 2026, 7.42; sidebar & bilah bawah HP dihapus): bilah tipis (identitas
+proyek · nama & peran · Keluar · tema) + bilah utama (logo → Beranda, **Pantau ▾**, **Kendali ▾**, Simulasi Beban,
+Pengaturan, status alat Online/Offline + data x dtk lalu). Menu ▾ = panel berkolom: Pantau (Beranda, Riwayat Data ·
+lihat tanggal Sekarang/Kemarin/2–3 hari lalu → Beranda History · data rumah Dess → jangkar `#beban-aki-dess`,
+`#cuaca-setahun`, Profil beban); Kendali (Kontrol Manual, Otomatis · status ON/OFF & AUTO/MANUAL tiap kanal, hanya
+baca). HP: tombol **Menu** → panel navy layar penuh berikon (Pantau, Kendali, Sistem, akun).
+**Header** (judul, Langsung/History, badge simulasi, jam) **hanya di Beranda & Otomatis** (`HALAMAN_BERHEADER`,
+4 Nov 2026, permintaan Aisya: Simulasi Beban hanya memakai data history/profil, jadi tidak perlu header). Status alat,
+akun, dan tema tidak diulang di header (ada di navigasi atas). Banner History & bilah Request ikut header.
 
 Keadaan khusus wajib: banner proteksi merah, overlay "Alat terputus", skeleton loading.
 
 ### 6.2 Gaya
-Sidebar navy `#0B2545 → #13315C`, konten `#E9EEF5`, kartu putih. Aksen: biru
+Navigasi atas putih bergaris tipis (panel HP navy `#0B2545`), konten `#E9EEF5`, kartu putih. **Menu ala Notion/XM/Harvard** (7.42). Aksen: biru
 `#1976D2`, hijau `#22C55E`, kuning `#F59E0B`, merah `#EF4444` (palet **tidak diubah**). **Gaya editorial ala situs
 BlackRock** (4 Nov 2026, masukan: "UI jangan terlalu Claude, ambil referensi luar"): font **Archivo** variabel (Google Fonts,
 lebar 62–125%) menggantikan Plus Jakarta Sans; judul `h1–h3` & angka besar (`.font-display`) **dipadatkan 72%** tebal;
@@ -1019,6 +1028,59 @@ Permintaan Aisya: grafik rata-rata beban dan baterai dari data Dess 1 tahun samp
   Capacity" Dess (bukan SoC, 5.3).
 - Diuji di harness Riwayat (1 tahun & 13 bulan, tabel, lebar 375 px tanpa gulir samping); `tsc` & build lulus.
 
+### 7.41 Keputusan firmware berbasis SoC (4 Nov 2026)
+
+Permintaan Aisya: "ganti kode ke SoC untuk keputusannya". Yang diubah **firmware** (keputusan dijalankan ESP32 tiap 2 s,
+juga saat offline); dashboard hanya mengirim ambang & menampilkan dasar keputusan.
+- **Firmware** (`jalankanLoadShifting`, belum dikompilasi/di-upload): bila SoC **terkalibrasi** (`socKal`: pernah penuh
+  atau disamakan PZEM-015): **nyala** 1 kanal AUTO berikutnya bila SoC ≥ `socNyala` (bawaan 95 %) **dan** arus aki
+  ≥ −0,1 A (sumber masih menutup beban; mencegah beban ditumpuk melebihi surplus) bertahan `waitSec`; **lepas** kanal
+  prioritas terendah bila SoC < `socLepas` (bawaan 80 %) bertahan `waitSec` (bukan 6 s: SoC tidak naik seketika setelah
+  dilepas, jadi pelepasan tidak beruntun); **pengaman** V < 12,0 V selama 6 s tetap melepas; kunci 10 menit tetap.
+  **Belum terkalibrasi** → logika tegangan lama (V ≥ float − 0,1 / V < 12,7 V). Kalibrasi 100 % tetap V ≥ float − 0,1 dan
+  |I| < 0,3 A selama 5 menit. Ambang via MQTT `config` (`socNyala`, `socLepas`), NVS `socOn`/`socOff`. Telemetri
+  `dasar` = `soc` | `tegangan`; Serial `dasar SoC/tegangan` dan alasan tiap keputusan.
+- **Dashboard**: Pengaturan → Parameter Logika: **SoC nyalakan beban** & **SoC lepas beban** (validasi 50–100 % dan ≥ 5 %
+  di bawahnya) + keterangan "Dasar keputusan alat sekarang". Firebase `soc_nyala`/`soc_lepas` disimpan bersama kapasitas aki
+  (terpisah; **Rules baru perlu di-Publish**, `firebase/database.rules.json`). ESP32 palsu & simulator tetap CSTC v2.
+- **Akibat untuk uji 4 Nov** (`docs/rencana-uji-4-nov-2026.md`, dokumen bersama): bila firmware ini diunggah sebelum uji,
+  S1 = pompa menyala saat SoC ≥ 95 % dan arus ≥ −0,1 A (charger 2 A: kemungkinan hanya pompa; beban berikutnya tidak
+  ditambah karena aki lalu menyuplai); S2 = pelepasan baru saat SoC < 80 % (charger dicabut, ±70 W → ±1 jam) → untuk uji
+  singkat naikkan sementara SoC lepas (mis. 97 %) lalu kembalikan. Bila firmware lama tetap dipakai, rencana uji berlaku apa adanya.
+- Diuji: `tsc` & build lulus, isian & keterangan tampil di halaman uji tanpa galat konsol. Firmware **belum dikompilasi**
+  (tidak ada arduino-cli) dan belum diuji di alat.
+
+### 7.42 Navigasi atas dengan menu berkolom, sidebar dihapus (4 Nov 2026)
+
+Permintaan Aisya: "buat tampilan UI berbeda lagi dan jangan terlihat seperti buatan AI", dengan 3 referensi: menu
+Resources **Notion** (kolom pertama huruf besar tebal), menu Penelusuran **XM** (judul kolom kapital abu, garis pemisah
+kolom, bilah atas tipis), panel **Harvard** "Browse by Subject Area" (navy layar penuh, ikon, tombol X). Palet tetap.
+- `src/components/NavAtas.tsx` (baru) menggantikan `Sidebar.tsx` (dihapus) — bentuk menu di 6.1. Menu terbuka saat
+  disorot mouse atau diklik (klik setelah sorot menahan menu terbuka), Esc/klik di luar menutup, tanda aktif = garis
+  bawah biru pada menu grupnya. `PageKey`, `HALAMAN_BERHEADER` pindah ke `NavAtas.tsx`.
+- Kesan "templat AI" dikurangi: tanpa sidebar gradien + tombol aktif bercahaya, tanpa bilah ikon bawah di HP; header
+  datar (label eyebrow + judul padat, Langsung/History jadi kontrol tersegmen bergaris, jam dipisah garis), badge
+  simulasi bergaris kiri. Status/akun/tema tidak lagi diulang di header.
+- `App.tsx`: `pindah(halaman, jangkar)` menggulir ke bagian tujuan; Riwayat Data diberi id `cuaca-setahun` &
+  `beban-aki-dess`. Notifikasi melayang turun ke bawah navigasi (`top-20`/`md:top-28`).
+- Diuji di harness `uji-tema` (DEMO): laptop 1024 px panel Pantau & Kendali, mode gelap, HP 375 px (menu navy, tanpa
+  gulir samping); `tsc` & build lulus. Belum dilihat sambil login (nama & Keluar di bilah atas).
+
+### 7.43 Draf 2 poster A3 pendukung X-Banner (4 Nov 2026)
+
+Permintaan Aisya: 2 poster A3 untuk isi yang belum masuk banner `X-Banner_A-02_CETAK_60x160cm`. Folder `docs/poster/`:
+`poster.css` (gaya bersama, warna & font banner), `poster-1-cara-kerja.html/.pdf` (integrasi HW–SW, flowchart firmware
+SoC, 6 lapis filter + grafik EMA & histeresis dari rumus, 12 kartu rumus), `poster-2-bukti-dampak.html/.pdf` (jadwal uji
+4 Nov, angka terukur dari banner + isian uji, tabel S1–S6/C, evaluasi waktu tunggu digital twin, profil per jam rumah
+Dess dari `data/beban-aki-perjam.csv`, testimoni, pelajaran & langkah lanjut). `aset/` = logo UGM/DTETI, foto, dan latar
+header yang diambil dari PDF banner. PDF dibuat dengan Edge headless (`--print-to-pdf`), 1 halaman 297 × 420 mm.
+- **Tempat isian (kotak oranye putus-putus)**: hasil uji 4 Nov (3 angka, tabel, Gbr 1 rekaman CSV), testimoni profesor
+  (nama, bidang, kasus, kutipan yang disetujui beliau), QR dashboard & video demo.
+- Angka filter Poster 1 (AVERAGE_256, EMA α 0,3/0,1, histeresis 13,5/13,35 V) dari lampiran Aisya, **belum** sama
+  dengan firmware di repo (bagian 9). Grafik waktu tunggu = simulasi CSTC v2 (ditulis di keterangan), bukan logika SoC.
+- Warna grafik divalidasi skrip dataviz: biru `#1f6fb2` + oranye `#d9661f` lolos buta warna; hijau–merah/oranye tidak
+  dipakai berpasangan di grafik.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1030,6 +1092,7 @@ Permintaan Aisya: grafik rata-rata beban dan baterai dari data Dess 1 tahun samp
   (uji coba 15 hari, lalu berbayar). EMQX gratis 1 juta session-menit + 1 GB lalu lintas per bulan,
   tanpa kartu kredit, Spend Limit 0. Desain topik MQTT tidak berubah. Tutorial:
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
+- **Keputusan load shifting di firmware memakai SoC** (Aisya, 4 Nov 2026, 7.41): SoC ≥ 95 % + aki tidak menyuplai → nyala; SoC < 80 % → lepas; tegangan hanya cadangan (sebelum SoC terkalibrasi & pengaman 12,0 V).
 - **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
 - **Demo proteksi beban lebih** (masukan dosen, 3 Nov 2026, 7.25): skala **1 : 99** dari rasio panel 4.950 Wp ÷ 50 Wp untuk
   daya & energi; logika dijalankan **dashboard** (browser admin) lewat perintah MANUAL biasa, firmware tidak diubah.
@@ -1077,6 +1140,11 @@ Permintaan Aisya: grafik rata-rata beban dan baterai dari data Dess 1 tahun samp
   dan memenuhi jeda ≥ 3–5 menit motor/kompresor, 60 s tidak. Saat presentasi ke juri: **60 s sementara** (bukan 15–30 s
   seperti rencana strategi A di bagian 8), lalu kembali ke 300 s. Setelah tim setuju: ubah bawaan ESP32 palsu/firmware/dashboard.
 
+- **Poster A3 pendukung X-Banner (4 Nov 2026, Claude):** banner cetak `X-Banner_A-02_CETAK_60x160cm` menulis lepas beban
+  "SoC < 90 % atau < 12,7 V 6 s" dan nyala "13,5 V selama 60 s", sedangkan firmware repo (7.41) nyala SoC ≥ 95 % + arus
+  ≥ −0,1 A, lepas SoC < 80 %, pengaman 12,0 V. Filter INA226 versi Aisya (AVERAGE_256 ≈ 2,13 s, EMA α 0,3/0,1, histeresis
+  0,15 V) **belum ada di repo** (repo: AVERAGE_16 × 1,1 ms, tanpa EMA). Samakan angka di poster dengan firmware yang
+  benar-benar di-flash, lalu salin firmware itu ke `firmware/lsh_a02/`.
 - **Data Dess untuk simulator:** rentang data **1 Agu 2025 – 31 Agu 2026** (Aisya, 19 Okt 2026). Catatan lama
   "Dess tidak pernah mencapai aki penuh" **keliru** (salah membaca "Battery Capacity %", lihat 5.3): menurut
   `analisis-data-dess.pdf` aki penuh pada **44 dari 299 hari lengkap (15 %)**, total 99 jam; **Juli 2026** paling
@@ -1276,3 +1344,7 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Keterangan grafik profil beban rumah diringkas jadi satu kalimat sumber data (7.38) |
 | 4 Nov 2026 | Claude | Riwayat jalan dengan ESP32 asli: salinan per menit di browser (14 hari) digabung per menit dengan Firebase, VBS 0 V tidak digambar; Beranda History: unduh data & log + tautan ke/dari Riwayat Data; nomor 7.34–7.36 (4 Nov) digeser ke 7.36–7.38 (7.39) |
 | 4 Nov 2026 | Claude | Grafik rata-rata beban & aki rumah Dess 1 tahun / 13 bulan di Riwayat Data (`data/beban_aki_dess.py`, `BebanAkiDess.tsx`) (7.40) |
+| 4 Nov 2026 | Claude | Firmware: keputusan load shifting berbasis SoC (nyala ≥ 95 % + arus ≥ −0,1 A, lepas < 80 %, pengaman 12,0 V, cadangan tegangan sebelum terkalibrasi); dashboard: ambang SoC di Pengaturan, Rules `soc_nyala`/`soc_lepas`, telemetri `dasar` (4, 5.1, 5.2, 7.41, 8) |
+| 4 Nov 2026 | Claude | Saran isi 2 poster A3 pendukung X-Banner; catatan beda ambang banner vs firmware & filter INA226 belum di repo (9) |
+| 4 Nov 2026 | Claude | UI: sidebar diganti navigasi atas dengan menu berkolom (Notion/XM) + panel navy layar penuh di HP (Harvard); header datar tanpa status/akun ganda (6.1, 6.2, 7.42) |
+| 4 Nov 2026 | Claude | Draf 2 poster A3 (`docs/poster/`: cara kerja & bukti-dampak, HTML + PDF); isian hasil uji, testimoni, QR masih kosong (7.43) |

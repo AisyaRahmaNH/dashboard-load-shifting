@@ -1,38 +1,10 @@
-import { Eye, FlaskConical, History, House, LogOut, Moon, Radio, Sun, UserRound, Wifi, WifiOff } from "lucide-react";
-import { fmtClock, fmtClockDetik, fmtDate, fmtUmur, type InfoSimulasi } from "../services/dataService";
+import { FlaskConical, History, Radio } from "lucide-react";
+import { fmtClock, fmtClockDetik, fmtDate, type InfoSimulasi } from "../services/dataService";
 import { bagianWIB, sekarang, useJam } from "../services/jam";
 import { setModeWaktu, usePilihanWaktu } from "../services/tampilan";
 import { keLangsung, useReplay } from "../services/replay";
 import { tanggalWIB } from "../services/sumberAsli";
-import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
-import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
-
-function Pengguna() {
-  const sesi = useRumah();
-  if (sesi.status !== "masuk") return null;
-  return (
-    <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2 shadow-card">
-      <UserRound className="h-5 w-5 text-slate-400" />
-      <div className="leading-tight">
-        <p className="max-w-[12rem] truncate font-bold">{sesi.nama}</p>
-        <p className="text-xs font-semibold text-slate-500">{LABEL_PERAN[sesi.peran]}</p>
-      </div>
-      {sesi.peran === "tamu" && (
-        <span className="flex items-center gap-1.5 rounded-full bg-warn/12 px-2.5 py-1 text-xs font-bold text-[#92400e]">
-          <Eye className="h-3.5 w-3.5" /> Mode lihat saja
-        </span>
-      )}
-      <button
-        onClick={keluar}
-        title="Keluar"
-        className="flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-ink"
-      >
-        <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Keluar</span>
-      </button>
-    </div>
-  );
-}
 
 /**
  * Badge jam simulasi ESP32 palsu (SPEC 5.1 topik `simulasi`), terpisah dari jam asli supaya juri tidak mengira
@@ -42,7 +14,7 @@ function BadgeSimulasi({ simulasi, now }: { simulasi: InfoSimulasi | null; now: 
   if (!simulasi || now - simulasi.ts > 20_000) return null;
   const jamSim = simulasi.tsSim + Math.max(0, now - simulasi.ts) * simulasi.percepat;
   return (
-    <div title={`Sumber: ${simulasi.sumber}`} className="flex items-center gap-2.5 rounded-2xl bg-warn/15 px-4 py-2 text-[#92400e] shadow-card">
+    <div title={`Sumber: ${simulasi.sumber}`} className="flex items-center gap-2.5 border-l-4 border-warn bg-warn/12 px-3 py-1.5 text-[#92400e]">
       <FlaskConical className="h-5 w-5 shrink-0" />
       <div className="leading-tight">
         <p className="text-xs font-extrabold tracking-wide">SIMULASI · ×{simulasi.percepat}</p>
@@ -64,9 +36,9 @@ function PilihanWaktu() {
   const w = usePilihanWaktu();
   const request = r.mode === "request";
   const tombol = (aktif: boolean, warna: string) =>
-    cx("flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-bold transition", aktif ? `${warna} text-white shadow` : "text-slate-500 hover:bg-slate-50");
+    cx("flex items-center gap-1.5 px-3.5 py-2 text-sm font-bold transition", aktif ? `${warna} text-white` : "text-slate-600 hover:bg-slate-100");
   return (
-    <div className="flex flex-wrap items-center gap-1 rounded-2xl bg-white p-1 shadow-card" role="group" aria-label="Mode tampilan">
+    <div className="flex items-stretch divide-x divide-slate-300 overflow-hidden rounded-md border border-slate-300 bg-white" role="group" aria-label="Mode tampilan">
       <button
         className={tombol(!request && w.mode === "langsung", "bg-ok")}
         onClick={() => {
@@ -89,55 +61,29 @@ function PilihanWaktu() {
   );
 }
 
-/** Tombol mode terang / gelap (SPEC 7.15), disimpan per browser. */
-export function TombolTema() {
-  const tema = useTema();
-  const gelap = tema === "gelap";
-  return (
-    <button
-      onClick={gantiTema}
-      aria-label={gelap ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
-      title={gelap ? "Mode terang" : "Mode gelap"}
-      className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-slate-600 shadow-card transition hover:text-brand"
-    >
-      {gelap ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-    </button>
-  );
-}
-
-export function Header({ online, lastSeen, ready, simulasi }: { online: boolean; lastSeen: number; ready: boolean; simulasi: InfoSimulasi | null }) {
+/**
+ * Judul halaman + pilihan Langsung/History + badge simulasi + jam (SPEC 6.1). Status alat, akun, dan tema ada di
+ * navigasi atas (NavAtas), jadi tidak diulang di sini. Gaya datar: tanpa kotak kartu, garis tipis saja.
+ */
+export function Header({ simulasi }: { simulasi: InfoSimulasi | null }) {
   const now = useJam();
   return (
-    <header className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
-      <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white shadow-card">
-          <House className="h-6 w-6 text-brand" strokeWidth={1.9} />
-        </div>
-        <div className="leading-tight">
-          <h1 className="text-2xl leading-none font-extrabold sm:text-3xl">Load Shifter PLTS 50 Wp</h1>
-          <p className="text-sm text-slate-500 sm:text-base">Rumah &amp; Akuarium · Pemantauan &amp; Kendali</p>
-        </div>
+    <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-slate-300 pb-4">
+      <div className="leading-tight">
+        <p className="eyebrow text-slate-500">Rumah &amp; Akuarium · Pemantauan &amp; Kendali</p>
+        <h1 className="mt-1 text-3xl leading-none font-extrabold sm:text-4xl">Load Shifter PLTS 50 Wp</h1>
       </div>
-      <div className="flex flex-wrap items-center gap-3">
-        <Pengguna />
-        <PilihanWaktu />
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
         <BadgeSimulasi simulasi={simulasi} now={now} />
-        <div className="flex items-center gap-3 rounded-2xl bg-white px-4 py-2.5 shadow-card sm:gap-5">
-          <div className="flex items-center gap-2">
-            {online ? <Wifi className="h-5 w-5 text-slate-500" /> : <WifiOff className="h-5 w-5 text-danger" />}
-            <span className={cx("h-2.5 w-2.5 rounded-full", online ? "pulse-ring bg-ok" : "bg-danger")} />
-            <div className="leading-tight">
-              <p className={cx("font-bold", online ? "text-ok" : "text-danger")}>{online ? "Online" : "Offline"}</p>
-              {ready && <p className="text-xs font-semibold text-slate-400 tabular-nums">data {fmtUmur(now - lastSeen)}</p>}
-            </div>
-          </div>
-          <span className="h-6 w-px bg-slate-200" />
-          <div className="text-right leading-tight">
-            <p className="font-bold tabular-nums">{fmtClockDetik(now)} <span className="text-xs text-slate-400">WIB</span></p>
-            <p className="text-xs font-semibold text-slate-400">{fmtDate(now)} {bagianWIB(now).tahun}</p>
-          </div>
+        <PilihanWaktu />
+        <div className="leading-tight sm:border-l sm:border-slate-300 sm:pl-5 sm:text-right">
+          <p className="text-lg font-bold tabular-nums">
+            {fmtClockDetik(now)} <span className="text-xs font-semibold text-slate-500">WIB</span>
+          </p>
+          <p className="text-xs font-semibold text-slate-500">
+            {fmtDate(now)} {bagianWIB(now).tahun}
+          </p>
         </div>
-        <TombolTema />
       </div>
     </header>
   );

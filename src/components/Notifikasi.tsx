@@ -18,7 +18,7 @@ function Ikon({ n }: { n: Notifikasi }) {
 
 export function DaftarNotifikasi({ daftar }: { daftar: Notifikasi[] }) {
   return (
-    <div aria-live="polite" className="pointer-events-none fixed top-4 right-4 z-50 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
+    <div aria-live="polite" className="pointer-events-none fixed top-20 right-4 z-50 md:top-28 flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2">
       {daftar.map((n) => (
         <div key={n.id} role="status" className={cx("pop pointer-events-auto flex items-start gap-3 rounded-xl border bg-white p-3 shadow-xl", GAYA[n.nada].kotak)}>
           <span className={cx("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg", GAYA[n.nada].ikon)}>

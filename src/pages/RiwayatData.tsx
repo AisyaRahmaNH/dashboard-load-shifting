@@ -383,8 +383,13 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
         )}
       </Card>
 
-      <CuacaSetahun />
-      <BebanAkiDess />
+      {/* id = jangkar menu atas Pantau → Data rumah Dess (SPEC 6.1) */}
+      <div id="cuaca-setahun" className="scroll-mt-28">
+        <CuacaSetahun />
+      </div>
+      <div id="beban-aki-dess" className="scroll-mt-28">
+        <BebanAkiDess />
+      </div>
     </div>
   );
 }
