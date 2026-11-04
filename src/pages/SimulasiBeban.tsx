@@ -36,6 +36,7 @@ import {
 } from "../services/simulasiBeban";
 import { Card, CardTitle, ChannelIcon, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
 import { SimulasiHistory } from "../components/SimulasiHistory";
+import { GrafikHarianDess } from "../components/GrafikHarianDess";
 
 /**
  * Menu Simulasi Beban Rumah (SPEC 7.25, 7.36): demo proteksi beban lebih, skala rumah 4,95 kWp → purwarupa 50 Wp.
@@ -230,6 +231,11 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         <Card className="xl:col-span-12">
           <ProfilHarian sim={sim} />
         </Card>
+
+        {/* SPEC 7.48: PV, beban & baterai rumah Dess terukur (hari terbaru) + simulasi load shifting LSH skala rumah */}
+        <div className="xl:col-span-12">
+          <GrafikHarianDess sim={sim} prioritas={sys.priority} />
+        </div>
 
         {/* Beban tambahan: alat besar */}
         <Card className="xl:col-span-7">

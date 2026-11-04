@@ -237,6 +237,7 @@ python data/bandingkan_satelit.py data/ringkasan-harian.csv <nasa-power-jam.csv>
 | `data/indeks-langit-15menit.csv` | tanggal, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
 | `data/ringkasan-harian.csv` | tanggal, `lengkap` (≥ 22 jam), `pv_kwh_per_kwp`, `k_harian`, `kategori` (cerah ≥ 0,8 / berawan / mendung < 0,5), `aki_penuh`, `jam_penuh_pertama`, `jam_terbatas` |
 | `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah; MERRA-2: `nasa_hujan_mm` per hari, hari berkode rusak > 100 mm/jam dibuang, mis. 2 Jul 2026) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar). Dipakai kartu **Cuaca Setahun** di Riwayat Data |
+| `data/dess-harian-10menit.csv` | Hasil `data/hari_dess_10menit.py` (7.48): satu baris per hari lengkap (299 hari, 29 Agu 2025 – 31 Agu 2026), deret 144 × 10 menit `pv`, `beban`, `v` (×100), `aki` (W, + mengisi) dipisah `;`. Dipakai grafik **Produksi PV, Beban & Baterai Rumah Dess** di Simulasi Beban (±727 KB, dimuat saat dibuka) |
 | `data/beban-aki-bulanan.csv`, `data/beban-aki-perjam.csv` | Hasil `data/beban_aki_dess.py` (7.40, 7.45: + `tanggal_awal/akhir` per bulan; periode per jam `12` = 12 bulan terakhir yang ada datanya, `semua`, dengan kolom `dari/sampai`): per bulan (hari lengkap ≥ 22 jam) rata-rata harian beban, PV, energi aki masuk/keluar, tegangan aki rata/min/maks, puncak beban; per jam (periode 12 = Sep 2025–Agu 2026, 13 = Agu 2025–Agu 2026) beban W, daya aki W (+ mengisi), tegangan aki. Dipakai kartu **Rata-rata Beban & Aki Rumah Dess** di Riwayat Data |
 
 Hasil cocok dengan `analisis-data-dess.pdf`: 97.303 sampel, 299 hari lengkap, 21,35 kWh/hari (4,31 kWh/kWp),
@@ -1167,6 +1168,28 @@ proteksi sudah dimatikan sejak 7.24). `DaftarNotifikasi` & `tutupNotifikasi` dib
 tercatat (`today.perubahan`, Log Kejadian, Ringkasan). Diuji DEMO: 40 detik, relai berpindah 3×, notifikasi 0; `tsc` &
 build lulus.
 
+### 7.48 Grafik "Produksi PV, Beban & Baterai Rumah Dess" di Simulasi Beban (4 Nov 2026)
+
+Permintaan Aisya: grafik seperti dashboard ARIMA kiriman (`dashboard_plts_arima_v3.html`, milik/rujukan luar repo: PV 5 kW,
+beban rumah, load shifting oranye putus-putus di atas beban, baterai aktual, prediksi SoC ARIMA, garis waktu), tetapi
+dengan telemetri terbaru. **Keputusan Aisya**: sumber = **data Dess terbaru** (31 Agu 2026, bisa pilih tanggal) dan
+**tanpa prediksi** (garis ARIMA tidak dibuat).
+- `GrafikHarianDess.tsx` (Simulasi Beban, mode Sekarang, di bawah Profil beban harian). Garis **terukur**: Produksi PV,
+  Beban rumah (AC output), tegangan aki. **Dihitung**: potensi PV (titik-titik) = potensi langit cerah bulan itu × indeks
+  awan hari itu (`dayaPanel`, sama dengan simulator purwarupa; jam aki penuh diisi dari jam sekitarnya), PV terbuang =
+  potensi − PV terukur saat **aki penuh** (V ≥ 52,3 V & PV > 50 W, SPEC 5.3), dan **Load shifting** = simulasi beban
+  fleksibel LSH skala rumah (rating × 99: Pompa 2,5 kW, Pemanas 2,5 kW, LED 1,0 kW, urut prioritas Pengaturan): tiap
+  10 menit nyalakan beban prioritas tertinggi yang masih muat di PV terbuang (yang terlalu besar dilewati), lepas 1 bila
+  tidak muat / aki tidak penuh; jeda 20 menit per beban. Arsir hijau = aki penuh.
+- **Tanpa sumbu ganda** (aturan dataviz): daya (W, 0–5.000) dan tegangan aki (V, 46–54, garis penuh 52,5 V) di dua grafik
+  dengan sumbu waktu sejajar. Baterai = tegangan, karena Dess tidak mengukur SoC ("Battery Capacity" = peta tegangan).
+- Garis tegak = **jam profil Simulasi Beban** (ikut kecepatan 1–16×, 7.44); bilah bawah: Waktu, PV, Beban rumah, Load
+  shifting, Surplus (PV − beban), Aki V & W pada jam itu; ringkasan harian kWh PV, beban, jam aki penuh + PV terbuang,
+  diserap load shifting (% dari terbuang). Pilihan tanggal (‹ ›, daftar diberi tanda "aki penuh").
+- Data terbaru (31 Agu 2026) **aki tidak penuh** → tidak ada PV terbuang, load shifting 0; grafik memberi keterangan kuning
+  + tombol ke hari aki penuh terakhir (29 Agu 2026: aki penuh 3,8 jam, PV terbuang ±3,2 kWh, diserap ±1,5 kWh = 46 %).
+- Diuji di harness `uji-tema?hal=simulasi` (laptop & 375 px tanpa gulir samping); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1439,3 +1462,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Menu Otomatis → "Status Aki dan Prioritas Beban": status logika SoC + rumus coulomb counting; firmware pakai SoC begitu ada; SoC PZEM-015 & keterangan sumber pengisian dihapus dari Pengaturan (6.1, 7.46) |
 | 4 Nov 2026 | Claude | Notifikasi pojok layar tiap perpindahan relai dihapus (sumber otomatis/pengguna belum bisa dibedakan) (7.47) |
 | 4 Nov 2026 | Claude | Teks bilah atas jadi "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI UGM" (6.1) |
+| 4 Nov 2026 | Claude | Simulasi Beban: grafik Produksi PV, Beban & Baterai rumah Dess (data terukur terbaru per 10 menit, tanpa prediksi) + simulasi load shifting LSH skala rumah (5.3, 7.48) |
