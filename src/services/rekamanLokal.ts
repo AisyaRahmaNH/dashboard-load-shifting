@@ -148,6 +148,16 @@ export function useVersiLokal() {
   );
 }
 
+/** Hapus salinan browser dalam [awal, akhir) (SPEC 7.45, fitur hapus data admin). Mengembalikan jumlah menit terhapus. */
+export function hapusRentangLokal(awal: number, akhir: number) {
+  const sebelum = daftar.length;
+  daftar = daftar.filter((b) => b.ts < awal || b.ts >= akhir);
+  if (kini && kini.menit * MENIT + 30_000 >= awal && kini.menit * MENIT + 30_000 < akhir) kini = null;
+  const n = sebelum - daftar.length;
+  simpan();
+  return n;
+}
+
 /** Hapus salinan lokal (Pengaturan). */
 export function hapusRekamanLokal() {
   daftar = [];

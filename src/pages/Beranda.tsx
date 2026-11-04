@@ -1,15 +1,16 @@
-import { ArrowRight, BatteryMedium, Coins, Plug, Sun, Zap } from "lucide-react";
-import { CHANNEL_META, arahArus, dayaBeban, fmt, fmtInt, socAki, sumberTerukur, teganganValid, teksDaya, type SystemState } from "../services/dataService";
+import { BatteryMedium, Plug, Sun, Zap } from "lucide-react";
+import { arahArus, dayaBeban, fmt, socAki, sumberTerukur, teganganValid, teksDaya, type SystemState } from "../services/dataService";
 import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
 import { PengukuranListrik } from "../components/PengukuranListrik";
 import { KinerjaLoadShifting } from "../components/KinerjaLoadShifting";
 import { PengisianAki } from "../components/PengisianAki";
-import { Card, CardTitle, Skeleton, cx } from "../components/ui";
+import { RingkasanHari } from "../components/RingkasanHari";
+import { cx } from "../components/ui";
 
 export function Beranda({ sys }: { sys: SystemState }) {
-  const { telemetry: t, status: s, settings, today } = sys;
+  const { telemetry: t, status: s, settings } = sys;
   const loading = !sys.ready;
   const offline = !sys.online;
   const soc = socAki(t); // SPEC 7.27: SoC coulomb counting ESP32, cadangan taksiran tegangan
@@ -112,36 +113,8 @@ export function Beranda({ sys }: { sys: SystemState }) {
           <EnergyFlow t={t} s={s} offline={offline} loading={loading} charger={charger} />
         </div>
         <div className="xl:col-span-4">
-          <Card className="flex h-full flex-col gap-4">
-            <CardTitle>Ringkasan Hari Ini</CardTitle>
-            {loading ? (
-              <Skeleton className="h-40 w-full" />
-            ) : (
-              <>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-warn/10 p-3.5">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-600"><Zap className="h-4 w-4 text-warn" />Energi dialihkan</p>
-                    <p className="mt-1 text-3xl font-extrabold">{fmt(today.divertedWh, 0)}<span className="ml-1 text-base font-bold text-slate-400">Wh</span></p>
-                  </div>
-                  <div className="rounded-xl bg-ok/10 p-3.5">
-                    <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-600"><Coins className="h-4 w-4 text-ok" />Estimasi hemat</p>
-                    <p className="mt-1 text-3xl font-extrabold"><span className="mr-1 text-base font-bold text-slate-400">Rp</span>{fmtInt((today.divertedWh / 1000) * settings.tarif)}</p>
-                  </div>
-                </div>
-                <div>
-                  <p className="mb-2 text-sm font-semibold text-slate-500">Urutan prioritas beban</p>
-                  <div className="flex flex-wrap items-center gap-2 font-bold">
-                    {sys.priority.map((id, k) => (
-                      <span key={id} className="flex items-center gap-2">
-                        <span className="rounded-lg bg-brand/10 px-3 py-1.5 text-brand">{CHANNEL_META[id].short}</span>
-                        {k < 2 && <ArrowRight className="h-4 w-4 text-slate-400" />}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </>
-            )}
-          </Card>
+          {/* SPEC 7.45: rumus sama dengan grafik Riwayat Data (per beban: Wh, berapa kali menyala) */}
+          <RingkasanHari sys={sys} loading={loading} />
         </div>
       </div>
 

@@ -23,6 +23,9 @@ import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
 import { CuacaSetahun } from "../components/CuacaSetahun";
 import { BebanAkiDess } from "../components/BebanAkiDess";
+import { TabelEnergi, TipEnergi } from "../components/RincianEnergi";
+import { HapusData } from "../components/HapusData";
+import { useAkses } from "../services/sesi";
 
 const RANGES: { key: RangeKey; label: string }[] = [
   { key: "today", label: "Hari ini" },
@@ -76,6 +79,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
   const days = range === "today" ? 1 : range === "7" ? 7 : range === "30" ? 30 : Math.min(demo ? 90 : 31, Math.max(1, Math.round((awalTanggal(to) - awalTanggal(from)) / DAY) + 1));
   const awal = awalTanggal(range === "custom" ? to : waktu.tanggal) - (days - 1) * DAY;
   const uji = useTampilkanUji();
+  const { bisaAtur } = useAkses();
   const riwayat = useRiwayat(!demo, awal, days, {
     aktif: waktu.historis || waktu.simulasiProfil,
     uji,
@@ -321,7 +325,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
               <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
               <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} interval={h.bars.length > 14 ? 2 : 0} />
               <YAxis width={AXIS_W} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} />
-              <Tooltip cursor={{ fill: "rgba(30,136,229,0.06)" }} />
+              <Tooltip cursor={{ fill: "rgba(30,136,229,0.06)" }} content={hAsli ? <TipEnergi rincian={hAsli.rincian} /> : undefined} />
               <Legend verticalAlign="top" align="right" height={30} iconType="circle" />
               <Bar dataKey="ch1" name="CH1 Pompa" stackId="a" fill="#1E88E5" isAnimationActive={false} />
               <Bar dataKey="ch2" name="CH2 Pemanas" stackId="a" fill="#22C55E" isAnimationActive={false} />
@@ -331,6 +335,8 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
         </div>
         )}
         {!demo && !memuat && <p className="mt-2 text-xs text-slate-400">Energi dialihkan = rating kanal × lama menyala dalam mode AUTO (dinyalakan CSTC saat surplus).</p>}
+        {/* SPEC 7.45: berapa kali menyala & Wh tiap beban per hari, rumus sama dengan Ringkasan Beranda */}
+        {!demo && !memuat && hAsli && <TabelEnergi rincian={hAsli.rincian} />}
       </Card>
 
       <Card>
@@ -382,6 +388,9 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
           </button>
         )}
       </Card>
+
+      {/* SPEC 7.45: admin menghapus hari/rentang jam yang tidak terpakai, dengan konfirmasi */}
+      {!demo && bisaAtur && <HapusData key={tglAkhir} tanggalAwal={tglAkhir} />}
 
       {/* id = jangkar menu atas Pantau → Data rumah Dess (SPEC 6.1) */}
       <div id="cuaca-setahun" className="scroll-mt-28">

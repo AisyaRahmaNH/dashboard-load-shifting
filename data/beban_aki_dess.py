@@ -6,8 +6,12 @@ Keluaran: (per kWp/tanpa nomor seri, aman masuk repo)
   beban-aki-bulanan.csv  bulan, n_hari (hari lengkap >= 22 jam data), rata-rata per hari: beban_kwh, pv_kwh,
                          aki_isi_kwh (energi masuk aki), aki_keluar_kwh (energi keluar aki), aki_v_rata, aki_v_min,
                          aki_v_maks (rata-rata minimum/maksimum harian), beban_puncak_w (rata-rata puncak harian)
-  beban-aki-perjam.csv   periode (12 = Sep 2025–Agu 2026, 13 = Agu 2025–Agu 2026), jam (0..23),
-                         beban_w, aki_w (+ mengisi / − menyuplai), aki_v, pv_w, n_sampel
+                         + tanggal_awal, tanggal_akhir (hari lengkap pertama & terakhir bulan itu)
+  beban-aki-perjam.csv   periode ("12" = 12 bulan terakhir yang ADA datanya, "semua" = seluruh data), dari, sampai
+                         (tanggal sampel pertama & terakhir periode), jam (0..23), beban_w, aki_w (+ mengisi / − menyuplai),
+                         aki_v, pv_w, n_sampel
+Semua angka = RATA-RATA DATA TERUKUR, bukan prediksi. Bulan baru: unduh ekspor Excel dari Dess Monitor, jalankan
+bersihkan_dess.py lalu skrip ini lagi; periode "12" otomatis bergeser ke 12 bulan terakhir.
 
 Arus aki Dess: positif = mengisi, negatif = menyuplai (malam hari bernilai negatif).
 Energi diintegrasikan pakai selisih waktu asli antar sampel; celah > 30 menit tidak diintegrasikan.
@@ -62,6 +66,7 @@ def main():
         aki_v_maks=("bat_v", "max"),
         beban_puncak_w=("load_w", "max"),
     )
+    harian["tanggal_str"] = [str(t) for t in harian.index]
     lengkap = harian[harian["jam_data"] >= JAM_LENGKAP]
     bulanan = lengkap.groupby("bulan").agg(
         n_hari=("beban_kwh", "size"),
@@ -73,6 +78,8 @@ def main():
         aki_v_min=("aki_v_min", "mean"),
         aki_v_maks=("aki_v_maks", "mean"),
         beban_puncak_w=("beban_puncak_w", "mean"),
+        tanggal_awal=("tanggal_str", "min"),
+        tanggal_akhir=("tanggal_str", "max"),
     )
     # Bulan tanpa hari lengkap tetap ditulis (kosong) supaya sumbu 13 bulan utuh
     semua_bulan = sorted(d["bulan"].unique())
@@ -84,12 +91,14 @@ def main():
     bulanan.round(3).to_csv(p1, index_label="bulan")
 
     baris = []
-    for periode, mulai in [(12, "2025-09"), (13, "2025-08")]:
+    for periode, mulai in [("12", semua_bulan[-12]), ("semua", semua_bulan[0])]:
         x = d[d["bulan"] >= mulai]
         g = x.groupby("jam").agg(beban_w=("load_w", "mean"), aki_w=("aki_w", "mean"), aki_v=("bat_v", "mean"), pv_w=("pv_w", "mean"), n_sampel=("load_w", "size"))
+        g.insert(0, "sampai", str(x["tanggal"].max()))
+        g.insert(0, "dari", str(x["tanggal"].min()))
         g.insert(0, "periode", periode)
         baris.append(g.reset_index())
-    perjam = pd.concat(baris)[["periode", "jam", "beban_w", "aki_w", "aki_v", "pv_w", "n_sampel"]]
+    perjam = pd.concat(baris)[["periode", "dari", "sampai", "jam", "beban_w", "aki_w", "aki_v", "pv_w", "n_sampel"]]
     p2 = os.path.join(a.keluar, "beban-aki-perjam.csv")
     perjam.round(2).to_csv(p2, index=False)
 

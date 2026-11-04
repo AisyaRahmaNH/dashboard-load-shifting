@@ -3,7 +3,7 @@
  * ESP32 menulis satu baris tiap ±60 detik. Grafik memakai rata-rata per slot waktu (bukan rumus),
  * dan slot tanpa data dibiarkan kosong supaya saat alat mati grafik terlihat bolong, bukan disambung.
  */
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { endAt, get, limitToLast, onValue, orderByKey, query, ref, startAt } from "firebase/database";
 import { db } from "../lib/firebase";
 import { useRumah } from "./sesi";
@@ -75,6 +75,24 @@ const lokalHari = (awal: number, hari = 1): Baris[] => barisLokal(awal, awal + h
 /* --------------------------- memuat dari Firebase --------------------------- */
 // Hari yang sudah lewat tidak berubah lagi, jadi cukup diunduh sekali (hemat kuota Firebase).
 const simpanan = new Map<string, Baris[]>();
+
+/* Setelah admin menghapus data (SPEC 7.45): lupakan simpanan tanggal itu dan minta grafik memuat ulang */
+let versiData = 0;
+const pendengarData = new Set<() => void>();
+export function segarkanRiwayat(rumahId: string, tanggal: string) {
+  simpanan.delete(`${rumahId}/${tanggal}`);
+  versiData++;
+  pendengarData.forEach((l) => l());
+}
+function useVersiData() {
+  return useSyncExternalStore(
+    (l) => {
+      pendengarData.add(l);
+      return () => void pendengarData.delete(l);
+    },
+    () => versiData,
+  );
+}
 
 async function muatHari(rumahId: string, tanggal: string): Promise<Baris[]> {
   const kunci = `${rumahId}/${tanggal}`;
@@ -197,6 +215,7 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiD
 
   // 1) Riwayat Firebase mentah per tanggal (hari ini dimuat ulang tiap 60 s)
   const [fb, setFb] = useState<{ tanggal: string[]; baris: Baris[][] } | null>(null);
+  const versiData = useVersiData();
   useEffect(() => {
     if (!aktif || !db || !rumahId) return;
     let batal = false;
@@ -213,7 +232,7 @@ export function useRiwayat(aktif: boolean, awal: number, hari: number, isi: IsiD
     return () => {
       batal = true;
     };
-  }, [aktif, rumahId, akhir, hariMuat, putaran]);
+  }, [aktif, rumahId, akhir, hariMuat, putaran, versiData]);
 
   // 2) Gabung salinan browser (SPEC 7.39), lalu isi hari kosong dengan simulasi Dess bila diizinkan
   const versi = useVersiLokal();
@@ -357,8 +376,53 @@ function slotVI(baris: Baris[], mulai: number, slotMs: number, jumlah: number, k
 /** Energi (Wh) yang dialihkan CSTC per kanal: rating kanal × menit menyala dalam mode AUTO. */
 const whBaris = (b: Baris, k: ChannelId) => (b.on[k] && b.auto[k] ? CHANNEL_META[k].watt / 60 : 0);
 
+/** Ringkasan satu kanal dalam satu hari (SPEC 7.45). */
+export interface RingkasKanal {
+  /** energi dialihkan (Wh, 0,1): rating × menit menyala dalam mode AUTO */
+  wh: number;
+  /** berapa kali menyala: perubahan mati → menyala (baris pertama hari itu yang menyala dihitung 1) */
+  nyala: number;
+  /** lama menyala (menit, semua mode) */
+  menit: number;
+}
+export interface RingkasHari {
+  awal: number;
+  label: string;
+  kanal: Record<ChannelId, RingkasKanal>;
+  /** jumlah wh ketiga kanal yang SUDAH dibulatkan, supaya total = CH1 + CH2 + CH3 seperti yang tampil */
+  totalWh: number;
+  /** jumlah baris (menit) data alat hari itu; 0 = tidak ada data */
+  nBaris: number;
+}
+const r1e = (x: number) => Math.round(x * 10) / 10;
+/**
+ * Satu-satunya rumus energi dialihkan & jumlah nyala (SPEC 7.45), dipakai grafik Riwayat Data DAN kartu Ringkasan di
+ * Beranda supaya angkanya selalu sama. Satu baris riwayat = 1 menit.
+ */
+export function ringkasEnergi(semua: Baris[], awal: number, akhir = awal + HARI): Omit<RingkasHari, "label" | "awal"> {
+  const baris = semua.filter((b) => Number.isFinite(b.ts) && b.ts >= awal && b.ts < akhir).sort((a, b) => a.ts - b.ts);
+  const kanal = Object.fromEntries(
+    CHANNEL_IDS.map((k) => {
+      let wh = 0;
+      let nyala = 0;
+      let menit = 0;
+      let sebelum: Baris | undefined;
+      for (const b of baris) {
+        if (b.on[k]) {
+          menit++;
+          if (!sebelum?.on[k]) nyala++;
+        }
+        wh += whBaris(b, k);
+        sebelum = b;
+      }
+      return [k, { wh: r1e(wh), nyala, menit }];
+    }),
+  ) as Record<ChannelId, RingkasKanal>;
+  return { kanal, totalWh: r1e(CHANNEL_IDS.reduce((a, k) => a + kanal[k].wh, 0)), nBaris: baris.length };
+}
+
 /** Bentuk `History` yang sama dengan data tiruan, supaya halaman Riwayat Data tidak perlu dua versi. */
-export function susunRiwayat(semua: Baris[], awal: number, hari: number, logs: LogEvent[]): History {
+export function susunRiwayat(semua: Baris[], awal: number, hari: number, logs: LogEvent[]): History & { rincian: RingkasHari[] } {
   const akhir = awal + hari * HARI;
   const single = hari === 1;
   const satuan = single ? 3600_000 : HARI; // x dalam jam (1 hari) atau hari (beberapa hari)
@@ -388,12 +452,11 @@ export function susunRiwayat(semua: Baris[], awal: number, hari: number, logs: L
   // Batang energi per hari: minimal 7 hari terakhir sampai akhir rentang
   const hariBatang = Math.max(hari, 7);
   const awalBatang = akhir - hariBatang * HARI;
-  const bars = Array.from({ length: hariBatang }, (_, d) => {
+  const rincian: RingkasHari[] = Array.from({ length: hariBatang }, (_, d) => {
     const a = awalBatang + d * HARI;
-    const isi = semua.filter((b) => b.ts >= a && b.ts < a + HARI);
-    const wh = (k: ChannelId) => Math.round(isi.reduce((x, b) => x + whBaris(b, k), 0));
-    return { label: hariBatang > 14 ? fmtDate(a + 12 * 3600_000).split(" ")[0] : fmtDate(a + 12 * 3600_000), ch1: wh("ch1"), ch2: wh("ch2"), ch3: wh("ch3") };
+    return { awal: a, label: hariBatang > 14 ? fmtDate(a + 12 * 3600_000).split(" ")[0] : fmtDate(a + 12 * 3600_000), ...ringkasEnergi(semua, a) };
   });
+  const bars = rincian.map((r) => ({ label: r.label, ch1: r.kanal.ch1.wh, ch2: r.kanal.ch2.wh, ch3: r.kanal.ch3.wh }));
 
-  return { days: hari, startTs: awal, domain: single ? [0, 24] : [0, hari], samples, segments, bars, logs };
+  return { days: hari, startTs: awal, domain: single ? [0, 24] : [0, hari], samples, segments, bars, logs, rincian };
 }

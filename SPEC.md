@@ -199,6 +199,8 @@ rumah/rumah1/
   (HTTP 200), data server tidak berubah. **Rules Playground di console gagal** ("Failed to parse payload") untuk
   Rules ini walau Publish berhasil, jadi uji lewat REST/dashboard. Ingat: edit langsung di tab **Data** console
   **melewati Rules** (hak pemilik proyek).
+- **Hapus oleh admin (7.45)**: admin boleh MENGHAPUS (bukan mengubah) `telemetri/<tanggal>`, `telemetri/<tanggal>/<detik>`, dan
+  `kejadian/<id>` (`!newData.exists()`); menulis tetap hanya perangkat / pengguna sendiri. Perlu **Publish** Rules di console.
 - Peran **tidak** disimpan di Firebase Authentication, tapi di `rumah/rumah1/anggota/<uid>/peran`.
 - Data awal: `firebase/data-awal.template.json` → salin jadi `firebase/data-awal.json` (di-gitignore),
   ganti `UID_*` dengan UID asli, lalu Import JSON. Import **menimpa seluruh database**, cukup sekali.
@@ -235,7 +237,7 @@ python data/bandingkan_satelit.py data/ringkasan-harian.csv <nasa-power-jam.csv>
 | `data/indeks-langit-15menit.csv` | tanggal, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
 | `data/ringkasan-harian.csv` | tanggal, `lengkap` (≥ 22 jam), `pv_kwh_per_kwp`, `k_harian`, `kategori` (cerah ≥ 0,8 / berawan / mendung < 0,5), `aki_penuh`, `jam_penuh_pertama`, `jam_terbatas` |
 | `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah; MERRA-2: `nasa_hujan_mm` per hari, hari berkode rusak > 100 mm/jam dibuang, mis. 2 Jul 2026) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar). Dipakai kartu **Cuaca Setahun** di Riwayat Data |
-| `data/beban-aki-bulanan.csv`, `data/beban-aki-perjam.csv` | Hasil `data/beban_aki_dess.py` (7.40): per bulan (hari lengkap ≥ 22 jam) rata-rata harian beban, PV, energi aki masuk/keluar, tegangan aki rata/min/maks, puncak beban; per jam (periode 12 = Sep 2025–Agu 2026, 13 = Agu 2025–Agu 2026) beban W, daya aki W (+ mengisi), tegangan aki. Dipakai kartu **Rata-rata Beban & Aki Rumah Dess** di Riwayat Data |
+| `data/beban-aki-bulanan.csv`, `data/beban-aki-perjam.csv` | Hasil `data/beban_aki_dess.py` (7.40, 7.45: + `tanggal_awal/akhir` per bulan; periode per jam `12` = 12 bulan terakhir yang ada datanya, `semua`, dengan kolom `dari/sampai`): per bulan (hari lengkap ≥ 22 jam) rata-rata harian beban, PV, energi aki masuk/keluar, tegangan aki rata/min/maks, puncak beban; per jam (periode 12 = Sep 2025–Agu 2026, 13 = Agu 2025–Agu 2026) beban W, daya aki W (+ mengisi), tegangan aki. Dipakai kartu **Rata-rata Beban & Aki Rumah Dess** di Riwayat Data |
 
 Hasil cocok dengan `analisis-data-dess.pdf`: 97.303 sampel, 299 hari lengkap, 21,35 kWh/hari (4,31 kWh/kWp),
 44 hari penuh, 100 jam terbatas (PDF 99), aki mulai penuh 12.41–16.43 median 14.43. Validasi satelit (hari
@@ -1099,6 +1101,35 @@ puncak) rumah tangga Indonesia sesuai gambar kiriman (Load in MW, 0–24 jam).
   `SimulasiBeban.tsx`. Diuji di harness `uji-tema?hal=simulasi`: 16× maju ±2 menit profil dalam 8 detik, kembali ke jam
   asli benar; `tsc` & build lulus.
 
+### 7.45 Energi per beban sama di Ringkasan & Riwayat, rentang data Dess, hapus data (4 Nov 2026)
+
+Permintaan Aisya (dengan screenshot: grafik Energi Teralihkan 4 Nov = 1 Wh, Ringkasan Hari Ini = 2 Wh):
+1. **Berapa kali tiap beban menyala & berapa Wh per beban per hari, jumlahnya harus sama dengan Ringkasan Hari Ini.**
+   - Penyebab beda: Ringkasan memakai hitungan sendiri di `dataService` (baris Firebase saat halaman dibuka + integrasi
+     telemetri langsung, dibulatkan 0 desimal), grafik memakai baris per menit (dibulatkan per kanal).
+   - Sekarang **satu rumus** `ringkasEnergi` (`riwayat.ts`) untuk keduanya, dari baris yang sama (Firebase + salinan
+     browser, 7.39): Wh = rating × menit menyala mode AUTO (0,1 Wh per kanal); total = jumlah ketiga kanal yang sudah
+     dibulatkan; **"× nyala"** = perubahan mati → menyala (baris pertama hari itu yang menyala = 1); menit = lama menyala
+     semua mode. Kartu Ringkasan Beranda (`RingkasanHari.tsx`, judul ikut tanggal History) menampilkan per beban
+     "n× · lama · Wh". Riwayat Data: tooltip batang + tabel **Rincian per beban per hari** (`RincianEnergi.tsx`).
+     Diuji: 3 Nov (CH1 AUTO 1 jam) → tabel & Ringkasan sama-sama 25,0 Wh, 1×, 1 j. Mode DEMO tetap angka tiruan lama.
+2. **Asal 4 grafik Dess**: semuanya **rata-rata data terukur** inverter Dess (bukan prediksi/forecast, tidak ada yang
+   dihapus). Per bulan = rata-rata hari lengkap (≥ 22 jam) tiap bulan; per jam = rata-rata semua sampel ±5 menit pada
+   jam itu. Rentang tertulis di kartu: **1 September 2025 – 31 Agustus 2026** (12 bulan terakhir, 298 hari lengkap) atau
+   29 Agustus 2025 – 31 Agustus 2026 (semua, 299 hari). Expo November 2026: September–Oktober 2026 **belum ada ekspor
+   Dess**; kartu menampilkan keterangan kuning otomatis (bulan penuh yang sudah lewat tanpa data) dan **tidak mengisinya
+   dengan tebakan**. Cara melengkapi: unduh ekspor Excel bulan itu dari Dess Monitor → `bersihkan_dess.py` →
+   `beban_aki_dess.py`; "12 bulan terakhir" bergeser sendiri (mis. jadi Nov 2025 – Okt 2026). Label sumbu bulan tidak
+   lagi bertumpuk (`preserveStartEnd`).
+3. **Hapus data (admin)**: kartu **Hapus Data** di Riwayat Data (`HapusData.tsx`, `services/hapusData.ts`): tanggal +
+   seluruh hari / rentang jam + pilih jenis (riwayat Firebase, log kejadian Firebase, salinan browser) → **Periksa dulu**
+   (jumlah yang akan terhapus) → **Hapus…** → jendela konfirmasi **"Tidak" / "Ya, hapus"**. Setelah hapus, simpanan
+   tanggal itu dilupakan dan grafik dimuat ulang (`segarkanRiwayat`). Rules: lihat 5.2 (perlu Publish). Diuji di
+   harness (salinan browser 3 Nov 11.00–11.30 → 30 menit terhapus, CH1 25,0 → 12,5 Wh); jalur Firebase belum diuji
+   sambil login.
+
+`tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1367,3 +1398,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | UI: sidebar diganti navigasi atas dengan menu berkolom (Notion/XM) + panel navy layar penuh di HP (Harvard); header datar tanpa status/akun ganda (6.1, 6.2, 7.42) |
 | 4 Nov 2026 | Claude | Draf 2 poster A3 (`docs/poster/`: cara kerja & bukti-dampak, HTML + PDF); isian hasil uji, testimoni, QR masih kosong (7.43) |
 | 4 Nov 2026 | Claude | Simulasi Beban: kurva "Rumah tangga Indonesia" (gambar kiriman Aisya) jadi bawaan; jam profil bisa dipercepat 1/2/4/8/16× (7.44) |
+| 4 Nov 2026 | Claude | Energi per beban (Wh & berapa kali nyala) satu rumus untuk Ringkasan Beranda & Riwayat; kartu Dess tulis rentang tanggal asli + keterangan bulan belum diunduh; fitur Hapus Data admin dengan konfirmasi (5.2, 5.3, 7.45) |

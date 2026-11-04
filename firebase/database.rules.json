@@ -51,6 +51,12 @@
           "sumber_isi": {
             ".validate": "newData.isString() && (newData.val() === 'panel' || newData.val() === 'charger')"
           },
+          "soc_nyala": {
+            ".validate": "newData.isNumber() && newData.val() >= 50 && newData.val() <= 100"
+          },
+          "soc_lepas": {
+            ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 95"
+          },
           "$lain": {
             ".validate": false
           }
@@ -60,12 +66,18 @@
         },
         "telemetri": {
           ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()",
-          ".write": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'perangkat'"
+          ".write": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'perangkat'",
+          "$tanggal": {
+            ".write": "auth != null && !newData.exists() && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin'",
+            "$detik": {
+              ".write": "auth != null && !newData.exists() && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin'"
+            }
+          }
         },
         "kejadian": {
           ".read": "auth != null && root.child('rumah/' + $r + '/anggota/' + auth.uid).exists()",
           "$id": {
-            ".write": "auth != null && !data.exists() && (root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'perangkat' || ((root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin' || root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'anggota') && newData.child('uid').val() === auth.uid))",
+            ".write": "auth != null && ((!data.exists() && (root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'perangkat' || ((root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin' || root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'anggota') && newData.child('uid').val() === auth.uid))) || (!newData.exists() && root.child('rumah/' + $r + '/anggota/' + auth.uid + '/peran').val() === 'admin'))",
             ".validate": "newData.hasChildren(['ts', 'jenis', 'sumber']) && newData.child('ts').isNumber() && newData.child('jenis').isString() && (newData.child('sumber').val() === 'Otomatis' || newData.child('sumber').val() === 'Pengguna')"
           }
         }
