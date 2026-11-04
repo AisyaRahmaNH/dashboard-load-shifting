@@ -1230,6 +1230,55 @@ ESP32 asli (hanya untuk ESP32 palsu), supaya tidak tampil saat expo.
   float, waktu tunggu (keterangan baru: syarat SoC harus bertahan selama ini), tarif listrik.
 - Diuji di harness (`?hal=pengaturan`, `?hal=simulasi`: tidak ada kata terlarang, kartu profil tidak ada); `tsc` & build lulus.
 
+### 7.52 Firmware diganti versi Aisya "SoC coulomb counting" (4 Nov 2026)
+
+Permintaan Aisya: perbarui folder firmware dengan `lsh_a02.ino` kiriman (Downloads). File aslinya berisi password WiFi,
+MQTT, dan akun Firebase langsung di kode → **tidak disalin**: blok AKUN & JARINGAN diganti `#include "rahasia.h"` (nilai
+di file kiriman sama dengan `rahasia.h`; `rahasia.h` lebih lengkap karena FB_API_KEY/FB_DATABASE_URL di file kiriman masih
+kosong, jadi riwayat Firebase tetap jalan). Selain itu kode **sama persis** dengan kiriman. Perlu **upload** dari Arduino IDE.
+Perbedaan dengan firmware repo sebelumnya (7.41/7.46):
+- **Keputusan beban**: NYALA 1 kanal AUTO bila aki berstatus **PENUH** (sinkron: V ≥ float − 0,1 V dan |I| ≤ 2 % C = 0,54 A
+  selama 3 menit) **dan** V ≥ float − 0,1 V bertahan `waitSec` (bawaan 60 s); LEPAS kanal prioritas terendah bila
+  **SoC < 90 %** atau **V < 12,7 V** selama 6 s; tunda penambahan 10 menit setelah lepas; data INA226 hilang > 10 s → semua
+  AUTO OFF. Ambang `socNyala`/`socLepas` dari dashboard **tidak dipakai**; tidak ada cek VBS 0 V (`v_ok`).
+- **SoC**: coulomb counting dengan selang waktu nyata (`millis`), mengisi × efisiensi 0,90, membuang dikoreksi **Peukert
+  k = 1,15** bila arus > C/20 (1,35 A), deadband 0,05 A, hasil dibatasi 99,5 % sebelum sinkron penuh (status PENUH lepas
+  bila SoC < 98 %), disimpan NVS; nilai awal dari tabel OCV setelah aki istirahat 30 menit (|I| ≤ 0,81 A, V < 13,0 V) atau
+  100 % saat sinkron penuh pertama. **Kapasitas tetap 27 Ah** (konstanta, `kapasitasAh` dari dashboard tidak dipakai).
+  Perintah Serial Monitor: `soc`, `soc 85`, `soc reset`. Perintah MQTT `cmd/soc` tidak ada lagi.
+- **Config dari dashboard** yang dipakai: `floatV`, `waitSec`, `priority` saja.
+- **Telemetri**: `v, i, p, limit` (= syarat tambah beban), `kuras` (= syarat lepas), `ts`, `soc`, PZEM `ac_*`, `load_w`, `pv_w`
+  (taksiran, tanpa `pv_ukur` → tidak ditampilkan dashboard). Tidak dikirim lagi: `soc_kal`, `ah_keluar`, `dasar`, `v_ok`,
+  INA226 #2 (`pv_v/pv_i/pv_ukur`). Riwayat Firebase tiap 60 s menyertakan `soc`, tanpa `ac_*`.
+- **INA226** dirata-rata 256 × 4,156 ms ≈ 2,13 s (= selang sampel).
+- **Pin relai** `RELAY_PINS = {27, 26, 25}`, `RELAY_IN4_PIN = 33` (sebelumnya `{32, 33, 25}` / 26 hasil uji 29 Okt 2026,
+  7.18); komentar wiring di kepala file masih menulis IN1 GPIO26, IN2 GPIO25, IN3 GPIO33. **Cek ulang di alat** sebelum expo.
+- **Dampak ke dashboard** (diselesaikan di 7.53; catatan asli): halaman Status Aki dan Prioritas Beban masih menampilkan aturan 7.46 (SoC ≥ 95 % /
+  < 80 %, kalibrasi 0,3 A 5 menit, efisiensi 0,90 tanpa Peukert); Pengaturan masih menampilkan SoC nyalakan/lepas & kapasitas
+  aki yang tidak dipakai firmware ini; "Dasar keputusan" akan tampil "firmware lama" karena `dasar` tidak dikirim.
+  `docs/kontrak-firmware.md` masih menulis `cmd/soc`, `v_ok`, `soc_kal`, `ah_keluar`, `dasar`.
+
+### 7.53 Dashboard disesuaikan dengan firmware 4 Nov 2026 (7.52)
+
+Permintaan Aisya: "Ya, sesuaikan".
+- **Status Aki dan Prioritas Beban** (`Otomatis.tsx`): 4 langkah = aturan firmware: (1) aki PENUH (sinkron) & V ≥ float − 0,1
+  bertahan `waitSec` → nyalakan 1 kanal AUTO, tidak dalam 10 menit setelah lepas; (2) Tahan; (3) SoC < 90 % atau V < 12,7 V
+  selama 6 s → lepas prioritas terendah, tunda 10 menit; (4) data aki hilang > 10 s → semua AUTO OFF. Langkah aktif dari
+  telemetri firmware: `kuras` → 3, `limit` → 1, offline → 4, selain itu 2 (dashboard tidak menebak sendiri). Kartu **Rumus &
+  Perhitungan SoC**: SoC = Ah tersisa ÷ 27 Ah; mengisi × 0,90; membuang ≤ 1,35 A apa adanya, > 1,35 A dikoreksi Peukert
+  1,35 × (|I| ÷ 1,35)^1,15; deadband 0,05 A; Δt ≈ 2,13 s nyata; sinkron PENUH (V ≥ float − 0,1, |I| ≤ 0,54 A, 3 menit), batas
+  99,5 % sebelum sinkron, PENUH lepas < 98 %, nilai awal OCV setelah istirahat 30 menit; perhitungan langsung (Ah tersisa,
+  ΔAh per sampel termasuk Peukert, per jam, waktu sampai 99,5 % saat mengisi / sampai 90 % saat membuang).
+- **Pengaturan**: isian **SoC nyalakan / SoC lepas**, kotak "Dasar keputusan", dan isian **kapasitas aki** dihapus (kapasitas
+  tampil tetap 27 Ah "tetap di firmware"); kotak "Aturan alat" baru; keterangan tegangan float & waktu tunggu disesuaikan; baris
+  CAPACITY (Ah) di tabel PZEM-015 dihapus (`ah_keluar` tidak dikirim lagi). Nilai lama tetap di pengaturan & `config`
+  (diabaikan firmware, dipakai ESP32 palsu).
+- **Beranda & Pengisian Aki**: keterangan SoC "coulomb counting ESP32" tanpa "belum terkalibrasi" (`soc_kal` tidak dikirim).
+- **`docs/kontrak-firmware.md`**: contoh telemetri, arti `limit` / `kuras` / `soc`, `config` yang dipakai (floatV, waitSec,
+  priority), daftar kolom & `cmd/soc` yang tidak dikirim lagi.
+- Diuji di harness (`?hal=otomatis`: langkah Tahan aktif pada SoC 86 %, perhitungan ±18 j 44 m sampai 99,5 % cocok;
+  `?hal=pengaturan`: isian SoC/kapasitas tidak ada); `tsc` & build lulus. Belum diuji dengan firmware baru di alat.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1242,6 +1291,8 @@ ESP32 asli (hanya untuk ESP32 palsu), supaya tidak tampil saat expo.
   tanpa kartu kredit, Spend Limit 0. Desain topik MQTT tidak berubah. Tutorial:
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
 - **Keputusan load shifting di firmware memakai SoC** (Aisya, 4 Nov 2026, 7.41): SoC ≥ 95 % + aki tidak menyuplai → nyala; SoC < 80 % → lepas; tegangan hanya cadangan (sebelum SoC terkalibrasi & pengaman 12,0 V).
+- **Firmware yang dipakai = versi Aisya 4 Nov 2026 (7.52)**, menggantikan 7.41/7.46: nyala bila aki PENUH (sinkron) & tegangan
+  ≥ float − 0,1; lepas bila SoC < 90 % atau V < 12,7 V; SoC coulomb counting + Peukert; kapasitas tetap 27 Ah.
 - **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
 - **Demo proteksi beban lebih** (masukan dosen, 3 Nov 2026, 7.25): skala **1 : 99** dari rasio panel 4.950 Wp ÷ 50 Wp untuk
   daya & energi; logika dijalankan **dashboard** (browser admin) lewat perintah MANUAL biasa, firmware tidak diubah.
@@ -1506,3 +1557,5 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Profil beban harian rumah = rata-rata Dess Agustus 2026 per 30 menit; kurva PLN/Indonesia/Dess setahun dihapus (7.49) |
 | 4 Nov 2026 | Claude | Simulasi Beban: grafik Dess skala purwarupa (÷99, daya aki), kartu profil beban harian dihapus, meter memakai beban rumah Dess hari terpilih (7.50) |
 | 4 Nov 2026 | Claude | Grafik Dess tanpa kata prediksi/perkiraan; Pengaturan: ambang kuras, tegangan proteksi, jendela operasi dihapus dari layar (7.51) |
+| 4 Nov 2026 | Claude | Firmware diganti versi Aisya (SoC coulomb counting + Peukert, nyala saat aki PENUH, lepas SoC < 90 %); password dipindah ke rahasia.h; pin relai {27,26,25} (7.52) |
+| 4 Nov 2026 | Claude | Dashboard disesuaikan firmware 4 Nov: Status Aki (aturan PENUH/SoC < 90 %, rumus Peukert), Pengaturan tanpa isian SoC & kapasitas, kontrak firmware (7.53) |

@@ -83,9 +83,8 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 
 | Topik | Arah | Kapan | Payload | Retain / QoS |
 |---|---|---|---|---|
-| `…/telemetri` | ESP32 → web | **tiap 2 detik** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` | tidak / 0 |
-| `…/cmd/soc` | web → ESP32 | saat admin menekan **Samakan SoC** (Pengaturan) | `{"soc":79}` = SoC di layar PZEM-015 → setel hitungan SoC ke nilai ini, `soc_kal` = true, simpan NVS | tidak / 1 |
-| `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}` → simpan di **NVS** (`socNyala`/`socLepas` = ambang keputusan SoC, SPEC 7.41) | **ya** / 1 |
+| `…/telemetri` | ESP32 → web | **tiap 2 detik** | `{"v":13.21,"i":1.20,"p":15.9,"limit":false,"kuras":false,"ts":1760870400000,"soc":86.4,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"load_w":35.0,"pv_w":51.0}` | tidak / 0 |
+| `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | dashboard mengirim `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}`; **firmware 4 Nov 2026 (SPEC 7.52) hanya memakai `floatV`, `waitSec`, `priority`** → simpan di **NVS**; kolom lain diabaikan | **ya** / 1 |
 | `…/status` | ESP32 → web | saat tersambung **dan** setiap ada perubahan | lihat di bawah | **ya** / 1 |
 | `…/cmd/ch1` `…/cmd/ch2` `…/cmd/ch3` | web → ESP32 | saat pengguna menekan tombol | `{"mode":"MANUAL","on":true}` / `{"mode":"MANUAL","on":false}` / `{"mode":"AUTO"}` | tidak / 1 |
 | `…/online` | ESP32 → web | `1` saat tersambung; `0` lewat LWT saat putus | teks `1` / `0` | **ya** / 1 |
@@ -100,16 +99,14 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `ac_v`, `ac_w`, `ac_kwh`, `ac_pf` | dari PZEM-004T: tegangan (V), daya (W), energi (kWh), faktor daya |
 | `load_w` | `ac_w ÷ 0,9` (daya beban dilihat dari sisi aki; 0,9 = efisiensi inverter) |
 | `pv_w` | taksiran daya panel: `p + load_w + P_idle` (P_idle = daya diam inverter, ukur saat instalasi; ±4 W). Batas bawah saat SCC membatasi |
-| `limit` | aki penuh & SCC membatasi (bagian 5) |
-| `kuras` | `i < −kurasA` |
+| `limit` | (firmware 4 Nov 2026) syarat **tambah beban**: aki berstatus PENUH (sinkron) **dan** `v ≥ floatV − 0,1` |
+| `kuras` | (firmware 4 Nov 2026) syarat **lepas beban**: SoC < 90 % **atau** `v < 12,7 V` |
 | `ts` | waktu **milidetik Unix** (UTC) dari NTP, mis. `time(nullptr) * 1000LL` |
-| `soc` | (sejak 3 Nov 2026, SPEC 7.27) SoC aki % dari **coulomb counting** arus INA226 (Ah masuk × 0,9, Ah keluar) terhadap `kapasitasAh`; kalibrasi 100% saat V ≥ float − 0,1 dan \|I\| < 0,3 A selama 5 menit; simpan di NVS |
-| `v_ok` | (sejak 3 Nov 2026, SPEC 7.30) `false` bila tegangan bus INA226 < 5 V (pin VBS tidak mendapat tegangan); tidak dikirim bila normal. CSTC fail-safe: semua AUTO OFF |
-| `soc_kal` | `true` bila SoC pernah dikalibrasi 100% (sebelum itu nilai awal = taksiran tegangan) |
-| `ah_keluar` | Ah bersih keluar sejak terakhir penuh (tidak dibatasi), untuk uji kapasitas/SoH |
-| `pv_v`, `pv_i` | (sejak 3 Nov 2026, SPEC 7.29, **hanya bila INA226 #2 0x41 terpasang**) tegangan (V) & arus (A) sumber di keluaran SCC/charger, shunt #2 10 A/75 mV, rata-rata ±1 s |
-| `pv_ukur` | `true` = `pv_w` adalah **hasil ukur** INA226 #2 (`pv_v × pv_i`). Tanpa sensor: kolom ini tidak dikirim dan `pv_w` = taksiran lama (dashboard tidak menampilkannya). Riwayat Firebase: `pv_w` rata-rata + `pv_ukur` |
-| `dasar` | (sejak 4 Nov 2026, SPEC 7.41) dasar keputusan load shifting saat ini: `"soc"` (SoC terkalibrasi) atau `"tegangan"` (SoC belum terkalibrasi) |
+| `soc` | SoC aki % dari **coulomb counting** arus INA226 (firmware 4 Nov 2026, SPEC 7.52): mengisi × 0,90, membuang dikoreksi Peukert k = 1,15 bila \|I\| > 1,35 A, deadband 0,05 A, kapasitas tetap 27 Ah; sinkron PENUH (V ≥ float − 0,1 dan \|I\| ≤ 0,54 A selama 3 menit) → 100 %; simpan di NVS. Tidak dikirim bila SoC belum punya acuan |
+
+Tidak dikirim lagi oleh firmware 4 Nov 2026: `v_ok`, `soc_kal`, `ah_keluar`, `dasar`, INA226 #2 (`pv_v`, `pv_i`, `pv_ukur`);
+perintah `…/cmd/soc` juga tidak ada (SoC disetel lewat Serial Monitor: `soc`, `soc 85`, `soc reset`). Dashboard tetap
+membaca kolom itu bila suatu saat dikirim lagi.
 
 ### Isi `status`
 

@@ -54,7 +54,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
             vOk ? (
               <span className="text-xs">
                 {fmt(t.v, 2)} V ·{" "}
-                {soc.sumber === "esp32" ? (soc.kal ? "coulomb counting ESP32" : "ESP32, belum kalibrasi penuh") : "perkiraan dari tegangan (tabel firmware)"}
+                {soc.sumber === "esp32" ? "coulomb counting ESP32" : "perkiraan dari tegangan (tabel firmware)"}
               </span>
             ) : (
               <span className="text-xs font-semibold text-danger">Tegangan aki tidak terbaca ({fmt(t.v, 2)} V) · cek F5 → VBS INA226</span>

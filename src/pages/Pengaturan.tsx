@@ -40,9 +40,6 @@ function periksa(d: Settings, teks: Record<KunciAngka, string>): string | null {
   if (d.floatV < 12.5 || d.floatV > 15) return "Tegangan float harus antara 12,5 dan 15 V.";
   if (!Number.isInteger(d.waitSec) || d.waitSec < 5 || d.waitSec > 3600) return "Waktu tunggu harus bilangan bulat 5–3600 detik.";
   if (d.tarif <= 0) return "Tarif listrik harus lebih dari 0.";
-  if (d.kapasitasAh < 5 || d.kapasitasAh > 60) return "Kapasitas aki harus antara 5 dan 60 Ah.";
-  if (d.socNyala < 50 || d.socNyala > 100) return "SoC nyalakan beban harus antara 50 dan 100 %.";
-  if (d.socLepas < 10 || d.socLepas > d.socNyala - 5) return "SoC lepas beban harus 10 % ke atas dan paling sedikit 5 % di bawah SoC nyalakan beban.";
   return null;
 }
 
@@ -120,27 +117,15 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
         <Card className="xl:col-span-3">
           <CardTitle>Parameter Logika</CardTitle>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {/* SPEC 7.41/7.46: keputusan firmware memakai SoC coulomb counting; tegangan float dipakai untuk kalibrasi 100 % dan pengaman cadangan */}
-            <Field label="SoC nyalakan beban" unit="%" hint="SoC ≥ ini dan aki tidak menyuplai selama waktu tunggu → 1 beban dinyalakan">
-              <input className={input} inputMode="decimal" value={teks.socNyala} onChange={num("socNyala")} />
-            </Field>
-            <Field label="SoC lepas beban" unit="%" hint="SoC < ini selama waktu tunggu → beban prioritas terendah dilepas">
-              <input className={input} inputMode="decimal" value={teks.socLepas} onChange={num("socLepas")} />
-            </Field>
+            {/* SPEC 7.52: firmware 4 Nov 2026 tidak memakai ambang SoC dari dashboard; aturannya tetap di firmware */}
             <p className="rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-slate-600 md:col-span-2">
-              Dasar keputusan alat sekarang:{" "}
-              <b className="text-ink">
-                {sys.telemetry.dasar === "soc"
-                  ? `SoC coulomb counting ESP32 + INA226${sys.telemetry.soc_kal ? " (terkalibrasi)" : " (belum terkalibrasi: disetel 100 % otomatis saat aki penuh)"}`
-                  : sys.telemetry.dasar === "tegangan"
-                    ? "tegangan (SoC belum ada di memori ESP32; menunggu tegangan aki terbaca)"
-                    : "– (firmware lama, keputusan memakai tegangan)"}
-              </b>
-              . Pengaman cadangan: tegangan &lt; 12,0 V selama 6 detik tetap melepas beban.
+              <b className="text-ink">Aturan alat</b> (tetap di firmware): beban dinyalakan satu per satu saat aki <b>PENUH</b> dan tegangan ≥ float − 0,1 V
+              bertahan selama waktu tunggu; dilepas saat <b>SoC &lt; 90 %</b> atau tegangan &lt; 12,7 V selama 6 detik. Rumus SoC ada di Kendali → Status Aki dan
+              Prioritas Beban. Yang bisa diatur dari sini: tegangan float, waktu tunggu, dan urutan prioritas.
             </p>
             {/* SPEC 7.51: ambang kuras, tegangan proteksi & jendela operasi dihapus dari layar (tidak dipakai ESP32 asli) */}
-            <Field label="Tegangan float" unit="V" hint="Untuk kalibrasi SoC 100 % (tegangan ≥ float − 0,1 dan arus kecil) dan cadangan saat SoC belum ada"><input className={input} inputMode="decimal" value={teks.floatV} onChange={num("floatV")} /></Field>
-            <Field label="Waktu tunggu keputusan" unit="detik" hint="Syarat SoC harus bertahan selama ini sebelum 1 beban dinyalakan / dilepas"><input className={input} inputMode="numeric" value={teks.waitSec} onChange={num("waitSec", true)} /></Field>
+            <Field label="Tegangan float" unit="V" hint="Tegangan penuh = float − 0,1 V: syarat sinkron PENUH (SoC 100 %) dan syarat menambah beban"><input className={input} inputMode="decimal" value={teks.floatV} onChange={num("floatV")} /></Field>
+            <Field label="Waktu tunggu keputusan" unit="detik" hint="Aki PENUH & tegangan harus bertahan selama ini sebelum 1 beban dinyalakan (pelepasan tetap 6 detik)"><input className={input} inputMode="numeric" value={teks.waitSec} onChange={num("waitSec", true)} /></Field>
             <Field label="Tarif listrik" unit="Rp/kWh" hint="Dipakai untuk estimasi penghematan"><input className={input} inputMode="decimal" value={teks.tarif} onChange={num("tarif")} /></Field>
           </div>
           <div className="mt-6 flex items-center justify-between gap-4 rounded-xl bg-canvas p-4">
@@ -202,14 +187,18 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
           <CardTitle right={<BatteryFull className="h-5 w-5 text-slate-400" />}>Aki &amp; Pengisian</CardTitle>
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="flex flex-col gap-3">
-              <Field label="Kapasitas aki" unit="Ah" hint={`Label ${KAPASITAS_LABEL_AH} Ah (3 × 9 Ah paralel). Dikirim ke ESP32 untuk menghitung SoC.`}>
-                <input className={input} inputMode="decimal" value={teks.kapasitasAh} onChange={num("kapasitasAh")} />
-              </Field>
+              <div>
+                <p className="font-semibold">Kapasitas aki</p>
+                <p className="mt-1.5 text-2xl font-bold">
+                  {KAPASITAS_LABEL_AH} <span className="text-base text-slate-500">Ah</span>
+                </p>
+                <p className="mt-1 text-xs text-slate-500">3 × 9 Ah paralel. Tetap di firmware (tidak diatur dari dashboard).</p>
+              </div>
               {/* SPEC 7.46: SoC utama = hitungan ESP32 dari arus INA226; PZEM-015 tidak mengukur SoC */}
               <p className="rounded-md border-l-4 border-brand bg-brand/5 px-3 py-2 text-sm text-slate-600">
                 <b className="text-ink">SoC sekarang {soc.pct === null ? "—" : `${soc.pct} %`}</b>
-                {soc.sumber === "esp32" ? (soc.kal ? " · terkalibrasi" : " · belum terkalibrasi") : " · taksiran tegangan (ESP32 belum mengirim SoC)"}. SoC
-                dihitung ESP32 dari arus aki yang diukur INA226 (coulomb counting) dan disetel 100 % otomatis saat aki penuh. Rumus & perhitungannya ada di
+                {soc.sumber === "esp32" ? " · dari ESP32" : " · ESP32 belum mengirim SoC (taksiran tegangan)"}. SoC dihitung ESP32 dari arus aki yang diukur
+                INA226 (coulomb counting, koreksi Peukert) dan disetel 100 % otomatis saat sinkron PENUH. Rumus & perhitungannya ada di
                 Kendali → Status Aki dan Prioritas Beban.
               </p>
             </div>
@@ -276,11 +265,6 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
                       <td className="py-1.5 pr-3">POWER</td>
                       <td className="py-1.5 pr-3 font-bold">{fmt(Math.abs(t.p), 2)} W</td>
                       <td className="py-1.5 text-slate-500">tegangan × arus</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 pr-3">CAPACITY (Ah)</td>
-                      <td className="py-1.5 pr-3 font-bold">{t.ah_keluar !== undefined ? `${fmt(t.ah_keluar, 2)} Ah keluar sejak penuh` : "–"}</td>
-                      <td className="py-1.5 text-slate-500">PZEM-015 menghitung Ah sejak meternya direset (lihat RUNNING TIME), jadi bisa berbeda</td>
                     </tr>
                     <tr>
                       <td className="py-1.5 pr-3">EXT RESISTANCE</td>

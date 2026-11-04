@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, GripVertical, Timer } from "lucide-react";
-import { CHANNEL_META, arahArus, fmt, setPriority, teganganValid, type ChannelId, type Settings, type SystemState, type Telemetry } from "../services/dataService";
+import { CHANNEL_META, fmt, setPriority, type ChannelId, type Settings, type SystemState, type Telemetry } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { Card, CardTitle, ChannelIcon, Countdown, PageHeading, cx } from "../components/ui";
 import { ReplaySimulator } from "../components/ReplaySimulator";
@@ -12,46 +12,53 @@ const LAMP = {
   off: "bg-slate-300",
 };
 
-/** Konstanta firmware (lsh_a02.ino, SPEC 7.41/7.46) yang ikut tampil di rumus */
-const EFISIENSI_ISI = 0.9;
-const ARUS_TIDAK_MENYUPLAI_A = -0.1;
-const TEGANGAN_DARURAT = 12.0;
-const ARUS_PENUH_A = 0.3;
-const DT_DETIK = 2;
+/**
+ * Konstanta firmware (firmware/lsh_a02/lsh_a02.ino versi 4 Nov 2026, SPEC 7.52) yang ikut tampil di aturan & rumus.
+ * Hanya floatV, waitSec, dan prioritas yang bisa diubah dari dashboard; sisanya tetap di firmware.
+ */
+const KAPASITAS_AH = 27;
+const EFISIENSI_CAS = 0.9;
+const JAM_RATING = 20;
+const ARUS_RATING_A = KAPASITAS_AH / JAM_RATING; // 1,35 A
+const PEUKERT_K = 1.15;
+const ARUS_DEADBAND_A = 0.05;
+const ARUS_EKOR_A = 0.02 * KAPASITAS_AH; // 0,54 A
+const MENIT_SINKRON = 3;
+const MAKS_SOC_HITUNG = 99.5;
+const BATAS_PENUH_SOC = 98;
+const BATAS_LEPAS_SOC = 90;
+const TEGANGAN_AMAN = 12.7;
+const DT_DETIK = 2.13; // INA226 dirata-rata 256 × 4,156 ms × 2
 
-/** Langkah keputusan yang sedang berlaku menurut SoC (sama dengan firmware jalankanLoadShifting). */
-function langkahSoc(t: Telemetry, set: Settings): 1 | 2 | 3 | 4 | null {
-  if (!teganganValid(t)) return 4;
-  if (t.soc === undefined || !Number.isFinite(t.soc)) return null;
-  if (t.v < TEGANGAN_DARURAT) return 4;
-  if (t.soc < set.socLepas) return 3;
-  if (t.soc >= set.socNyala && t.i >= ARUS_TIDAK_MENYUPLAI_A) return 1;
+/**
+ * Langkah keputusan yang sedang berlaku. Firmware mengirim `limit` = syarat tambah beban (aki PENUH & V ≥ float − 0,1)
+ * dan `kuras` = syarat lepas beban (SoC < 90 % atau V < 12,7 V), jadi dashboard tidak menebak sendiri.
+ */
+function langkahFirmware(t: Telemetry, online: boolean): 1 | 2 | 3 | 4 {
+  if (!online) return 4;
+  if (t.kuras) return 3;
+  if (t.limit) return 1;
   return 2;
 }
 
 export function Otomatis({ sys }: { sys: SystemState }) {
-  const { telemetry: t, status: s, settings } = sys;
+  const { telemetry: t, settings } = sys;
   const loading = !sys.ready;
-  const step = loading ? null : langkahSoc(t, settings);
+  const step = loading ? null : langkahFirmware(t, sys.online);
   const adaSoc = t.soc !== undefined && Number.isFinite(t.soc);
+  const vPenuh = settings.floatV - 0.1;
   const steps = [
-    // SPEC 7.46: keputusan alat memakai SoC coulomb counting (firmware), bukan tegangan
+    // SPEC 7.52: aturan firmware versi 4 Nov 2026 (jalankanLoadShifting)
     {
       n: 1,
-      title: "SoC tinggi & sumber menutup beban",
-      cond: `SoC ≥ ${fmt(settings.socNyala, 0)} % dan arus aki ≥ ${fmt(ARUS_TIDAK_MENYUPLAI_A, 1)} A selama ${settings.waitSec} s`,
+      title: "Aki PENUH & tegangan tertahan",
+      cond: `Status PENUH (sinkron) dan V ≥ ${fmt(vPenuh, 1)} V bertahan ${settings.waitSec} s`,
       act: "Nyalakan 1 kanal AUTO berikutnya (urut prioritas), tidak dalam 10 menit setelah pelepasan",
       tone: "warn",
     },
-    { n: 2, title: "Tahan", cond: `${fmt(settings.socLepas, 0)} % ≤ SoC < ${fmt(settings.socNyala, 0)} %, atau aki sedang menyuplai beban`, act: "Pertahankan kanal yang menyala", tone: "ok" },
-    { n: 3, title: `SoC < ${fmt(settings.socLepas, 0)} %`, cond: `Bertahan ${settings.waitSec} s`, act: "Lepas kanal AUTO prioritas terendah, tunda penambahan 10 menit", tone: "orange" },
-    {
-      n: 4,
-      title: "Pengaman tegangan & data",
-      cond: `V < ${fmt(TEGANGAN_DARURAT, 1)} V selama 6 s (cadangan bila SoC meleset), atau tegangan/INA226 tidak terbaca`,
-      act: "Lepas kanal prioritas terendah; data hilang → semua kanal AUTO OFF",
-      tone: "danger",
-    },
+    { n: 2, title: "Tahan", cond: `SoC ≥ ${BATAS_LEPAS_SOC} % dan V ≥ ${fmt(TEGANGAN_AMAN, 1)} V, tetapi aki belum PENUH / tegangan turun`, act: "Pertahankan kanal yang menyala", tone: "ok" },
+    { n: 3, title: `SoC < ${BATAS_LEPAS_SOC} % atau V < ${fmt(TEGANGAN_AMAN, 1)} V`, cond: "Bertahan 6 s", act: "Lepas kanal AUTO prioritas terendah, tunda penambahan 10 menit", tone: "orange" },
+    { n: 4, title: "Data aki hilang", cond: "INA226 tidak terbaca > 10 s (alat terputus dari dashboard)", act: "Semua kanal AUTO OFF", tone: "danger" },
   ] as const;
   const toneBg = { warn: "bg-warn", ok: "bg-ok", orange: "bg-orange-500", danger: "bg-danger" };
 
@@ -59,7 +66,7 @@ export function Otomatis({ sys }: { sys: SystemState }) {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Status Aki dan Prioritas Beban"
-        desc="Keputusan alat memakai SoC aki dari coulomb counting ESP32 + INA226: beban dinyalakan satu per satu saat SoC tinggi, dilepas saat SoC turun, urut prioritas."
+        desc="Keputusan alat memakai SoC aki dari coulomb counting ESP32 + INA226: beban dinyalakan satu per satu saat aki PENUH dan PV masih surplus, dilepas saat SoC turun di bawah 90 %, urut prioritas."
       />
 
       <Card>
@@ -74,11 +81,9 @@ export function Otomatis({ sys }: { sys: SystemState }) {
           Status Logika (SoC)
         </CardTitle>
         <p className="-mt-2 mb-4 text-sm text-slate-500">
-          SoC sekarang <b className="text-ink">{adaSoc ? `${fmt(t.soc!, 1)} %` : "—"}</b>
-          {adaSoc && ` (${t.soc_kal ? "terkalibrasi, pernah penuh" : "belum terkalibrasi"})`} · arus aki <b className="text-ink">{fmt(t.i, 2)} A</b> ·
-          tegangan {teganganValid(t) ? `${fmt(t.v, 2)} V` : "tidak terbaca"}
-          {t.dasar === "tegangan" && " · alat masih memakai tegangan karena SoC belum ada (firmware lama)"}
-          {!loading && !adaSoc && teganganValid(t) && " · ESP32 belum mengirim SoC: unggah firmware terbaru"}
+          SoC sekarang <b className="text-ink">{adaSoc ? `${fmt(t.soc!, 1)} %` : "—"}</b> · arus aki <b className="text-ink">{fmt(t.i, 2)} A</b> · tegangan{" "}
+          <b className="text-ink">{fmt(t.v, 2)} V</b>
+          {!loading && !adaSoc && " · SoC belum punya acuan (menunggu aki penuh atau istirahat 30 menit)"}
         </p>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-4">
           {steps.map((st) => {
@@ -98,9 +103,9 @@ export function Otomatis({ sys }: { sys: SystemState }) {
         </div>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-3 border-t border-slate-100 pt-4">
           {[
-            { label: `SoC ≥ ${fmt(settings.socNyala, 0)} % (siap tambah beban)`, on: step === 1, lamp: LAMP.warn },
-            { label: `SoC < ${fmt(settings.socLepas, 0)} % (lepas beban)`, on: step === 3, lamp: LAMP.orange },
-            { label: `Pengaman tegangan < ${fmt(TEGANGAN_DARURAT, 1)} V / data hilang`, on: step === 4, lamp: LAMP.danger },
+            { label: `Aki PENUH & V ≥ ${fmt(vPenuh, 1)} V (siap tambah beban)`, on: step === 1, lamp: LAMP.warn },
+            { label: `SoC < ${BATAS_LEPAS_SOC} % atau V < ${fmt(TEGANGAN_AMAN, 1)} V (lepas beban)`, on: step === 3, lamp: LAMP.orange },
+            { label: "Data aki hilang", on: step === 4, lamp: LAMP.danger },
           ].map((l) => (
             <div key={l.label} className="flex items-center gap-3 font-semibold">
               <span className={cx("h-4 w-4 rounded-full transition-all", l.on ? l.lamp : LAMP.off)} />
@@ -109,7 +114,8 @@ export function Otomatis({ sys }: { sys: SystemState }) {
           ))}
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Ambang SoC, waktu tunggu, dan kapasitas aki diatur di Pengaturan. Proteksi beban lebih ada di Simulasi Beban; firmware tidak memakai jendela jam.
+          Tegangan float, waktu tunggu, dan urutan prioritas diatur di Pengaturan; ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah tetap di firmware.
+          Proteksi beban lebih ada di Simulasi Beban.
         </p>
       </Card>
 
@@ -170,22 +176,23 @@ function PriorityCard({ priority }: { priority: ChannelId[] }) {
 }
 
 
-/** Rumus & perhitungan SoC coulomb counting (SPEC 7.27, 7.46) dengan angka alat sekarang. */
+/** Rumus & perhitungan SoC coulomb counting firmware (SPEC 7.52) dengan angka alat sekarang. */
 function RumusSoc({ t, settings, loading }: { t: Telemetry; settings: Settings; loading: boolean }) {
-  const kap = settings.kapasitasAh;
   const adaSoc = t.soc !== undefined && Number.isFinite(t.soc);
   const soc = adaSoc ? t.soc! : null;
-  const ah = soc === null ? null : (soc / 100) * kap;
+  const ah = soc === null ? null : (soc / 100) * KAPASITAS_AH;
   const i = t.i;
-  const mengisi = i > 0;
-  const ahPerJam = mengisi ? i * EFISIENSI_ISI : i; // + bertambah, − berkurang
-  const dAh2s = (ahPerJam * DT_DETIK) / 3600;
-  const pctPerJam = (ahPerJam / kap) * 100;
-  // Perkiraan sampai ambang berikutnya pada arus sekarang
+  const diam = Math.abs(i) < ARUS_DEADBAND_A;
+  const mengisi = !diam && i > 0;
+  const peukert = !diam && !mengisi && -i > ARUS_RATING_A;
+  const iEfektif = peukert ? ARUS_RATING_A * Math.pow(-i / ARUS_RATING_A, PEUKERT_K) : -i;
+  const ahPerJam = diam ? 0 : mengisi ? i * EFISIENSI_CAS : -iEfektif; // + bertambah, − berkurang
+  const dAh = (ahPerJam * DT_DETIK) / 3600;
+  const pctPerJam = (ahPerJam / KAPASITAS_AH) * 100;
   let menuju: string | null = null;
-  if (soc !== null && Math.abs(i) >= 0.05) {
-    if (mengisi && soc < settings.socNyala) menuju = `±${fmtJam(((settings.socNyala - soc) / 100) * kap / ahPerJam)} lagi sampai SoC ${fmt(settings.socNyala, 0)} % (nyalakan beban)`;
-    else if (!mengisi && soc > settings.socLepas) menuju = `±${fmtJam(((soc - settings.socLepas) / 100) * kap / -ahPerJam)} lagi sampai SoC ${fmt(settings.socLepas, 0)} % (lepas beban)`;
+  if (soc !== null && !diam) {
+    if (mengisi && soc < MAKS_SOC_HITUNG) menuju = `±${fmtJam((((MAKS_SOC_HITUNG - soc) / 100) * KAPASITAS_AH) / ahPerJam)} lagi sampai ${fmt(MAKS_SOC_HITUNG, 1)} % (lalu menunggu sinkron PENUH)`;
+    else if (!mengisi && soc > BATAS_LEPAS_SOC) menuju = `±${fmtJam((((soc - BATAS_LEPAS_SOC) / 100) * KAPASITAS_AH) / -ahPerJam)} lagi sampai SoC ${BATAS_LEPAS_SOC} % (lepas beban)`;
   }
   const baris = (label: string, nilai: ReactNode) => (
     <div className="flex justify-between gap-4 border-b border-slate-100 py-1.5 last:border-0">
@@ -193,33 +200,38 @@ function RumusSoc({ t, settings, loading }: { t: Telemetry; settings: Settings; 
       <span className="text-right font-semibold tabular-nums">{nilai}</span>
     </div>
   );
+  const f6 = fmt(DT_DETIK / 3600, 6);
   return (
     <Card>
       <CardTitle>Rumus &amp; Perhitungan SoC</CardTitle>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="space-y-3">
           <p className="text-sm text-slate-500">
-            SoC dihitung ESP32 dari arus aki yang diukur INA226 tiap ±{DT_DETIK} detik (<i>coulomb counting</i>): Ah yang masuk ditambah, Ah yang keluar
-            dikurangi. Layar PZEM-015 tidak dipakai (angka SoC-nya bukan hasil hitungan alat ini).
+            SoC dihitung ESP32 dari arus aki yang diukur INA226 (<i>coulomb counting</i>). INA226 merata-rata arus ±{fmt(DT_DETIK, 2)} detik, lalu arus itu
+            dikali selang waktu nyata antar sampel, jadi tidak ada waktu yang lolos dari hitungan.
           </p>
           <div className="space-y-2 rounded-md border border-slate-300 bg-slate-50 p-4 font-mono text-sm leading-relaxed">
-            <p>SoC = Ah<sub>tersimpan</sub> ÷ Kapasitas × 100 %</p>
-            <p>Ah<sub>tersimpan</sub> (baru) = Ah<sub>tersimpan</sub> (lama) + ΔAh</p>
-            <p>ΔAh = I × Δt × {fmt(EFISIENSI_ISI, 2)} &nbsp;(I &gt; 0, mengisi)</p>
-            <p>ΔAh = I × Δt &nbsp;(I &lt; 0, menyuplai beban)</p>
-            <p>Δt = {DT_DETIK} s = {fmt(DT_DETIK / 3600, 6)} jam</p>
+            <p>SoC = Ah<sub>tersisa</sub> ÷ {KAPASITAS_AH} Ah × 100 %</p>
+            <p>Ah<sub>tersisa</sub> (baru) = Ah<sub>tersisa</sub> (lama) + ΔAh</p>
+            <p>Mengisi (I &gt; 0): ΔAh = I × Δt × {fmt(EFISIENSI_CAS, 2)}</p>
+            <p>Membuang, |I| ≤ {fmt(ARUS_RATING_A, 2)} A: ΔAh = I × Δt</p>
+            <p>
+              Membuang, |I| &gt; {fmt(ARUS_RATING_A, 2)} A: ΔAh = −{fmt(ARUS_RATING_A, 2)} × (|I| ÷ {fmt(ARUS_RATING_A, 2)})<sup>{fmt(PEUKERT_K, 2)}</sup> × Δt
+            </p>
+            <p>|I| &lt; {fmt(ARUS_DEADBAND_A, 2)} A dianggap 0 · Δt ≈ {fmt(DT_DETIK, 2)} s = {f6} jam</p>
           </div>
           <ul className="list-disc space-y-1 pl-5 text-sm text-slate-600">
             <li>
-              <b>{fmt(EFISIENSI_ISI * 100, 0)} %</b> = efisiensi pengisian aki timbal (tidak semua Ah yang masuk tersimpan).
+              <b>{fmt(EFISIENSI_CAS * 100, 0)} %</b> = efisiensi coulomb saat mengisi aki timbal. <b>Peukert {fmt(PEUKERT_K, 2)}</b>: arus buang di atas arus rating
+              20 jam ({fmt(ARUS_RATING_A, 2)} A) menguras kapasitas efektif lebih cepat.
             </li>
             <li>
-              <b>Kalibrasi 100 % otomatis</b>: tegangan ≥ {fmt(settings.floatV - 0.1, 1)} V (float − 0,1) dan |I| &lt; {fmt(ARUS_PENUH_A, 1)} A selama 5 menit
-              (charger/SCC sudah membatasi arus = aki penuh).
+              <b>Sinkron PENUH</b>: V ≥ {fmt(settings.floatV - 0.1, 1)} V (float − 0,1) dan |I| ≤ {fmt(ARUS_EKOR_A, 2)} A (2 % C) selama {MENIT_SINKRON} menit → SoC
+              = 100 % dan status PENUH. Sebelum itu hasil hitungan dibatasi {fmt(MAKS_SOC_HITUNG, 1)} %; status PENUH lepas bila SoC &lt; {BATAS_PENUH_SOC} %.
             </li>
             <li>
-              <b>Nilai awal</b> (sekali, bila memori ESP32 kosong): perkiraan dari tegangan aki VRLA; setelah itu hanya coulomb counting. Nilai disimpan di
-              memori ESP32 (tidak hilang saat mati listrik).
+              <b>Nilai awal</b> (bila memori ESP32 kosong): dari tabel tegangan istirahat (OCV) setelah aki diam 30 menit, maksimal 95 %, atau langsung 100 %
+              saat sinkron penuh pertama. SoC disimpan di memori ESP32 dan dipulihkan saat menyala lagi.
             </li>
           </ul>
         </div>
@@ -230,17 +242,22 @@ function RumusSoc({ t, settings, loading }: { t: Telemetry; settings: Settings; 
             <p className="text-sm text-slate-500">Memuat…</p>
           ) : (
             <div className="text-sm">
-              {baris("Kapasitas aki", `${fmt(kap, 1)} Ah`)}
-              {baris("SoC dari ESP32", soc === null ? "— (belum dikirim)" : `${fmt(soc, 1)} %${t.soc_kal ? "" : " (belum terkalibrasi)"}`)}
-              {baris("Ah tersimpan", ah === null ? "—" : `${fmt(soc! / 100, 3)} × ${fmt(kap, 1)} = ${fmt(ah, 2)} Ah`)}
-              {baris("Arus INA226 (I)", `${i > 0 ? "+" : ""}${fmt(i, 2)} A (${arahArus(i) === "isi" ? "mengisi" : arahArus(i) === "suplai" ? "menyuplai" : "diam"})`)}
+              {baris("Kapasitas aki (tetap di firmware)", `${KAPASITAS_AH} Ah`)}
+              {baris("SoC dari ESP32", soc === null ? "— (belum punya acuan)" : `${fmt(soc, 1)} %`)}
+              {baris("Ah tersisa", ah === null ? "—" : `${fmt(soc! / 100, 3)} × ${KAPASITAS_AH} = ${fmt(ah, 2)} Ah`)}
+              {baris("Arus INA226 (I)", `${i > 0 ? "+" : ""}${fmt(i, 2)} A (${diam ? "di bawah deadband, tidak dihitung" : mengisi ? "mengisi" : peukert ? "membuang, koreksi Peukert" : "membuang"})`)}
               {baris(
-                "ΔAh tiap 2 detik",
-                `${fmt(i, 2)} × ${fmt(DT_DETIK / 3600, 6)}${mengisi ? ` × ${fmt(EFISIENSI_ISI, 2)}` : ""} = ${dAh2s >= 0 ? "+" : ""}${fmt(dAh2s, 5)} Ah`,
+                `ΔAh tiap ±${fmt(DT_DETIK, 2)} detik`,
+                diam
+                  ? "0 Ah"
+                  : mengisi
+                    ? `${fmt(i, 2)} × ${f6} × ${fmt(EFISIENSI_CAS, 2)} = +${fmt(dAh, 5)} Ah`
+                    : peukert
+                      ? `−${fmt(ARUS_RATING_A, 2)} × (${fmt(-i, 2)} ÷ ${fmt(ARUS_RATING_A, 2)})^${fmt(PEUKERT_K, 2)} × ${f6} = ${fmt(dAh, 5)} Ah`
+                      : `${fmt(i, 2)} × ${f6} = ${fmt(dAh, 5)} Ah`,
               )}
               {baris("Per jam (arus tetap)", `${ahPerJam >= 0 ? "+" : ""}${fmt(ahPerJam, 3)} Ah = ${pctPerJam >= 0 ? "+" : ""}${fmt(pctPerJam, 2)} % SoC`)}
-              {t.ah_keluar !== undefined && baris("Ah keluar sejak terakhir penuh", `${fmt(t.ah_keluar, 2)} Ah`)}
-              {menuju && baris("Perkiraan", menuju)}
+              {menuju && baris("Perhitungan waktu", menuju)}
             </div>
           )}
         </div>
