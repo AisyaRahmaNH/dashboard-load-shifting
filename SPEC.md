@@ -264,7 +264,8 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
 
 **Navigasi atas** (`NavAtas.tsx`, sejak 4 Nov 2026, 7.42; sidebar & bilah bawah HP dihapus): bilah tipis (identitas
-proyek · nama & peran · Keluar · tema) + bilah utama (logo → Beranda, **Pantau ▾**, **Kendali ▾**, Simulasi Beban,
+proyek "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI
+  UGM" (4 Nov 2026) · nama & peran · Keluar · tema) + bilah utama (logo → Beranda, **Pantau ▾**, **Kendali ▾**, Simulasi Beban,
 Pengaturan, status alat Online/Offline + data x dtk lalu). Menu ▾ = panel berkolom: Pantau (Beranda, Riwayat Data ·
 lihat tanggal Sekarang/Kemarin/2–3 hari lalu → Beranda History · data rumah Dess → jangkar `#beban-aki-dess`,
 `#cuaca-setahun`, Profil beban); Kendali (Kontrol Manual, Status Aki dan Prioritas Beban · status ON/OFF & AUTO/MANUAL tiap kanal, hanya
@@ -1157,6 +1158,15 @@ layarnya fiktif); hapus keterangan di bawah pilihan Panel surya / Charger aki.
 - Diuji di harness DEMO (`uji-tema?hal=otomatis`, `?hal=pengaturan`): langkah 2 aktif pada SoC 86 %, perhitungan cocok
   (9 % × 27 Ah ÷ 0,324 Ah/jam ≈ 7 j 30 m); `tsc` & build lulus.
 
+### 7.47 Notifikasi perpindahan relai dihapus (4 Nov 2026)
+
+Permintaan Aisya: hapus notifikasi pojok layar yang muncul tiap relai berpindah, karena belum bisa dibedakan apakah
+perpindahan itu otomatis (firmware) atau input pengguna. Pemanggil `beriNotifikasi` di `onStatus` (`dataService.ts`)
+dihapus beserta fungsi `beriNotifikasi` dan tabel kata `KATA`; tidak ada lagi notifikasi pojok layar (notifikasi
+proteksi sudah dimatikan sejak 7.24). `DaftarNotifikasi` & `tutupNotifikasi` dibiarkan (kosong). Perubahan relai tetap
+tercatat (`today.perubahan`, Log Kejadian, Ringkasan). Diuji DEMO: 40 detik, relai berpindah 3×, notifikasi 0; `tsc` &
+build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1427,3 +1437,5 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Simulasi Beban: kurva "Rumah tangga Indonesia" (gambar kiriman Aisya) jadi bawaan; jam profil bisa dipercepat 1/2/4/8/16× (7.44) |
 | 4 Nov 2026 | Claude | Energi per beban (Wh & berapa kali nyala) satu rumus untuk Ringkasan Beranda & Riwayat; kartu Dess tulis rentang tanggal asli + keterangan bulan belum diunduh; fitur Hapus Data admin dengan konfirmasi (5.2, 5.3, 7.45) |
 | 4 Nov 2026 | Claude | Menu Otomatis → "Status Aki dan Prioritas Beban": status logika SoC + rumus coulomb counting; firmware pakai SoC begitu ada; SoC PZEM-015 & keterangan sumber pengisian dihapus dari Pengaturan (6.1, 7.46) |
+| 4 Nov 2026 | Claude | Notifikasi pojok layar tiap perpindahan relai dihapus (sumber otomatis/pengguna belum bisa dibedakan) (7.47) |
+| 4 Nov 2026 | Claude | Teks bilah atas jadi "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI UGM" (6.1) |

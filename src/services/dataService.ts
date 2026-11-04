@@ -485,23 +485,10 @@ function jelaskan(id: ChannelId, a: ChannelState, b: ChannelState, s: Status, se
   return { ...dasar, jenis: "AUTO OFF", oleh: "CSTC", alasan: state.sumber === "demo" ? "aki terkuras" : "aki terkuras, dikunci 10 menit" };
 }
 
-let idNotif = 0;
-const NOTIF_MS = 6000;
+/** Notifikasi pojok layar: sejak SPEC 7.47 tidak ada lagi yang membuatnya (perpindahan relai tidak diberi notifikasi). */
 export function tutupNotifikasi(id: number) {
   set({ notifikasi: state.notifikasi.filter((n) => n.id !== id) });
 }
-function beriNotifikasi(n: Omit<Notifikasi, "id">) {
-  const id = ++idNotif;
-  set({ notifikasi: [...state.notifikasi, { ...n, id }].slice(-3) });
-  setTimeout(() => tutupNotifikasi(id), NOTIF_MS);
-}
-const KATA: Partial<Record<LogEvent["event"], string>> = {
-  "AUTO ON": "dinyalakan",
-  "AUTO OFF": "dimatikan",
-  "MANUAL ON": "MANUAL ON",
-  "MANUAL OFF": "MANUAL OFF",
-  "Kembali ke AUTO": "kembali ke AUTO",
-};
 
 /** Titik telemetri langsung untuk grafik realtime Beranda (sejak halaman dibuka, ±2 jam terakhir). */
 export interface TitikLangsung {
@@ -626,16 +613,9 @@ const penanganan: Handlers = {
         baru.push([id, pr[id]!]);
       });
       if (baru.length) state = { ...state, today: { ...state.today, lastChange: lc, perubahan: pr } };
-      // Notifikasi proteksi aki dimatikan (permintaan Aisya 30 Okt 2026, SPEC 7.24): saat proteksi aktif/selesai tidak ada
-      // notifikasi sama sekali; banner merah proteksi di Beranda tetap tampil
-      if (s.proteksi === sebelum.proteksi)
-        baru.filter(([, p]) => p.oleh !== "Proteksi").forEach(([id, p]) =>
-          beriNotifikasi({
-            judul: `${p.oleh}: ${CHANNEL_META[id].code} ${CHANNEL_META[id].name} ${KATA[p.jenis] ?? p.jenis}`,
-            isi: p.alasan ?? "",
-            nada: p.oleh === "Pengguna" ? "info" : s[id].on ? "ok" : "warn",
-          }),
-        );
+      // Notifikasi tiap perpindahan relai dihapus (permintaan Aisya 4 Nov 2026, SPEC 7.47): sumber perubahan (otomatis atau
+      // pengguna) belum bisa dibedakan dengan pasti dari status MQTT. Notifikasi proteksi sudah dimatikan sejak 7.24.
+      // Riwayat perubahan tetap tercatat di `today.perubahan` dan Log Kejadian.
     }
     prevStatus = s;
     set({ status: s });

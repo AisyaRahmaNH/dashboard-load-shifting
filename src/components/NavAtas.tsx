@@ -371,8 +371,8 @@ export function NavAtas({ page, onNavigate, sys }: { page: PageKey; onNavigate: 
       {/* Bilah 1 (XM): identitas & akun */}
       <div className="hidden border-b border-slate-200 bg-slate-50 md:block">
         <div className="mx-auto flex h-9 max-w-[110rem] items-center justify-between px-7 text-sm">
-          <p className="text-slate-500">Load Shifter PLTS 50 Wp · Rumah &amp; Akuarium · Capstone A-02 DTETI UGM</p>
-          <div className="flex items-center divide-x divide-slate-300">
+          <p className="min-w-0 truncate pr-4 text-slate-500" title="Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI UGM">Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI UGM</p>
+          <div className="flex shrink-0 items-center divide-x divide-slate-300">
             {sesi.status === "masuk" && (
               <>
                 <span className="px-3 font-semibold">
