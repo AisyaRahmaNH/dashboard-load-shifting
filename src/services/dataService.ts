@@ -67,6 +67,8 @@ export interface Telemetry {
   pv_v?: number;
   pv_i?: number;
   pv_ukur?: boolean;
+  /** dasar keputusan firmware saat ini (SPEC 7.41): "soc" bila SoC terkalibrasi, "tegangan" bila belum */
+  dasar?: "soc" | "tegangan";
   /** dikirim ESP32 palsu (SPEC 7.14); dipakai Riwayat Data untuk menyembunyikan data uji */
   palsu?: boolean;
 }
@@ -97,6 +99,9 @@ export interface Settings {
   kapasitasAh: number;
   /** Sumber pengisian aki: panel surya, atau charger aki saat expo (label kartu & alur energi) */
   sumberIsi: "panel" | "charger";
+  /** Ambang SoC keputusan firmware (SPEC 7.41): nyalakan beban bila SoC ≥ socNyala, lepas bila SoC < socLepas (%) */
+  socNyala: number;
+  socLepas: number;
   demo: boolean;
   broker: string;
   topicPrefix: string;
@@ -417,6 +422,8 @@ let state: SystemState = {
     tarif: 1444.7,
     kapasitasAh: KAPASITAS_LABEL_AH,
     sumberIsi: "panel",
+    socNyala: 95,
+    socLepas: 80,
     demo: bacaDemo(),
     broker: "",
     topicPrefix: "lsh/a02-demo",
@@ -787,12 +794,16 @@ export async function saveSettings(s: Settings): Promise<string | null> {
   }
   // Kapasitas aki & sumber pengisian (SPEC 7.27) disimpan terpisah: Rules lama menolak kunci baru, pengaturan lain tetap aman
   let galatAki: string | null = null;
-  if (db && sesi && (s.kapasitasAh !== state.settings.kapasitasAh || s.sumberIsi !== state.settings.sumberIsi)) {
+  if (
+    db &&
+    sesi &&
+    (s.kapasitasAh !== state.settings.kapasitasAh || s.sumberIsi !== state.settings.sumberIsi || s.socNyala !== state.settings.socNyala || s.socLepas !== state.settings.socLepas)
+  ) {
     try {
       await simpanPengaturanAki(db, sesi.rumahId, s);
     } catch {
       galatAki =
-        "Pengaturan lain tersimpan, tetapi kapasitas aki & sumber pengisian ditolak Firebase. Perbarui Rules di Firebase Console dengan isi firebase/database.rules.json (SPEC 7.27). Untuk sementara nilainya hanya berlaku di layar ini.";
+        "Pengaturan lain tersimpan, tetapi kapasitas aki, sumber pengisian & ambang SoC ditolak Firebase. Perbarui Rules di Firebase Console dengan isi firebase/database.rules.json (SPEC 7.27, 7.41). Nilainya tetap dikirim ke ESP32 dan berlaku di layar ini.";
     }
   }
   const demoBerubah = s.demo !== state.settings.demo;

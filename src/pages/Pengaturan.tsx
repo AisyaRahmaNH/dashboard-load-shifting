@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { BatteryFull, Check, Lock, Monitor, Plug, Radio, Save, Sun } from "lucide-react";
-import { KAPASITAS_LABEL_AH, fmt, fmtClock, samakanSoc, saveSettings, socAki, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
+import { KAPASITAS_LABEL_AH, fmt, fmtClock, saveSettings, socAki, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { layarDidukung, setLayarMenyala, useLayarMenyala, useStatusLayar } from "../services/layar";
 import { setTampilkanUji, useTampilkanUji } from "../services/dataUji";
@@ -18,7 +18,7 @@ function Field({ label, hint, unit, children }: { label: string; hint?: string; 
     </label>
   );
 }
-type KunciAngka = "floatV" | "kurasA" | "protV" | "waitSec" | "tarif" | "kapasitasAh";
+type KunciAngka = "floatV" | "kurasA" | "protV" | "waitSec" | "tarif" | "kapasitasAh" | "socNyala" | "socLepas";
 const LABEL_ANGKA: Record<KunciAngka, string> = {
   floatV: "Tegangan float",
   kurasA: "Ambang kuras",
@@ -26,6 +26,8 @@ const LABEL_ANGKA: Record<KunciAngka, string> = {
   waitSec: "Waktu tunggu keputusan",
   tarif: "Tarif listrik",
   kapasitasAh: "Kapasitas aki terukur",
+  socNyala: "SoC nyalakan beban",
+  socLepas: "SoC lepas beban",
 };
 const keTeks = (n: number) => String(n).replace(".", ",");
 const keAngka = (t: string) => (t.trim() === "" ? NaN : Number(t.replace(",", ".")));
@@ -42,6 +44,8 @@ function periksa(d: Settings, teks: Record<KunciAngka, string>): string | null {
   if (!Number.isInteger(d.waitSec) || d.waitSec < 5 || d.waitSec > 3600) return "Waktu tunggu harus bilangan bulat 5–3600 detik.";
   if (d.tarif <= 0) return "Tarif listrik harus lebih dari 0.";
   if (d.kapasitasAh < 5 || d.kapasitasAh > 60) return "Kapasitas aki harus antara 5 dan 60 Ah.";
+  if (d.socNyala < 50 || d.socNyala > 100) return "SoC nyalakan beban harus antara 50 dan 100 %.";
+  if (d.socLepas < 10 || d.socLepas > d.socNyala - 5) return "SoC lepas beban harus 10 % ke atas dan paling sedikit 5 % di bawah SoC nyalakan beban.";
   if (d.windowStart >= d.windowEnd) return "Jam mulai jendela operasi harus sebelum jam selesai.";
   return null;
 }
@@ -57,9 +61,6 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
   const layarMenyala = useLayarMenyala();
   const tampilkanUji = useTampilkanUji();
   const statusLayar = useStatusLayar();
-  // SPEC 7.27: samakan SoC ESP32 dengan angka SoC di layar PZEM-015 (tidak lewat tombol Simpan)
-  const [socPzem, setSocPzem] = useState("");
-  const [pesanSoc, setPesanSoc] = useState<{ ok: boolean; teks: string } | null>(null);
   const t = sys.telemetry;
   const soc = socAki(t);
   // Teks isian angka disimpan apa adanya selama mengetik, supaya "0," tidak langsung berubah jadi "0".
@@ -70,6 +71,8 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
     waitSec: keTeks(sys.settings.waitSec),
     tarif: keTeks(sys.settings.tarif),
     kapasitasAh: keTeks(sys.settings.kapasitasAh),
+    socNyala: keTeks(sys.settings.socNyala),
+    socLepas: keTeks(sys.settings.socLepas),
   }));
   const num = (k: KunciAngka, bulat = false) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const t = e.target.value.replace(bulat ? /[^\d]/g : /[^\d.,]/g, "");
@@ -125,7 +128,25 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
         <Card className="xl:col-span-3">
           <CardTitle>Parameter Logika</CardTitle>
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            <Field label="Tegangan float" unit="V" hint="Batas pengisian penuh SCC"><input className={input} inputMode="decimal" value={teks.floatV} onChange={num("floatV")} /></Field>
+            {/* SPEC 7.41/7.46: keputusan firmware memakai SoC coulomb counting; tegangan float dipakai untuk kalibrasi 100 % dan pengaman cadangan */}
+            <Field label="SoC nyalakan beban" unit="%" hint="SoC ≥ ini dan aki tidak menyuplai selama waktu tunggu → 1 beban dinyalakan">
+              <input className={input} inputMode="decimal" value={teks.socNyala} onChange={num("socNyala")} />
+            </Field>
+            <Field label="SoC lepas beban" unit="%" hint="SoC < ini selama waktu tunggu → beban prioritas terendah dilepas">
+              <input className={input} inputMode="decimal" value={teks.socLepas} onChange={num("socLepas")} />
+            </Field>
+            <p className="rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-slate-600 md:col-span-2">
+              Dasar keputusan alat sekarang:{" "}
+              <b className="text-ink">
+                {sys.telemetry.dasar === "soc"
+                  ? `SoC coulomb counting ESP32 + INA226${sys.telemetry.soc_kal ? " (terkalibrasi)" : " (belum terkalibrasi: disetel 100 % otomatis saat aki penuh)"}`
+                  : sys.telemetry.dasar === "tegangan"
+                    ? "tegangan (SoC belum ada di memori ESP32; menunggu tegangan aki terbaca)"
+                    : "– (firmware lama, keputusan memakai tegangan)"}
+              </b>
+              . Pengaman cadangan: tegangan &lt; 12,0 V selama 6 detik tetap melepas beban.
+            </p>
+            <Field label="Tegangan float" unit="V" hint="Untuk kalibrasi SoC 100 % (tegangan ≥ float − 0,1 dan arus kecil) dan cadangan saat SoC belum terkalibrasi"><input className={input} inputMode="decimal" value={teks.floatV} onChange={num("floatV")} /></Field>
             <Field label="Ambang kuras" unit="A" hint="Arus negatif yang dianggap terkuras"><input className={input} inputMode="decimal" value={teks.kurasA} onChange={num("kurasA")} /></Field>
             <Field label="Tegangan proteksi" unit="V" hint="Di bawah/sama dengan ini semua kanal OFF"><input className={input} inputMode="decimal" value={teks.protV} onChange={num("protV")} /></Field>
             <Field label="Waktu tunggu keputusan" unit="detik" hint="Jeda antar keputusan ON/OFF"><input className={input} inputMode="numeric" value={teks.waitSec} onChange={num("waitSec", true)} /></Field>
@@ -198,6 +219,13 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
               <Field label="Kapasitas aki" unit="Ah" hint={`Label ${KAPASITAS_LABEL_AH} Ah (3 × 9 Ah paralel). Dikirim ke ESP32 untuk menghitung SoC.`}>
                 <input className={input} inputMode="decimal" value={teks.kapasitasAh} onChange={num("kapasitasAh")} />
               </Field>
+              {/* SPEC 7.46: SoC utama = hitungan ESP32 dari arus INA226; PZEM-015 tidak mengukur SoC */}
+              <p className="rounded-md border-l-4 border-brand bg-brand/5 px-3 py-2 text-sm text-slate-600">
+                <b className="text-ink">SoC sekarang {soc.pct === null ? "—" : `${soc.pct} %`}</b>
+                {soc.sumber === "esp32" ? (soc.kal ? " · terkalibrasi" : " · belum terkalibrasi") : " · taksiran tegangan (ESP32 belum mengirim SoC)"}. SoC
+                dihitung ESP32 dari arus aki yang diukur INA226 (coulomb counting) dan disetel 100 % otomatis saat aki penuh. Rumus & perhitungannya ada di
+                Kendali → Status Aki dan Prioritas Beban.
+              </p>
             </div>
             <div>
               <p className="font-semibold">Sumber pengisian aki</p>
@@ -226,18 +254,15 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
                   </button>
                 ))}
               </div>
-              <p className="mt-1.5 text-xs text-slate-500">
-                Charger aki = expo di dalam gedung: kartu & alur energi berlabel "Charger Aki". Charger dipasang di BUS (titik keluaran SCC) supaya
-                arusnya terbaca INA226.
-              </p>
             </div>
           </div>
 
           <div className="mt-5 grid grid-cols-1 gap-5 border-t border-slate-100 pt-5 lg:grid-cols-3">
-            <div className="lg:col-span-2">
+            <div className="lg:col-span-3">
               <p className="font-bold">Cocokkan dengan layar PZEM-015</p>
               <p className="text-sm text-slate-500">
-                PZEM-015 dan INA226 memakai shunt yang sama, jadi tegangan, arus, dan daya harus hampir sama. Layar PZEM-015 tidak dibaca ESP32.
+                PZEM-015 dan INA226 memakai shunt yang sama, jadi tegangan, arus, dan daya harus hampir sama. Layar PZEM-015 tidak dibaca ESP32. Angka
+                SoC di layar PZEM-015 <b>tidak dipakai</b>: meter itu tidak mengukur SoC, angkanya hanya perkiraan meter sendiri.
               </p>
               <div className="mt-2 overflow-x-auto">
                 <table className="w-full min-w-[30rem] text-left text-sm">
@@ -272,11 +297,6 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
                       <td className="py-1.5 text-slate-500">PZEM-015 menghitung Ah sejak meternya direset (lihat RUNNING TIME), jadi bisa berbeda</td>
                     </tr>
                     <tr>
-                      <td className="py-1.5 pr-3">SOC</td>
-                      <td className="py-1.5 pr-3 font-bold">{soc.pct === null ? "— (tegangan tidak terbaca)" : `${soc.pct}%`}</td>
-                      <td className="py-1.5 text-slate-500">samakan dengan tombol di kanan; kapasitas di PZEM-015 sebaiknya sama dengan kapasitas di atas</td>
-                    </tr>
-                    <tr>
                       <td className="py-1.5 pr-3">EXT RESISTANCE</td>
                       <td className="py-1.5 pr-3 font-bold">{Math.abs(t.i) > 0.05 ? `${fmt(t.v / Math.abs(t.i), 1)} Ω` : "–"}</td>
                       <td className="py-1.5 text-slate-500">= tegangan ÷ arus beban, <b>bukan</b> hambatan dalam aki</td>
@@ -284,29 +304,6 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
                   </tbody>
                 </table>
               </div>
-            </div>
-            <div className="flex flex-col gap-2">
-              <Field label="SoC di layar PZEM-015" unit="%" hint="ESP32 lalu melanjutkan hitungan (coulomb counting) dari angka ini. Tetap disetel 100% otomatis saat aki penuh.">
-                <input className={input} inputMode="numeric" value={socPzem} onChange={(e) => {
-                    setSocPzem(e.target.value.replace(/[^\d]/g, "").slice(0, 3));
-                    setPesanSoc(null);
-                  }}
-                />
-              </Field>
-              <button
-                type="button"
-                className={btnPrimary}
-                disabled={socPzem === "" || !sys.online}
-                onClick={async () => {
-                  const n = Number(socPzem);
-                  if (!(n >= 0 && n <= 100)) return setPesanSoc({ ok: false, teks: "SoC harus 0–100%." });
-                  const g = await samakanSoc(n);
-                  setPesanSoc(g ? { ok: false, teks: g } : { ok: true, teks: `Terkirim: SoC ESP32 disamakan menjadi ${n}%.` });
-                }}
-              >
-                Samakan SoC
-              </button>
-              {pesanSoc && <p className={cx("text-sm font-semibold", pesanSoc.ok ? "text-[#15803d]" : "text-danger")}>{pesanSoc.teks}</p>}
             </div>
           </div>
         </Card>

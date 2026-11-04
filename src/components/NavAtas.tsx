@@ -60,7 +60,7 @@ const PANTAU: ItemBesar[] = [
 ];
 const KENDALI: ItemBesar[] = [
   { page: "manual", label: "Kontrol Manual", ket: "AUTO / ON / OFF tiap kanal", ikon: SlidersHorizontal },
-  { page: "otomatis", label: "Otomatis", ket: "Logika CSTC, prioritas, simulator", ikon: Workflow },
+  { page: "otomatis", label: "Status Aki dan Prioritas Beban", ket: "SoC aki, logika keputusan, rumus, prioritas", ikon: Workflow },
 ];
 type IdMenu = "pantau" | "kendali";
 const GRUP: Record<IdMenu, PageKey[]> = { pantau: ["beranda", "riwayat"], kendali: ["manual", "otomatis"] };
@@ -255,7 +255,7 @@ function MenuHP({ sys, page, pergi, tutup }: { sys: SystemState; page: PageKey; 
         <section>
           <JudulKolom gelap>Kendali</JudulKolom>
           {item("manual", "Kontrol Manual", SlidersHorizontal)}
-          {item("otomatis", "Otomatis", Workflow)}
+          {item("otomatis", "Status Aki dan Prioritas Beban", Workflow)}
           {item("simulasi", "Simulasi Beban", FlaskConical)}
         </section>
         <section>

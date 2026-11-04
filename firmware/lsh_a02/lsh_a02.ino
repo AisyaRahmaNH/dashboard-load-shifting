@@ -6,14 +6,19 @@
  *  - Firebase : riwayat tiap 60 s + log kejadian AUTO ON/OFF
  * ============================================================
  *
- *  Logika (sama dengan kode lama, sekarang per kanal):
- *  1. Tiap 2 detik ESP32 membaca tegangan aki dari INA226.
- *  2. Jika V >= TEGANGAN_PENUH bertahan selama waitSec (bawaan 60 s),
- *     nyalakan 1 kanal AUTO berikutnya sesuai prioritas
- *     (bawaan: Pompa -> Pemanas -> LED). Lalu tunggu waitSec lagi.
- *  3. Jika V < TEGANGAN_AMAN bertahan 6 detik, lepas kanal AUTO
- *     prioritas TERENDAH yang menyala.
+ *  Logika keputusan BERBASIS SoC (SPEC 7.41), dievaluasi tiap 2 detik:
+ *  1. Tiap 2 detik ESP32 membaca tegangan & arus aki dari INA226 dan
+ *     menghitung SoC (coulomb counting, di bawah).
+ *  2. Jika SoC >= socNyala (bawaan 95 %) DAN aki tidak sedang menyuplai
+ *     (arus >= -0,1 A) bertahan selama waitSec (bawaan 60 s), nyalakan
+ *     1 kanal AUTO berikutnya sesuai prioritas (bawaan: Pompa -> Pemanas -> LED).
+ *  3. Jika SoC < socLepas (bawaan 80 %) bertahan selama waitSec, lepas kanal
+ *     AUTO prioritas TERENDAH yang menyala. Pengaman cadangan: tegangan
+ *     < 12,0 V selama 6 detik juga melepas beban (bila SoC melenceng).
  *  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
+ *  4a. Selama SoC BELUM terkalibrasi (belum pernah penuh / belum disamakan),
+ *     keputusan kembali memakai TEGANGAN seperti kode lama:
+ *     nyala bila V >= floatV - 0,1 selama waitSec, lepas bila V < 12,7 V 6 detik.
  *  5. Jika data INA226 hilang > 10 s, semua kanal AUTO dimatikan.
  *  6. Kanal yang dibuat MANUAL dari dashboard tidak diubah logika ini.
  *  7. Logika tetap berjalan walau WiFi / MQTT / Firebase terputus.
@@ -40,6 +45,7 @@
  *  - Waktu tunggu (waitSec)  -> lama V harus bertahan penuh sebelum
  *                               menambah 1 beban
  *  - Prioritas (priority)    -> urutan kanal
+ *  - Ambang SoC (socNyala, socLepas) -> batas nyala / lepas beban (%)
  *  - Kapasitas aki (kapasitasAh) -> kapasitas terukur untuk SoC (bawaan 27 Ah)
  *  Ambang kuras, tegangan proteksi, dan jendela jam TIDAK dipakai
  *  logika ini.
@@ -133,6 +139,13 @@ const int   SAMPEL_TURUN    = 3;      // 3 x 2 s = 6 detik stabil sebelum lepas 
 const unsigned long WAIT_SEC_BAWAAN    = 60;                      // = SAMPEL_NAIK 30 di kode lama
 const unsigned long JEDA_SETELAH_LEPAS = 10UL * 60UL * 1000UL;   // 10 menit
 
+// ---------- Keputusan berbasis SoC (SPEC 7.41) ----------
+// Dipakai bila SoC sudah terkalibrasi (socKal); sebelum itu logika tegangan di atas yang dipakai.
+const float SOC_NYALA_BAWAAN       = 95.0;    // %: SoC >= ini (dan aki tidak menyuplai) bertahan waitSec -> nyalakan 1 kanal
+const float SOC_LEPAS_BAWAAN       = 80.0;    // %: SoC < ini bertahan waitSec -> lepas 1 kanal prioritas terendah
+const float ARUS_TIDAK_MENYUPLAI_A = -0.10;   // A: arus aki >= ini = sumber masih menutup semua beban (tidak menambah beban bila lebih kecil)
+const float TEGANGAN_DARURAT       = 12.0;    // V: pengaman cadangan bila SoC melenceng (6 detik)
+
 // ---------- Taksiran daya untuk dashboard (kontrak telemetri) ----------
 const float EFISIENSI_INVERTER = 0.9;   // load_w = ac_w / 0,9
 const float P_IDLE_INVERTER_W  = 4.0;   // pv_w = p + load_w + P_idle
@@ -200,7 +213,10 @@ float acV = 0, acW = 0, acKwh = 0, acPf = 0;
 
 // Logika load shifting
 int  hitungTinggi = 0;    // sampel berturut-turut V >= TEGANGAN_PENUH
-int  hitungRendah = 0;    // sampel berturut-turut V <  TEGANGAN_AMAN
+int  hitungRendah = 0;    // sampel berturut-turut syarat lepas (SoC < socLepas, atau V < TEGANGAN_AMAN tanpa SoC)
+int  hitungDarurat = 0;   // sampel berturut-turut V < TEGANGAN_DARURAT (pengaman cadangan mode SoC)
+float socNyala = SOC_NYALA_BAWAAN, socLepas = SOC_LEPAS_BAWAAN;
+bool  pakaiSoc = false;   // keputusan sedang memakai SoC (true) atau tegangan (false, SoC belum ada)
 bool pernahLepas  = false;
 unsigned long lastLepas = 0;
 
@@ -258,12 +274,14 @@ void simpanPengaturan() {
   pref.putULong("waitSec", waitSec);
   pref.putString("prio", urut);
   pref.putFloat("kapAh", kapasitasAh);
+  pref.putFloat("socOn", socNyala);
+  pref.putFloat("socOff", socLepas);
   pref.end();
 }
 
 void cetakPengaturan(const char* sumber) {
-  Serial.printf("[CONFIG] (%s) penuh >= %.2f V (float %.2f), aman %.2f V, tunggu %lu s, prioritas %s -> %s -> %s, aki %.1f Ah\n",
-                sumber, floatV - 0.1, floatV, TEGANGAN_AMAN, waitSec,
+  Serial.printf("[CONFIG] (%s) SoC nyala >= %.0f%%, lepas < %.0f%% | tanpa SoC: penuh >= %.2f V (float %.2f), aman %.2f V | tunggu %lu s, prioritas %s -> %s -> %s, aki %.1f Ah\n",
+                sumber, socNyala, socLepas, floatV - 0.1, floatV, TEGANGAN_AMAN, waitSec,
                 NAMA_KANAL[prioritas[0]], NAMA_KANAL[prioritas[1]], NAMA_KANAL[prioritas[2]], kapasitasAh);
 }
 
@@ -273,8 +291,11 @@ void muatPengaturan() {
   unsigned long w = pref.getULong("waitSec", WAIT_SEC_BAWAAN);
   String urut     = pref.getString("prio", "012");
   float kap       = pref.getFloat("kapAh", KAPASITAS_AH_BAWAAN);
+  float sOn       = pref.getFloat("socOn", SOC_NYALA_BAWAAN);
+  float sOff      = pref.getFloat("socOff", SOC_LEPAS_BAWAAN);
   pref.end();
 
+  if (sOn >= 50 && sOn <= 100 && sOff >= 10 && sOff <= sOn - 5) { socNyala = sOn; socLepas = sOff; }
   if (kap >= 5 && kap <= 60) kapasitasAh = kap;
   if (f >= 12.5 && f <= 15.0) floatV = f;
   if (w >= 5 && w <= 3600)    waitSec = w;
@@ -372,31 +393,51 @@ void jalankanLoadShifting(bool sampelBaru) {
     }
     hitungTinggi = 0;
     hitungRendah = 0;
+    hitungDarurat = 0;
     return;
   }
   if (!sampelBaru) return;
 
-  hitungTinggi = (bateraiV >= teganganPenuh()) ? hitungTinggi + 1 : 0;
-  hitungRendah = (bateraiV <  TEGANGAN_AMAN)   ? hitungRendah + 1 : 0;
+  // SPEC 7.41/7.46: keputusan memakai SoC coulomb counting begitu nilainya ada (terkalibrasi atau belum).
+  // Tegangan hanya dipakai bila SoC belum ada sama sekali (memori kosong & VBS belum terbaca).
+  pakaiSoc = !isnan(socAh);
+  float soc = socPersen();
+  bool syaratNyala = pakaiSoc ? (soc >= socNyala && arusAman() >= ARUS_TIDAK_MENYUPLAI_A) : (bateraiV >= teganganPenuh());
+  bool syaratLepas = pakaiSoc ? (soc < socLepas) : (bateraiV < TEGANGAN_AMAN);
+  hitungTinggi  = syaratNyala ? hitungTinggi + 1 : 0;
+  hitungRendah  = syaratLepas ? hitungRendah + 1 : 0;
+  hitungDarurat = (pakaiSoc && bateraiV < TEGANGAN_DARURAT) ? hitungDarurat + 1 : 0;
+  // SoC tidak naik lagi seketika setelah beban dilepas, jadi pelepasan berikutnya menunggu waitSec (bukan 6 detik)
+  int perluTurun = pakaiSoc ? sampelNaik() : SAMPEL_TURUN;
 
   bool masaJeda = pernahLepas && (millis() - lastLepas < JEDA_SETELAH_LEPAS);
   int  terakhir = kanalTerakhirOn();
   int  berikut  = kanalBerikutnya();
 
-  // 1. Tegangan turun -> lepas kanal AUTO prioritas terendah yang sedang ON
-  if (terakhir >= 0 && hitungRendah >= SAMPEL_TURUN) {
-    Serial.printf("[AUTO] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
-                  bateraiV, TEGANGAN_AMAN, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+  // 1. SoC (atau tegangan) turun -> lepas kanal AUTO prioritas terendah yang sedang ON
+  if (terakhir >= 0 && (hitungRendah >= perluTurun || hitungDarurat >= SAMPEL_TURUN)) {
+    if (hitungDarurat >= SAMPEL_TURUN)
+      Serial.printf("[AUTO] Pengaman: tegangan %.2f V < %.2f V -> lepas %s.\n", bateraiV, TEGANGAN_DARURAT, NAMA_KANAL[terakhir]);
+    else if (pakaiSoc)
+      Serial.printf("[AUTO] SoC %.1f%% < %.0f%% selama %lu s -> lepas %s.\n", soc, socLepas, waitSec, NAMA_KANAL[terakhir]);
+    else
+      Serial.printf("[AUTO] (SoC belum ada) Tegangan %.2f V < %.2f V -> lepas %s.\n", bateraiV, TEGANGAN_AMAN, NAMA_KANAL[terakhir]);
+    Serial.printf("[AUTO] Penambahan beban ditunda %lu menit.\n", JEDA_SETELAH_LEPAS / 60000UL);
     setKanal(terakhir, false, true);
-    hitungTinggi = 0;
-    hitungRendah = 0;
-    pernahLepas  = true;
-    lastLepas    = millis();
+    hitungTinggi  = 0;
+    hitungRendah  = 0;
+    hitungDarurat = 0;
+    pernahLepas   = true;
+    lastLepas     = millis();
   }
-  // 2. Baterai penuh & stabil -> nyalakan kanal AUTO berikutnya
+  // 2. SoC tinggi & sumber masih menutup beban (atau tegangan penuh) -> nyalakan kanal AUTO berikutnya
   else if (berikut >= 0 && hitungTinggi >= sampelNaik() && !masaJeda) {
-    Serial.printf("[AUTO] Tegangan %.2f V >= %.2f V stabil %lu s -> nyalakan %s\n",
-                  bateraiV, teganganPenuh(), waitSec, NAMA_KANAL[berikut]);
+    if (pakaiSoc)
+      Serial.printf("[AUTO] SoC %.1f%% >= %.0f%% dan arus %.2f A (tidak menyuplai) selama %lu s -> nyalakan %s\n",
+                    soc, socNyala, arusAman(), waitSec, NAMA_KANAL[berikut]);
+    else
+      Serial.printf("[AUTO] (SoC belum ada) Tegangan %.2f V >= %.2f V stabil %lu s -> nyalakan %s\n",
+                    bateraiV, teganganPenuh(), waitSec, NAMA_KANAL[berikut]);
     setKanal(berikut, true, true);
     hitungTinggi = 0;
   }
@@ -544,6 +585,8 @@ void publishTelemetri() {
     len += snprintf(buf + len, sizeof(buf) - len, ",\"soc\":%.1f,\"soc_kal\":%s,\"ah_keluar\":%.2f",
                     socPersen(), socKal ? "true" : "false", ahKeluar);
   }
+  // SPEC 7.41: dasar keputusan load shifting yang sedang dipakai
+  len += snprintf(buf + len, sizeof(buf) - len, ",\"dasar\":\"%s\"", pakaiSoc ? "soc" : "tegangan");
   if (sumberValid()) {
     // INA226 #2: daya sumber TERUKUR (SPEC 7.29)
     len += snprintf(buf + len, sizeof(buf) - len, ",\"pv_v\":%.2f,\"pv_i\":%.2f,\"pv_w\":%.1f,\"pv_ukur\":true",
@@ -596,7 +639,7 @@ void terimaPerintah(int k, const byte* data, unsigned int len) {
 }
 
 // config: {"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30",
-//          "windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27}
+//          "windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}
 void terimaConfig(const byte* data, unsigned int len) {
   if (len == 0) return;
   JsonDocument doc;
@@ -622,6 +665,14 @@ void terimaConfig(const byte* data, unsigned int len) {
       berubah = true;
     }
   }
+  if (doc["socNyala"].is<float>() && doc["socLepas"].is<float>()) {
+    float on = doc["socNyala"], off = doc["socLepas"];
+    if (on >= 50 && on <= 100 && off >= 10 && off <= on - 5 && (fabs(on - socNyala) > 0.01 || fabs(off - socLepas) > 0.01)) {
+      socNyala = on;
+      socLepas = off;
+      berubah = true;
+    }
+  }
   JsonArrayConst pr = doc["priority"].as<JsonArrayConst>();
   if (pr.size() == JUMLAH_KANAL) {
     int baru[JUMLAH_KANAL];
@@ -641,6 +692,7 @@ void terimaConfig(const byte* data, unsigned int len) {
   if (berubah) {
     simpanPengaturan();   // tulis NVS hanya bila nilainya benar-benar berubah
     hitungTinggi = 0;     // mulai hitung ulang dengan nilai baru
+    hitungRendah = 0;
     cetakPengaturan("dashboard");
   }
 }
@@ -1029,8 +1081,9 @@ void bacaPzem() {
 
 void tampilkanStatus() {
   if (!adaDataBaterai) return;
-  Serial.printf("[BATT] V=%.2f V | I=%.2f A | naik %d/%d turun %d/%d | ",
-                bateraiV, arusAman(), hitungTinggi, sampelNaik(), hitungRendah, SAMPEL_TURUN);
+  Serial.printf("[BATT] V=%.2f V | I=%.2f A | dasar %s | naik %d/%d turun %d/%d | ",
+                bateraiV, arusAman(), pakaiSoc ? "SoC" : "tegangan", hitungTinggi, sampelNaik(), hitungRendah,
+                pakaiSoc ? sampelNaik() : SAMPEL_TURUN);
   for (int k = 0; k < JUMLAH_KANAL; k++) {
     Serial.printf("%s=%s(%c) ", ID_KANAL[k], kanal[k].on ? "ON " : "off", kanal[k].otomatis ? 'A' : 'M');
   }
@@ -1116,7 +1169,9 @@ void setup() {
   mqtt.setBufferSize(1024);
   mqtt.setSocketTimeout(10);
 
-  Serial.printf("[AUTO] Beban ON bertahap jika V >= %.2f V selama %lu s, dilepas jika V < %.2f V selama %d s\n",
+  Serial.printf("[AUTO] SoC terkalibrasi: beban ON bertahap jika SoC >= %.0f%% dan aki tidak menyuplai selama %lu s, dilepas jika SoC < %.0f%% selama %lu s (pengaman V < %.1f V)\n",
+                socNyala, waitSec, socLepas, waitSec, TEGANGAN_DARURAT);
+  Serial.printf("[AUTO] SoC belum terkalibrasi: beban ON jika V >= %.2f V selama %lu s, dilepas jika V < %.2f V selama %d s\n",
                 teganganPenuh(), waitSec, TEGANGAN_AMAN, SAMPEL_TURUN * 2);
 }
 

@@ -256,7 +256,8 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
    (sisi DC INA226 + sisi AC PZEM-004T), grafik **daya aki vs konsumsi** (tab **Realtime 30 menit** dari telemetri ESP32 / **Hari ini 24 jam**; sejak 3 Nov 2026 tanpa taksiran panel, 7.28),
    ringkasan energi dialihkan & rupiah. Tanpa kontrol perangkat (sejak 30 Okt 2026, 7.23): nyala/mati beban hanya di Kontrol Manual.
 2. **Kontrol Manual**: AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi pemanas dihapus 29 Okt 2026, 7.18).
-3. **Otomatis**: stepper logika CSTC, indikator, prioritas, simulator digital twin (unggah CSV, putar ulang).
+3. **Status Aki dan Prioritas Beban** (dulu "Otomatis", nama baru 4 Nov 2026, 7.46): status logika berbasis **SoC** (4 langkah
+   firmware), rumus & perhitungan SoC coulomb counting dengan angka alat sekarang, prioritas, simulator digital twin (unggah CSV, putar ulang).
 3a. **Simulasi Beban** (sejak 3 Nov 2026, 7.25): demo proteksi beban lebih, beban rumah 4,95 kWp diskalakan 1 : 99; relai nyata
    ikut diputus/dinyalakan. Terpisah dari mode Langsung/History (header).
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
@@ -266,9 +267,9 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 proyek · nama & peran · Keluar · tema) + bilah utama (logo → Beranda, **Pantau ▾**, **Kendali ▾**, Simulasi Beban,
 Pengaturan, status alat Online/Offline + data x dtk lalu). Menu ▾ = panel berkolom: Pantau (Beranda, Riwayat Data ·
 lihat tanggal Sekarang/Kemarin/2–3 hari lalu → Beranda History · data rumah Dess → jangkar `#beban-aki-dess`,
-`#cuaca-setahun`, Profil beban); Kendali (Kontrol Manual, Otomatis · status ON/OFF & AUTO/MANUAL tiap kanal, hanya
+`#cuaca-setahun`, Profil beban); Kendali (Kontrol Manual, Status Aki dan Prioritas Beban · status ON/OFF & AUTO/MANUAL tiap kanal, hanya
 baca). HP: tombol **Menu** → panel navy layar penuh berikon (Pantau, Kendali, Sistem, akun).
-**Header** (judul, Langsung/History, badge simulasi, jam) **hanya di Beranda & Otomatis** (`HALAMAN_BERHEADER`,
+**Header** (judul, Langsung/History, badge simulasi, jam) **hanya di Beranda & Status Aki dan Prioritas Beban** (`HALAMAN_BERHEADER`,
 4 Nov 2026, permintaan Aisya: Simulasi Beban hanya memakai data history/profil, jadi tidak perlu header). Status alat,
 akun, dan tema tidak diulang di header (ada di navigasi atas). Banner History & bilah Request ikut header.
 
@@ -1130,6 +1131,32 @@ Permintaan Aisya (dengan screenshot: grafik Energi Teralihkan 4 Nov = 1 Wh, Ring
 
 `tsc` & build lulus.
 
+### 7.46 Menu "Status Aki dan Prioritas Beban", logika SoC + rumus, SoC bukan dari PZEM-015 (4 Nov 2026)
+
+Permintaan Aisya: (1) ganti nama menu "Otomatis" menjadi **"Status Aki dan Prioritas Beban"**; karena memakai coulomb
+counting, status logika aki memakai **SoC**, bukan tegangan; beri rumus & perhitungannya di halaman itu (Kendali).
+(2) Pengaturan → Aki & Pengisian: SoC utama dari **ESP32 + INA226**, bukan PZEM-015 (PZEM-015 tidak mengukur SoC, angka di
+layarnya fiktif); hapus keterangan di bawah pilihan Panel surya / Charger aki.
+- **Nama menu** di navigasi atas & menu HP + judul halaman (kunci halaman tetap `otomatis`).
+- **Status Logika (SoC)**, 4 langkah = firmware `jalankanLoadShifting`: (1) SoC ≥ `socNyala` (95 %) dan arus aki ≥ −0,1 A
+  selama `waitSec` → nyalakan 1 kanal AUTO berikutnya, tidak dalam 10 menit setelah pelepasan; (2) Tahan: `socLepas` ≤ SoC
+  < `socNyala` atau aki menyuplai; (3) SoC < `socLepas` (80 %) selama `waitSec` → lepas kanal prioritas terendah, tunda
+  10 menit; (4) pengaman: V < 12,0 V selama 6 s, atau tegangan/INA226 tidak terbaca → lepas / semua AUTO OFF. Langkah aktif
+  dihitung dari telemetri (`soc`, `i`, `v`). Lampu & kartu lama berbasis tegangan/`limit`/`kuras`/proteksi diganti; jendela
+  jam tidak tampil (firmware tidak memakainya). Simulator digital twin di bawahnya tetap CSTC v2 (tegangan).
+- **Kartu Rumus & Perhitungan SoC**: SoC = Ah_tersimpan ÷ Kapasitas × 100 %; Ah baru = Ah lama + ΔAh; ΔAh = I × Δt × 0,90
+  (mengisi) atau I × Δt (menyuplai); Δt = 2 s; kalibrasi 100 % otomatis (V ≥ float − 0,1 dan |I| < 0,3 A selama 5 menit);
+  nilai awal sekali dari tabel tegangan VRLA. Kolom kanan memakai angka alat sekarang: Ah tersimpan, ΔAh tiap 2 s, Ah &
+  % per jam, Ah keluar sejak penuh, perkiraan waktu sampai ambang SoC berikutnya.
+- **Firmware**: `pakaiSoc = !isnan(socAh)` (sebelumnya `socKal && …`): keputusan memakai SoC begitu nilainya ada,
+  terkalibrasi atau belum; tegangan hanya bila SoC belum ada sama sekali. Belum dikompilasi/di-upload.
+- **Pengaturan**: input "SoC di layar PZEM-015" + tombol **Samakan SoC** dan baris SOC di tabel PZEM-015 dihapus (catatan:
+  angka SoC PZEM-015 tidak dipakai); kotak "SoC sekarang … dihitung ESP32 dari arus INA226 …" di Aki & Pengisian; keterangan
+  "Dasar keputusan" disesuaikan; keterangan di bawah Panel surya / Charger aki dihapus. Perintah MQTT `cmd/soc` di firmware
+  dibiarkan (tidak dipakai dashboard).
+- Diuji di harness DEMO (`uji-tema?hal=otomatis`, `?hal=pengaturan`): langkah 2 aktif pada SoC 86 %, perhitungan cocok
+  (9 % × 27 Ah ÷ 0,324 Ah/jam ≈ 7 j 30 m); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1399,3 +1426,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Draf 2 poster A3 (`docs/poster/`: cara kerja & bukti-dampak, HTML + PDF); isian hasil uji, testimoni, QR masih kosong (7.43) |
 | 4 Nov 2026 | Claude | Simulasi Beban: kurva "Rumah tangga Indonesia" (gambar kiriman Aisya) jadi bawaan; jam profil bisa dipercepat 1/2/4/8/16× (7.44) |
 | 4 Nov 2026 | Claude | Energi per beban (Wh & berapa kali nyala) satu rumus untuk Ringkasan Beranda & Riwayat; kartu Dess tulis rentang tanggal asli + keterangan bulan belum diunduh; fitur Hapus Data admin dengan konfirmasi (5.2, 5.3, 7.45) |
+| 4 Nov 2026 | Claude | Menu Otomatis → "Status Aki dan Prioritas Beban": status logika SoC + rumus coulomb counting; firmware pakai SoC begitu ada; SoC PZEM-015 & keterangan sumber pengisian dihapus dari Pengaturan (6.1, 7.46) |

@@ -137,6 +137,7 @@ export class MqttTransport implements Transport {
                 pv_i: angkaAtau(t.pv_i),
                 pv_ukur: t.pv_ukur === true && angkaAtau(t.pv_w) !== undefined ? true : undefined,
                 palsu: t.palsu === true ? true : undefined,
+                dasar: t.dasar === "soc" || t.dasar === "tegangan" ? t.dasar : undefined,
                 v_ok: typeof t.v_ok === "boolean" ? t.v_ok : undefined,
                 soc: angkaAtau(t.soc),
                 soc_kal: typeof t.soc_kal === "boolean" ? t.soc_kal : undefined,
@@ -176,7 +177,7 @@ export class MqttTransport implements Transport {
 
   kirimConfig({ settings: s, priority }: { settings: Settings; priority: ChannelId[] }) {
     if (!this.c?.connected) return console.warn("Config tidak terkirim: belum tersambung ke broker");
-    const config = { floatV: s.floatV, kurasA: s.kurasA, protV: s.protV, waitSec: s.waitSec, windowStart: s.windowStart, windowEnd: s.windowEnd, priority, kapasitasAh: s.kapasitasAh };
+    const config = { floatV: s.floatV, kurasA: s.kurasA, protV: s.protV, waitSec: s.waitSec, windowStart: s.windowStart, windowEnd: s.windowEnd, priority, kapasitasAh: s.kapasitasAh, socNyala: s.socNyala, socLepas: s.socLepas };
     this.c.publish(this.T("config"), JSON.stringify(config), { qos: 1, retain: true });
   }
 }
@@ -277,6 +278,9 @@ export interface PengaturanFb {
   /** SPEC 7.27; perlu Rules Firebase terbaru (firebase/database.rules.json) */
   kapasitas_ah?: number;
   sumber_isi?: "panel" | "charger";
+  /** SPEC 7.41: ambang SoC keputusan firmware (%) */
+  soc_nyala?: number;
+  soc_lepas?: number;
 }
 
 export const pengaturanKeSettings = (p: PengaturanFb, lama: Settings): Settings => ({
@@ -290,6 +294,8 @@ export const pengaturanKeSettings = (p: PengaturanFb, lama: Settings): Settings 
   tarif: p.tarif_rp_kwh ?? lama.tarif,
   kapasitasAh: p.kapasitas_ah ?? lama.kapasitasAh,
   sumberIsi: p.sumber_isi === "charger" || p.sumber_isi === "panel" ? p.sumber_isi : lama.sumberIsi,
+  socNyala: p.soc_nyala ?? lama.socNyala,
+  socLepas: p.soc_lepas ?? lama.socLepas,
 });
 
 export const prioritasValid = (x: unknown): x is ChannelId[] =>
@@ -308,7 +314,7 @@ export const simpanPengaturan = (db: Database, rumahId: string, s: Settings) =>
 
 /** Disimpan terpisah: bila Rules Firebase belum diperbarui, pengaturan lain tetap tersimpan (SPEC 7.27). */
 export const simpanPengaturanAki = (db: Database, rumahId: string, s: Settings) =>
-  update(ref(db, `rumah/${rumahId}/pengaturan`), { kapasitas_ah: s.kapasitasAh, sumber_isi: s.sumberIsi } satisfies PengaturanFb);
+  update(ref(db, `rumah/${rumahId}/pengaturan`), { kapasitas_ah: s.kapasitasAh, sumber_isi: s.sumberIsi, soc_nyala: s.socNyala, soc_lepas: s.socLepas } satisfies PengaturanFb);
 
 export const simpanPrioritas = (db: Database, rumahId: string, prioritas: ChannelId[]) =>
   set(ref(db, `rumah/${rumahId}/pengaturan/prioritas`), prioritas);
