@@ -82,19 +82,7 @@ export function SimulasiHistory({ sys, sim }: { sys: SystemState; sim: KeadaanSi
             </label>
             <div>
               <p className="font-semibold">Profil beban rumah</p>
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                {PROFIL.map((x) => (
-                  <button
-                    key={x.id}
-                    aria-pressed={sim.profil === x.id}
-                    onClick={() => aturProfil(x.id)}
-                    className={cx("flex items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-bold", sim.profil === x.id ? "bg-ink text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200")}
-                  >
-                    <span className="h-2 w-2 rounded-full" style={{ background: x.warna }} />
-                    {x.nama}
-                  </button>
-                ))}
-              </div>
+              <p className="mt-1.5 text-sm text-slate-600">{PROFIL[0].nama} (data inverter, rata-rata per 30 menit)</p>
             </div>
             <label>
               <span className="text-sm font-bold text-slate-600">Konsumsi rumah {fmt(sim.kwhHarian, 1)} kWh/hari</span>

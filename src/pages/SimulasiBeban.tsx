@@ -363,7 +363,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
 /** Profil beban harian (SPEC 7.25/7.36): bentuk kurva pilihan × konsumsi rumah; garis tegak = jam profil (asli atau dipercepat, SPEC 7.44). */
 function ProfilHarian({ sim }: { sim: KeadaanSim }) {
   const p = cariProfil(sim.profil);
-  const data = Array.from({ length: 49 }, (_, n) => ({ menit: n * 30, profil: profilRumah(p, sim.kwhHarian, n * 30) / 1000 }));
+  const data = Array.from({ length: 97 }, (_, n) => ({ menit: n * 15, profil: profilRumah(p, sim.kwhHarian, n * 15) / 1000 }));
   const puncak = data.reduce((a, d) => (d.profil > a.profil ? d : a));
   const terendah = data.reduce((a, d) => (d.profil < a.profil ? d : a));
   // Sumbu Y mengikuti rentang profil (bukan dari 0) supaya bentuk kurva terlihat; batas daya ada di meter beban di atas
@@ -372,25 +372,6 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
   return (
     <>
       <CardTitle
-        right={
-          <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Profil beban harian">
-            {PROFIL.map((x) => (
-              <button
-                key={x.id}
-                role="radio"
-                aria-checked={sim.profil === x.id}
-                onClick={() => aturProfil(x.id)}
-                className={cx(
-                  "flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-bold",
-                  sim.profil === x.id ? "bg-ink text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200",
-                )}
-              >
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: x.warna }} />
-                {x.nama}
-              </button>
-            ))}
-          </div>
-        }
       >
         Profil beban harian rumah
       </CardTitle>
@@ -480,8 +461,7 @@ function ProfilHarian({ sim }: { sim: KeadaanSim }) {
       </div>
       {/* Keterangan diringkas atas permintaan Aisya (SPEC 7.38); rincian sumber & rumus ada di SPEC 7.25/7.37 */}
       <p className="mt-2 text-sm text-slate-500">
-        Data dari grafik rata-rata beban harian Indonesia yang sudah dibandingkan dengan grafik penggunaan beban rumah tangga user sampel PLTS atap 4,95 kW
-        (Dess).
+        Gambaran beban rumah sebenarnya: rata-rata daya keluaran AC inverter rumah Dess (PLTS atap 4,95 kWp) per 30 menit, 31 hari 1–31 Agustus 2026 (±22 kWh/hari), dinormalkan ke konsumsi di atas.
       </p>
     </>
   );

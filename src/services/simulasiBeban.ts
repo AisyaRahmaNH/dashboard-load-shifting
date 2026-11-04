@@ -35,21 +35,24 @@ export interface Profil {
   mw: number[];
 }
 export const PROFIL: Profil[] = [
-  { id: "rt", nama: "Rumah tangga Indonesia", warna: "#1561B8", mw: [1100, 1100, 1250, 1800, 2400, 3200, 4000, 4300, 3900, 2900, 2200, 2300, 3600, 3950, 3800, 3800, 4400, 5600, 5800, 3400, 3000, 2600, 1900, 1000] },
-  { id: "dess", nama: "Rumah Dess", warna: "#0F766E", mw: [1146, 1014, 908, 843, 808, 762, 886, 1068, 1295, 1230, 937, 777, 702, 660, 623, 589, 571, 582, 708, 818, 981, 1127, 1226, 1220] },
-  { id: "kerja", nama: "Hari kerja", warna: "#EF4444", mw: [19000, 18700, 18400, 18200, 18700, 19100, 18300, 19600, 21200, 21800, 22400, 22300, 21400, 22900, 22700, 22400, 22100, 22500, 23900, 23600, 23400, 22300, 21000, 19800] },
-  { id: "tahunbaru", nama: "Tahun Baru", warna: "#B45309", mw: [14000, 13600, 13200, 12900, 13000, 13100, 12500, 12600, 12800, 12900, 12900, 12800, 12700, 12700, 12700, 12800, 13300, 14700, 16500, 16700, 16300, 15500, 14600, 13800] },
-  { id: "hutri", nama: "HUT RI", warna: "#65A30D", mw: [16200, 15800, 15200, 15000, 15300, 15600, 14200, 13400, 13300, 13600, 13900, 14000, 14000, 14100, 14100, 14000, 14600, 16300, 18300, 18400, 18100, 17000, 15900, 15300] },
-  { id: "idulfitri", nama: "Idul Fitri", warna: "#7C3AED", mw: [12400, 12000, 11700, 11800, 12500, 13000, 10300, 9700, 9400, 9500, 9700, 9900, 10300, 10400, 10400, 10600, 11200, 13000, 14200, 14100, 13800, 13000, 12100, 11800] },
-  { id: "iduladha", nama: "Idul Adha", warna: "#0891B2", mw: [16000, 15700, 15300, 15000, 15200, 15000, 12100, 12300, 12700, 13300, 14000, 14300, 14400, 14600, 14700, 15000, 15700, 17800, 19300, 19200, 19000, 18200, 17000, 16000] },
+  {
+    id: "dess-agu26",
+    nama: "Rumah Dess · Agustus 2026",
+    warna: "#1561B8",
+    // rata-rata AC Output Active Power (W) per 30 menit, 31 hari lengkap 1–31 Agu 2026 (ekspor Excel inverter, SPEC 7.49)
+    mw: [1088, 1017, 946, 929, 864, 838, 835, 759, 782, 775, 753, 754, 838, 918, 956, 1031, 1175, 1343, 1299, 1166, 925, 867, 806, 803, 797, 707, 703, 784, 779, 718, 671, 745, 689, 640, 672, 728, 806, 872, 939, 991, 966, 1133, 1160, 1233, 1292, 1174, 1200, 1193],
+  },
 ];
 const rataMw = (p: Profil) => p.mw.reduce((a, x) => a + x, 0) / p.mw.length;
 /** Nilai kurva (MW) pada menit ke-`menit` sejak 00.00, interpolasi linear antar-titik xx.30, melingkar 24 jam. */
 function nilaiKurva(p: Profil, menit: number) {
-  const x = ((((menit - 30) / 60) % 24) + 24) % 24;
+  // n titik sehari, titik k di tengah slot ke-k (24 titik = xx.30, 48 titik = xx.15/xx.45)
+  const n = p.mw.length;
+  const slot = 1440 / n;
+  const x = ((((menit - slot / 2) / slot) % n) + n) % n;
   const a = Math.floor(x);
   const f = x - a;
-  return p.mw[a] * (1 - f) + p.mw[(a + 1) % 24] * f;
+  return p.mw[a] * (1 - f) + p.mw[(a + 1) % n] * f;
 }
 /** Beban profil rumah (W rumah) pada jam itu untuk konsumsi `kwhHarian`. */
 export const profilRumah = (p: Profil, kwhHarian: number, menit: number) => ((kwhHarian * 1000) / 24) * (nilaiKurva(p, menit) / rataMw(p));
@@ -108,7 +111,7 @@ export interface KeadaanSim {
 
 let k: KeadaanSim = {
   aktif: false,
-  profil: "rt",
+  profil: "dess-agu26",
   kwhHarian: RUMAH.bebanHarianKwh,
   percepat: 1,
   jam: null,
