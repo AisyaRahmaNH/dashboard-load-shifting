@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { endAt, get, limitToLast, onValue, orderByKey, query, ref, startAt } from "firebase/database";
 import { db } from "../lib/firebase";
 import { useRumah } from "./sesi";
-import { CHANNEL_IDS, CHANNEL_META, fmtDate, type ChannelId, type History, type HistorySample, type LogEvent, type Segments, type Settings } from "./dataService";
+import { CHANNEL_IDS, CHANNEL_META, fmtDate, type BarisRekam, type ChannelId, type History, type HistorySample, type LogEvent, type Segments, type Settings } from "./dataService";
 import { barisDess } from "./hariDess";
 import { dariBaris, kejadianKeLog, tanggalWIB, type BarisRiwayat } from "./sumberAsli";
 import { sekarang } from "./jam";
@@ -43,6 +43,35 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     auto: { ch1: status.ch1.mode === "AUTO", ch2: status.ch2.mode === "AUTO", ch3: status.ch3.mode === "AUTO" },
     palsu: dataPalsu(tanggalWIB(telemetri.ts), b.palsu),
   };
+}
+
+/**
+ * Baris per menit dari rekaman telemetri langsung (SPEC 7.32): mengisi Riwayat Data selama halaman terbuka, misalnya saat
+ * ESP32 belum menulis riwayat Firebase. Satu baris = 1 menit (rata-rata V & I, status relai terakhir), sama seperti baris
+ * Firebase, supaya energi teralihkan (rating × 1 menit) tetap benar.
+ */
+export function barisDariRekaman(rekaman: BarisRekam[]): Baris[] {
+  const perMenit = new Map<number, BarisRekam[]>();
+  for (const r of rekaman) {
+    const m = Math.floor(r.t.ts / MENIT);
+    const g = perMenit.get(m);
+    if (g) g.push(r);
+    else perMenit.set(m, [r]);
+  }
+  return [...perMenit.values()].map((g) => {
+    const { t, s } = g[g.length - 1];
+    return {
+      ts: t.ts,
+      v: g.reduce((a, r) => a + r.t.v, 0) / g.length,
+      i: g.reduce((a, r) => a + r.t.i, 0) / g.length,
+      pv_w: t.pv_w,
+      pvUkur: !!t.pv_ukur,
+      load_w: t.load_w,
+      on: { ch1: s.ch1.on, ch2: s.ch2.on, ch3: s.ch3.on },
+      auto: { ch1: s.ch1.mode === "AUTO", ch2: s.ch2.mode === "AUTO", ch3: s.ch3.mode === "AUTO" },
+      palsu: !!t.palsu,
+    };
+  });
 }
 
 /* --------------------------- memuat dari Firebase --------------------------- */

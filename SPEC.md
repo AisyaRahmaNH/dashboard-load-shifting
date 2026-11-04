@@ -78,6 +78,7 @@ Prosedur: `docs/prosedur-kalibrasi.md`. Sampai diisi, firmware & dashboard memak
 | Tegangan float SCC | — | 13,6 V |
 | Tegangan float charger expo | — | sama dengan SCC |
 | `waitSec` (keputusan tim) | — | 600 s di Firebase; usul integrasi 60 s; **rekomendasi analisis 300 s** (`docs/analisis-waktu-tunggu.md`) |
+| Setelan layar PZEM-015 (Aisya, 3 Nov 2026) | arus 50 A · full 12,7 V · cut-off 11,4 V · clear capacity/energy/running time manual | **Tidak dipakai firmware/dashboard** (PZEM-015 tidak dibaca ESP32). Firmware: tegangan penuh = float − 0,1 (13,5 V), lepas beban < 12,7 V, SoC coulomb counting 27 Ah η 0,9 (tanpa Peukert), cadangan tabel VRLA 11,8 V = 0 % … 13,6 V = 100 %. Hanya rentang arus 50 A yang sama (shunt bersama). Clear capacity PZEM-015 saat Serial menulis `SoC = 100%` supaya Ah sebanding dengan `ah_keluar` |
 | Tanggal & pengukur | — | — |
 
 ## 4. Logika kendali: **CSTC v2** (satu algoritma untuk firmware, ESP32 palsu, dan twin dashboard)
@@ -177,7 +178,7 @@ rumah/rumah1/
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
                tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?}   ← 2 kolom terakhir sejak 3 Nov 2026
   telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, ac_w?, ac_v?, ac_kwh?, ac_pf?, palsu?}
-  (ac_*: sejak 3 Nov 2026, 7.30: ac_w rata-rata 60 s, ac_v/ac_kwh/ac_pf nilai terakhir; hanya bila PZEM-004T terbaca)
+  (ac_*: sejak 3 Nov 2026, 7.33: ac_w rata-rata 60 s, ac_v/ac_kwh/ac_pf nilai terakhir; hanya bila PZEM-004T terbaca)
   (pv_w + pv_ukur: true = rata-rata daya sumber INA226 #2, hanya bila sensor terpasang, 7.29)
   kejadian/<push-id>: {ts, kanal, jenis, sumber, uid, palsu?}
   (palsu: true hanya dari ESP32 palsu, sejak 22 Okt 2026; firmware asli TIDAK menulisnya. Data sebelum 23 Okt 2026
@@ -421,7 +422,7 @@ Build gagal → situs tetap memakai versi terakhir yang berhasil. Cek log di Ver
 | Bagian | Isi |
 |---|---|
 | `tools/profil-langit.mjs` | Muat `data/profil-langit-bulanan.csv` + `data/indeks-langit-15menit.csv`; daya panel = `PANEL_WP` × potensi bulan itu (W/kWp) × indeks langit hari itu, diinterpolasi antar-slot 15 menit; elevasi matahari rumus NOAA. Bulan tanpa profil lengkap (Sep) = rata-rata Agu & Okt; tanggal tanpa data = hari terdekat di bulan sama/terdekat; tahun di luar data = tanggal sama di tahun data |
-| `tools/esp32-palsu.mjs` | `.env.esp32`: `SIMULASI=profil`, `TANGGAL_SIMULASI` (bawaan 2026-07-01), `JAM_SIMULASI` (bawaan 8,5), `PERCEPAT`, `PANEL_WP` (50). Riwayat tiap langkah & kejadian → `hasil-simulasi/riwayat-sim<tanggal>_<jam nyata>.csv` dan `kejadian-…csv` (di-gitignore); **Firebase telemetri/kejadian tidak ditulis** (pengaturan tetap dibaca). Topik `simulasi` tiap 5 s, dihapus saat keluar; ringkasan energi dicetak saat keluar. `--bandingkan` + `SIMULASI=profil` = 5 hari cuaca asli mulai `TANGGAL_SIMULASI` |
+| `tools/esp32-palsu.mjs` | **Bawaan sejak 4 Nov 2026: TIDAK menyimpan** (riwayat & kejadian Firebase serta CSV dimatikan; data hanya lewat MQTT ke dashboard, permintaan Aisya); `--simpan` = perilaku lama. `--uji --nyata` (4 Nov 2026): tanpa internet, ×1, 1 langkah tiap 2 detik sampai q/Ctrl+C; mode online kecepatan nyata = `PERCEPAT=1` + `JAM_SIMULASI=` kosong. `.env.esp32`: `SIMULASI=profil`, `TANGGAL_SIMULASI` (bawaan 2026-07-01), `JAM_SIMULASI` (bawaan 8,5), `PERCEPAT`, `PANEL_WP` (50). Riwayat tiap langkah & kejadian → `hasil-simulasi/riwayat-sim<tanggal>_<jam nyata>.csv` dan `kejadian-…csv` (di-gitignore); **Firebase telemetri/kejadian tidak ditulis** (pengaturan tetap dibaca). Topik `simulasi` tiap 5 s, dihapus saat keluar; ringkasan energi dicetak saat keluar. `--bandingkan` + `SIMULASI=profil` = 5 hari cuaca asli mulai `TANGGAL_SIMULASI` |
 | Dashboard | `Header` → badge kuning "SIMULASI · ×20 / tanggal jam" (jam simulasi diteruskan sendiri di antara pesan), hilang bila pesan > 20 s. Hanya admin/anggota (MQTT); tamu (Firebase) tidak melihat badge |
 
 Uji 19 Okt 2026: panel 50 Wp ±220 Wh/hari (cocok 4,3 kWh/kWp × 0,05); elevasi Juli maks ±59–60°, 19 Okt maks 88,1°
@@ -836,7 +837,7 @@ sisa ±1–2% karena layar PZEM membulatkan tegangan ke 0,1 V. Kurang tepat untu
 73%). SoC coulomb counting firmware (7.27) **tidak berubah** dan tetap diutamakan; nilai awal firmware dari tegangan tetap
 tabel VRLA. `tsc` & build lulus.
 
-### 7.30 Unduh CSV data sensor asli (3 Nov 2026)
+### 7.33 Unduh CSV data sensor asli (3 Nov 2026)
 
 Permintaan Aisya: daya aki & konsumsi bisa di-log ke CSV, semua data asli yang bisa diambil (PZEM & INA).
 - **Dashboard merekam setiap telemetri ESP32** (±2 s) selama halaman terbuka, maks 24 jam (43.200 baris), hilang bila
@@ -851,6 +852,60 @@ Permintaan Aisya: daya aki & konsumsi bisa di-log ke CSV, semua data asli yang b
   (nilai terakhir) bila PZEM terbaca; ESP32 palsu juga. Riwayat Firebase hanya tertulis bila kunci Firebase di
   `rahasia.h` terisi.
 - Diuji DEMO: CSV 25 kolom berisi data INA226, SoC, PZEM tiruan, status relai; `tsc` & build lulus.
+
+### 7.32 Grafik Riwayat Data kosong: penyebab & perbaikan (3 Nov 2026)
+
+Aisya: grafik "Tegangan & Arus Aki", timeline CH1–CH3, dan "Energi Teralihkan per Kanal" kosong.
+- **Penyebab**: grafik itu membaca riwayat Firebase `telemetri/<tanggal>`, tetapi firmware **tidak pernah menulis ke
+  Firebase** karena `FB_API_KEY` dan `FB_DATABASE_URL` di `firmware/lsh_a02/rahasia.h` kosong (cek 3 Nov:
+  `FB_DATABASE_URL` berisi `""` + komentar). Akun perangkat (`FB_EMAIL`/`FB_PASSWORD`) sudah terisi, sama dengan ESP32
+  palsu.
+- **Perbaikan 1 (firmware)**: kedua nilai disalin dari `.env.local` (`VITE_FB_API_KEY`, `VITE_FB_DATABASE_URL`) ke
+  `rahasia.h` (lokal, di-gitignore, **nilai tidak ditulis di repo/SPEC**). Perlu **upload ulang firmware**; setelah itu
+  Serial menulis `[FB] Riwayat tersimpan.` tiap 60 s dan kejadian AUTO ON/OFF ikut tercatat.
+- **Perbaikan 2 (dashboard)**: Riwayat Data menggabungkan **rekaman langsung sejak halaman dibuka** (7.33), diringkas
+  per menit (`barisDariRekaman` di `riwayat.ts`: rata-rata V & I, status relai terakhir), setelah baris Firebase
+  terakhir. Grafik V & I, timeline kanal, dan energi teralihkan langsung terisi selama halaman terbuka; keterangan
+  halaman menyebut jumlah menit data langsung. Telemetri ESP32 palsu bertanda `palsu` disembunyikan bila "data uji" mati.
+- Energi teralihkan hanya menghitung kanal **AUTO** yang menyala (rating × menit); kanal MANUAL tidak dihitung.
+- Diuji: fungsi gabung dengan rekaman DEMO (6 telemetri → 1 baris/menit; sampel V & I, segmen CH1–CH3 terisi); `tsc` &
+  build lulus. Belum diuji dengan ESP32 asli (perlu upload firmware) dan sambil login.
+
+### 7.34 SoH dihapus (3 Nov 2026)
+
+Permintaan Aisya ("kurang paham"): SoH dihapus dari dashboard. Hilang: teks "SoH x%" di kartu Baterai (Beranda); di
+Pengaturan → Aki & Pengisian: kotak SoH, hambatan dalam aki (ΔV/ΔI saat relai berpindah, kodenya ikut dihapus dari
+`dataService.ts`), dan langkah uji kapasitas. **Tetap**: isian **Kapasitas aki** (27 Ah, dipakai firmware untuk SoC),
+SoC coulomb counting, tabel pembanding PZEM-015 + Samakan SoC. Firmware tetap mengirim `ah_keluar` (tidak ditampilkan
+selain baris CAPACITY di tabel pembanding). Bagian 7.27 tentang SoH/hambatan dalam tidak berlaku lagi. `tsc` & build lulus.
+
+### 7.35 Rencana uji alat 1 hari, 4 Nov 2026
+
+Rencana: `docs/rencana-uji-4-nov-2026.md` (cara kerja alat aktual, peran, alat, persiapan malam 3 Nov, keadaan aki
+sepanjang hari, jadwal 07.30–16.30 dengan kolom **Kondisi** & **Cara menilai**, tabel catatan, rumus, ukuran lulus,
+risiko). Uji hanya **sistem & beban**; akurasi sensor **tidak diulang** (sudah diuji, keputusan Aisya 3 Nov).
+- **Disesuaikan dengan hardware & firmware terpasang** (revisi atas pertanyaan Aisya "bukankah aki penuh dari awal?"):
+  aki penuh pagi (charger semalaman), sedikit turun saat S2/T3, **penuh lagi di Blok A**, jadi Blok B & C dimulai dari
+  aki penuh. Firmware: menyala bila V ≥ float − 0,1 V selama waktu tunggu 60 s (1 kanal per kali), lepas bila V < 12,7 V
+  selama 6 s (prioritas terendah), kunci 10 menit; MANUAL → AUTO tidak mengubah relai (trik "nyalakan lalu AUTO" untuk
+  S2/S5). Charger ±36 W kemungkinan hanya menahan CH1; berhenti menambah beban saat V turun = perilaku benar.
+- **Tanpa sensor sumber**: **T3a** profil daya sistem (charger dicabut, `aki_w` untuk semua OFF/CH1/CH1+2/CH1+2+3; inverter
+  sendiri ±10 W, data 3 Nov 20,6 W AC ↔ 31,5 W dari aki) dan **T3b** P_tersedia = P_sistem(semua ON) + `aki_w` (charger
+  dicolok, beban > charger). Menggantikan asumsi η 0,9 + 4 W.
+- **Baseline dihitung** = laju terbuang Blok A (aki penuh, semua MANUAL OFF: P_tersedia − `aki_w` − P_dasar) × lama
+  Blok B; **dengan otomatis diukur** (Blok B, P_terbuang = max(0, P_tersedia − `aki_w` − P_sistem)). Blok C cabut 10 /
+  colok 15 menit ×3. Persiapan baru: charger harus di **BUS** (P2), float charger dibaca pagi (P4) → Pengaturan.
+- **Revisi inisialisasi (charger Aisya 2 A 13,8 V)**: dokumen ditulis ulang dalam bahasa runtut dengan tabel **Kondisi
+  setiap komponen** (panel **dilepas lewat fuse F1**; SCC tetap; **ketiga aki 9 Ah tersambung**, selisih tegangan ≤ 0,1 V;
+  charger di BUS lewat stopkontak bersaklar; inverter menyala terus; pompa & pemanas **terendam air**; F4/F5 terpasang;
+  dashboard tab tidak ditutup), **Pengaturan** (float 13,8 V → penuh 13,7 V, waktu tunggu 60 s, sumber Charger aki,
+  27 Ah, prioritas Pompa → Pemanas → LED), **Langkah inisialisasi I-1…I-10**, **Kapan charger dicolok/dicabut per uji**,
+  **Tugas tim** (operator alat, operator dashboard: Unduh CSV & log, pencatat: lembar, tangkapan layar, foto/video relai).
+- **Perkiraan dengan charger 2 A (±27 W)**: inverter + PCB ±10 W, aki penuh menyerap ±4 W → **±13 W terbuang** di Blok A;
+  di Blok B **pompa (±38 W) menyala** dan menghabiskan surplus (terbuang ≈ 0) tetapi **aki menutup ±11 W** (SoC turun
+  ±6–7 % dalam 2 jam); pemanas & LED kemungkinan tidak ikut menyala (tegangan turun di bawah 13,7 V). Target SoC Blok B
+  diganti menjadi **"dicatat dan dijelaskan"** (temuan: firmware berbasis tegangan menyalakan beban lebih besar dari surplus).
+- Target: pengurangan energi terbuang ≥ 50 %, V min ≥ 12,0 V, S1–S6 lulus. Hasil: **belum ada**.
 
 Hardware (per 22 Sep 2026): pengadaan 98%, perakitan mengikuti Panduan Instalasi C-501 Rev 1.0, PCB oleh Heikmal.
 
@@ -1088,8 +1143,17 @@ akhir menggantikan `logo-a02*`.
 | 3 Nov 2026 | Claude | Firmware membaca INA226 #2 (opsional, `pv_v`/`pv_i`/`pv_w`/`pv_ukur`), ESP32 palsu & DEMO ikut; dashboard menampilkan sumber terukur (kartu, Alur Energi, garis Sumber) hanya bila `pv_ukur` (5.1, 5.2, 7.29) |
 | 3 Nov 2026 | Claude | Perkiraan SoC dari tegangan disamakan dengan PZEM-015: linear 10–14 V (keputusan Aisya, 7.31) |
 | 3 Nov 2026 | Claude | 7.31 dibatalkan: SoC dashboard kembali mengikuti firmware (coulomb counting; cadangan tabel VRLA firmware), bukan PZEM-015 |
+| 4 Nov 2026 | Claude | ESP32 palsu bawaan tidak menyimpan data (Firebase riwayat/kejadian & CSV mati), `--simpan` untuk menyimpan (7.7) |
+| 4 Nov 2026 | Claude | ESP32 palsu: opsi `npm run esp32-palsu -- --uji --nyata` (tanpa internet, kecepatan nyata ×1, 1 langkah tiap 2 detik, terus sampai q/Ctrl+C); `--uji` biasa tetap 120 langkah cepat (7.7) |
 | 3 Nov 2026 | Claude | Tegangan aki 0 V = VBS INA226 lepas: firmware fail-safe + `v_ok:false`, dashboard banner & "—" (bukan SoC 0%), arah arus pita mati ±0,1 A (5.1, 7.30) |
 | 3 Nov 2026 | Claude | Keputusan kelompok: INA226 #2 + shunt #2 tidak dipakai; dokumen & 3D sensor sumber jadi arsip (3, 7.29, bagian 8) |
-| 3 Nov 2026 | Claude | Unduh CSV data sensor asli (INA226, SoC, PZEM-004T, INA226 #2 bila ada, relai) sejak halaman dibuka; firmware & ESP32 palsu menulis `ac_*` ke riwayat Firebase (5.2, 7.30) |
+| 3 Nov 2026 | Claude | Unduh CSV data sensor asli (INA226, SoC, PZEM-004T, INA226 #2 bila ada, relai) sejak halaman dibuka; firmware & ESP32 palsu menulis `ac_*` ke riwayat Firebase (5.2, 7.33) |
+| 3 Nov 2026 | Claude | Grafik Riwayat Data kosong: `FB_API_KEY`/`FB_DATABASE_URL` di rahasia.h diisi dari .env.local (perlu upload firmware); Riwayat Data menggabungkan data langsung per menit sejak halaman dibuka (7.32) |
+| 3 Nov 2026 | Claude | Setelan PZEM-015 (50 A, full 12,7 V, cut-off 11,4 V) dicatat di 3.1: hanya rentang arus yang sama dengan firmware; bagian CSV dipindah ke 7.33 (nomor 7.31 bentrok) |
+| 3 Nov 2026 | Claude | SoH dihapus (kartu Baterai, kotak SoH, hambatan dalam, uji kapasitas); kapasitas aki & SoC tetap (7.34) |
+| 3 Nov 2026 | Claude | Rencana uji 1 hari 4 Nov 2026 (`docs/rencana-uji-4-nov-2026.md`): baseline dihitung + divalidasi, AUTO dilog (7.35) |
+| 3 Nov 2026 | Claude | Rencana uji 4 Nov disesuaikan dengan hardware/firmware aktual: keadaan aki sepanjang hari, profil daya sistem T3a/T3b, baseline = laju terbuang Blok A, charger di BUS & float charger (7.35) |
+| 3 Nov 2026 | Claude | Rencana uji 4 Nov: kondisi komponen, pengaturan, langkah inisialisasi, jadwal charger/beban, tugas tim; charger 2 A 13,8 V (±27 W), perkiraan Blok B aki ikut menyuplai (7.35) |
+| 3 Nov 2026 | Claude | Rencana uji 4 Nov dijadikan satu dokumen bersama (Claude Docs: https://claude.ai/artifact/3cCoRcmKBDqa5VyckECxT7): kondisi, inisialisasi, skema uji, lembar catatan, rumus, hasil; isi sama dengan `docs/rencana-uji-4-nov-2026.md` (7.35) |
 | 3 Nov 2026 | Claude | Kartu Panel Surya dihapus; grafik Beranda "Daya Aki & Konsumsi" (daya aki v × i INA226 menggantikan taksiran panel); Simulasi Beban tanpa taksiran panel (7.28) |
 | 3 Nov 2026 | Claude | SoC coulomb counting di firmware & ESP32 palsu, kartu Baterai (SoC) + SoH + hambatan dalam, kartu Pengisian Aki, sumber pengisian Panel/Charger, Rules `kapasitas_ah`/`sumber_isi` (5.1, 5.2, 7.27, bagian 8) |

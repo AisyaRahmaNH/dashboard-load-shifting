@@ -6,6 +6,7 @@ import { unduhTeks } from "../services/unduh";
 import {
   CHANNEL_IDS,
   CHANNEL_META,
+  ambilRekaman,
   buildHistory,
   fmtClock,
   fmtDate,
@@ -18,7 +19,7 @@ import {
 import { sekarang } from "../services/jam";
 import { useWaktuTampilan } from "../services/tampilan";
 import { useTampilkanUji } from "../services/dataUji";
-import { sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
+import { barisDariRekaman, sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
 import { CuacaSetahun } from "../components/CuacaSetahun";
@@ -82,14 +83,22 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
     priority: sys.priority,
     batasTs: waktu.historis ? now : waktu.jamAlat,
   });
+  // SPEC 7.32: data langsung sejak halaman dibuka (per menit) melengkapi riwayat Firebase setelah baris Firebase terakhir
+  const langsung = useMemo(
+    () => (demo ? [] : barisDariRekaman(ambilRekaman()).filter((b) => uji || !b.palsu)),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [demo, uji, sys.telemetry.ts],
+  );
+  const terakhirFb = useMemo(() => (riwayat.baris ?? []).reduce((m, b) => Math.max(m, b.ts), 0), [riwayat.baris]);
+  const tambahan = useMemo(() => langsung.filter((b) => b.ts > terakhirFb + 30_000), [langsung, terakhirFb]);
   const nHari = (s: string) => Object.entries(riwayat.sumberHari).filter(([t, x]) => x === s && awalTanggal(t) >= awal && awalTanggal(t) < awal + days * DAY).length;
   const hDemo = useMemo(() => (demo ? buildHistory(days, range === "custom" ? new Date(to).getTime() + 18 * 3600000 : now) : null), [demo, days, range, to, now]);
   const hAsli = useMemo(() => {
     if (demo || !riwayat.baris || !riwayat.log) return null;
     // "Alat online/offline" hanya dicatat di layar ini (tidak di Firebase), gabungkan dengan kejadian Firebase
     const lokal = sys.events.filter((l) => (l.event === "Alat online" || l.event === "Alat offline") && l.ts >= awal && l.ts < awal + days * DAY);
-    return susunRiwayat(riwayat.baris, awal, days, [...lokal, ...riwayat.log].sort((a, b) => b.ts - a.ts));
-  }, [demo, riwayat.baris, riwayat.log, sys.events, awal, days]);
+    return susunRiwayat([...riwayat.baris, ...tambahan], awal, days, [...lokal, ...riwayat.log].sort((a, b) => b.ts - a.ts));
+  }, [demo, riwayat.baris, riwayat.log, tambahan, sys.events, awal, days]);
   const h = hDemo ?? hAsli ?? KOSONG(days);
   const memuat = !sys.ready || (!demo && !hAsli);
 
@@ -173,9 +182,12 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
               ? "Memuat riwayat…"
               : nHari("dess")
               ? `Riwayat alat ${nHari("alat")} hari + SIMULASI purwarupa 50 Wp dari cuaca asli Dess ${nHari("dess")} hari (tanggal tanpa riwayat alat). Log kejadian hanya dari alat.`
-              : uji
-                ? "Dari riwayat Firebase (satu baris per menit, waktu WIB), termasuk data uji ESP32 palsu. Bagian grafik yang kosong = alat mati."
-                : "Hanya data alat asli (riwayat Firebase, satu baris per menit, WIB). Data uji & simulasi disembunyikan; bisa ditampilkan di Pengaturan. Bagian kosong = alat mati."
+              : (uji
+                  ? "Dari riwayat Firebase (satu baris per menit, waktu WIB), termasuk data uji ESP32 palsu. Bagian grafik yang kosong = alat mati."
+                  : "Hanya data alat asli (riwayat Firebase, satu baris per menit, WIB). Data uji & simulasi disembunyikan; bisa ditampilkan di Pengaturan. Bagian kosong = alat mati.") +
+                (tambahan.length
+                  ? ` Ditambah ${tambahan.length} menit data langsung ESP32 sejak ${fmtClock(tambahan[0].ts)} (sejak halaman dibuka${terakhirFb ? "" : "; riwayat Firebase dari alat belum ada"}).`
+                  : "")
         }
         right={
           <div className="flex flex-wrap items-center gap-2">
@@ -300,7 +312,7 @@ export function RiwayatData({ sys }: { sys: SystemState }) {
         <CardTitle
           right={
             <div className="flex flex-wrap gap-2">
-              {/* SPEC 7.30: data sensor asli sejak halaman dibuka (tiap ±2 s) */}
+              {/* SPEC 7.33: data sensor asli sejak halaman dibuka (tiap ±2 s) */}
               <TombolUnduhRekaman />
               <button className={btnGhost} onClick={download}>
                 <Download className="h-4 w-4" /> Unduh log kejadian

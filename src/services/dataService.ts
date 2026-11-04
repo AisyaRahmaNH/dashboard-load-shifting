@@ -60,12 +60,14 @@ export interface Telemetry {
   soc?: number;
   /** SoC pernah dikalibrasi 100% oleh charger/SCC */
   soc_kal?: boolean;
-  /** Ah bersih keluar sejak terakhir penuh (uji kapasitas/SoH) */
+  /** Ah bersih keluar sejak terakhir penuh */
   ah_keluar?: number;
   /** INA226 #2 di keluaran SCC (SPEC 7.29), opsional: tegangan & arus sumber; `pv_ukur` = `pv_w` hasil ukur, bukan taksiran */
   pv_v?: number;
   pv_i?: number;
   pv_ukur?: boolean;
+  /** dikirim ESP32 palsu (SPEC 7.14); dipakai Riwayat Data untuk menyembunyikan data uji */
+  palsu?: boolean;
 }
 export interface ChannelState {
   mode: "AUTO" | "MANUAL";
@@ -90,7 +92,7 @@ export interface Settings {
   windowStart: string;
   windowEnd: string;
   tarif: number;
-  /** Kapasitas aki terukur (Ah) untuk SoC & SoH; label 27 Ah (SPEC 7.27) */
+  /** Kapasitas aki (Ah) untuk SoC; label 27 Ah (SPEC 7.27). SoH dihapus (7.34) */
   kapasitasAh: number;
   /** Sumber pengisian aki: panel surya, atau charger aki saat expo (label kartu & alur energi) */
   sumberIsi: "panel" | "charger";
@@ -508,7 +510,7 @@ let titikLangsung: TitikLangsung[] = [];
 export const ambilTitikLangsung = () => titikLangsung;
 
 /**
- * Rekaman telemetri ASLI selama halaman terbuka (SPEC 7.30) untuk Unduh CSV: tiap pesan ESP32 (±2 s) + status relai.
+ * Rekaman telemetri ASLI selama halaman terbuka (SPEC 7.33) untuk Unduh CSV: tiap pesan ESP32 (±2 s) + status relai.
  * Maks 24 jam (43.200 baris); hilang bila halaman dimuat ulang.
  */
 export interface BarisRekam {
@@ -558,28 +560,6 @@ export interface SesiIsi {
 }
 export const ARUS_ISI_A = 0.3;
 
-/**
- * Hambatan dalam aki (SPEC 7.27, indikator SoH): saat relai berpindah, arus aki melompat sehingga R = −ΔV ÷ ΔI.
- * Diambil dari telemetri sebelum & sesudah perpindahan (≤ 6 detik), |ΔI| ≥ 0,5 A; tampil median 15 ukuran terakhir.
- */
-let ukurR: { v: number; i: number; terima: number } | null = null;
-let daftarR: number[] = [];
-let terimaTerakhir = 0;
-export function ambilHambatan() {
-  if (!daftarR.length) return null;
-  const urut = [...daftarR].sort((a, b) => a - b);
-  return { mohm: urut[Math.floor(urut.length / 2)] * 1000, n: urut.length };
-}
-function ukurHambatan(t: Telemetry, now: number) {
-  if (!ukurR) return;
-  const awal = ukurR;
-  if (now - awal.terima > 6000) return void (ukurR = null);
-  const dI = t.i - awal.i;
-  if (Math.abs(dI) < 0.5) return; // relai belum terbaca berpindah; tunggu telemetri berikutnya
-  const r = -(t.v - awal.v) / dI;
-  if (r > 0.001 && r < 0.5) daftarR = [...daftarR, r].slice(-15);
-  ukurR = null;
-}
 let sesiIsi: SesiIsi | null = null;
 export const ambilSesiIsi = () => sesiIsi;
 function catatSesiIsi(t: Telemetry) {
@@ -608,8 +588,6 @@ const penanganan: Handlers = {
       catatSesiIsi(t);
       rekaman.push({ t, s: state.status });
       if (rekaman.length > REKAM_MAKS + 1000) rekaman = rekaman.slice(-REKAM_MAKS);
-      terimaTerakhir = Date.now();
-      ukurHambatan(t, terimaTerakhir);
     }
     // Energi dialihkan = rating kanal yang dinyalakan CSTC (mode AUTO) × durasi (SPEC bagian 7.3)
     const td = state.today;
@@ -638,9 +616,6 @@ const penanganan: Handlers = {
         baru.push([id, pr[id]!]);
       });
       if (baru.length) state = { ...state, today: { ...state.today, lastChange: lc, perubahan: pr } };
-      // Hambatan dalam: patokan = telemetri terakhir sebelum relai berpindah (bila masih segar, ≤ 3 detik)
-      if (CHANNEL_IDS.some((id) => sebelum[id].on !== s[id].on) && now - terimaTerakhir <= 3000)
-        ukurR = { v: state.telemetry.v, i: state.telemetry.i, terima: now };
       // Notifikasi proteksi aki dimatikan (permintaan Aisya 30 Okt 2026, SPEC 7.24): saat proteksi aktif/selesai tidak ada
       // notifikasi sama sekali; banner merah proteksi di Beranda tetap tampil
       if (s.proteksi === sebelum.proteksi)
@@ -698,8 +673,6 @@ async function pasangTransport() {
   titikLangsung = [];
   sesiIsi = null;
   rekaman = [];
-  ukurR = null;
-  daftarR = [];
   set({ ready: false, online: demo, sumber: "demo", simulasi: null, scenario: "normal", events: [], notifikasi: [], nextDecisionAt: demo ? now + 10000 : 0, today: demo ? hariTiruan(now) : hariKosong() });
 
   let t: Transport = new MockTransport();
@@ -885,8 +858,6 @@ export const teganganValid = (t: Telemetry) => t.v_ok !== false && t.v >= TEGANG
 export const arahArus = (i: number) => (i > 0.1 ? "isi" : i < -0.1 ? "suplai" : "diam");
 /** Daya sumber (SCC/charger) TERUKUR INA226 #2, atau null bila hanya taksiran (SPEC 7.29). */
 export const sumberTerukur = (t: Telemetry) => (t.pv_ukur && Number.isFinite(t.pv_w) ? t.pv_w : null);
-/** SoH (%) = kapasitas terukur ÷ kapasitas label. */
-export const sohAki = (kapasitasAh: number) => Math.round((kapasitasAh / KAPASITAS_LABEL_AH) * 100);
 
 /**
  * Perkiraan SoC aki VRLA 12 V dari tegangan, SAMA dengan tabel firmware `socDariTegangan()` (SPEC 7.31: kembali mengikuti

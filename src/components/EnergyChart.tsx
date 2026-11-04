@@ -220,7 +220,7 @@ function GarisKursor({ k, dalam, rentang }: { k: Kursor; dalam: boolean; rentang
 
 const JENDELA_REALTIME_MS = 30 * 60_000;
 
-/** Unduh semua telemetri asli sejak halaman dibuka (SPEC 7.30): INA226, PZEM-004T, SoC, INA226 #2, relai. */
+/** Unduh semua telemetri asli sejak halaman dibuka (SPEC 7.33): INA226, PZEM-004T, SoC, INA226 #2, relai. */
 export function TombolUnduhRekaman() {
   useJam(); // perbarui jumlah baris tiap detik
   const r = ambilRekaman();

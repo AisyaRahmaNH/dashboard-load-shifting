@@ -219,7 +219,7 @@ double sumV = 0, sumI = 0, sumP = 0;
 int    nSampel = 0;
 double sumPv = 0;   // rata-rata daya sumber terukur (INA226 #2) untuk riwayat
 int    nPv = 0;
-double sumAcW = 0;  // rata-rata daya AC PZEM-004T untuk riwayat (SPEC 7.30)
+double sumAcW = 0;  // rata-rata daya AC PZEM-004T untuk riwayat (SPEC 7.33)
 int    nAc = 0;
 bool   limitTerakhir = false, kurasTerakhir = false;
 
@@ -865,7 +865,7 @@ void tulisRiwayat() {
     kanal[2].otomatis ? "AUTO" : "MANUAL");
   if (!isnan(socAh)) n += snprintf(isi + n, sizeof(isi) - n, ",\"soc\":%.1f", socPersen());
   if (pv >= 0) n += snprintf(isi + n, sizeof(isi) - n, ",\"pv_w\":%.1f,\"pv_ukur\":true", pv);
-  // PZEM-004T: daya rata-rata 60 s + nilai terakhir V, kWh, PF (SPEC 7.30)
+  // PZEM-004T: daya rata-rata 60 s + nilai terakhir V, kWh, PF (SPEC 7.33)
   if (acRata >= 0) n += snprintf(isi + n, sizeof(isi) - n, ",\"ac_w\":%.1f,\"ac_v\":%.1f,\"ac_kwh\":%.3f,\"ac_pf\":%.2f", acRata, acV, acKwh, acPf);
   snprintf(isi + n, sizeof(isi) - n, "}");
 

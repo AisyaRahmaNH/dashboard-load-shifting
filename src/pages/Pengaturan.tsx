@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { BatteryFull, Check, Lock, Monitor, Plug, Radio, Save, Sun } from "lucide-react";
-import { KAPASITAS_LABEL_AH, ambilHambatan, fmt, fmtClock, samakanSoc, saveSettings, socAki, setScenario, sohAki, type Scenario, type Settings, type SystemState } from "../services/dataService";
+import { KAPASITAS_LABEL_AH, fmt, fmtClock, samakanSoc, saveSettings, socAki, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
 import { layarDidukung, setLayarMenyala, useLayarMenyala, useStatusLayar } from "../services/layar";
 import { setTampilkanUji, useTampilkanUji } from "../services/dataUji";
@@ -57,7 +57,6 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
   const layarMenyala = useLayarMenyala();
   const tampilkanUji = useTampilkanUji();
   const statusLayar = useStatusLayar();
-  const hambatan = ambilHambatan();
   // SPEC 7.27: samakan SoC ESP32 dengan angka SoC di layar PZEM-015 (tidak lewat tombol Simpan)
   const [socPzem, setSocPzem] = useState("");
   const [pesanSoc, setPesanSoc] = useState<{ ok: boolean; teks: string } | null>(null);
@@ -191,41 +190,14 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
           )}
         </div>
 
-        {/* SPEC 7.27: kapasitas aki (SoC & SoH) dan sumber pengisian (label charger saat expo) */}
+        {/* SPEC 7.27/7.34: kapasitas aki (untuk SoC; SoH dihapus) dan sumber pengisian (label charger saat expo) */}
         <Card className="xl:col-span-5">
           <CardTitle right={<BatteryFull className="h-5 w-5 text-slate-400" />}>Aki &amp; Pengisian</CardTitle>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
             <div className="flex flex-col gap-3">
-              <Field label="Kapasitas aki terukur" unit="Ah" hint={`Label ${KAPASITAS_LABEL_AH} Ah (3 × 9 Ah). Isi hasil uji kapasitas; dikirim ke ESP32 untuk menghitung SoC.`}>
+              <Field label="Kapasitas aki" unit="Ah" hint={`Label ${KAPASITAS_LABEL_AH} Ah (3 × 9 Ah paralel). Dikirim ke ESP32 untuk menghitung SoC.`}>
                 <input className={input} inputMode="decimal" value={teks.kapasitasAh} onChange={num("kapasitasAh")} />
               </Field>
-              <p className="rounded-xl bg-canvas px-3.5 py-2.5">
-                <span className="text-sm font-semibold text-slate-500">SoH (kesehatan aki)</span>
-                <br />
-                <span className="text-2xl font-extrabold">{sohAki(d.kapasitasAh)}%</span>
-                <span className="ml-2 text-sm text-slate-500">= {fmt(d.kapasitasAh, 1)} ÷ {KAPASITAS_LABEL_AH} Ah</span>
-              </p>
-              <p className="text-sm text-slate-600">
-                Hambatan dalam aki:{" "}
-                <b className="text-ink">{hambatan ? `± ${fmt(hambatan.mohm, 0)} mΩ` : "belum terukur"}</b>
-                <span className="block text-xs text-slate-500">
-                  {hambatan
-                    ? `Median ${hambatan.n} loncatan arus saat relai berpindah (−ΔV ÷ ΔI). Naik seiring aki menua; bandingkan dengan nilai saat aki baru.`
-                    : "Terukur otomatis saat relai berpindah (arus melompat ≥ 0,5 A) selama halaman ini terbuka."}
-                </span>
-              </p>
-            </div>
-            <div className="rounded-xl bg-canvas p-4 text-sm text-slate-600">
-              <p className="font-bold text-ink">Uji kapasitas (sekali, untuk SoH)</p>
-              <ol className="mt-1 list-decimal space-y-1 pl-5">
-                <li>Isi aki sampai penuh: ESP32 menyetel SoC 100% setelah tegangan tinggi dan arus &lt; 0,3 A selama 5 menit.</li>
-                <li>Lepas charger/panel, nyalakan beban MANUAL sampai tegangan berbeban ±11,8 V.</li>
-                <li>Masukkan angka di bawah sebagai kapasitas terukur, lalu Simpan.</li>
-              </ol>
-              <p className="mt-2">
-                Ah keluar sejak penuh (ESP32):{" "}
-                <b className="text-ink">{sys.telemetry.ah_keluar !== undefined ? `${fmt(sys.telemetry.ah_keluar, 2)} Ah` : "– (firmware belum mengirim)"}</b>
-              </p>
             </div>
             <div>
               <p className="font-semibold">Sumber pengisian aki</p>
@@ -307,7 +279,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
                     <tr>
                       <td className="py-1.5 pr-3">EXT RESISTANCE</td>
                       <td className="py-1.5 pr-3 font-bold">{Math.abs(t.i) > 0.05 ? `${fmt(t.v / Math.abs(t.i), 1)} Ω` : "–"}</td>
-                      <td className="py-1.5 text-slate-500">= tegangan ÷ arus beban, <b>bukan</b> hambatan dalam aki (bukan SoH)</td>
+                      <td className="py-1.5 text-slate-500">= tegangan ÷ arus beban, <b>bukan</b> hambatan dalam aki</td>
                     </tr>
                   </tbody>
                 </table>

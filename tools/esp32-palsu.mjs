@@ -3,6 +3,9 @@
 //
 // Jalankan:  npm run esp32-palsu          (butuh .env.local + .env.esp32, lihat tools/esp32-palsu.env.example)
 // Uji cepat: npm run esp32-palsu -- --uji (tanpa internet, hanya mencetak simulasi 120 langkah)
+// Tanpa simpan (bawaan): data hanya lewat MQTT ke dashboard, Firebase & CSV tidak ditulis. Simpan: npm run esp32-palsu -- --simpan
+// Uji kecepatan nyata: npm run esp32-palsu -- --uji --nyata (tanpa internet, 1 langkah tiap 2 detik, ×1, terus
+//   sampai q / Ctrl+C; awan tebal dipaksa di langkah ke-75 seperti --uji)
 // Bandingkan aturan CSTC: npm run esp32-palsu -- --bandingkan  (tanpa internet, tabel angka, SPEC bagian 9)
 //
 // ATURAN (di .env.esp32): "v2" = CSTC v2 (SPEC bagian 4, bawaan; langkahCstcV2 di tools/profil-langit-inti.mjs,
@@ -23,6 +26,10 @@ import { get, getDatabase, onValue, push, ref, serverTimestamp, set } from "fire
 import { bagianSim, buatKeadaanCstc, dayaPanel, langkahCstcV2, muatProfilLangit } from "./profil-langit.mjs";
 
 const UJI = process.argv.includes("--uji");
+const NYATA = process.argv.includes("--nyata"); // kecepatan nyata (×1), terutama untuk --uji
+// Bawaan TIDAK menyimpan apa pun (Firebase riwayat/kejadian, CSV): hanya untuk melihat & menguji dashboard (4 Nov 2026).
+// --simpan = perilaku lama: riwayat & kejadian ke Firebase (palsu:true), atau ke CSV di mode SIMULASI=profil.
+const SIMPAN = process.argv.includes("--simpan");
 const BANDINGKAN = process.argv.includes("--bandingkan");
 for (const f of [".env.local", ".env.esp32"]) {
   try {
@@ -40,7 +47,7 @@ const WATT = { ch1: 25, ch2: 25, ch3: 10 }; // pompa, pemanas, LED (SPEC bagian 
 const KAPASITAS_WH = 324; // 3 × 12 V 9 Ah
 const LANGKAH_S = 2; // telemetri MQTT tiap 2 detik (SPEC 5.1)
 const SIMPAN_S = 60; // riwayat Firebase tiap 60 detik
-const PERCEPAT = angka("PERCEPAT", 20); // 1 detik nyata = 20 detik simulasi (aki & jam)
+const PERCEPAT = NYATA ? 1 : angka("PERCEPAT", 20); // 1 detik nyata = 20 detik simulasi (aki & jam); --nyata = ×1
 
 // Nilai bawaan; ditimpa rumah/<id>/pengaturan dari Firebase saat online.
 let P = { float_v: 13.6, ambang_kuras_a: 0.5, v_proteksi: 11.9, tunggu_detik: 600, jam_mulai: "07:30", jam_selesai: "15:45", prioritas: KANAL };
@@ -303,13 +310,23 @@ if (BANDINGKAN) {
 /* ------------------------------ mode --uji ------------------------------ */
 if (UJI) {
   tunggu = 15;
-  console.log("Mode --uji: simulasi tanpa internet, 120 langkah × 2 detik (dipercepat).\n");
-  for (let n = 0; n < 120; n++) {
+  if (NYATA) {
+    console.log("Mode --uji --nyata: simulasi tanpa internet, kecepatan nyata (×1), 1 langkah tiap 2 detik. Tekan q atau Ctrl+C untuk berhenti.\n");
+    if (process.stdin.isTTY) {
+      process.stdin.setRawMode(true);
+      process.stdin.on("data", (b) => {
+        const k = b.toString();
+        if (k === "q" || k === "\u0003") process.exit(0);
+      });
+    }
+  } else console.log("Mode --uji: simulasi tanpa internet, 120 langkah × 2 detik (dipercepat).\n");
+  for (let n = 0; NYATA || n < 120; n++) {
     s.waktu += LANGKAH_S * 1000;
     if (n === 75) s.paksaAwan = true;
     const t = langkahFisika();
     const ev = cstc(t);
     cetak(t, ev.length ? `  ← ${ev.map((e) => `${e[0]} ${e[1]}`).join(", ")}` : n === 75 ? "  ← awan tebal" : "");
+    if (NYATA) await new Promise((r) => setTimeout(r, LANGKAH_S * 1000));
   }
   process.exit(0);
 }
@@ -353,7 +370,7 @@ onValue(ref(db, `rumah/${rumah}/pengaturan`), (snap) => {
 
 // Mode profil: riwayat & kejadian ke CSV di hasil-simulasi/ (di-gitignore), tidak ke Firebase.
 const csv = (() => {
-  if (!SIM_PROFIL) return null;
+  if (!SIM_PROFIL || !SIMPAN) return null;
   const folder = fileURLToPath(new URL("../hasil-simulasi/", import.meta.url));
   mkdirSync(folder, { recursive: true });
   const cap = new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 16).replace(/[-:]/g, "").replace("T", "-");
@@ -367,12 +384,13 @@ const csv = (() => {
 })();
 const isoWIB = (ts) => new Date(ts + 7 * 3600_000).toISOString().slice(0, 19);
 
-const catatKejadian = (kanal, jenis) =>
-  csv
-    ? appendFileSync(csv.kejadian, `${isoWIB(tsSim)},${isoWIB(Date.now())},${kanal},${jenis},Otomatis\n`)
-    : push(ref(db, `rumah/${rumah}/kejadian`), { ts: serverTimestamp(), kanal, jenis, sumber: "Otomatis", palsu: true }).catch((e) =>
-        console.error("Gagal mencatat kejadian:", e.message),
-      );
+function catatKejadian(kanal, jenis) {
+  if (!SIMPAN) return; // tanpa simpan: kejadian hanya tampil di terminal
+  if (csv) return appendFileSync(csv.kejadian, `${isoWIB(tsSim)},${isoWIB(Date.now())},${kanal},${jenis},Otomatis\n`);
+  push(ref(db, `rumah/${rumah}/kejadian`), { ts: serverTimestamp(), kanal, jenis, sumber: "Otomatis", palsu: true }).catch((e) =>
+    console.error("Gagal mencatat kejadian:", e.message),
+  );
+}
 
 // 2) MQTT ke EMQX (TLS 8883, SNI otomatis dari nama host)
 const T = (x) => `${PREFIX}/${x}`;
@@ -478,7 +496,7 @@ setInterval(() => {
 }, LANGKAH_S * 1000);
 
 setInterval(() => {
-  if (!buffer.length || csv) return; // mode profil: riwayat sudah di CSV, Firebase tidak ditulis
+  if (!SIMPAN || !buffer.length || csv) return void (buffer = []); // tanpa simpan / mode profil (CSV): Firebase tidak ditulis
   const rata = (f) => r2(buffer.reduce((a, t) => a + t[f], 0) / buffer.length);
   const akhir = buffer[buffer.length - 1];
   const baris = {
@@ -491,7 +509,7 @@ setInterval(() => {
     soc: akhir.soc,
     pv_w: rata("pv_w"),
     pv_ukur: true,
-    // PZEM-004T tiruan (SPEC 7.30): daya rata-rata + nilai terakhir
+    // PZEM-004T tiruan (SPEC 7.33): daya rata-rata + nilai terakhir
     ac_w: rata("ac_w"),
     ac_v: akhir.ac_v,
     ac_kwh: akhir.ac_kwh,
@@ -508,6 +526,7 @@ setInterval(() => {
 
 // 4) Tombol keyboard untuk skenario uji
 console.log(`Aturan CSTC: ${ATURAN === "v2" ? `v2 (SPEC bagian 4), tunggu ${tunggu} s, kunci ${kunciS} s` : "lama (pembanding)"}`);
+console.log(SIMPAN ? "Penyimpanan: AKTIF (--simpan): riwayat & kejadian ditulis (Firebase, atau CSV di mode profil)." : "Penyimpanan: MATI. Data hanya dikirim ke dashboard lewat MQTT, tidak disimpan. Tambah --simpan untuk menyimpan.");
 console.log("Tombol: [a] awan tebal on/off  [p] aki hampir habis (proteksi)  [f] aki penuh  [o] putus 40 detik (uji LWT)  [q] keluar\n");
 function keluar() {
   console.log("Mematikan ESP32 palsu…");

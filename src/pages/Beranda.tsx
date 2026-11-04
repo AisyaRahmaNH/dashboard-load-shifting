@@ -1,5 +1,5 @@
 import { ArrowRight, BatteryMedium, Coins, Plug, Sun, Zap } from "lucide-react";
-import { CHANNEL_META, arahArus, dayaBeban, fmt, fmtInt, socAki, sohAki, sumberTerukur, teganganValid, teksDaya, type SystemState } from "../services/dataService";
+import { CHANNEL_META, arahArus, dayaBeban, fmt, fmtInt, socAki, sumberTerukur, teganganValid, teksDaya, type SystemState } from "../services/dataService";
 import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
@@ -52,7 +52,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
           sub={
             vOk ? (
               <span className="text-xs">
-                {fmt(t.v, 2)} V · SoH {sohAki(settings.kapasitasAh)}% ·{" "}
+                {fmt(t.v, 2)} V ·{" "}
                 {soc.sumber === "esp32" ? (soc.kal ? "coulomb counting ESP32" : "ESP32, belum kalibrasi penuh") : "perkiraan dari tegangan (tabel firmware)"}
               </span>
             ) : (
