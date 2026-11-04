@@ -29,6 +29,7 @@ import {
 import { Card, CardTitle, ChannelIcon, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
 import { SimulasiHistory } from "../components/SimulasiHistory";
 import { GrafikHarianDess } from "../components/GrafikHarianDess";
+import { useDemo } from "../services/demoFirmware";
 
 /**
  * Menu Simulasi Beban Rumah (SPEC 7.25, 7.36): demo proteksi beban lebih, skala rumah 4,95 kWp → purwarupa 50 Wp.
@@ -37,6 +38,7 @@ import { GrafikHarianDess } from "../components/GrafikHarianDess";
  */
 export function SimulasiBeban({ sys }: { sys: SystemState }) {
   const sim = useSimulasiBeban();
+  const demo = useDemo(); // SPEC 7.55: demo cara kerja alat (grafik Dess) bisa mengendalikan relai nyata
   // Konsumsi harian di tabel skala: beban rumah hari Dess terpilih (SPEC 7.50), cadangan rata-rata setahun (RUMAH.bebanHarianKwh)
   const kwhRumah = sim.kurvaHari ? kwhKurva(sim.kurvaHari.w) : RUMAH.bebanHarianKwh;
   const [sumber, setSumber] = useState<"sekarang" | "history">("sekarang");
@@ -83,7 +85,12 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               <Square className="h-4 w-4" /> Selesai simulasi
             </button>
           ) : (
-            <button className={btnPrimary} onClick={mulaiSimulasi} disabled={!bisaKontrol || offline}>
+            <button
+              className={btnPrimary}
+              onClick={mulaiSimulasi}
+              disabled={!bisaKontrol || offline || demo.relai}
+              title={demo.relai ? "Relai sedang dikendalikan demo cara kerja alat; hentikan dulu di kartu demo" : undefined}
+            >
               <Play className="h-4 w-4" /> Mulai simulasi
             </button>
             ))}
@@ -224,7 +231,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         {/* SPEC 7.48/7.50: PV, beban & baterai rumah Dess terukur ÷ 99 (skala purwarupa) + simulasi load shifting LSH.
             Grafik profil beban harian tiruan dihapus (7.50); beban rumah meter = beban rumah hari Dess yang dipilih di sini. */}
         <div className="xl:col-span-12">
-          <GrafikHarianDess sim={sim} prioritas={sys.priority} />
+          <GrafikHarianDess sys={sys} />
         </div>
 
         {/* Beban tambahan: alat besar */}

@@ -107,7 +107,7 @@ export interface KeadaanSim {
   /** jam profil disimulasikan: menit profil pada waktu asli `real`; null = jam asli WIB */
   jam: { menit: number; real: number } | null;
   /**
-   * Beban rumah TERUKUR satu hari Dess (W rumah, 144 × 10 menit) dari grafik "Produksi PV, Beban & Baterai" (SPEC 7.50).
+   * Beban rumah TERUKUR satu hari Dess (W rumah, 288 × 5 menit) dari grafik "Produksi PV, Beban & Baterai" (SPEC 7.50).
    * Bila ada, meter memakai ini sebagai beban rumah pada jam profil (menggantikan kurva profil tiruan); null = kurva profil.
    */
   kurvaHari: { tanggal: string; w: (number | null)[] } | null;
@@ -144,7 +144,8 @@ export const teksRumah = (w: number) => (Math.abs(w) >= 1000 ? `${fmt(w / 1000, 
 /** Hitungan beban saat ini (W purwarupa). */
 export function hitung(sim = k, sys = ambilState()) {
   const relai = dayaBeban(sys.telemetry, sys.status);
-  const dariHari = sim.kurvaHari?.w[Math.min(143, Math.floor(menitSekarang() / 10))];
+  const w = sim.kurvaHari?.w;
+  const dariHari = w ? w[Math.min(w.length - 1, Math.floor(menitSekarang() / (1440 / w.length)))] : undefined;
   const profilRumahW = dariHari ?? profilRumah(cariProfil(sim.profil), sim.kwhHarian, menitSekarang());
   const tambahanRumah = ALAT.reduce((a, x) => a + (sim.alat[x.id] ? x.wattRumah : 0), 0) + sim.lain;
   const profil = kePurwarupa(profilRumahW);
@@ -251,7 +252,15 @@ function menitTepat(sim = k) {
   const m = sim.jam.menit + ((sekarang() - sim.jam.real) / 60_000) * sim.percepat;
   return ((m % HARI_MENIT) + HARI_MENIT) % HARI_MENIT;
 }
-export const menitSekarang = () => Math.floor(menitTepat());
+/**
+ * Jam demo cara kerja alat (SPEC 7.55): saat demo grafik Dess diputar, jam simulasi = jam demo (00.00–23.55, tidak
+ * mengikuti jam asli), supaya meter beban & proteksi beban lebih memakai jam yang sama dengan grafik.
+ */
+let jamDemo: number | null = null;
+export function aturJamDemo(menit: number | null) {
+  jamDemo = menit;
+}
+export const menitSekarang = () => (jamDemo !== null ? jamDemo : Math.floor(menitTepat()));
 /** Ganti kecepatan; jam profil lanjut dari menit saat ini (tidak meloncat). */
 export function aturKecepatan(x: Kecepatan) {
   if (x === k.percepat) return;
@@ -271,7 +280,7 @@ export function aturKurvaHari(tanggal: string, w: (number | null)[]) {
   ubah({ kurvaHari: { tanggal, w } });
 }
 /** Energi beban rumah satu hari dari kurva 10 menit (kWh rumah). */
-export const kwhKurva = (w: (number | null)[]) => w.reduce<number>((a, x) => a + (x ?? 0), 0) / 6 / 1000;
+export const kwhKurva = (w: (number | null)[]) => (w.reduce<number>((a, x) => a + (x ?? 0), 0) * (24 / w.length)) / 1000;
 export function aturProfil(id: string) {
   ubah({ profil: id });
 }

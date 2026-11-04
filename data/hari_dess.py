@@ -1,23 +1,21 @@
 """
-hari_dess_10menit.py — deret harian data Dess per 10 menit untuk grafik "Produksi PV, Beban & Baterai" di Simulasi
-Beban (SPEC 7.48). Semua kolom = rata-rata data TERUKUR inverter (bukan prediksi).
+hari_dess.py — deret harian data Dess per 5 menit untuk grafik "Produksi PV, Beban & Baterai" / demo cara kerja alat di
+Simulasi Beban (SPEC 7.48, 7.55). Semua kolom = rata-rata data TERUKUR inverter.
 
 Masukan : dess-bersih.csv (hasil bersihkan_dess.py)
-Keluaran: dess-harian-10menit.csv, satu baris per HARI LENGKAP (data >= 22 jam), tanpa nomor seri:
+Keluaran: dess-harian-5menit.csv (atau --menit lain), satu baris per HARI LENGKAP (data >= 22 jam), tanpa nomor seri:
   tanggal, pv, beban, v, aki
-  pv / beban / aki = 144 angka bulat W dipisah ";" (aki = tegangan × arus aki, + mengisi / − menyuplai)
-  v = 144 angka tegangan aki × 100 (V) dipisah ";"; slot tanpa sampel dibiarkan kosong
+  pv / beban / aki = 288 angka bulat W dipisah ";" (aki = tegangan × arus aki, + mengisi / − menyuplai)
+  v = 288 angka tegangan aki × 100 (V) dipisah ";"; slot tanpa sampel dibiarkan kosong
 
 Pakai (Git Bash):
-  python data/hari_dess_10menit.py C:/capstone/data-dess/dess-bersih.csv -o data
+  python data/hari_dess.py C:/capstone/data-dess/dess-bersih.csv -o data
 """
 import argparse
 import os
 
 import pandas as pd
 
-SLOT_MENIT = 10
-N_SLOT = 24 * 60 // SLOT_MENIT
 CELAH_MAKS_JAM = 0.5
 JAM_LENGKAP = 22
 
@@ -26,7 +24,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("csv")
     ap.add_argument("-o", "--keluar", default="data")
+    ap.add_argument("--menit", type=int, default=5)
     a = ap.parse_args()
+    SLOT_MENIT = a.menit
+    N_SLOT = 24 * 60 // SLOT_MENIT
 
     d = pd.read_csv(a.csv)
     d["ts"] = pd.to_datetime(d["ts"].str.slice(0, 19))  # waktu lokal WIB
@@ -54,7 +55,7 @@ def main():
     for t in sorted(lengkap):
         baris.append({"tanggal": t, "pv": deret(t, "pv"), "beban": deret(t, "beban"), "v": deret(t, "v", 100), "aki": deret(t, "aki")})
     os.makedirs(a.keluar, exist_ok=True)
-    p = os.path.join(a.keluar, "dess-harian-10menit.csv")
+    p = os.path.join(a.keluar, f"dess-harian-{SLOT_MENIT}menit.csv")
     pd.DataFrame(baris).to_csv(p, index=False)
     print(f"{len(baris)} hari lengkap ({min(lengkap)} s.d. {max(lengkap)}) -> {p} ({os.path.getsize(p) // 1024} KB)")
 

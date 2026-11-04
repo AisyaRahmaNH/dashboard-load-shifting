@@ -237,7 +237,7 @@ python data/bandingkan_satelit.py data/ringkasan-harian.csv <nasa-power-jam.csv>
 | `data/indeks-langit-15menit.csv` | tanggal, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
 | `data/ringkasan-harian.csv` | tanggal, `lengkap` (≥ 22 jam), `pv_kwh_per_kwp`, `k_harian`, `kategori` (cerah ≥ 0,8 / berawan / mendung < 0,5), `aki_penuh`, `jam_penuh_pertama`, `jam_terbatas` |
 | `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah; MERRA-2: `nasa_hujan_mm` per hari, hari berkode rusak > 100 mm/jam dibuang, mis. 2 Jul 2026) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar). Dipakai kartu **Cuaca Setahun** di Riwayat Data |
-| `data/dess-harian-10menit.csv` | Hasil `data/hari_dess_10menit.py` (7.48): satu baris per hari lengkap (299 hari, 29 Agu 2025 – 31 Agu 2026), deret 144 × 10 menit `pv`, `beban`, `v` (×100), `aki` (W, + mengisi) dipisah `;`. Dipakai grafik **Produksi PV, Beban & Baterai Rumah Dess** di Simulasi Beban (±727 KB, dimuat saat dibuka) |
+| `data/dess-harian-5menit.csv` | Hasil `data/hari_dess.py` (7.48; sejak 7.55 per **5 menit**, `--menit` bisa diubah): satu baris per hari lengkap (299 hari, 29 Agu 2025 – 31 Agu 2026), deret 288 × 5 menit `pv`, `beban`, `v` (×100), `aki` (W, + mengisi) dipisah `;`. Dipakai demo **Simulasi Cara Kerja Alat** di Simulasi Beban (±1,4 MB, dimuat saat dibuka) |
 | `data/beban-aki-bulanan.csv`, `data/beban-aki-perjam.csv` | Hasil `data/beban_aki_dess.py` (7.40, 7.45: + `tanggal_awal/akhir` per bulan; periode per jam `12` = 12 bulan terakhir yang ada datanya, `semua`, dengan kolom `dari/sampai`): per bulan (hari lengkap ≥ 22 jam) rata-rata harian beban, PV, energi aki masuk/keluar, tegangan aki rata/min/maks, puncak beban; per jam (periode 12 = Sep 2025–Agu 2026, 13 = Agu 2025–Agu 2026) beban W, daya aki W (+ mengisi), tegangan aki. Dipakai kartu **Rata-rata Beban & Aki Rumah Dess** di Riwayat Data |
 
 Hasil cocok dengan `analisis-data-dess.pdf`: 97.303 sampel, 299 hari lengkap, 21,35 kWh/hari (4,31 kWh/kWp),
@@ -1294,6 +1294,36 @@ batasan aki, semua tergantung pengguna.
 - Diuji di harness (`?hal=simulasi`: 100× maju 10 menit dalam 6 detik, kotak kuning tidak ada; `?hal=manual`: CH1 MANUAL ON
   tanpa catatan); `tsc` & build lulus.
 
+### 7.55 Demo "Simulasi Cara Kerja Alat": logika firmware + relai nyata lewat MQTT (4 Nov 2026)
+
+Permintaan Aisya: grafik Dess di Simulasi Beban dipakai untuk menunjukkan ke klien cara alat bekerja: pakai logika firmware,
+dan saat syarat terpenuhi relai CH1–CH3 dinyalakan bergantian lewat MQTT; jam 00.00 → 23.59 tanpa mengikuti jam asli; data
+bergerak per 5 menit seperti dashboard HTML rujukan (`dashboard_plts_arima_v3.html`: 1 langkah tiap 4 detik di 1×, hari
+berulang, perintah MQTT hanya saat diputar, jeda anti-kedip).
+- **Data**: `data/dess-harian-5menit.csv` (288 × 5 menit, `data/hari_dess.py`; versi 10 menit dihapus). Slot kosong diisi
+  interpolasi tetangga (`isiKosong`).
+- **Mesin** `src/services/demoFirmware.ts` (`simulasikanHari`): tiap 5 menit, PV & beban rumah ÷ 99; PV yang dipakai
+  purwarupa = PV terukur, atau potensi PV saat aki Dess penuh (PV Dess dibatasi). Aki 12 V 27 Ah: rumus SoC firmware
+  (mengisi × 0,90; membuang Peukert 1,15 bila > 1,35 A; batas 99,5 % sebelum sinkron; surplus saat penuh → tegangan float &
+  arus ekor ≤ 0,3 A → **PENUH**, SoC 100 %; lepas PENUH < 98 %). Tegangan: mengisi = OCV + 0,45 V (≤ float), membuang = OCV −
+  0,05 Ω × I (tabel OCV firmware). Keputusan = `jalankanLoadShifting` firmware: tambah 1 kanal (prioritas) bila PENUH & V ≥
+  float − 0,1 bertahan `waitSec`, tidak dalam 10 menit setelah lepas; lepas prioritas terendah bila SoC < 90 % atau V < 12,7 V.
+  SoC 00.00 dicari supaya hari berulang (25 iterasi, seperti HTML).
+- **Pemutar**: Putar/Jeda, ke 00.00, geser jam (saat jeda), kecepatan 1–100× (1× = 5 menit tiap 4 detik; 100× = 1 hari
+  ±11,5 detik), hari berulang ("hari ke-n"). Jam demo juga dipakai meter beban (`aturJamDemo`, menggantikan jam asli).
+- **Kendalikan relai nyata** (admin/anggota, alat online via MQTT): Simulasi Beban (proteksi) dihentikan, semua kanal MANUAL,
+  lalu relai nyata disamakan dengan relai simulasi lewat `cmd/chN` MANUAL ON/OFF, **bergantian** (1 kanal per panggilan, paling
+  cepat 1 perintah per kanal tiap 1,5 detik, penjaga tiap 0,5 detik). "Hentikan & kembali AUTO" / meninggalkan halaman →
+  semua AUTO. Tombol "Mulai simulasi" dikunci selama demo mengendalikan relai. Tiap perintah diberi alasan (`tandaiPerintah`).
+- **Tampilan**: tanggal bawaan = hari terbaru yang di simulasi menyalakan relai (29 Agu 2026); grafik daya (sumbu ≥ 50 W,
+  naik bila beban + relai lebih besar) + grafik SoC (garis 90 %), arsir PENUH, bilah nilai jam itu (PV, beban, load shifting,
+  SoC/V/A, relai simulasi & relai nyata), ringkasan Wh, daftar 6 keputusan relai terakhir beserta alasannya.
+- **Temuan** (29 Agu 2026, 1 hari): PENUH 4,9 jam, relai menyala 15×, 50 Wh dialihkan. Saat surplus < beban berikutnya
+  (mis. Pemanas 25 W), firmware menyalakannya, tegangan turun < 12,7 V, lalu melepasnya → **nyala-mati tiap 10–15 menit**.
+  Ini perilaku logika firmware sekarang (tidak ada cek "surplus cukup" sebelum menambah beban); bahan diskusi tim.
+- Diuji di harness (`uji-tema?hal=simulasi`, sesi admin tiruan, DEMO): demo 100× + relai nyata ikut (selisih ±1–2 detik),
+  hentikan → AUTO,AUTO,AUTO; 375 px tanpa gulir samping; `tsc` & build lulus. Belum diuji dengan ESP32 asli.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1575,3 +1605,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Firmware diganti versi Aisya (SoC coulomb counting + Peukert, nyala saat aki PENUH, lepas SoC < 90 %); password dipindah ke rahasia.h; pin relai {27,26,25} (7.52) |
 | 4 Nov 2026 | Claude | Dashboard disesuaikan firmware 4 Nov: Status Aki (aturan PENUH/SoC < 90 %, rumus Peukert), Pengaturan tanpa isian SoC & kapasitas, kontrak firmware (7.53) |
 | 4 Nov 2026 | Claude | Kotak kuning grafik Dess dihapus; kecepatan simulasi sampai 100×; Kontrol Manual tanpa batasan/catatan proteksi aki (7.54) |
+| 4 Nov 2026 | Claude | Demo Simulasi Cara Kerja Alat: data Dess 5 menit, aki & relai ikut logika firmware, jam 00.00–23.55 1–100×, relai nyata bergantian via MQTT (5.3, 7.55) |
