@@ -1344,6 +1344,23 @@ karena grafiknya paling tepat, tujuannya simulasi umum; (3) hilangkan keterangan
 - Diuji di harness (`?hal=simulasi`: tidak ada tanggal, pilihan tanggal, maupun kotak keterangan; PENUH 4,9 jam, 15× relai
   menyala); `tsc` & build lulus.
 
+### 7.57 Pengaman tegangan 12,7 → 12,0 V: relai bertahan sampai SoC < 90 % (4 Nov 2026)
+
+Permintaan Aisya: di rentang aki penuh, selama SoC belum < 90 % relai tetap hidup (tidak nyala-mati), dan garis merah load
+shifting mengikuti nyala relai. Aisya: "siang hari tegangan mengikuti charge SCC, float 13,5 V, tidak kurang dari itu".
+- **Penjelasan**: float 13,5 V adalah batas ATAS yang ditahan SCC hanya saat daya panel ≥ beban. Saat firmware menambah beban
+  yang lebih besar dari surplus (contoh 12.30: PV 36,6 W, Pompa + Pemanas + inverter 54 W) atau sore saat panel melemah, aki
+  ikut menyuplai dan tegangannya turun ke ±12,6 V (aki timbal hampir penuh dibebani 1–2 A) → syarat cadangan V < 12,7 V memutus
+  beban walau SoC ±99 % → 10 menit kemudian aki float lagi → nyala lagi. Cara membuktikan di alat: Serial Monitor menulis
+  `[AUTO] Tegangan 12,6x V < 12,70 V -> lepas …`.
+- **Perubahan** (demo + firmware supaya sama): `TEGANGAN_AMAN` firmware **12,0 V** (komentar & penjelasan di kepala file),
+  `FW.teganganAman` demo 12,0, teks Status Aki / Pengaturan / `docs/kontrak-firmware.md` (`kuras`). Firmware **perlu di-upload**.
+- **Hasil demo**: relai CH1 Pompa ON 15.05 (aki PENUH & 13,60 V), bertahan, OFF 16.50 karena SoC 89,6 % < 90 %; tidak ada lagi
+  nyala-mati; garis merah tinggi selama relai hidup; SoC ±90 % pukul 17.00. Rentang PENUH kini ±15.00 (bukan 13.15) karena
+  beban yang bertahan lebih lama menguras aki lebih banyak, sehingga SoC awal hari (dicari supaya hari berulang) lebih rendah.
+  Dicoba SoC awal 80/90/100 % → urutan relai acak, jadi tetap SoC awal "hari berulang".
+- `tsc` & build lulus; diuji di harness `uji-tema?hal=simulasi`.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1357,7 +1374,8 @@ karena grafiknya paling tepat, tujuannya simulasi umum; (3) hilangkan keterangan
   `docs/tutorial-bagian-4-emqx.md`. Kabari Ivan dan Zhafran.
 - **Keputusan load shifting di firmware memakai SoC** (Aisya, 4 Nov 2026, 7.41): SoC ≥ 95 % + aki tidak menyuplai → nyala; SoC < 80 % → lepas; tegangan hanya cadangan (sebelum SoC terkalibrasi & pengaman 12,0 V).
 - **Firmware yang dipakai = versi Aisya 4 Nov 2026 (7.52)**, menggantikan 7.41/7.46: nyala bila aki PENUH (sinkron) & tegangan
-  ≥ float − 0,1; lepas bila SoC < 90 % atau V < 12,7 V; SoC coulomb counting + Peukert; kapasitas tetap 27 Ah.
+  ≥ float − 0,1; lepas bila SoC < 90 % atau V < **12,0 V** (pengaman; semula 12,7 V, diturunkan 7.57); SoC coulomb counting +
+  Peukert; kapasitas tetap 27 Ah.
 - **Password admin Firebase tidak diganti** (keputusan Aisya, 19 Okt 2026).
 - **Demo proteksi beban lebih** (masukan dosen, 3 Nov 2026, 7.25): skala **1 : 99** dari rasio panel 4.950 Wp ÷ 50 Wp untuk
   daya & energi; logika dijalankan **dashboard** (browser admin) lewat perintah MANUAL biasa, firmware tidak diubah.
@@ -1627,3 +1645,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Kotak kuning grafik Dess dihapus; kecepatan simulasi sampai 100×; Kontrol Manual tanpa batasan/catatan proteksi aki (7.54) |
 | 4 Nov 2026 | Claude | Demo Simulasi Cara Kerja Alat: data Dess 5 menit, aki & relai ikut logika firmware, jam 00.00–23.55 1–100×, relai nyata bergantian via MQTT (5.3, 7.55) |
 | 4 Nov 2026 | Claude | Demo cara kerja alat: satu hari (29 Agu 2026) tanpa tanggal, data ±5 KB, kotak keterangan relai dihapus; analisis relai nyala-mati karena syarat V < 12,7 V (7.56) |
+| 4 Nov 2026 | Claude | Pengaman tegangan firmware & demo 12,7 → 12,0 V: relai bertahan sampai SoC < 90 % (Pompa 15.05–16.50 di demo) (7.57) |

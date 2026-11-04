@@ -100,7 +100,7 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `load_w` | `ac_w ÷ 0,9` (daya beban dilihat dari sisi aki; 0,9 = efisiensi inverter) |
 | `pv_w` | taksiran daya panel: `p + load_w + P_idle` (P_idle = daya diam inverter, ukur saat instalasi; ±4 W). Batas bawah saat SCC membatasi |
 | `limit` | (firmware 4 Nov 2026) syarat **tambah beban**: aki berstatus PENUH (sinkron) **dan** `v ≥ floatV − 0,1` |
-| `kuras` | (firmware 4 Nov 2026) syarat **lepas beban**: SoC < 90 % **atau** `v < 12,7 V` |
+| `kuras` | (firmware 4 Nov 2026) syarat **lepas beban**: SoC < 90 % **atau** `v < 12,0 V` (pengaman; sebelum SPEC 7.57: 12,7 V) |
 | `ts` | waktu **milidetik Unix** (UTC) dari NTP, mis. `time(nullptr) * 1000LL` |
 | `soc` | SoC aki % dari **coulomb counting** arus INA226 (firmware 4 Nov 2026, SPEC 7.52): mengisi × 0,90, membuang dikoreksi Peukert k = 1,15 bila \|I\| > 1,35 A, deadband 0,05 A, kapasitas tetap 27 Ah; sinkron PENUH (V ≥ float − 0,1 dan \|I\| ≤ 0,54 A selama 3 menit) → 100 %; simpan di NVS. Tidak dikirim bila SoC belum punya acuan |
 

@@ -27,12 +27,12 @@ const MENIT_SINKRON = 3;
 const MAKS_SOC_HITUNG = 99.5;
 const BATAS_PENUH_SOC = 98;
 const BATAS_LEPAS_SOC = 90;
-const TEGANGAN_AMAN = 12.7;
+const TEGANGAN_AMAN = 12.0; // pengaman (dulu 12,7, SPEC 7.57)
 const DT_DETIK = 2.13; // INA226 dirata-rata 256 × 4,156 ms × 2
 
 /**
  * Langkah keputusan yang sedang berlaku. Firmware mengirim `limit` = syarat tambah beban (aki PENUH & V ≥ float − 0,1)
- * dan `kuras` = syarat lepas beban (SoC < 90 % atau V < 12,7 V), jadi dashboard tidak menebak sendiri.
+ * dan `kuras` = syarat lepas beban (SoC < 90 % atau V < 12,0 V pengaman), jadi dashboard tidak menebak sendiri.
  */
 function langkahFirmware(t: Telemetry, online: boolean): 1 | 2 | 3 | 4 {
   if (!online) return 4;
@@ -114,7 +114,7 @@ export function Otomatis({ sys }: { sys: SystemState }) {
           ))}
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Tegangan float, waktu tunggu, dan urutan prioritas diatur di Pengaturan; ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah tetap di firmware.
+          Tegangan float, waktu tunggu, dan urutan prioritas diatur di Pengaturan; ambang SoC 90 %, pengaman 12,0 V, dan kapasitas {KAPASITAS_AH} Ah tetap di firmware.
           Proteksi beban lebih ada di Simulasi Beban.
         </p>
       </Card>

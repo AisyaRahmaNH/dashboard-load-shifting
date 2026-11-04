@@ -6,7 +6,8 @@
  * 0,90, Peukert 1,15), dan keputusan beban memakai LOGIKA FIRMWARE `jalankanLoadShifting` (firmware/lsh_a02, 7.52):
  *   - status PENUH: V ≥ float − 0,1 dan |I| ≤ 0,54 A (sinkron, ≥ 3 menit) → SoC 100 %; lepas bila SoC < 98 %
  *   - tambah 1 kanal (urut prioritas): PENUH dan V ≥ float − 0,1 bertahan waitSec, tidak dalam 10 menit setelah lepas
- *   - lepas 1 kanal prioritas terendah: SoC < 90 % atau V < 12,7 V (6 detik ≤ 1 langkah)
+ *   - lepas 1 kanal prioritas terendah: SoC < 90 % atau V < 12,0 V (pengaman; 6 detik ≤ 1 langkah). Dulu 12,7 V, yang
+ *     memutus beban walau SoC ±99 % setiap kali aki ikut menyuplai (nyala-mati), SPEC 7.57
  * Saat "Kendalikan relai nyata" aktif, setiap perubahan relai di simulasi dikirim ke ESP32 sebagai perintah MQTT
  * `cmd/chN` (MANUAL ON/OFF), bergantian per kanal dan paling cepat 1 perintah per kanal tiap 1,5 detik (melindungi relai).
  */
@@ -28,7 +29,7 @@ export const FW = {
   maksSocHitung: 99.5,
   batasPenuhSoc: 98,
   batasLepasSoc: 90,
-  teganganAman: 12.7,
+  teganganAman: 12.0,
   jedaLepasMenit: 10,
 };
 /** Hambatan dalam aki 12 V 27 Ah (Ω, perkiraan tipikal VRLA) untuk tegangan saat berbeban */
