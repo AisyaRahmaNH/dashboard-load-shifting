@@ -9,7 +9,8 @@ Keluaran: dess-harian-5menit.csv (atau --menit lain), satu baris per HARI LENGKA
   v = 288 angka tegangan aki × 100 (V) dipisah ";"; slot tanpa sampel dibiarkan kosong
 
 Pakai (Git Bash):
-  python data/hari_dess.py C:/capstone/data-dess/dess-bersih.csv -o data
+  python data/hari_dess.py C:/capstone/data-dess/dess-bersih.csv -o data --tanggal 2026-08-29 --nama dess-demo-5menit.csv
+  (demo Simulasi Cara Kerja Alat memakai satu hari 29 Agu 2026, SPEC 7.56; tanpa --tanggal = semua hari lengkap)
 """
 import argparse
 import os
@@ -25,6 +26,8 @@ def main():
     ap.add_argument("csv")
     ap.add_argument("-o", "--keluar", default="data")
     ap.add_argument("--menit", type=int, default=5)
+    ap.add_argument("--tanggal", nargs="*", help="hanya tanggal ini (YYYY-MM-DD); kosong = semua hari lengkap")
+    ap.add_argument("--nama", help="nama file keluaran (bawaan dess-harian-<menit>menit.csv)")
     a = ap.parse_args()
     SLOT_MENIT = a.menit
     N_SLOT = 24 * 60 // SLOT_MENIT
@@ -52,12 +55,13 @@ def main():
         return ";".join("" if pd.isna(v) else str(int(round(v * kali))) for v in x)
 
     baris = []
-    for t in sorted(lengkap):
+    pilih = sorted(lengkap) if not a.tanggal else [t for t in a.tanggal if t in lengkap]
+    for t in pilih:
         baris.append({"tanggal": t, "pv": deret(t, "pv"), "beban": deret(t, "beban"), "v": deret(t, "v", 100), "aki": deret(t, "aki")})
     os.makedirs(a.keluar, exist_ok=True)
-    p = os.path.join(a.keluar, f"dess-harian-{SLOT_MENIT}menit.csv")
+    p = os.path.join(a.keluar, a.nama or f"dess-harian-{SLOT_MENIT}menit.csv")
     pd.DataFrame(baris).to_csv(p, index=False)
-    print(f"{len(baris)} hari lengkap ({min(lengkap)} s.d. {max(lengkap)}) -> {p} ({os.path.getsize(p) // 1024} KB)")
+    print(f"{len(baris)} hari -> {p} ({os.path.getsize(p) // 1024} KB)")
 
 
 if __name__ == "__main__":

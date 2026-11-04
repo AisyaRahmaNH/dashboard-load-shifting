@@ -162,7 +162,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               <b>Beban rumah {fmt(profil)} W</b>
               <br />
               <span className="text-slate-500">
-                {sim.kurvaHari ? `beban rumah Dess ${sim.kurvaHari.tanggal.split("-").reverse().join("-")}` : cariProfil(sim.profil).nama}, pukul {teksJam(menitSekarang())}
+                {sim.kurvaHari ? "beban rumah Dess (hari simulasi)" : cariProfil(sim.profil).nama}, pukul {teksJam(menitSekarang())}
                 {sim.jam ? ` (simulasi ×${sim.percepat})` : ""}
               </span>
             </p>
@@ -350,7 +350,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         </div>
         <p className="mt-3 text-sm text-slate-500">
           Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian ={" "}
-          {sim.kurvaHari ? `beban rumah terukur Dess ${sim.kurvaHari.tanggal.split("-").reverse().join("-")} (grafik di atas)` : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`};
+          {sim.kurvaHari ? "beban rumah terukur Dess pada hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`};
           daya alat besar adalah asumsi tipikal.
         </p>
       </Card>

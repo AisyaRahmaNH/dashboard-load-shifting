@@ -1,12 +1,13 @@
 /**
- * Demo "cara kerja alat" (SPEC 7.48, 7.50, 7.55): grafik Produksi PV, Beban & Baterai dalam SKALA PURWARUPA dari satu hari
- * data TERUKUR inverter rumah Dess (per 5 menit, ÷ 99), diputar 00.00 → 23.55 (tidak mengikuti jam asli) seperti dashboard
+ * Demo "cara kerja alat" (SPEC 7.48, 7.50, 7.55, 7.56): grafik Produksi PV, Beban & Baterai dalam SKALA PURWARUPA dari SATU
+ * hari data TERUKUR inverter rumah Dess (29 Agu 2026, dipilih Aisya karena grafiknya paling tepat; tanggal tidak ditampilkan,
+ * simulasi umum), per 5 menit ÷ 99, diputar 00.00 → 23.55 (tidak mengikuti jam asli) seperti dashboard
  * HTML rujukan Aisya. Aki purwarupa & keputusan relai mengikuti rumus dan logika firmware (`services/demoFirmware.ts`);
  * saat "Kendalikan relai nyata" aktif, relai CH1–CH3 dinyalakan/dimatikan bergantian lewat perintah MQTT.
  * Tanpa sumbu ganda: daya (W) dan SoC aki (%) di dua grafik dengan sumbu waktu sejajar.
  */
 import { useEffect, useMemo, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play, Power, RotateCcw } from "lucide-react";
+import { Pause, Play, Power, RotateCcw } from "lucide-react";
 import { Area, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { CHANNEL_IDS, CHANNEL_META, fmt, fmtInt, type SystemState } from "../services/dataService";
 import { muatProfil } from "../services/hariDess";
@@ -36,10 +37,8 @@ const BEBAN = "#1E88E5";
 const SHIFT = "#C2410C";
 const AKI = "#15803D";
 const PANEL_WP = 4950;
-const V_PENUH_DESS = 52.3;
-
-const NAMA_BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-const tglPanjang = (t: string) => `${Number(t.slice(8, 10))} ${NAMA_BULAN[Number(t.slice(5, 7)) - 1]} ${t.slice(0, 4)}`;
+/** Hari data yang dipakai demo (SPEC 7.56): tidak ditampilkan di layar */
+const TANGGAL_DEMO = "2026-08-29";
 const deret = (s: string, bagi = 1) => s.split(";").map((x) => (x === "" ? null : Number(x) / bagi));
 
 function bacaCsv(teks: string) {
@@ -52,9 +51,7 @@ function bacaCsv(teks: string) {
   return m;
 }
 let janji: Promise<Map<string, HariDess>> | null = null;
-const muatHari = () => (janji ??= import("../../data/dess-harian-5menit.csv?raw").then((m) => bacaCsv(m.default)));
-/** Hari yang aki rumah Dess-nya pernah penuh di siang hari (ada PV terbuang) */
-const adaPenuh = (h: HariDess) => h.v.some((v, s) => v !== null && v >= V_PENUH_DESS && (h.pv[s] ?? 0) > 50);
+const muatHari = () => (janji ??= import("../../data/dess-demo-5menit.csv?raw").then((m) => bacaCsv(m.default)));
 
 type Titik = LangkahDemo & { jam: number; atas: number | null };
 
@@ -89,7 +86,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
   const demo = useDemo();
   const [hari, setHari] = useState<Map<string, HariDess> | null>(null);
   const [potensiPada, setPotensiPada] = useState<((ts: number) => number) | null>(null);
-  const [tanggal, setTanggal] = useState<string | null>(null);
+  const tanggal = TANGGAL_DEMO;
   useEffect(() => {
     let hidup = true;
     Promise.all([muatHari(), muatProfil()]).then(([h, { inti, profil }]) => {
@@ -104,26 +101,16 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
   // Meninggalkan halaman: pemutar berhenti, relai kembali AUTO, jam simulasi kembali ke jam asli
   useEffect(() => () => tutupDemo(), []);
 
-  const daftar = useMemo(() => (hari ? [...hari.keys()].sort() : []), [hari]);
-  const hariPenuh = useMemo(() => new Set(hari ? daftar.filter((t) => adaPenuh(hari.get(t)!)) : []), [hari, daftar]);
   const urut = sys.priority.length ? sys.priority : CHANNEL_IDS;
   const opsi = useMemo(() => ({ prioritas: urut, floatV: sys.settings.floatV, waitSec: sys.settings.waitSec }), [urut.join(), sys.settings.floatV, sys.settings.waitSec]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Tanggal bawaan: hari TERBARU yang di simulasi memang menyalakan beban (supaya demo langsung terlihat)
-  useEffect(() => {
-    if (!hari || !potensiPada || tanggal) return;
-    const calon = [...hariPenuh].sort().reverse();
-    const pilih = calon.find((t) => simulasikanHari(hari.get(t)!, t, potensiPada, opsi).some((l) => l.flex > 0)) ?? daftar.at(-1) ?? null;
-    setTanggal(pilih);
-  }, [hari, potensiPada, hariPenuh, daftar, opsi, tanggal]);
-
   const timeline = useMemo(
-    () => (hari && tanggal && potensiPada && hari.get(tanggal) ? simulasikanHari(hari.get(tanggal)!, tanggal, potensiPada, opsi) : []),
+    () => (hari && potensiPada && hari.get(tanggal) ? simulasikanHari(hari.get(tanggal)!, tanggal, potensiPada, opsi) : []),
     [hari, tanggal, potensiPada, opsi],
   );
   useEffect(() => {
     aturTimeline(timeline);
-    if (hari && tanggal && hari.get(tanggal)) aturKurvaHari(tanggal, hari.get(tanggal)!.beban);
+    if (hari && hari.get(tanggal)) aturKurvaHari(tanggal, hari.get(tanggal)!.beban);
   }, [timeline, hari, tanggal]);
 
   const titik: Titik[] = useMemo(() => timeline.map((l) => ({ ...l, jam: (l.menit + LANGKAH_MENIT / 2) / 60, atas: l.beban === null ? null : l.beban + l.flex })), [timeline]);
@@ -163,40 +150,15 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
         .slice(0, 6),
     [titik, demo.idx],
   );
-  const geser = (n: number) => {
-    if (!tanggal) return;
-    const i = daftar.indexOf(tanggal) + n;
-    if (i >= 0 && i < daftar.length) setTanggal(daftar[i]);
-  };
   const bisaRelai = bisaKontrol && sys.online && sys.sumber !== "firebase";
 
   return (
     <Card>
-      <CardTitle
-        right={
-          <div className="flex items-center gap-1">
-            <button aria-label="Hari sebelumnya" className="rounded-md p-1.5 hover:bg-slate-100 disabled:opacity-40" disabled={!tanggal || daftar.indexOf(tanggal) <= 0} onClick={() => geser(-1)}>
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <select aria-label="Tanggal data Dess" value={tanggal ?? ""} onChange={(e) => setTanggal(e.target.value)} className="rounded-md border border-slate-300 bg-white px-2 py-1.5 text-sm font-semibold">
-              {[...daftar].reverse().map((t) => (
-                <option key={t} value={t}>
-                  {tglPanjang(t)}
-                  {hariPenuh.has(t) ? " · aki penuh" : ""}
-                </option>
-              ))}
-            </select>
-            <button aria-label="Hari berikutnya" className="rounded-md p-1.5 hover:bg-slate-100 disabled:opacity-40" disabled={!tanggal || daftar.indexOf(tanggal) >= daftar.length - 1} onClick={() => geser(1)}>
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-        }
-      >
+      <CardTitle>
         Simulasi Cara Kerja Alat: PV, Beban &amp; Baterai (skala purwarupa)
       </CardTitle>
       <p className="-mt-2 mb-3 text-sm text-slate-500">
-        <b className="text-ink">Data terukur</b> inverter rumah Dess (PLTS atap 4,95 kWp), {tanggal ? tglPanjang(tanggal) : "…"}, tiap 5 menit, <b>dibagi {SKALA}</b> ke
-        purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah dihitung dengan rumus SoC firmware, dan relai mengikuti <b>logika firmware</b>: beban (
+        Satu hari <b className="text-ink">data terukur</b> inverter rumah PLTS atap 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah dihitung dengan rumus SoC firmware, dan relai mengikuti <b>logika firmware</b>: beban (
         {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan satu per satu saat aki PENUH dan tegangan ≥{" "}
         {fmt(sys.settings.floatV - 0.1, 1)} V, dilepas saat SoC &lt; {FW.batasLepasSoc} % atau tegangan &lt; {fmt(FW.teganganAman, 1)} V. Jam simulasi berjalan
         00.00 → 23.55, tidak mengikuti jam asli.
@@ -228,6 +190,23 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
           ))}
         </div>
         <span className="text-xs text-slate-500">1× = 5 menit simulasi tiap 4 detik · {demo.percepat}× = 1 hari ±{fmt((288 * 4) / demo.percepat / 60, 1)} menit</span>
+        {/* SPEC 7.55/7.56: relai CH1–CH3 di alat ikut simulasi lewat MQTT (bergantian, 1,5 s per kanal) */}
+        <span className="ml-auto">
+          {demo.relai ? (
+            <button className={cx(btnPrimary, "bg-danger px-3 py-1.5 hover:bg-[#c81e1e]")} onClick={hentikanRelaiDemo}>
+              <Power className="h-4 w-4" /> Hentikan &amp; kembali AUTO
+            </button>
+          ) : (
+            <button
+              className={cx(btnGhost, "px-3 py-1.5")}
+              onClick={mulaiRelaiDemo}
+              disabled={!bisaRelai || !titik.length}
+              title={bisaRelai ? "Relai CH1–CH3 di alat ikut menyala/mati sesuai simulasi" : "Perlu akun admin/anggota dan alat online lewat MQTT"}
+            >
+              <Power className="h-4 w-4" /> Kendalikan relai nyata
+            </button>
+          )}
+        </span>
       </div>
       <input
         type="range"
@@ -239,32 +218,6 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
         className="mb-3 w-full accent-brand disabled:opacity-50"
         aria-label="Geser jam simulasi"
       />
-      <div className={cx("mb-4 flex flex-wrap items-center gap-3 rounded-md border px-3 py-2 text-sm", demo.relai ? "border-ok bg-ok/10" : "border-slate-300 bg-slate-50")}>
-        <Power className={cx("h-4 w-4 shrink-0", demo.relai ? "text-ok" : "text-slate-500")} />
-        <span className="flex-1">
-          {demo.relai ? (
-            <>
-              <b className="text-ink">Relai nyata mengikuti simulasi</b>: setiap kali relai di simulasi berubah, perintah MQTT dikirim bergantian ke CH1–CH3 (MANUAL
-              ON/OFF, paling cepat 1 perintah per kanal tiap 1,5 detik).
-            </>
-          ) : (
-            <>
-              Hanya tampilan. Tekan <b>Kendalikan relai nyata</b> supaya relai CH1–CH3 di alat ikut menyala/mati sesuai simulasi (semua kanal jadi MANUAL; kembali AUTO
-              saat dihentikan atau halaman ditinggalkan).
-            </>
-          )}
-        </span>
-        {demo.relai ? (
-          <button className={cx(btnPrimary, "bg-danger px-3 py-1.5 hover:bg-[#c81e1e]")} onClick={hentikanRelaiDemo}>
-            Hentikan &amp; kembali AUTO
-          </button>
-        ) : (
-          <button className={cx(btnPrimary, "px-3 py-1.5")} onClick={mulaiRelaiDemo} disabled={!bisaRelai || !titik.length} title={!bisaRelai ? "Perlu akun admin/anggota dan alat online lewat MQTT" : undefined}>
-            Kendalikan relai nyata
-          </button>
-        )}
-      </div>
-
       {!titik.length ? (
         <Skeleton className="h-96 w-full" />
       ) : (
