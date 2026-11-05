@@ -1,82 +1,91 @@
 /*
- * ============================================================
- *  FIRMWARE ESP32 LOAD SHIFTING A-02 (SoC COULOMB COUNTING)
- *  Tersambung ke dashboard https://lsh-a02.vercel.app
- *  - MQTT     : EMQX Cloud, TLS port 8883 (docs/kontrak-firmware.md)
- *  - Firebase : riwayat tiap 60 s + log kejadian AUTO ON/OFF
- * ============================================================
- *
- *  SoC baterai (Coulomb counting):
- *  - Arus INA226 diintegrasikan terhadap selang waktu nyata (millis), jadi
- *    saat loop tertahan (HTTP/TLS) muatannya tetap terhitung. INA226
- *    dirata-rata ~2,13 s, sehingga tiap pembacaan = arus rata-rata selama
- *    selang sampel (tidak ada waktu yang lolos dari hitungan).
- *  - Mengisi : Ah x efisiensi coulomb (EFISIENSI_CAS).
- *  - Membuang: dikoreksi Peukert bila arus > arus rating 20 jam.
- *  - Arus sangat kecil (deadband) diabaikan supaya offset sensor tidak
- *    menumpuk jadi drift. Penghitung muatan memakai double.
- *  - Sinkron PENUH: V >= TEGANGAN_PENUH dan |arus| <= arus ekor (2 % C)
- *    bertahan 3 menit = SCC sudah selesai mengisi -> SoC = 100 %.
- *    Hanya sinkron ini yang menyatakan aki "PENUH"; sebelum itu hasil
- *    hitungan dibatasi 99,5 %. Status PENUH lepas bila SoC < 98 %.
- *  - SoC disimpan di NVS dan dipulihkan saat boot. Bila belum pernah ada,
- *    SoC awal ditaksir dari tabel OCV setelah aki istirahat 30 menit,
- *    atau langsung 100 % saat sinkron penuh pertama.
- *
- *  Logika load shifting (per kanal):
- *  1. Tiap 2 detik ESP32 membaca INA226 lalu memperbarui SoC.
- *  2. Jika aki berstatus PENUH dan V >= TEGANGAN_PENUH (SCC masih menahan
- *     tegangan = ada surplus PV) bertahan waitSec (bawaan 60 s), nyalakan
- *     1 kanal AUTO berikutnya sesuai prioritas (bawaan: Pompa -> Pemanas -> LED).
- *     Lalu tunggu waitSec lagi.
- *  3. Jika SoC < BATAS_LEPAS_SOC (90 %) ATAU V < TEGANGAN_AMAN bertahan
- *     6 detik, lepas kanal AUTO prioritas TERENDAH yang menyala.
- *  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
- *  5. Jika data INA226 hilang > 10 s, semua kanal AUTO dimatikan.
- *  6. Kanal yang dibuat MANUAL dari dashboard tidak diubah logika ini.
- *  7. Logika tetap berjalan walau WiFi / MQTT / Firebase terputus.
- *
- *  MODE UJI (MODE_UJI = 1, SPEC 7.65): untuk menguji urutan otomatis saat aki
- *  TIDAK penuh (mendung). SoC saat ESP32 menyala dicatat sebagai SoC acuan.
- *  Syarat langkah 2 diganti: SoC >= acuan - 5 % dan V >= TEGANGAN_AMAN
- *  (tanpa status PENUH & tanpa V >= 13,5 V). Langkah 3 memakai SoC < acuan - 5 %
- *  (bukan 90 %) atau V < TEGANGAN_AMAN (tetap 12,7 V). Telemetri diberi "uji":true.
- *  WAJIB dikembalikan ke 0 lalu upload ulang setelah uji selesai.
- *
- *  Yang bisa diubah dari dashboard (halaman Pengaturan -> MQTT config,
- *  disimpan di NVS supaya tetap dipakai setelah restart):
- *  - Tegangan float (floatV) -> TEGANGAN_PENUH = floatV - 0,1 (bawaan 13,5 V),
- *                               dipakai untuk sinkron penuh & syarat surplus
- *  - Waktu tunggu (waitSec)  -> lama kondisi PENUH harus bertahan sebelum
- *                               menambah 1 beban
- *  - Prioritas (priority)    -> urutan kanal
- *  Ambang kuras, tegangan proteksi, dan jendela jam TIDAK dipakai
- *  logika ini.
- *
- *  Perintah Serial Monitor (115200, akhiran "Newline"):
- *  - soc        : tampilkan detail SoC
- *  - soc 85     : set SoC manual 0-100 (100 = dianggap sinkron penuh)
- *  - soc reset  : hapus SoC tersimpan, taksir ulang dari OCV / sinkron penuh
- *
- *  Library (Library Manager Arduino IDE):
- *  - PubSubClient by Nick O'Leary
- *  - ArduinoJson  by Benoit Blanchon (versi 7)
- *  - PZEM004Tv30  by Jakub Mandula
- *  - INA226_WE    by Wolfgang Ewald
- *  WiFi, WiFiClientSecure, HTTPClient, Preferences sudah bawaan board ESP32.
- *
- *  Struktur folder: lsh_a02/lsh_a02.ino (nama folder = nama file).
- *  Akun WiFi/MQTT/Firebase ada di rahasia.h di folder yang sama (tidak ikut GitHub).
- *
- *  Wiring (PCB baseboard, SPEC bagian 3):
- *  - INA226 lewat header H5: SDA GPIO21, SCL GPIO22, 3,3 V, GND
- *    Shunt eksternal 50 A / 75 mV di kabel negatif aki (R100 modul dilepas)
- *  - PZEM-004T: TX PZEM -> GPIO16, RX PZEM <- GPIO17, VCC 3,3 V (H2 pin 1)
- *  - Relay: IN1 GPIO26 (Pompa), IN2 GPIO25 (Pemanas), IN3 GPIO33 (LED),
- *           IN4 GPIO32 tidak dipakai
- *  - Cabut fuse F4 saat upload lewat USB
- * ============================================================
- */
+- ============================================================
+- FIRMWARE ESP32 LOAD SHIFTING A-02 (SoC COULOMB COUNTING)
+- Tersambung ke dashboard https://lsh-a02.vercel.app
+  - MQTT     : EMQX Cloud, TLS port 8883 (docs/kontrak-firmware.md)
+  - Firebase : riwayat tiap 60 s + log kejadian AUTO ON/OFF
+- ============================================================
+- SoC baterai (Coulomb counting):
+  - Arus INA226 diintegrasikan terhadap selang waktu nyata (millis), jadi
+    saat loop tertahan (HTTP/TLS) muatannya tetap terhitung. INA226
+    dirata-rata ~2,13 s, sehingga tiap pembacaan = arus rata-rata selama
+    selang sampel (tidak ada waktu yang lolos dari hitungan).
+  - Mengisi : Ah x efisiensi coulomb (EFISIENSI_CAS).
+  - Membuang: dikoreksi Peukert bila arus > arus rating 20 jam.
+  - Arus sangat kecil (deadband) diabaikan supaya offset sensor tidak
+    menumpuk jadi drift. Penghitung muatan memakai double.
+  - Sinkron PENUH: V >= TEGANGAN_PENUH dan |arus| <= arus ekor (2 % C)
+    bertahan 3 menit = SCC sudah selesai mengisi -> SoC = 100 %.
+    Hanya sinkron ini yang menyatakan aki "PENUH"; sebelum itu hasil
+    hitungan dibatasi 99,5 %. Status PENUH lepas bila SoC < 98 %.
+  - SoC disimpan di NVS dan dipulihkan saat boot. Bila belum pernah ada,
+    SoC awal ditaksir dari tabel OCV setelah aki istirahat 30 menit,
+    atau langsung 100 % saat sinkron penuh pertama.
+- Logika load shifting (per kanal):
+  1. Tiap 2 detik ESP32 membaca INA226 lalu memperbarui SoC.
+  2. Jika aki berstatus PENUH dan V terfilter >= TEGANGAN_PENUH (SCC masih
+     menahan tegangan = ada surplus PV) bertahan waitSec (bawaan 60 s), nyalakan  
+     1 kanal AUTO berikutnya sesuai prioritas (bawaan: Pompa -> Pemanas -> LED).  
+     Lalu tunggu waitSec lagi.  
+  3. Jika SoC < BATAS_LEPAS_SOC (90 %) ATAU V terfilter < TEGANGAN_AMAN bertahan
+     3 sampel (6 detik), lepas kanal AUTO prioritas TERENDAH yang menyala.  
+     Karena EMA (konstanta waktu ±5,6 s) dan rata-rata INA226 (±2,1 s),  
+     pelepasan terjadi ±10-12 s setelah tegangan mentah turun di bawah ambang.  
+  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
+  5. Jika data INA226 hilang > 10 s, semua kanal AUTO dimatikan.
+  6. Kanal yang dibuat MANUAL dari dashboard tidak diubah logika ini.
+  7. Logika tetap berjalan walau WiFi / MQTT / Firebase terputus.
+- Yang bisa diubah dari dashboard (halaman Pengaturan -> MQTT config,
+  disimpan di NVS supaya tetap dipakai setelah restart):
+  - Tegangan float (floatV) -> TEGANGAN_PENUH = floatV - 0,1 (bawaan 13,5 V),
+                            dipakai untuk sinkron penuh & syarat surplus  
+  - Waktu tunggu (waitSec)  -> lama kondisi PENUH harus bertahan sebelum
+                            menambah 1 beban  
+  - Prioritas (priority)    -> urutan kanal
+- Ambang kuras, tegangan proteksi, dan jendela jam TIDAK dipakai logika ini.
+- Filter pembacaan (ditambahkan):
+  - Tegangan terfilter EMA (bateraiVf) dipakai untuk KEPUTUSAN saja
+    (tambah/lepas beban, sinkron penuh, taksiran OCV). Telemetri & riwayat mentah.
+  - Arus terfilter EMA (bateraiAf) HANYA untuk syarat sinkron penuh.
+    Coulomb counting tetap memakai arus mentah.
+  - Penolak lonjakan tegangan (> 2 V, maks 2 sampel berturut-turut).
+    Akibatnya bila fuse F5 dicabut, 2 sampel 0 V dibuang (±4 s), lalu kanal
+    dilepas satu per satu lewat aturan tegangan rendah (bukan fail-safe).
+  - Histeresis sinkron penuh: mulai <= 0,54 A, batal bila > 0,70 A.
+- MODE UJI (ditambahkan, hanya untuk menguji logika AUTO saat aki belum penuh):
+  - "uji on"  : syarat tambah beban = V >= V_UJI_TAMBAH, syarat lepas beban =
+            V < V_UJI_LEPAS. SoC / status PENUH / floatV TIDAK dipakai  
+            dan TIDAK diubah. Proteksi V_UJI_LEPAS menjaga aki tidak  
+            terkuras saat uji. Waktu tunggu uji menggunakan WAIT_UJI_SEC (10 s).
+  - "uji off" : kembali ke logika normal dan semua kanal AUTO dimatikan.
+  - Mode uji hanya ada di RAM: hilang saat restart / reset ESP32.
+  - Selama mode uji, telemetri "limit"/"kuras" ke dashboard mengikuti mode
+    uji (bukan kondisi aki sebenarnya).
+- Perintah Serial Monitor (115200, akhiran "Newline"):
+  - soc        : tampilkan detail SoC
+  - soc 85     : set SoC manual 0-100 (100 = dianggap sinkron penuh)
+  - soc reset  : hapus SoC tersimpan, taksir ulang dari OCV / sinkron penuh
+  - uji on     : nyalakan mode uji
+  - uji off    : matikan mode uji
+- Library (Library Manager Arduino IDE):
+  - PubSubClient by Nick O'Leary
+  - ArduinoJson  by Benoit Blanchon (versi 7)
+  - PZEM004Tv30  by Jakub Mandula
+  - INA226_WE    by Wolfgang Ewald
+- WiFi, WiFiClientSecure, HTTPClient, Preferences sudah bawaan board ESP32.
+- Struktur folder: lsh_a02/lsh_a02.ino (nama folder = nama file).
+- Akun WiFi/MQTT/Firebase ada di rahasia.h di folder yang sama (tidak ikut GitHub).
+- Wiring (PCB baseboard, SPEC bagian 3):
+  - INA226 lewat header H5: SDA GPIO21, SCL GPIO22, 3,3 V, GND
+    Shunt eksternal 50 A / 75 mV di kabel negatif aki (R100 modul dilepas)
+  - PZEM-004T: TX PZEM -> GPIO16, RX PZEM <- GPIO17, VCC 3,3 V (H2 pin 1)
+  - Relay (sesuai RELAY_PINS di bawah): CH1 Pompa GPIO33, CH2 Pemanas GPIO26,
+       CH3 LED GPIO25, CH4 GPIO27 dijaga OFF.  
+       Catatan: dokumen PCB awal menulis IN1 GPIO26, IN2 GPIO25, IN3 GPIO33,  
+       IN4 GPIO32. Bila CH4 memang tersambung ke GPIO32, ubah RELAY_IN4_PIN.  
+  - Cabut fuse F4 saat upload lewat USB
+- ============================================================
+*/
 
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
@@ -90,20 +99,19 @@
 #include <INA226_WE.h>
 
 // ============================================================
-// AKUN & JARINGAN: WIFI_*, MQTT_*, FB_* ada di rahasia.h (tidak ikut GitHub, .gitignore)
+// AKUN & JARINGAN
 // ============================================================
+// WIFI_SSID, WIFI_PASSWORD, MQTT_HOST, MQTT_PORT, MQTT_USERNAME, MQTT_PASSWORD, MQTT_PREFIX,
+// FB_API_KEY, FB_DATABASE_URL, FB_EMAIL, FB_PASSWORD ada di rahasia.h (folder yang sama, TIDAK ikut GitHub).
 #include "rahasia.h"
-
-// Sertifikat CA EMQX belum dipasang -> TLS tanpa verifikasi sertifikat (cukup untuk uji).
 
 // ============================================================
 // KONFIGURASI
 // ============================================================
-
 // ---------- Kanal relay (aktif LOW, terminal NO) ----------
 const int   JUMLAH_KANAL     = 3;
-const int   RELAY_PINS[3]    = {27, 26, 25};          // CH1 Pompa, CH2 Pemanas, CH3 LED
-const int   RELAY_IN4_PIN    = 33;                    // CH4 tidak dipakai, dijaga OFF
+const int   RELAY_PINS[3]    = {33, 25, 26};          // CH1 Pompa, CH2 Pemanas, CH3 LED
+const int   RELAY_IN4_PIN    = 27;                    // CH4 tidak dipakai, dijaga OFF
 const bool  RELAY_ACTIVE_LOW = true;
 const char* ID_KANAL[3]      = {"ch1", "ch2", "ch3"}; // nama kanal di dashboard
 const char* NAMA_KANAL[3]    = {"Pompa", "Pemanas", "LED"};
@@ -118,106 +126,100 @@ const char* NAMA_KANAL[3]    = {"Pompa", "Pemanas", "LED"};
 #define SCL_PIN      22
 #define INA_I2C_ADDR 0x40
 
-// Shunt eksternal 50 A / 75 mV = 0,0015 Ohm -> batas ukur ±54 A
 const float R_SHUNT_OHM           = 0.0015;
 const float SHUNT_FULLSCALE_mV    = 81.92;
 const bool  ARUS_CHARGING_POSITIF = true;   // + = aki diisi, - = aki menyuplai beban
-const float OFFSET_ARUS_A         = 0.0;    // isi dari prosedur kalibrasi (SPEC 3.1)
+const float OFFSET_ARUS_A         = 0.0;
 
 // ---------- Logika tegangan baterai ----------
 const float FLOAT_V_BAWAAN  = 13.6;   // TEGANGAN_PENUH = floatV - 0,1 = 13,5 V
 const float TEGANGAN_AMAN   = 12.7;   // V, < ini = cadangan proteksi -> lepas beban
 const int   SAMPEL_TURUN    = 3;      // 3 x 2 s = 6 detik stabil sebelum lepas 1 beban
-const unsigned long WAIT_SEC_BAWAAN    = 60;                      // = SAMPEL_NAIK 30 di kode lama
+
+const unsigned long WAIT_SEC_BAWAAN    = 60;                      
 const unsigned long JEDA_SETELAH_LEPAS = 10UL * 60UL * 1000UL;   // 10 menit
 
-// ---------- MODE UJI (SPEC 7.65) ----------
-// 0 = normal (aki harus PENUH & V >= 13,5 V). 1 = uji logika otomatis saat aki tidak penuh.
-// Setelah uji, KEMBALIKAN ke 0 lalu upload ulang.
-#define MODE_UJI 0
-const float TURUN_SOC_UJI = 5.0;   // MODE_UJI: lepas beban bila SoC turun 5 % dari SoC acuan
+// ---------- Mode uji (perintah serial "uji on" / "uji off") ----------
+const float V_UJI_TAMBAH       = 12.5;   // mode uji: beban boleh dinyalakan bila V >= ini
+const float V_UJI_LEPAS        = 12.2;   // mode uji: beban dilepas bila V < ini
+const unsigned long WAIT_UJI_SEC = 10;   // mode uji: waktu tunggu antar beban (detik)
+
+// ---------- Filter pembacaan ----------
+const float ALPHA_V             = 0.3;   // EMA tegangan keputusan
+const float ALPHA_A_SINKRON     = 0.2;   // EMA arus, hanya untuk syarat sinkron penuh
+const float LONJAKAN_V_MAKS     = 2.0;   // V, selisih antar sampel > ini dianggap lonjakan
+const int   TOLAK_BERTURUT_MAKS = 2;     
 
 // ---------- SoC baterai (Coulomb counting) ----------
-// 3 x VRLA 12 V 9 Ah paralel = 27 Ah (kapasitas datasheet pada laju 20 jam / C20).
-// Aki VRLA yang sudah dipakai lama kapasitasnya bisa jauh di bawah ini:
-// sebaiknya isi dengan hasil uji kapasitas.
 const float KAPASITAS_AH    = 27.0;
-const float JAM_RATING      = 20.0;                          // laju rating kapasitas (jam)
+const float JAM_RATING      = 20.0;                          
 const float ARUS_RATING_A   = KAPASITAS_AH / JAM_RATING;     // 1,35 A
-const float PEUKERT_K       = 1.15;   // VRLA/AGM umumnya 1,10-1,25. k = ln(t2/t1) / ln(I1/I2) dari datasheet
-const float EFISIENSI_CAS   = 0.90;   // efisiensi coulomb saat mengisi (lead-acid 0,85-0,95)
-const float ARUS_DEADBAND_A = 0.05;   // |I| < ini dianggap 0 (offset/noise sensor)
+const float PEUKERT_K       = 1.15;   
+const float EFISIENSI_CAS   = 0.90;   
+const float ARUS_DEADBAND_A = 0.05;   
 
-// Sinkron penuh: V >= TEGANGAN_PENUH dan |I| <= arus ekor selama T_SINKRON
-const float ARUS_EKOR_A          = 0.02 * KAPASITAS_AH;   // 2 % C = 0,54 A
+const float ARUS_EKOR_A          = 0.02 * KAPASITAS_AH;   // 0,54 A
+const float ARUS_EKOR_BATAL_A    = 0.026 * KAPASITAS_AH;  // 0,70 A
 const unsigned long T_SINKRON_MS = 3UL * 60UL * 1000UL;   // 3 menit
-const float MAKS_SOC_HITUNG      = 99.5;   // batas hasil hitungan sebelum sinkron penuh
-const float BATAS_PENUH_SOC      = 98.0;   // status PENUH bertahan selama SoC >= ini
-const float BATAS_LEPAS_SOC      = 90.0;   // SoC < ini -> lepas beban AUTO
+const float MAKS_SOC_HITUNG      = 99.5;   
+const float BATAS_PENUH_SOC      = 98.0;   
+const float BATAS_LEPAS_SOC      = 90.0;   
 
-// Taksiran awal dari OCV (hanya bila SoC belum punya acuan sama sekali)
-const float ARUS_ISTIRAHAT_A       = 0.03 * KAPASITAS_AH;   // 0,81 A (masih mencakup idle inverter)
-const unsigned long T_ISTIRAHAT_MS = 30UL * 60UL * 1000UL;  // 30 menit
-const float OCV_V_MAKS             = 13.0;   // di atas ini tegangan masih ditahan SCC, bukan OCV
-const float MAKS_SOC_OCV           = 95.0;   // taksiran OCV tidak pernah dianggap "penuh"
+const float ARUS_ISTIRAHAT_A       = 0.03 * KAPASITAS_AH;   
+const unsigned long T_ISTIRAHAT_MS = 30UL * 60UL * 1000UL;  
+const float OCV_V_MAKS             = 13.0;   
+const float MAKS_SOC_OCV           = 95.0;   
 
-// Tabel OCV aki lead-acid 12 V saat istirahat (perkiraan umum, ~25 °C).
-// Sesuaikan dengan datasheet aki bila tersedia.
 const float OCV_V[]   = {11.36, 11.51, 11.66, 11.81, 11.96, 12.10, 12.24, 12.37, 12.50, 12.62, 12.73};
 const float OCV_SOC[] = {    0,    10,    20,    30,    40,    50,    60,    70,    80,    90,   100};
 const int   OCV_N     = sizeof(OCV_V) / sizeof(OCV_V[0]);
 
-// Penyimpanan SoC ke NVS (hemat tulis flash)
-const float DELTA_SIMPAN_SOC          = 1.0;                     // simpan tiap berubah 1 %
-const unsigned long SIMPAN_SOC_MIN_MS = 60000;                   // paling sering tiap 1 menit
-const unsigned long SIMPAN_SOC_MAKS_MS = 10UL * 60UL * 1000UL;   // perubahan kecil disimpan tiap 10 menit
-const unsigned long DT_MAKS_MS        = 60000;   // celah sampel > 60 s dipotong (data dianggap hilang)
+const float DELTA_SIMPAN_SOC          = 1.0;                     
+const unsigned long SIMPAN_SOC_MIN_MS = 60000;                   
+const unsigned long SIMPAN_SOC_MAKS_MS = 10UL * 60UL * 1000UL;   
+const unsigned long DT_MAKS_MS        = 60000;   
 
-// ---------- Taksiran daya untuk dashboard (kontrak telemetri) ----------
-const float EFISIENSI_INVERTER = 0.9;   // load_w = ac_w / 0,9
-const float P_IDLE_INVERTER_W  = 4.0;   // pv_w = p + load_w + P_idle
+// ---------- Taksiran daya untuk dashboard ----------
+const float EFISIENSI_INVERTER = 0.9;   
+const float P_IDLE_INVERTER_W  = 4.0;   
 
 // ---------- Interval ----------
-const unsigned long INTERVAL_SENSOR   = 2000;    // baca sensor + logika + telemetri MQTT
-const unsigned long INTERVAL_RIWAYAT  = 60000;   // tulis riwayat Firebase
+const unsigned long INTERVAL_SENSOR   = 2000;    
+const unsigned long INTERVAL_RIWAYAT  = 60000;   
 const unsigned long WIFI_RETRY        = 10000;
 const unsigned long MQTT_RETRY        = 5000;
 const unsigned long FB_RETRY          = 30000;
-const unsigned long FB_TOKEN_UMUR     = 50UL * 60UL * 1000UL;   // token Firebase berlaku 60 menit
-const unsigned long BATT_DATA_TIMEOUT = 10000;   // data aki > 10 s -> dianggap hilang
+const unsigned long FB_TOKEN_UMUR     = 50UL * 60UL * 1000UL;   
+const unsigned long BATT_DATA_TIMEOUT = 10000;   
 
 // ============================================================
 // VARIABEL INTERNAL
 // ============================================================
-
 WiFiClientSecure netMqtt;
 PubSubClient     mqtt(netMqtt);
 PZEM004Tv30      pzem(PZEM_SERIAL, PZEM_RX_PIN, PZEM_TX_PIN);
 INA226_WE        ina226(INA_I2C_ADDR);
 Preferences      pref;
 
-// Kanal: otomatis = mode AUTO; want = perintah MANUAL terakhir dari dashboard
 struct Kanal { bool otomatis; bool on; bool want; };
 Kanal kanal[JUMLAH_KANAL] = {{true, false, false}, {true, false, false}, {true, false, false}};
 
-// Pengaturan dari dashboard (disimpan di NVS)
 float         floatV      = FLOAT_V_BAWAAN;
 unsigned long waitSec     = WAIT_SEC_BAWAAN;
-int           prioritas[JUMLAH_KANAL] = {0, 1, 2};   // indeks kanal, urut dari prioritas tertinggi
+int           prioritas[JUMLAH_KANAL] = {0, 1, 2};   
 
-// Baterai
 bool  inaSiap        = false;
 bool  adaDataBaterai = false;
-float bateraiV       = 0.0;
-float bateraiA       = NAN;
+float bateraiV       = 0.0;   
+float bateraiA       = NAN;   
+float bateraiVf      = NAN;   
+float bateraiAf      = NAN;   
+int   tolakBerturut  = 0;     
 unsigned long lastBattValid = 0;
 
-// SoC (Coulomb counting)
-double sisaAh       = 0.5 * KAPASITAS_AH;   // muatan tersisa (Ah efektif), double supaya
-                                            // tambahan kecil tiap 2 s tidak hilang pembulatan
-bool   socValid     = false;   // sudah punya acuan (NVS / OCV / sinkron penuh)
-float  socAcuanUji  = NAN;     // MODE_UJI: SoC saat logika pertama kali punya SoC valid
-bool   statusPenuh  = false;   // true sejak sinkron penuh sampai SoC < BATAS_PENUH_SOC
+double sisaAh       = 0.5 * KAPASITAS_AH;   
+bool   socValid     = false;   
+bool   statusPenuh  = false;   
 bool   adaIntegrasi = false;
 unsigned long lastIntegrasi = 0;
 bool   syaratPenuhAktif = false;
@@ -226,34 +228,29 @@ bool   istirahatAktif = false;
 unsigned long istirahatSejak = 0;
 float  socTersimpan = -100.0;
 unsigned long lastSimpanSoC = 0;
-double ahMasuk = 0, ahKeluar = 0;   // total Ah terukur sejak boot (diagnostik)
+double ahMasuk = 0, ahKeluar = 0;   
 
-// PZEM
 bool  acValid = false;
 float acV = 0, acW = 0, acKwh = 0, acPf = 0;
 
-// Logika load shifting
-int  hitungTinggi = 0;    // sampel berturut-turut kondisi tambah beban terpenuhi
-int  hitungRendah = 0;    // sampel berturut-turut kondisi lepas beban terpenuhi
+int  hitungTinggi = 0;    
+int  hitungRendah = 0;    
 bool pernahLepas  = false;
 unsigned long lastLepas = 0;
+bool modeUji      = false;   
 
-// MQTT
 String topikTelemetri, topikStatus, topikOnline, topikConfig, topikCmdAwal;
 char   clientId[32];
 bool   statusBerubah = true;
 
-// Firebase
 String fbToken, fbUid, fbRumah = "rumah1";
 bool   fbSiap = false;
 unsigned long fbLoginSejak = 0, fbCobaTerakhir = 0, fbKejadianCoba = 0;
 
-// Riwayat (rata-rata 30 sampel untuk Firebase)
 double sumV = 0, sumI = 0, sumP = 0;
 int    nSampel = 0;
 bool   limitTerakhir = false, kurasTerakhir = false;
 
-// Antrean kejadian AUTO ON/OFF yang belum terkirim ke Firebase
 struct Kejadian { uint8_t kanal; bool on; long long ts; };
 const int ANTREAN_MAKS = 12;
 Kejadian antrean[ANTREAN_MAKS];
@@ -264,25 +261,24 @@ unsigned long lastSensor = 0, lastRiwayat = 0, lastMqttTry = 0;
 // ============================================================
 // WAKTU (NTP, WIB)
 // ============================================================
-
-bool waktuValid() { return time(nullptr) > 1700000000; }   // sudah lewat tahun 2023
+bool waktuValid() { return time(nullptr) > 1700000000; }   
 long long epochMs() { return (long long)time(nullptr) * 1000LL; }
 
 void tanggalWIB(char* out, size_t n) {
   time_t t = time(nullptr);
   struct tm w;
-  localtime_r(&t, &w);   // configTime(7 * 3600) -> waktu lokal = WIB
+  localtime_r(&t, &w);   
   strftime(out, n, "%Y-%m-%d", &w);
 }
 
 // ============================================================
 // PENGATURAN (NVS)
 // ============================================================
-
 void simpanPengaturan() {
   char urut[4];
   for (int i = 0; i < JUMLAH_KANAL; i++) urut[i] = '0' + prioritas[i];
   urut[3] = '\0';
+
   pref.begin("lsh", false);
   pref.putFloat("floatV", floatV);
   pref.putULong("waitSec", waitSec);
@@ -318,16 +314,13 @@ void muatPengaturan() {
       for (int i = 0; i < 3; i++) prioritas[i] = p[i];
     }
   }
+
   cetakPengaturan("NVS");
-#if MODE_UJI
-  Serial.println("[UJI] MODE_UJI = 1: syarat PENUH & 13,5 V diganti SoC acuan. Kembalikan ke 0 setelah uji!");
-#endif
 }
 
 // ============================================================
 // RELAY & KEJADIAN
 // ============================================================
-
 void tulisRelay(int pin, bool on) {
   digitalWrite(pin, RELAY_ACTIVE_LOW ? (on ? LOW : HIGH) : (on ? HIGH : LOW));
 }
@@ -343,8 +336,6 @@ void catatKejadian(int idx, bool on) {
   jumlahAntrean++;
 }
 
-// olehOtomatis = true bila diubah logika load shifting (dicatat ke Firebase kejadian).
-// Perintah MANUAL dicatat sendiri oleh dashboard.
 void setKanal(int idx, bool on, bool olehOtomatis) {
   if (kanal[idx].on == on) return;
   tulisRelay(RELAY_PINS[idx], on);
@@ -356,32 +347,46 @@ void setKanal(int idx, bool on, bool olehOtomatis) {
 }
 
 // ============================================================
+// FILTER PEMBACAAN
+// ============================================================
+float vKeputusan() { return isnan(bateraiVf) ? bateraiV : bateraiVf; }
+
+void filterTegangan() {
+  if (isnan(bateraiVf)) bateraiVf = bateraiV;
+  else                  bateraiVf += ALPHA_V * (bateraiV - bateraiVf);
+}
+
+void filterArusSinkron() {
+  if (isnan(bateraiA)) return;   
+  if (isnan(bateraiAf)) bateraiAf = bateraiA;
+  else                  bateraiAf += ALPHA_A_SINKRON * (bateraiA - bateraiAf);
+}
+
+void resetFilter() {
+  bateraiVf = NAN;
+  bateraiAf = NAN;
+  tolakBerturut = 0;
+}
+
+// ============================================================
 // SoC BATERAI (COULOMB COUNTING)
 // ============================================================
-
 float teganganPenuh() { return floatV - 0.1; }
-
 float socSekarang() { return (float)(sisaAh / KAPASITAS_AH * 100.0); }
 void  aturSoC(float persen) { sisaAh = (double)persen / 100.0 * KAPASITAS_AH; }
 
-// Kondisi yang dipakai logika beban, telemetri, dan riwayat
-// Batas SoC lepas beban: 90 % (normal) atau SoC acuan - 5 % (MODE_UJI)
-float batasLepasSoc() {
-#if MODE_UJI
-  if (!isnan(socAcuanUji)) return socAcuanUji - TURUN_SOC_UJI;
-#endif
-  return BATAS_LEPAS_SOC;
-}
-bool socRendah()     { return socValid && socSekarang() < batasLepasSoc(); }
-#if MODE_UJI
-// MODE_UJI: tidak perlu PENUH & 13,5 V; cukup SoC belum turun 5 % dari acuan dan V >= TEGANGAN_AMAN
-bool kondisiTambah() { return socValid && !isnan(socAcuanUji) && !socRendah() && bateraiV >= TEGANGAN_AMAN; }
-#else
-bool kondisiTambah() { return statusPenuh && bateraiV >= teganganPenuh(); }   // penuh + ada surplus PV
-#endif
-bool kondisiLepas()  { return bateraiV < TEGANGAN_AMAN || socRendah(); }
+bool socRendah() { return socValid && socSekarang() < BATAS_LEPAS_SOC; }
 
-// Interpolasi linier tabel OCV -> SoC (%)
+bool kondisiTambah() {
+  if (modeUji) return vKeputusan() >= V_UJI_TAMBAH;
+  return statusPenuh && vKeputusan() >= teganganPenuh();   
+}
+
+bool kondisiLepas() {
+  if (modeUji) return vKeputusan() < V_UJI_LEPAS;
+  return vKeputusan() < TEGANGAN_AMAN || socRendah();
+}
+
 float socDariOcv(float v) {
   if (v <= OCV_V[0])         return OCV_SOC[0];
   if (v >= OCV_V[OCV_N - 1]) return OCV_SOC[OCV_N - 1];
@@ -394,21 +399,23 @@ float socDariOcv(float v) {
   return OCV_SOC[OCV_N - 1];
 }
 
-// Simpan SoC ke NVS hanya bila berubah cukup banyak / cukup lama (hemat siklus tulis flash)
 void simpanSoC(bool paksa) {
   if (!socValid) return;
   unsigned long now = millis();
   float soc   = socSekarang();
   float delta = fabs(soc - socTersimpan);
+
   if (!paksa) {
     if (now - lastSimpanSoC < SIMPAN_SOC_MIN_MS) return;
     bool berubahBanyak = delta >= DELTA_SIMPAN_SOC;
     bool lamaBerubah   = delta >= 0.05 && now - lastSimpanSoC >= SIMPAN_SOC_MAKS_MS;
     if (!berubahBanyak && !lamaBerubah) return;
   }
+
   pref.begin("lsh", false);
   pref.putFloat("soc", soc);
   pref.end();
+
   socTersimpan  = soc;
   lastSimpanSoC = now;
 }
@@ -419,7 +426,6 @@ void muatSoC() {
   pref.end();
 
   if (!isnan(s) && s >= 0.0 && s <= 100.0) {
-    // Status PENUH tidak ikut dipulihkan: harus dibuktikan ulang lewat sinkron penuh
     aturSoC(fminf(s, MAKS_SOC_HITUNG));
     socValid     = true;
     socTersimpan = socSekarang();
@@ -430,42 +436,39 @@ void muatSoC() {
   }
 }
 
-// Integrasi arus x selang waktu nyata.
-// INA226 merata-rata ~2,13 s, jadi bateraiA = arus rata-rata selama selang ini:
-// aturan persegi (I x dt) dengan nilai ini adalah taksiran paling tepat.
 void integrasiArus() {
   unsigned long now = millis();
-  if (!adaIntegrasi) {   // sampel pertama: belum ada selang waktu
+  if (!adaIntegrasi) {   
     adaIntegrasi  = true;
     lastIntegrasi = now;
     return;
   }
+
   unsigned long dtMs = now - lastIntegrasi;
   lastIntegrasi = now;
+
   if (dtMs > DT_MAKS_MS) {
     Serial.printf("[SOC] Celah data %lu s -> hanya %lu s yang dihitung.\n",
                   dtMs / 1000UL, DT_MAKS_MS / 1000UL);
     dtMs = DT_MAKS_MS;
   }
 
-  if (isnan(bateraiA)) return;                     // arus di luar batas ukur: selang ini dilewati
+  if (isnan(bateraiA)) return;                     
   double i = bateraiA;
-  if (fabs(i) < ARUS_DEADBAND_A) return;           // offset/noise tidak dihitung
+  if (fabs(i) < ARUS_DEADBAND_A) return;           
 
   double jam = dtMs / 3600000.0;
   double dAh;
+
   if (i > 0) {
-    // Mengisi: sebagian muatan hilang jadi panas/gas -> dikali efisiensi coulomb
     ahMasuk += i * jam;
     dAh = i * EFISIENSI_CAS * jam;
   } else {
-    // Membuang: arus besar menguras kapasitas efektif lebih cepat (Peukert).
-    // Di bawah arus rating tidak dikoreksi (tidak memberi "bonus" kapasitas).
     double iLepas = -i;
     ahKeluar += iLepas * jam;
     double iEfektif = (iLepas > ARUS_RATING_A)
-                      ? ARUS_RATING_A * pow(iLepas / ARUS_RATING_A, (double)PEUKERT_K)
-                      : iLepas;
+      ? ARUS_RATING_A * pow(iLepas / ARUS_RATING_A, (double)PEUKERT_K)
+      : iLepas;
     dAh = -iEfektif * jam;
   }
 
@@ -475,60 +478,66 @@ void integrasiArus() {
   if (sisaAh < 0.0)       sisaAh = 0.0;
 }
 
-// Sinkron PENUH: SCC menahan tegangan dan arus cas sudah mengecil sampai arus ekor
 void cekSinkronPenuh() {
-  bool syarat = bateraiV >= teganganPenuh() && !isnan(bateraiA) && fabs(bateraiA) <= ARUS_EKOR_A;
-  if (!syarat) {
+  float v = vKeputusan();
+  bool adaA  = !isnan(bateraiAf);
+  bool mulai = v >= teganganPenuh() && adaA && fabs(bateraiAf) <= ARUS_EKOR_A;
+  bool tahan = v >= teganganPenuh() && adaA && fabs(bateraiAf) <= ARUS_EKOR_BATAL_A;
+
+  if (syaratPenuhAktif ? !tahan : !mulai) {   
     syaratPenuhAktif = false;
     return;
   }
+
   if (!syaratPenuhAktif) {
     syaratPenuhAktif = true;
     syaratPenuhSejak = millis();
     return;
   }
+
   if (millis() - syaratPenuhSejak < T_SINKRON_MS) return;
 
   if (!statusPenuh) {
     if (socValid) {
-      // Selisih ini bahan kalibrasi EFISIENSI_CAS / PEUKERT_K
       Serial.printf("[SOC] Sinkron PENUH (%.2f V, %.2f A, %lu menit). SoC hitung %.1f %% -> 100 %% (koreksi %+.1f %%)\n",
-                    bateraiV, bateraiA, T_SINKRON_MS / 60000UL, socSekarang(), 100.0 - socSekarang());
+                    v, bateraiAf, T_SINKRON_MS / 60000UL, socSekarang(), 100.0 - socSekarang());
     } else {
-      Serial.printf("[SOC] Sinkron PENUH pertama (%.2f V, %.2f A) -> SoC 100 %%\n", bateraiV, bateraiA);
+      Serial.printf("[SOC] Sinkron PENUH pertama (%.2f V, %.2f A) -> SoC 100 %%\n", v, bateraiAf);
     }
     statusPenuh = true;
     socValid    = true;
     aturSoC(100.0);
     simpanSoC(true);
   } else {
-    aturSoC(100.0);   // selama kondisi penuh bertahan, SoC dijaga tepat 100 %
+    aturSoC(100.0);   
   }
 }
 
-// Taksiran SoC awal dari OCV, hanya bila belum ada acuan sama sekali
 void cekIstirahat() {
-  bool diam = !isnan(bateraiA) && fabs(bateraiA) <= ARUS_ISTIRAHAT_A && bateraiV < OCV_V_MAKS;
+  float v = vKeputusan();
+  bool diam = !isnan(bateraiA) && fabs(bateraiA) <= ARUS_ISTIRAHAT_A && v < OCV_V_MAKS;
+
   if (!diam) {
     istirahatAktif = false;
     return;
   }
+
   if (!istirahatAktif) {
     istirahatAktif = true;
     istirahatSejak = millis();
     return;
   }
+
   if (socValid || millis() - istirahatSejak < T_ISTIRAHAT_MS) return;
 
-  float s = fminf(socDariOcv(bateraiV), MAKS_SOC_OCV);
+  float s = fminf(socDariOcv(v), MAKS_SOC_OCV);
   aturSoC(s);
   socValid = true;
   Serial.printf("[SOC] Taksiran awal dari OCV %.2f V (istirahat %lu menit) -> SoC %.0f %%\n",
-                bateraiV, T_ISTIRAHAT_MS / 60000UL, s);
+                v, T_ISTIRAHAT_MS / 60000UL, s);
   simpanSoC(true);
 }
 
-// Dipanggil tiap ada sampel INA226 baru yang valid
 void perbaruiSoC() {
   integrasiArus();
   cekSinkronPenuh();
@@ -539,6 +548,7 @@ void perbaruiSoC() {
     Serial.printf("[SOC] SoC %.1f %% < %.0f %% -> status PENUH dilepas (menunggu sinkron penuh berikutnya).\n",
                   socSekarang(), BATAS_PENUH_SOC);
   }
+
   simpanSoC(false);
 }
 
@@ -546,6 +556,7 @@ void cetakDetailSoC() {
   if (socValid) Serial.printf("[SOC] SoC %.1f %% (%.2f dari %.1f Ah efektif)", socSekarang(), sisaAh, KAPASITAS_AH);
   else          Serial.print("[SOC] SoC belum punya acuan");
   Serial.printf(" | status %s", statusPenuh ? "PENUH" : "belum penuh");
+
   if (syaratPenuhAktif) {
     Serial.printf(" | syarat sinkron %lu/%lu s", (millis() - syaratPenuhSejak) / 1000UL, T_SINKRON_MS / 1000UL);
   }
@@ -558,13 +569,12 @@ void cetakDetailSoC() {
 // ============================================================
 // LOGIKA LOAD SHIFTING (SoC + TEGANGAN BATERAI)
 // ============================================================
-
-int sampelNaik() {   // waitSec dalam jumlah sampel 2 detik
-  int n = (int)((waitSec * 1000UL) / INTERVAL_SENSOR);
+int sampelNaik() {   
+  unsigned long w = modeUji ? WAIT_UJI_SEC : waitSec;
+  int n = (int)((w * 1000UL) / INTERVAL_SENSOR);
   return n < 1 ? 1 : n;
 }
 
-// Kanal AUTO prioritas tertinggi yang masih OFF (-1 bila tidak ada)
 int kanalBerikutnya() {
   for (int n = 0; n < JUMLAH_KANAL; n++) {
     int k = prioritas[n];
@@ -573,7 +583,6 @@ int kanalBerikutnya() {
   return -1;
 }
 
-// Kanal AUTO prioritas terendah yang sedang ON (-1 bila tidak ada)
 int kanalTerakhirOn() {
   for (int n = JUMLAH_KANAL - 1; n >= 0; n--) {
     int k = prioritas[n];
@@ -588,31 +597,23 @@ int jumlahAutoOn() {
   return n;
 }
 
-// Dipanggil tiap 2 detik. sampelBaru = true jika INA226 baru saja terbaca valid.
 void jalankanLoadShifting(bool sampelBaru) {
   bool dataValid = adaDataBaterai && (millis() - lastBattValid < BATT_DATA_TIMEOUT);
 
   if (!dataValid) {
-    // Fail-safe: tanpa data baterai, semua kanal AUTO dimatikan
     if (jumlahAutoOn() > 0) Serial.println("[AUTO] Data baterai hilang -> semua kanal AUTO dimatikan.");
     for (int k = 0; k < JUMLAH_KANAL; k++) {
       if (kanal[k].otomatis) setKanal(k, false, true);
     }
     hitungTinggi     = 0;
     hitungRendah     = 0;
-    syaratPenuhAktif = false;   // timer sinkron & istirahat diulang setelah data kembali
+    syaratPenuhAktif = false;   
     istirahatAktif   = false;
+    resetFilter();              
     return;
   }
-  if (!sampelBaru) return;
 
-#if MODE_UJI
-  if (socValid && isnan(socAcuanUji)) {
-    socAcuanUji = socSekarang();
-    Serial.printf("[UJI] SoC acuan %.1f %%: beban AUTO dinyalakan bila V >= %.2f V, dilepas bila SoC < %.1f %% atau V < %.2f V.\n",
-                  socAcuanUji, TEGANGAN_AMAN, batasLepasSoc(), TEGANGAN_AMAN);
-  }
-#endif
+  if (!sampelBaru) return;
 
   hitungTinggi = kondisiTambah() ? hitungTinggi + 1 : 0;
   hitungRendah = kondisiLepas()  ? hitungRendah + 1 : 0;
@@ -623,12 +624,15 @@ void jalankanLoadShifting(bool sampelBaru) {
 
   // 1. SoC rendah / tegangan turun -> lepas kanal AUTO prioritas terendah yang sedang ON
   if (terakhir >= 0 && hitungRendah >= SAMPEL_TURUN) {
-    if (socRendah()) {
-      Serial.printf("[AUTO] SoC %.1f %% < %.1f %% -> lepas %s. Penambahan beban ditunda %lu menit.\n",
-                    socSekarang(), batasLepasSoc(), NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+    if (modeUji) {
+      Serial.printf("[AUTO][UJI] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
+                    vKeputusan(), V_UJI_LEPAS, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+    } else if (socRendah()) {
+      Serial.printf("[AUTO] SoC %.1f %% < %.0f %% -> lepas %s. Penambahan beban ditunda %lu menit.\n",
+                    socSekarang(), BATAS_LEPAS_SOC, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
     } else {
       Serial.printf("[AUTO] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
-                    bateraiV, TEGANGAN_AMAN, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+                    vKeputusan(), TEGANGAN_AMAN, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
     }
     setKanal(terakhir, false, true);
     hitungTinggi = 0;
@@ -638,13 +642,13 @@ void jalankanLoadShifting(bool sampelBaru) {
   }
   // 2. Aki PENUH (sinkron) & SCC masih menahan tegangan stabil -> nyalakan kanal AUTO berikutnya
   else if (berikut >= 0 && hitungTinggi >= sampelNaik() && !masaJeda) {
-#if MODE_UJI
-    Serial.printf("[UJI] SoC %.1f %% >= %.1f %% & %.2f V >= %.2f V stabil %lu s -> nyalakan %s\n",
-                  socSekarang(), batasLepasSoc(), bateraiV, TEGANGAN_AMAN, waitSec, NAMA_KANAL[berikut]);
-#else
-    Serial.printf("[AUTO] Aki PENUH (SoC %.1f %%, %.2f V >= %.2f V) stabil %lu s -> nyalakan %s\n",
-                  socSekarang(), bateraiV, teganganPenuh(), waitSec, NAMA_KANAL[berikut]);
-#endif
+    if (modeUji) {
+      Serial.printf("[AUTO][UJI] Tegangan %.2f V >= %.2f V stabil %lu s -> nyalakan %s\n",
+                    vKeputusan(), V_UJI_TAMBAH, WAIT_UJI_SEC, NAMA_KANAL[berikut]);
+    } else {
+      Serial.printf("[AUTO] Aki PENUH (SoC %.1f %%, %.2f V >= %.2f V) stabil %lu s -> nyalakan %s\n",
+                    socSekarang(), vKeputusan(), teganganPenuh(), waitSec, NAMA_KANAL[berikut]);
+    }
     setKanal(berikut, true, true);
     hitungTinggi = 0;
   }
@@ -653,7 +657,6 @@ void jalankanLoadShifting(bool sampelBaru) {
 // ============================================================
 // MQTT: STATUS, TELEMETRI, PERINTAH, CONFIG
 // ============================================================
-
 void buatStatus(char* buf, size_t n) {
   int len = snprintf(buf, n, "{");
   for (int k = 0; k < JUMLAH_KANAL; k++) {
@@ -665,10 +668,9 @@ void buatStatus(char* buf, size_t n) {
     }
     len += snprintf(buf + len, n - len, "}");
   }
-  snprintf(buf + len, n - len, ",\"proteksi\":false}");   // logika ini tidak punya proteksi
+  snprintf(buf + len, n - len, ",\"proteksi\":false}");   
 }
 
-// Kirim status (retained) bila ada perubahan, atau paksa saat (re)connect
 void kirimStatus(bool paksa) {
   if (!mqtt.connected()) return;
   if (!paksa && !statusBerubah) return;
@@ -689,31 +691,32 @@ void publishTelemetri() {
 
   float i = arusAman();
   float p = bateraiV * i;
+
   char buf[400];
   int len = snprintf(buf, sizeof(buf),
-    "{\"v\":%.2f,\"i\":%.2f,\"p\":%.1f,\"limit\":%s,\"kuras\":%s,\"ts\":%lld",
-    bateraiV, i, p,
-    kondisiTambah() ? "true" : "false",   // aki PENUH (SoC) & SCC menahan tegangan = ada surplus
-    kondisiLepas()  ? "true" : "false",   // SoC < batas lepas atau V < aman
-    epochMs());
+                     "{\"v\":%.2f,\"i\":%.2f,\"p\":%.1f,\"limit\":%s,\"kuras\":%s,\"ts\":%lld",
+                     bateraiV, i, p,
+                     kondisiTambah() ? "true" : "false",   
+                     kondisiLepas()  ? "true" : "false",   
+                     epochMs());
 
   if (socValid) {
     len += snprintf(buf + len, sizeof(buf) - len, ",\"soc\":%.1f", socSekarang());
   }
-#if MODE_UJI
-  len += snprintf(buf + len, sizeof(buf) - len, ",\"uji\":true");   // dashboard menampilkan peringatan MODE UJI
-#endif
+  if (modeUji) {
+    len += snprintf(buf + len, sizeof(buf) - len, ",\"uji\":true");   // dashboard menampilkan peringatan MODE UJI
+  }
 
   if (acValid) {
     float loadW = acW / EFISIENSI_INVERTER;
     float pvW   = p + loadW + P_IDLE_INVERTER_W;
     if (pvW < 0) pvW = 0;
     len += snprintf(buf + len, sizeof(buf) - len,
-      ",\"ac_v\":%.1f,\"ac_w\":%.1f,\"ac_kwh\":%.3f,\"ac_pf\":%.2f,\"load_w\":%.1f,\"pv_w\":%.1f",
-      acV, acW, acKwh, acPf, loadW, pvW);
+                    ",\"ac_v\":%.1f,\"ac_w\":%.1f,\"ac_kwh\":%.3f,\"ac_pf\":%.2f,\"load_w\":%.1f,\"pv_w\":%.1f",
+                    acV, acW, acKwh, acPf, loadW, pvW);
   }
-  snprintf(buf + len, sizeof(buf) - len, "}");
 
+  snprintf(buf + len, sizeof(buf) - len, "}");
   mqtt.publish(topikTelemetri.c_str(), buf, false);
 }
 
@@ -722,17 +725,16 @@ int indeksKanal(const char* id) {
   return -1;
 }
 
-// cmd/chN: {"mode":"AUTO"} atau {"mode":"MANUAL","on":true/false}
 void terimaPerintah(int k, const byte* data, unsigned int len) {
   JsonDocument doc;
   if (deserializeJson(doc, data, len)) {
     Serial.printf("[CMD] Perintah %s bukan JSON, diabaikan.\n", ID_KANAL[k]);
     return;
   }
+
   const char* mode = doc["mode"] | "";
 
   if (strcmp(mode, "AUTO") == 0) {
-    // Kembali diatur logika; relay dibiarkan sampai keputusan berikutnya
     kanal[k].otomatis = true;
     statusBerubah = true;
     Serial.printf("[CMD] %s (%s) -> AUTO\n", ID_KANAL[k], NAMA_KANAL[k]);
@@ -748,8 +750,6 @@ void terimaPerintah(int k, const byte* data, unsigned int len) {
   }
 }
 
-// config: {"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30",
-//          "windowEnd":"15:45","priority":["ch1","ch2","ch3"]}
 void terimaConfig(const byte* data, unsigned int len) {
   if (len == 0) return;
   JsonDocument doc;
@@ -757,16 +757,19 @@ void terimaConfig(const byte* data, unsigned int len) {
     Serial.println("[CONFIG] Bukan JSON, diabaikan.");
     return;
   }
+
   bool berubah = false;
 
   if (doc["floatV"].is<float>()) {
     float f = doc["floatV"];
     if (f >= 12.5 && f <= 15.0 && fabs(f - floatV) > 0.001) { floatV = f; berubah = true; }
   }
+
   if (doc["waitSec"].is<float>()) {
     long w = (long)doc["waitSec"].as<float>();
     if (w >= 5 && w <= 3600 && (unsigned long)w != waitSec) { waitSec = w; berubah = true; }
   }
+
   JsonArrayConst pr = doc["priority"].as<JsonArrayConst>();
   if (pr.size() == JUMLAH_KANAL) {
     int baru[JUMLAH_KANAL];
@@ -784,9 +787,9 @@ void terimaConfig(const byte* data, unsigned int len) {
   }
 
   if (berubah) {
-    simpanPengaturan();       // tulis NVS hanya bila nilainya benar-benar berubah
-    hitungTinggi     = 0;     // mulai hitung ulang dengan nilai baru
-    syaratPenuhAktif = false; // ambang tegangan penuh mungkin berubah
+    simpanPengaturan();       
+    hitungTinggi     = 0;     
+    syaratPenuhAktif = false; 
     cetakPengaturan("dashboard");
   }
 }
@@ -797,17 +800,16 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
     terimaConfig(payload, length);
     return;
   }
+
   if (t.startsWith(topikCmdAwal)) {
     int k = indeksKanal(t.substring(topikCmdAwal.length()).c_str());
     if (k >= 0) terimaPerintah(k, payload, length);
   }
-  // status dikirim dari loop(), bukan dari sini (buffer PubSubClient dipakai bersama)
 }
 
 // ============================================================
 // WIFI & MQTT (non-blocking)
 // ============================================================
-
 void connectWiFi() {
   Serial.printf("[WiFi] Connect ke %s ", WIFI_SSID);
   WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
@@ -817,6 +819,7 @@ void connectWiFi() {
     delay(500);
     Serial.print(".");
   }
+
   if (WiFi.status() == WL_CONNECTED) {
     Serial.printf("\n[WiFi] Connected. IP: %s\n", WiFi.localIP().toString().c_str());
   } else {
@@ -829,6 +832,7 @@ void jagaWiFi() {
   if (WiFi.status() == WL_CONNECTED) return;
   if (millis() - lastTry < WIFI_RETRY) return;
   lastTry = millis();
+
   Serial.println("[WiFi] Terputus. Mencoba reconnect...");
   WiFi.reconnect();
 }
@@ -836,15 +840,15 @@ void jagaWiFi() {
 bool connectMqtt() {
   Serial.printf("[MQTT] Connecting ke %s:%d (TLS) sebagai %s ... ", MQTT_HOST, MQTT_PORT, clientId);
 
-  // LWT: broker mengirim "0" (retain) ke topik online bila ESP32 putus mendadak
   bool ok = mqtt.connect(clientId, MQTT_USERNAME, MQTT_PASSWORD, topikOnline.c_str(), 1, true, "0");
+
   if (!ok) {
     Serial.printf("GAGAL (rc=%d)\n", mqtt.state());
     if (mqtt.state() == 4 || mqtt.state() == 5) Serial.println("[MQTT] Cek MQTT_USERNAME / MQTT_PASSWORD di bagian AKUN & JARINGAN");
     return false;
   }
-  Serial.println("OK");
 
+  Serial.println("OK");
   mqtt.publish(topikOnline.c_str(), "1", true);
   mqtt.subscribe(topikConfig.c_str(), 1);
   mqtt.subscribe((topikCmdAwal + "+").c_str(), 1);
@@ -860,33 +864,36 @@ void jagaMqtt() {
     mqtt.loop();
     return;
   }
+
   if (millis() - lastMqttTry < MQTT_RETRY) return;
   lastMqttTry = millis();
-  if (!waktuValid()) {   // TLS butuh jam yang benar untuk memeriksa sertifikat
+
+  if (!waktuValid()) {   
     Serial.println("[MQTT] Menunggu jam NTP sebelum connect...");
     return;
   }
+
   connectMqtt();
 }
 
 // ============================================================
 // FIREBASE REALTIME DATABASE (REST API)
 // ============================================================
-
 String urlDb(const String& jalur) {
   String dasar = FB_DATABASE_URL;
   if (dasar.endsWith("/")) dasar.remove(dasar.length() - 1);
   return dasar + "/" + jalur + ".json?auth=" + fbToken;
 }
 
-// metode: "GET", "PUT", "POST". Mengembalikan kode HTTP (<= 0 bila gagal tersambung).
 int httpKirim(const char* metode, const String& url, const String& isi, String* balasan) {
   WiFiClientSecure klien;
-  klien.setInsecure();   // sertifikat Google tidak diperiksa (lihat catatan)
+  klien.setInsecure();   
   klien.setHandshakeTimeout(15);
+
   HTTPClient http;
   http.setConnectTimeout(8000);
   http.setTimeout(8000);
+
   if (!http.begin(klien, url)) return -1;
   http.addHeader("Content-Type", "application/json");
 
@@ -905,15 +912,18 @@ bool loginFirebase() {
   Serial.println("[FB] Login akun perangkat...");
 
   String url = String("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=") + FB_API_KEY;
+
   JsonDocument req;
   req["email"]             = FB_EMAIL;
   req["password"]          = FB_PASSWORD;
   req["returnSecureToken"] = true;
+
   String isi;
   serializeJson(req, isi);
 
   String balasan;
   int kode = httpKirim("POST", url, isi, &balasan);
+
   if (kode != 200) {
     Serial.printf("[FB] Login GAGAL (HTTP %d) %s\n", kode, balasan.substring(0, 160).c_str());
     fbSiap = false;
@@ -923,23 +933,26 @@ bool loginFirebase() {
   JsonDocument filter;
   filter["idToken"] = true;
   filter["localId"] = true;
+
   JsonDocument doc;
   if (deserializeJson(doc, balasan.c_str(), balasan.length(), DeserializationOption::Filter(filter))) {
     Serial.println("[FB] Balasan login tidak bisa dibaca.");
     return false;
   }
+
   fbToken = (const char*)(doc["idToken"] | "");
   fbUid   = (const char*)(doc["localId"] | "");
   if (fbToken.length() == 0) return false;
+
   fbLoginSejak = millis();
 
-  // pengguna/<uid>/rumah -> "rumah1"
   String r;
   if (httpKirim("GET", urlDb("pengguna/" + fbUid + "/rumah"), "", &r) == 200) {
     r.trim();
     r.replace("\"", "");
     if (r.length() > 0 && r != "null") fbRumah = r;
   }
+
   Serial.printf("[FB] Login OK. Rumah: %s\n", fbRumah.c_str());
   fbSiap = true;
   return true;
@@ -956,9 +969,12 @@ void jagaFirebase() {
     }
     return;
   }
+
   if (WiFi.status() != WL_CONNECTED || !waktuValid()) return;
+
   bool perluLogin = !fbSiap || (millis() - fbLoginSejak > FB_TOKEN_UMUR);
   if (!perluLogin) return;
+
   if (fbCobaTerakhir != 0 && millis() - fbCobaTerakhir < FB_RETRY) return;
   loginFirebase();
 }
@@ -973,7 +989,6 @@ void kumpulkanRiwayat() {
   kurasTerakhir = kondisiLepas();
 }
 
-// rumah/<r>/telemetri/<YYYY-MM-DD WIB>/<detik-unix> tiap 60 s
 void tulisRiwayat() {
   if (nSampel == 0) return;
   double v = sumV / nSampel, i = sumI / nSampel, p = sumP / nSampel;
@@ -982,39 +997,39 @@ void tulisRiwayat() {
 
   if (!fbSiap || WiFi.status() != WL_CONNECTED || !waktuValid()) return;
 
-  // SoC adalah keadaan (bukan rata-rata): yang dicatat nilai saat ini
   char socStr[20] = "";
   if (socValid) snprintf(socStr, sizeof(socStr), ",\"soc\":%.1f", socSekarang());
 
   char isi[320];
   snprintf(isi, sizeof(isi),
-    "{\"v\":%.2f,\"i\":%.2f,\"p\":%.1f,\"limit\":%s,\"kuras\":%s,\"proteksi\":false,"
-    "\"ch1\":%s,\"ch2\":%s,\"ch3\":%s,\"m1\":\"%s\",\"m2\":\"%s\",\"m3\":\"%s\"%s}",
-    v, i, p, limitTerakhir ? "true" : "false", kurasTerakhir ? "true" : "false",
-    kanal[0].on ? "true" : "false", kanal[1].on ? "true" : "false", kanal[2].on ? "true" : "false",
-    kanal[0].otomatis ? "AUTO" : "MANUAL", kanal[1].otomatis ? "AUTO" : "MANUAL",
-    kanal[2].otomatis ? "AUTO" : "MANUAL", socStr);
+           "{\"v\":%.2f,\"i\":%.2f,\"p\":%.1f,\"limit\":%s,\"kuras\":%s,\"proteksi\":false,"
+           "\"ch1\":%s,\"ch2\":%s,\"ch3\":%s,\"m1\":\"%s\",\"m2\":\"%s\",\"m3\":\"%s\"%s}",
+           v, i, p, limitTerakhir ? "true" : "false", kurasTerakhir ? "true" : "false",
+           kanal[0].on ? "true" : "false", kanal[1].on ? "true" : "false", kanal[2].on ? "true" : "false",
+           kanal[0].otomatis ? "AUTO" : "MANUAL", kanal[1].otomatis ? "AUTO" : "MANUAL",
+           kanal[2].otomatis ? "AUTO" : "MANUAL", socStr);
 
   char tanggal[12];
   tanggalWIB(tanggal, sizeof(tanggal));
-  String jalur = "rumah/" + fbRumah + "/telemetri/" + tanggal + "/" + String((long)time(nullptr));
 
+  String jalur = "rumah/" + fbRumah + "/telemetri/" + tanggal + "/" + String((long)time(nullptr));
   int kode = httpKirim("PUT", urlDb(jalur), isi, nullptr);
+
   if (kode == 200) {
     Serial.println("[FB] Riwayat tersimpan.");
   } else {
     Serial.printf("[FB] Gagal menyimpan riwayat (HTTP %d).\n", kode);
-    if (kode == 401) fbSiap = false;   // token kedaluwarsa -> login ulang
+    if (kode == 401) fbSiap = false;   
   }
 }
 
-// Kirim 1 kejadian per panggilan (maks tiap 3 s) supaya loop tidak tertahan lama
 void kirimKejadian() {
   if (jumlahAntrean == 0 || !fbSiap || WiFi.status() != WL_CONNECTED) return;
   if (millis() - fbKejadianCoba < 3000) return;
   fbKejadianCoba = millis();
 
   Kejadian& e = antrean[0];
+
   char ts[24];
   if (e.ts > 0) snprintf(ts, sizeof(ts), "%lld", e.ts);
   else          snprintf(ts, sizeof(ts), "{\".sv\":\"timestamp\"}");
@@ -1024,6 +1039,7 @@ void kirimKejadian() {
            ts, ID_KANAL[e.kanal], e.on ? "AUTO ON" : "AUTO OFF");
 
   int kode = httpKirim("POST", urlDb("rumah/" + fbRumah + "/kejadian"), isi, nullptr);
+
   if (kode == 200) {
     for (int n = 1; n < jumlahAntrean; n++) antrean[n - 1] = antrean[n];
     jumlahAntrean--;
@@ -1036,22 +1052,16 @@ void kirimKejadian() {
 // ============================================================
 // INA226 — BATERAI
 // ============================================================
-
 bool initINA226() {
   if (!ina226.init()) return false;
   ina226.setResistorRange(R_SHUNT_OHM);
-  // 256 sampel x 4,156 ms x 2 (shunt + bus) ≈ 2,13 s ≈ INTERVAL_SENSOR.
-  // Tiap pembacaan = rata-rata arus ~2 detik terakhir, jadi pulsa PWM dari SCC
-  // dan lonjakan beban ikut terhitung (sebelumnya 16 x 1,1 ms x 2 = 35 ms saja
-  // per 2 detik, sisa waktunya tidak terukur).
   ina226.setAverage(INA226_AVERAGE_256);
   ina226.setConversionTime(INA226_CONV_TIME_4156);
   ina226.setMeasureMode(INA226_CONTINUOUS);
-  ina226.waitUntilConversionCompleted();   // menunggu ~2 s untuk konversi pertama
+  ina226.waitUntilConversionCompleted();   
   return true;
 }
 
-// Return true jika ada sampel baru yang valid
 bool bacaBaterai() {
   if (!inaSiap) {
     inaSiap = initINA226();
@@ -1062,8 +1072,7 @@ bool bacaBaterai() {
     Serial.println("[INA226] Terdeteksi & dikonfigurasi.");
   }
 
-  ina226.readAndClearFlags();   // wajib untuk memperbarui flag overflow
-
+  ina226.readAndClearFlags();   
   float shunt_mV = ina226.getShuntVoltage_mV();
   float bus_V    = ina226.getBusVoltage_V();
   float cur_mA   = ina226.getCurrent_mA();
@@ -1071,15 +1080,27 @@ bool bacaBaterai() {
   uint8_t err = ina226.getI2cErrorCode();
   if (err != 0) {
     Serial.printf("[INA226] Error I2C (kode %d). Data dilewati.\n", err);
-    inaSiap = false;   // inisialisasi ulang di siklus berikutnya
+    inaSiap = false;   
     return false;
   }
 
+  bool dataSegar = adaDataBaterai && (millis() - lastBattValid < BATT_DATA_TIMEOUT);
+  if (dataSegar && fabs(bus_V - bateraiV) > LONJAKAN_V_MAKS && tolakBerturut < TOLAK_BERTURUT_MAKS) {
+    tolakBerturut++;
+    Serial.printf("[INA226] Lonjakan %.2f V -> %.2f V dibuang (%d/%d).\n",
+                  bateraiV, bus_V, tolakBerturut, TOLAK_BERTURUT_MAKS);
+    return false;
+  }
+
+  tolakBerturut = 0;
   bool arusValid = !ina226.overflow && fabs(shunt_mV) < SHUNT_FULLSCALE_mV * 0.99;
   if (!arusValid) Serial.println("[INA226] PERINGATAN: arus di luar batas ukur shunt (tegangan tetap valid).");
 
   bateraiV = bus_V;
   bateraiA = arusValid ? (ARUS_CHARGING_POSITIF ? cur_mA : -cur_mA) / 1000.0 - OFFSET_ARUS_A : NAN;
+
+  filterTegangan();      
+  filterArusSinkron();   
 
   adaDataBaterai = true;
   lastBattValid  = millis();
@@ -1089,17 +1110,18 @@ bool bacaBaterai() {
 // ============================================================
 // PZEM-004T — DAYA AC BEBAN
 // ============================================================
-
 void bacaPzem() {
   acV = pzem.voltage();
-  if (isnan(acV)) {   // PZEM tidak menjawab: lewati pembacaan lain supaya loop tidak lambat
+  if (isnan(acV)) {   
     if (acValid) Serial.println("[PZEM] ERROR: tidak bisa baca tegangan. Cek wiring/power AC.");
     acValid = false;
     return;
   }
+
   acW   = pzem.power();
   acKwh = pzem.energy();
   acPf  = pzem.pf();
+
   if (isnan(acW))   acW = 0;
   if (isnan(acKwh)) acKwh = 0;
   if (isnan(acPf))  acPf = 0;
@@ -1107,41 +1129,39 @@ void bacaPzem() {
 }
 
 void tampilkanStatus() {
-  // Tegangan & arus baterai (INA226)
   if (adaDataBaterai && millis() - lastBattValid < BATT_DATA_TIMEOUT) {
     Serial.printf("[STATUS] Baterai %.2f V %.2f A", bateraiV, arusAman());
   } else {
     Serial.print("[STATUS] Baterai -- V (INA226 tidak terbaca)");
   }
 
-  // SoC
   if (socValid) Serial.printf(" | SoC %.1f %%%s", socSekarang(), statusPenuh ? " PENUH" : "");
   else          Serial.print(" | SoC --");
 
-  // Tegangan & daya AC (PZEM)
   if (acValid) {
     Serial.printf(" | PZEM %.1f V  %.1f W", acV, acW);
   } else {
     Serial.print(" | PZEM tidak terbaca");
   }
 
-  // Status relay
   Serial.print(" | ");
   for (int k = 0; k < JUMLAH_KANAL; k++) {
     Serial.printf("%s=%s ", ID_KANAL[k], kanal[k].on ? "ON" : "off");
   }
+
+  if (modeUji) Serial.print("| MODE UJI");
   Serial.println();
 }
 
 // ============================================================
 // PERINTAH SERIAL MONITOR
 // ============================================================
-
 void bacaPerintahSerial() {
   if (!Serial.available()) return;
   String s = Serial.readStringUntil('\n');
   s.trim();
   s.toLowerCase();
+
   if (s.length() == 0) return;
 
   if (s == "soc") {
@@ -1154,31 +1174,47 @@ void bacaPerintahSerial() {
     pref.remove("soc");
     pref.end();
     Serial.println("[SOC] SoC dihapus. Menunggu taksiran OCV (istirahat 30 menit) atau sinkron penuh.");
+  } else if (s == "uji on") {
+    modeUji      = true;
+    hitungTinggi = 0;
+    hitungRendah = 0;
+    pernahLepas  = false;   
+    Serial.printf("[UJI] Mode uji ON: tambah beban bila V >= %.2f V selama %lu s, lepas bila V < %.2f V. "
+                  "SoC/floatV tidak diubah. Ketik 'uji off' untuk keluar.\n",
+                  V_UJI_TAMBAH, WAIT_UJI_SEC, V_UJI_LEPAS);
+  } else if (s == "uji off") {
+    modeUji = false;
+    for (int k = 0; k < JUMLAH_KANAL; k++) {
+      if (kanal[k].otomatis) setKanal(k, false, true);
+    }
+    hitungTinggi = 0;
+    hitungRendah = 0;
+    Serial.println("[UJI] Mode uji OFF: logika normal, semua kanal AUTO dimatikan.");
   } else if (s.startsWith("soc ")) {
     String angka = s.substring(4);
     angka.trim();
     char* akhir = nullptr;
     float v = strtof(angka.c_str(), &akhir);
+
     if (akhir == angka.c_str() || v < 0.0 || v > 100.0) {
       Serial.println("[SOC] Nilai harus 0-100, contoh: soc 85");
       return;
     }
+
     socValid    = true;
-    statusPenuh = (v >= 100.0);   // 100 = dianggap sudah sinkron penuh
+    statusPenuh = (v >= 100.0);   
     aturSoC(statusPenuh ? 100.0 : fminf(v, MAKS_SOC_HITUNG));
     simpanSoC(true);
     Serial.printf("[SOC] SoC diset manual: %.1f %%%s\n", socSekarang(), statusPenuh ? " (status PENUH)" : "");
   } else {
-    Serial.println("[SERIAL] Perintah: soc | soc <0-100> | soc reset");
+    Serial.println("[SERIAL] Perintah: soc | soc <0-100> | soc reset | uji on | uji off");
   }
 }
 
 // ============================================================
 // SETUP & LOOP
 // ============================================================
-
 void setup() {
-  // Relay OFF dulu (HIGH), baru jadikan OUTPUT -> tidak "klik ON" sesaat saat boot
   for (int k = 0; k < JUMLAH_KANAL; k++) {
     tulisRelay(RELAY_PINS[k], false);
     pinMode(RELAY_PINS[k], OUTPUT);
@@ -1187,17 +1223,18 @@ void setup() {
   pinMode(RELAY_IN4_PIN, OUTPUT);
 
   Serial.begin(115200);
-  Serial.setTimeout(50);   // readStringUntil tidak menahan loop lama
+  Serial.setTimeout(50);   
   delay(500);
+
   Serial.println("\n=== ESP32 Load Shifting A-02 (SoC Coulomb counting) -> dashboard ===");
 
   muatPengaturan();
   muatSoC();
+
   Serial.printf("[SOC] Kapasitas %.1f Ah, Peukert %.2f, efisiensi cas %.2f, deadband %.2f A\n",
                 KAPASITAS_AH, PEUKERT_K, EFISIENSI_CAS, ARUS_DEADBAND_A);
-  Serial.println("[SOC] Perintah Serial: soc | soc <0-100> | soc reset");
+  Serial.println("[SOC] Perintah Serial: soc | soc <0-100> | soc reset | uji on | uji off");
 
-  // INA226
   Wire.begin(SDA_PIN, SCL_PIN);
   inaSiap = initINA226();
   if (inaSiap) {
@@ -1206,9 +1243,9 @@ void setup() {
   } else {
     Serial.println("[INA226] GAGAL init. Akan dicoba ulang; kanal AUTO tetap OFF.");
   }
+
   Serial.println("[PZEM] UART2 (RX=16, TX=17)");
 
-  // Topik MQTT (SPEC 5.1)
   String awal = String(MQTT_PREFIX) + "/";
   topikTelemetri = awal + "telemetri";
   topikStatus    = awal + "status";
@@ -1216,21 +1253,22 @@ void setup() {
   topikConfig    = awal + "config";
   topikCmdAwal   = awal + "cmd/";
 
-  // WiFi
   WiFi.mode(WIFI_STA);
   WiFi.setAutoReconnect(true);
+
   String mac = WiFi.macAddress();
   mac.replace(":", "");
   snprintf(clientId, sizeof(clientId), "esp32-a02-%s", mac.substring(6).c_str());
+
   connectWiFi();
 
-  // Jam NTP (WIB = UTC+7), wajib untuk ts telemetri, tanggal riwayat, dan TLS
   configTime(7 * 3600, 0, "pool.ntp.org", "time.google.com");
   Serial.print("[NTP] Sinkron jam");
   for (int n = 0; n < 20 && !waktuValid(); n++) {
     delay(500);
     Serial.print(".");
   }
+
   if (waktuValid()) {
     char tgl[12];
     tanggalWIB(tgl, sizeof(tgl));
@@ -1239,15 +1277,15 @@ void setup() {
     Serial.println(" belum berhasil, dicoba terus di latar belakang.");
   }
 
-  // MQTT over TLS
 #ifdef PAKAI_CA_EMQX
   netMqtt.setCACert(EMQX_CA_CERT);
 #else
   netMqtt.setInsecure();
   Serial.println("[MQTT] Catatan: sertifikat CA EMQX belum dipasang -> TLS tanpa verifikasi (cukup untuk uji).");
 #endif
+
   netMqtt.setHandshakeTimeout(15);
-  mqtt.setServer(MQTT_HOST, MQTT_PORT);   // nama host (bukan IP) -> SNI terkirim
+  mqtt.setServer(MQTT_HOST, MQTT_PORT);   
   mqtt.setCallback(onMqttMessage);
   mqtt.setKeepAlive(60);
   mqtt.setBufferSize(1024);
@@ -1266,27 +1304,22 @@ void loop() {
   unsigned long now = millis();
   if (now - lastSensor >= INTERVAL_SENSOR) {
     lastSensor = now;
-
-    bool sampelBaru = bacaBaterai();
-    if (sampelBaru) perbaruiSoC();      // Coulomb counting, sinkron penuh, taksiran OCV
-    jalankanLoadShifting(sampelBaru);   // tetap jalan walau offline
-    bacaPzem();
-    if (sampelBaru) kumpulkanRiwayat();
-    tampilkanStatus();
-    publishTelemetri();
+    bool sampelBaru = bacaBaterai();  
+    if (sampelBaru) perbaruiSoC();        
+    jalankanLoadShifting(sampelBaru);     
+    bacaPzem();  
+    if (sampelBaru) kumpulkanRiwayat();  
+    tampilkanStatus();  
+    publishTelemetri();  
   }
 
-  kirimStatus(false);   // hanya terkirim bila ada perubahan relay / mode
-
+  kirimStatus(false);   
   jagaFirebase();
+
   if (millis() - lastRiwayat >= INTERVAL_RIWAYAT) {
     lastRiwayat = millis();
     tulisRiwayat();
   }
+
   kirimKejadian();
 }
-
-// ------------------------------------------------------------
-// Reset energi PZEM (opsional): pzem.resetEnergy();
-// Hati-hati: menghapus counter kWh permanen di chip PZEM.
-// ------------------------------------------------------------

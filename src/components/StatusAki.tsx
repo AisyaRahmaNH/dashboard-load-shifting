@@ -56,7 +56,7 @@ export function StatusLogika({ sys }: { sys: SystemState }) {
       tone: "warn",
     },
     { n: 2, title: "Tahan", cond: `SoC ≥ ${BATAS_LEPAS_SOC} % dan V ≥ ${fmt(TEGANGAN_AMAN, 1)} V, tetapi aki belum PENUH / tegangan turun`, act: "Pertahankan kanal yang menyala", tone: "ok" },
-    { n: 3, title: `SoC < ${BATAS_LEPAS_SOC} % atau V < ${fmt(TEGANGAN_AMAN, 1)} V`, cond: "Bertahan 6 s", act: "Lepas kanal AUTO prioritas terendah, tunda penambahan 10 menit", tone: "orange" },
+    { n: 3, title: `SoC < ${BATAS_LEPAS_SOC} % atau V < ${fmt(TEGANGAN_AMAN, 1)} V`, cond: "Tegangan terfilter EMA, bertahan 3 sampel (±10–12 s dari tegangan mentah)", act: "Lepas kanal AUTO prioritas terendah, tunda penambahan 10 menit", tone: "orange" },
     { n: 4, title: "Data aki hilang", cond: "INA226 tidak terbaca > 10 s (alat terputus dari dashboard)", act: "Semua kanal AUTO OFF", tone: "danger" },
   ] as const;
   const toneBg = { warn: "bg-warn", ok: "bg-ok", orange: "bg-orange-500", danger: "bg-danger" };
@@ -100,6 +100,7 @@ export function StatusLogika({ sys }: { sys: SystemState }) {
         </div>
         <p className="mt-3 text-xs text-slate-500">
           Semua keputusan dibuat firmware ESP32: urutan prioritas, tegangan float, waktu tunggu, ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah.
+          Tegangan untuk keputusan memakai filter EMA (α 0,3) firmware; yang tampil di dashboard tegangan mentah.
           Dashboard hanya menampilkan, kecuali Kontrol Beban (MANUAL) dan simulasi dari riwayat data.
           Proteksi beban lebih ada di Tentang → Simulasi Beban.
         </p>

@@ -1261,7 +1261,7 @@ Perbedaan dengan firmware repo sebelumnya (7.41/7.46):
   Perintah Serial Monitor: `soc`, `soc 85`, `soc reset`. Perintah MQTT `cmd/soc` tidak ada lagi.
 - **Config dari dashboard** yang dipakai: `floatV`, `waitSec`, `priority` saja.
 - **Telemetri**: `v, i, p, limit` (= syarat tambah beban), `kuras` (= syarat lepas), `ts`, `soc`, PZEM `ac_*`, `load_w`, `pv_w`
-  Opsional `uji: true` saat firmware `MODE_UJI 1` (SPEC 7.65).
+  Opsional `uji: true` selama mode uji Serial `uji on` (SPEC 7.67; menggantikan `MODE_UJI` 7.65).
   (taksiran, tanpa `pv_ukur` → tidak ditampilkan dashboard). Tidak dikirim lagi: `soc_kal`, `ah_keluar`, `dasar`, `v_ok`,
   INA226 #2 (`pv_v/pv_i/pv_ukur`). Riwayat Firebase tiap 60 s menyertakan `soc`, tanpa `ac_*`.
 - **INA226** dirata-rata 256 × 4,156 ms ≈ 2,13 s (= selang sampel).
@@ -1523,6 +1523,28 @@ Tentang, Pengaturan tanpa ▾); (3) "grafik sudah benar, tetapi telemetri belum 
 - `GrafikHarianDess.tsx`: alasan tombol mati kini tampil sebagai teks kuning (akun tamu / sumber Firebase / alat offline +
   saran cek Serial Monitor), dan teks merah bila alat offline saat kendali relai aktif (perintah tertahan, dikirim ulang otomatis).
 - `tsc` & build lulus.
+
+### 7.67 Firmware baru dari tim (`simulasi_a02.ino`): filter EMA, mode uji lewat Serial, pin relai baru (5 Nov 2026)
+
+Aisya memberi `Downloads/simulasi_a02.ino` ("logika simulasi beban bergantung dengan firmware"). Dipasang ke
+`firmware/lsh_a02/lsh_a02.ino` **tanpa password**: blok AKUN & JARINGAN (WiFi, MQTT, Firebase ditulis langsung di file
+aslinya) diganti `#include "rahasia.h"` (nama makro sama), kepala file disesuaikan (folder `lsh_a02`, rahasia di `rahasia.h`).
+Isi baru dibanding versi repo:
+- **Filter pembacaan**: tegangan keputusan = EMA `bateraiVf` (α 0,3, konstanta waktu ±5,6 s) untuk tambah/lepas beban, sinkron
+  penuh, dan taksiran OCV; arus EMA `bateraiAf` (α 0,2) hanya untuk syarat sinkron; penolak lonjakan tegangan > 2 V (maks
+  2 sampel). Telemetri & riwayat tetap tegangan/arus mentah. Pelepasan terjadi ±10–12 s setelah tegangan mentah turun.
+- **Histeresis sinkron penuh**: mulai |I| ≤ 0,54 A, batal bila > 0,70 A.
+- **Mode uji lewat Serial** (`uji on` / `uji off`, hanya di RAM, hilang saat restart): tambah beban bila V terfilter ≥ 12,5 V,
+  lepas bila < 12,2 V, waktu tunggu 10 s; SoC & status PENUH tidak dipakai/diubah. `MODE_UJI` (#define, 7.65) **tidak ada lagi**.
+  Satu tambahan Claude: telemetri diberi `"uji":true` selama `modeUji` supaya peringatan dashboard (7.65) tetap bekerja.
+- **Pin relai**: `RELAY_PINS = {33, 25, 26}` (CH1 Pompa GPIO33, CH2 Pemanas GPIO25, CH3 LED GPIO26), `RELAY_IN4_PIN = 27`
+  (dijaga OFF). Catatan di file: dokumen PCB awal menulis IN1 26, IN2 25, IN3 33, IN4 32 → cek di alat.
+- Aturan normal tidak berubah: tambah 1 kanal bila PENUH & V ≥ float − 0,1 (13,5 V) bertahan `waitSec` (60 s); lepas bila
+  SoC < 90 % atau V < 12,7 V selama 3 sampel; jeda 10 menit setelah lepas; prioritas Pompa → Pemanas → LED.
+- Dashboard: peringatan MODE UJI (`App.tsx`) dan Status Logika (`StatusAki.tsx`, "tegangan terfilter EMA, ±10–12 s") disesuaikan;
+  `docs/kontrak-firmware.md` (`kuras`, `uji`). Simulasi cara kerja alat (`demoFirmware.ts`, langkah 5 menit) **tidak perlu diubah**:
+  filter EMA & histeresis bekerja dalam hitungan detik, syarat tambah/lepas per langkah tetap sama.
+- `tsc` & build lulus; firmware belum dikompilasi dari sisi Claude (arduino-cli gagal menjalankan `cc1plus.exe`, lihat 7.65).
 
 ## 8. Keputusan penting
 
@@ -1831,3 +1853,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Logika kendali diserahkan ke firmware: dashboard berhenti mengirim MQTT config, prioritas jadi tampilan saja, hitung mundur keputusan dihapus; kartu Filter MA/EMA dihapus (7.64) |
 | 5 Nov 2026 | Claude | Firmware MODE_UJI (bawaan 0): uji mode otomatis saat aki tidak penuh, SoC acuan − 5 %, tetap 12,7 V; dashboard menampilkan peringatan MODE UJI (7.65) |
 | 5 Nov 2026 | Claude | Simulasi Beban jadi menu sendiri (Tentang dihapus); alasan tombol Kendalikan relai nyata mati ditampilkan; relai mati karena alat offline (7.66) |
+| 5 Nov 2026 | Claude | Firmware baru tim dipasang (tanpa password, pakai rahasia.h): filter EMA tegangan, mode uji Serial uji on/off menggantikan MODE_UJI, pin relai {33,25,26}; teks dashboard disesuaikan (7.67) |

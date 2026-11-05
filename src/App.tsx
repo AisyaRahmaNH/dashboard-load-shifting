@@ -104,8 +104,9 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
               <div role="status" className="flex items-start gap-3 rounded-2xl border-l-4 border-warn bg-warn/12 px-4 py-3 font-semibold text-[#92400e]">
                 <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" />
                 <p className="flex-1">
-                  ESP32 sedang <b>MODE UJI</b>: beban AUTO dinyalakan tanpa menunggu aki penuh (cukup SoC belum turun 5 % dari SoC saat ESP32
-                  menyala dan tegangan ≥ 12,7 V). Setelah uji, ubah <code>MODE_UJI</code> kembali ke 0 di firmware lalu upload ulang.
+                  ESP32 sedang <b>MODE UJI</b> (perintah Serial <code>uji on</code>): beban AUTO dinyalakan bila tegangan ≥ 12,5 V (tiap 10 s)
+                  dan dilepas bila &lt; 12,2 V; SoC dan status PENUH tidak dipakai. Lampu status logika mengikuti mode uji. Ketik <code>uji off</code>{" "}
+                  di Serial Monitor (atau restart ESP32) untuk kembali normal.
                 </p>
               </div>
             )}
