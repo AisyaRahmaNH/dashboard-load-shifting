@@ -1566,6 +1566,20 @@ threshold alat dan bisa mendemonstrasikan contoh ketiga beban menyala"; pilihan 
   23.55 74 %. Relai nyata ("Kendalikan relai nyata") ikut urutan contoh ini.
 - `tsc` & build lulus; diuji di harness (grafik & daftar keputusan relai).
 
+### 7.69 Grafik cara kerja alat kembali ke bentuk kurva sebelumnya, urutan ikut firmware, tanpa sebutan data terukur (5 Nov 2026)
+
+Permintaan Aisya (dengan tangkapan layar grafik versi 7.56–7.67): "buat grafiknya seperti ini saja. ikut firmware. gambar hanya
+simulasi, jangan baca gambar sebagai 29 agustus". Hari contoh karangan 7.68 dibatalkan.
+- `GrafikHarianDess.tsx` dikembalikan ke versi sebelum 7.68 (deret 5 menit `data/dess-demo-5menit.csv` = bentuk kurva contoh),
+  urutan beban = urutan firmware (`sys.priority`, bawaan Pompa → Pemanas → LED). `src/services/hariContoh.ts` dihapus.
+- Teks: "Contoh satu hari (simulasi)" (bukan "data terukur"), legenda "Produksi PV", catatan bawah "Grafik ini contoh simulasi,
+  bukan data hari tertentu"; kunci baris CSV tetap dipakai internal, tidak pernah ditampilkan. Kartu Skala di Simulasi Beban:
+  "beban rumah pada contoh hari simulasi".
+- `KejadianDemo.menitLebih` (7.68) tetap: kanal yang ditambah dalam satu langkah tampil berjarak waitSec.
+- Hasil sesuai firmware: **Pompa ON 13.15 → OFF 16.05** (SoC < 90 %); Pemanas & LED tidak menyala karena PV terbuang maks ±21 W
+  (skala purwarupa) tidak cukup menutup Pompa 25 W.
+- `tsc` & build lulus; diuji di harness.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1625,8 +1639,8 @@ threshold alat dan bisa mendemonstrasikan contoh ketiga beban menyala"; pilihan 
 - **Pengaturan = Prioritas Kanal, Tarif Listrik, Status Logika (SoC), Rumus SoC** (Aisya, 5 Nov 2026, 7.62/7.63). Aturan kendali
   (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya; dashboard selalu hanya
   menghitung data alat asli (sakelar data uji dihapus).
-- **Simulasi Cara Kerja Alat = hari contoh karangan** (Aisya, 5 Nov 2026, 7.68): tanpa tanggal, dalam batas alat, urutan contoh
-  LED → Pompa → Pemanas supaya ketiga beban terlihat menyala; bukan data terukur.
+- **Simulasi Cara Kerja Alat = contoh simulasi berbentuk kurva 7.56, urutan firmware** (Aisya, 5 Nov 2026, 7.69; menggantikan
+  hari karangan 7.68): tanpa tanggal dan tidak disebut data terukur; hanya Pompa yang menyala di contoh ini.
 - **Logika kendali hanya di firmware** (catatan Aisya, 5 Nov 2026, 7.64): dashboard tidak mengirim config/prioritas dan tidak
   menebak keputusan; yang boleh dari dashboard hanya kontrol manual dan simulasi dari riwayat data. Filter MA/EMA tidak dipakai di dashboard.
 - **Tanpa angka daya per beban** (Aisya, 5 Nov 2026, 7.63): PZEM-004T hanya mengukur total; membagi total menurut rating watt
@@ -1877,3 +1891,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Simulasi Beban jadi menu sendiri (Tentang dihapus); alasan tombol Kendalikan relai nyata mati ditampilkan; relai mati karena alat offline (7.66) |
 | 5 Nov 2026 | Claude | Firmware baru tim dipasang (tanpa password, pakai rahasia.h): filter EMA tegangan, mode uji Serial uji on/off menggantikan MODE_UJI, pin relai {33,25,26}; teks dashboard disesuaikan (7.67) |
 | 5 Nov 2026 | Claude | Simulasi Cara Kerja Alat memakai hari contoh karangan (hariContoh.ts, tanpa tanggal); urutan contoh LED → Pompa → Pemanas, ketiga beban menyala 12.00–12.06 (7.68) |
+| 5 Nov 2026 | Claude | Grafik cara kerja alat kembali ke bentuk kurva sebelumnya, urutan beban ikut firmware, teks "contoh simulasi" tanpa tanggal/terukur; hariContoh.ts dihapus (7.69) |
