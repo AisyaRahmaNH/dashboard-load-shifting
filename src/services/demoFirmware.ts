@@ -58,6 +58,8 @@ export interface KejadianDemo {
   ch: ChannelId;
   on: boolean;
   alasan: string;
+  /** menit setelah awal langkah: firmware menambah 1 kanal tiap waitSec, jadi beberapa kanal dalam 1 langkah berjarak (SPEC 7.68) */
+  menitLebih?: number;
 }
 export interface LangkahDemo {
   menit: number;
@@ -179,7 +181,12 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
         const b = o.prioritas.find((k) => !on.includes(k));
         if (!b) break;
         on.push(b);
-        kejadian.push({ ch: b, on: true, alasan: `aki PENUH & ${fmt(v, 2)} V ≥ ${fmt(vPenuh, 2)} V (PV dipangkas, ada energi terbuang)` });
+        kejadian.push({
+          ch: b,
+          on: true,
+          alasan: `aki PENUH & ${fmt(v, 2)} V ≥ ${fmt(vPenuh, 2)} V (PV dipangkas, ada energi terbuang)`,
+          menitLebih: Math.round((n * o.waitSec) / 60),
+        });
         if (on.reduce((a, k) => a + watt(k), 0) > terbuangPv) break;
       }
     }

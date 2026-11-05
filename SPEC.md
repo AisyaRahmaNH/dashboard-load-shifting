@@ -1546,6 +1546,26 @@ Isi baru dibanding versi repo:
   filter EMA & histeresis bekerja dalam hitungan detik, syarat tambah/lepas per langkah tetap sama.
 - `tsc` & build lulus; firmware belum dikompilasi dari sisi Claude (arduino-cli gagal menjalankan `cc1plus.exe`, lihat 7.65).
 
+### 7.68 Simulasi Cara Kerja Alat memakai HARI CONTOH karangan; ketiga beban menyala (5 Nov 2026)
+
+Permintaan Aisya: "buat simulasi saja, jangan gunakan tanggal spesifik … angkanya boleh mengarang bebas asal masih di dalam
+threshold alat dan bisa mendemonstrasikan contoh ketiga beban menyala"; pilihan Aisya: **B** (urutan contoh LED → Pompa → Pemanas).
+- Analisis sebelumnya: hari Dess 29 Agu 2026 PV terbuang maks ±21 W (skala purwarupa) < Pompa 25 W, jadi hanya Pompa menyala.
+  Dengan urutan firmware Pompa → Pemanas → LED, LED baru menyala bila surplus ≥ 50 W (+ beban rumah), mustahil di panel 50 Wp.
+- `src/services/hariContoh.ts` (baru): hari karangan per 5 menit, bentuk `HariDess` (skala rumah = purwarupa × 99) supaya
+  `simulasikanHari` tidak berubah. Potensi PV langit cerah puncak 46 W pukul 12.00 (06.00–18.00); beban rumah ±4 W + 35 W pukul
+  06.00–06.30 & 18.30–19.30; aki rumah 337 Wh mulai 74 % pukul 00.00, penuh ±12.00, lalu PV dipangkas (curtailment).
+  `potensiContoh(ts)` hanya memakai jam WIB; kunci internal `KUNCI_CONTOH` tidak ditampilkan.
+- `GrafikHarianDess.tsx`: CSV Dess & `muatProfil` tidak dipakai lagi (berkas `data/dess-demo-5menit.csv` dibiarkan); urutan
+  `URUT_CONTOH = [ch3, ch1, ch2]` (firmware tetap memakai urutannya sendiri); teks, label legenda ("Produksi PV", "Potensi PV
+  (langit cerah)", "Beban rumah (contoh)"), dan catatan bawah disesuaikan. Kurva beban rumah Simulasi Beban ikut hari contoh.
+- `demoFirmware.ts`: `KejadianDemo.menitLebih` = n × waitSec / 60 supaya beban yang ditambah dalam satu langkah 5 menit tampil
+  satu per satu (mis. Pompa 12.05, Pemanas 12.06).
+- Hasil (waitSec 60 s): **LED ON 12.00 → Pompa ON 12.05 → Pemanas ON 12.06**; aki menutup kekurangan ±20 W; **Pemanas OFF 13.45,
+  Pompa OFF 13.50** (SoC < 90 %); LED tetap menyala dari PV terbuang, **OFF 18.40** (SoC < 90 % saat beban malam). SoC 00.00 77 %,
+  23.55 74 %. Relai nyata ("Kendalikan relai nyata") ikut urutan contoh ini.
+- `tsc` & build lulus; diuji di harness (grafik & daftar keputusan relai).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1605,6 +1625,8 @@ Isi baru dibanding versi repo:
 - **Pengaturan = Prioritas Kanal, Tarif Listrik, Status Logika (SoC), Rumus SoC** (Aisya, 5 Nov 2026, 7.62/7.63). Aturan kendali
   (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya; dashboard selalu hanya
   menghitung data alat asli (sakelar data uji dihapus).
+- **Simulasi Cara Kerja Alat = hari contoh karangan** (Aisya, 5 Nov 2026, 7.68): tanpa tanggal, dalam batas alat, urutan contoh
+  LED → Pompa → Pemanas supaya ketiga beban terlihat menyala; bukan data terukur.
 - **Logika kendali hanya di firmware** (catatan Aisya, 5 Nov 2026, 7.64): dashboard tidak mengirim config/prioritas dan tidak
   menebak keputusan; yang boleh dari dashboard hanya kontrol manual dan simulasi dari riwayat data. Filter MA/EMA tidak dipakai di dashboard.
 - **Tanpa angka daya per beban** (Aisya, 5 Nov 2026, 7.63): PZEM-004T hanya mengukur total; membagi total menurut rating watt
@@ -1854,3 +1876,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Firmware MODE_UJI (bawaan 0): uji mode otomatis saat aki tidak penuh, SoC acuan − 5 %, tetap 12,7 V; dashboard menampilkan peringatan MODE UJI (7.65) |
 | 5 Nov 2026 | Claude | Simulasi Beban jadi menu sendiri (Tentang dihapus); alasan tombol Kendalikan relai nyata mati ditampilkan; relai mati karena alat offline (7.66) |
 | 5 Nov 2026 | Claude | Firmware baru tim dipasang (tanpa password, pakai rahasia.h): filter EMA tegangan, mode uji Serial uji on/off menggantikan MODE_UJI, pin relai {33,25,26}; teks dashboard disesuaikan (7.67) |
+| 5 Nov 2026 | Claude | Simulasi Cara Kerja Alat memakai hari contoh karangan (hariContoh.ts, tanpa tanggal); urutan contoh LED → Pompa → Pemanas, ketiga beban menyala 12.00–12.06 (7.68) |

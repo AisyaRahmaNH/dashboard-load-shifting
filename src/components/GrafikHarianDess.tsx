@@ -1,16 +1,16 @@
 /**
- * Demo "cara kerja alat" (SPEC 7.48, 7.50, 7.55, 7.56): grafik Produksi PV, Beban & Baterai dalam SKALA PURWARUPA dari SATU
- * hari data TERUKUR inverter rumah Dess (29 Agu 2026, dipilih Aisya karena grafiknya paling tepat; tanggal tidak ditampilkan,
- * simulasi umum), per 5 menit ÷ 99, diputar 00.00 → 23.55 (tidak mengikuti jam asli) seperti dashboard
- * HTML rujukan Aisya. Aki purwarupa & keputusan relai mengikuti rumus dan logika firmware (`services/demoFirmware.ts`);
+ * Demo "cara kerja alat" (SPEC 7.48, 7.50, 7.55, 7.56, 7.68): grafik Produksi PV, Beban & Baterai dalam SKALA PURWARUPA dari
+ * HARI CONTOH karangan (`services/hariContoh.ts`, tanpa tanggal; sejak 7.68 menggantikan hari terukur Dess), per 5 menit,
+ * diputar 00.00 → 23.55 (tidak mengikuti jam asli) seperti dashboard HTML rujukan Aisya. Urutan contoh LED → Pompa → Pemanas
+ * supaya ketiga beban terlihat menyala (firmware tetap memakai urutannya sendiri). Aki purwarupa & keputusan relai mengikuti rumus dan logika firmware (`services/demoFirmware.ts`);
  * saat "Kendalikan relai nyata" aktif, relai CH1–CH3 dinyalakan/dimatikan bergantian lewat perintah MQTT.
  * Tanpa sumbu ganda: daya (W) dan SoC aki (%) di dua grafik dengan sumbu waktu sejajar.
  */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo } from "react";
 import { Pause, Play, Power, RotateCcw } from "lucide-react";
 import { Area, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceArea, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CHANNEL_IDS, CHANNEL_META, fmt, fmtInt, type SystemState } from "../services/dataService";
-import { muatProfil } from "../services/hariDess";
+import { CHANNEL_IDS, CHANNEL_META, fmt, fmtInt, type ChannelId, type SystemState } from "../services/dataService";
+import { KUNCI_CONTOH, buatHariContoh, potensiContoh } from "../services/hariContoh";
 import { SKALA, aturKurvaHari, teksJam } from "../services/simulasiBeban";
 import { useAkses } from "../services/sesi";
 import {
@@ -27,7 +27,6 @@ import {
   simulasikanHari,
   tutupDemo,
   useDemo,
-  type HariDess,
   type LangkahDemo,
 } from "../services/demoFirmware";
 import { Card, CardTitle, Skeleton, btnGhost, btnPrimary, cx } from "./ui";
@@ -36,22 +35,9 @@ const PV = "#CA8A04";
 const BEBAN = "#1E88E5";
 const SHIFT = "#C2410C";
 const AKI = "#15803D";
-const PANEL_WP = 4950;
-/** Hari data yang dipakai demo (SPEC 7.56): tidak ditampilkan di layar */
-const TANGGAL_DEMO = "2026-08-29";
-const deret = (s: string, bagi = 1) => s.split(";").map((x) => (x === "" ? null : Number(x) / bagi));
-
-function bacaCsv(teks: string) {
-  const [, ...baris] = teks.trim().split(/\r?\n/);
-  const m = new Map<string, HariDess>();
-  for (const b of baris) {
-    const [t, pv, beban, v, aki] = b.split(",");
-    m.set(t, { pv: deret(pv), beban: deret(beban), v: deret(v, 100), aki: deret(aki) });
-  }
-  return m;
-}
-let janji: Promise<Map<string, HariDess>> | null = null;
-const muatHari = () => (janji ??= import("../../data/dess-demo-5menit.csv?raw").then((m) => bacaCsv(m.default)));
+/** Urutan beban di hari contoh (SPEC 7.68, pilihan Aisya): LED 10 W dulu supaya surplus ±40 W cukup menyalakan ketiganya */
+const URUT_CONTOH: ChannelId[] = ["ch3", "ch1", "ch2"];
+const HARI_CONTOH = buatHariContoh();
 
 type Titik = LangkahDemo & { jam: number; atas: number | null };
 
@@ -84,34 +70,17 @@ function Tip({ active, payload }: { active?: boolean; payload?: { payload: Titik
 export function GrafikHarianDess({ sys }: { sys: SystemState }) {
   const { bisaKontrol } = useAkses();
   const demo = useDemo();
-  const [hari, setHari] = useState<Map<string, HariDess> | null>(null);
-  const [potensiPada, setPotensiPada] = useState<((ts: number) => number) | null>(null);
-  const tanggal = TANGGAL_DEMO;
-  useEffect(() => {
-    let hidup = true;
-    Promise.all([muatHari(), muatProfil()]).then(([h, { inti, profil }]) => {
-      if (!hidup) return;
-      setHari(h);
-      setPotensiPada(() => (ts: number) => inti.dayaPanel(profil, ts, PANEL_WP).pv);
-    });
-    return () => {
-      hidup = false;
-    };
-  }, []);
   // Meninggalkan halaman: pemutar berhenti, relai kembali AUTO, jam simulasi kembali ke jam asli
   useEffect(() => () => tutupDemo(), []);
 
-  const urut = sys.priority.length ? sys.priority : CHANNEL_IDS;
-  const opsi = useMemo(() => ({ prioritas: urut, floatV: sys.settings.floatV, waitSec: sys.settings.waitSec }), [urut.join(), sys.settings.floatV, sys.settings.waitSec]); // eslint-disable-line react-hooks/exhaustive-deps
+  const urut = URUT_CONTOH;
+  const opsi = useMemo(() => ({ prioritas: urut, floatV: sys.settings.floatV, waitSec: sys.settings.waitSec }), [sys.settings.floatV, sys.settings.waitSec]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const timeline = useMemo(
-    () => (hari && potensiPada && hari.get(tanggal) ? simulasikanHari(hari.get(tanggal)!, tanggal, potensiPada, opsi) : []),
-    [hari, tanggal, potensiPada, opsi],
-  );
+  const timeline = useMemo(() => simulasikanHari(HARI_CONTOH, KUNCI_CONTOH, potensiContoh, opsi), [opsi]);
   useEffect(() => {
     aturTimeline(timeline);
-    if (hari && hari.get(tanggal)) aturKurvaHari(tanggal, hari.get(tanggal)!.beban);
-  }, [timeline, hari, tanggal]);
+    aturKurvaHari(KUNCI_CONTOH, HARI_CONTOH.beban);
+  }, [timeline]);
 
   const titik: Titik[] = useMemo(() => timeline.map((l) => ({ ...l, jam: (l.menit + LANGKAH_MENIT / 2) / 60, atas: l.beban === null ? null : l.beban + l.flex })), [timeline]);
   const kini = titik[Math.min(demo.idx, titik.length - 1)];
@@ -145,7 +114,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
     () =>
       titik
         .slice(0, demo.idx + 1)
-        .flatMap((d) => d.kejadian.map((k) => ({ ...k, menit: d.menit })))
+        .flatMap((d) => d.kejadian.map((k) => ({ ...k, menit: d.menit + (k.menitLebih ?? 0) })))
         .reverse()
         .slice(0, 6),
     [titik, demo.idx],
@@ -166,7 +135,8 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
         Simulasi Cara Kerja Alat: PV, Beban &amp; Baterai (skala purwarupa)
       </CardTitle>
       <p className="-mt-2 mb-3 text-sm text-slate-500">
-        Satu hari <b className="text-ink">data terukur</b> inverter rumah PLTS atap 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah <b>mengikuti aki rumah</b> (daya aki terukur ÷ {SKALA}, rumus SoC firmware): saat aki rumah penuh, PV
+        <b className="text-ink">Hari contoh</b> (angka karangan untuk demonstrasi, tanpa tanggal) dalam skala purwarupa 50 Wp, tiap 5 menit: PV langit cerah puncak ±46 W, beban rumah ±4 W
+        ditambah 35 W pagi & malam. Aki purwarupa 12 V {FW.kapasitasAh} Ah memakai rumus SoC firmware: saat aki penuh, PV
         dipangkas inverter dan energinya terbuang, maka relai mengikuti <b>logika firmware</b>: beban (
         {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan satu per satu saat aki PENUH dan tegangan ≥{" "}
         {fmt(sys.settings.floatV - 0.1, 1)} V, dan baru dilepas saat SoC &lt; {FW.batasLepasSoc} %. Jam simulasi berjalan
@@ -252,9 +222,9 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
                 <Legend verticalAlign="top" align="right" height={30} iconType="plainline" itemSorter={urutLegenda} wrapperStyle={{ fontSize: 12 }} />
                 <Area dataKey="beban" stackId="s" stroke="none" fill="transparent" legendType="none" isAnimationActive={false} activeDot={false} />
                 <Area dataKey="flex" stackId="s" stroke="none" fill={SHIFT} fillOpacity={0.22} legendType="none" isAnimationActive={false} activeDot={false} />
-                <Line dataKey="potensi" name="Potensi PV (langit cerah × indeks awan)" stroke={PV} strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="2 4" dot={false} isAnimationActive={false} connectNulls={false} />
-                <Line dataKey="pv" name="Produksi PV (terukur)" stroke={PV} strokeWidth={2.5} dot={false} isAnimationActive={false} connectNulls={false} />
-                <Line dataKey="beban" name="Beban rumah (AC output)" stroke={BEBAN} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
+                <Line dataKey="potensi" name="Potensi PV (langit cerah)" stroke={PV} strokeOpacity={0.55} strokeWidth={1.25} strokeDasharray="2 4" dot={false} isAnimationActive={false} connectNulls={false} />
+                <Line dataKey="pv" name="Produksi PV" stroke={PV} strokeWidth={2.5} dot={false} isAnimationActive={false} connectNulls={false} />
+                <Line dataKey="beban" name="Beban rumah (contoh)" stroke={BEBAN} strokeWidth={2} dot={false} isAnimationActive={false} connectNulls={false} />
                 <Line dataKey="atas" name="Load shifting (beban + relai)" stroke={SHIFT} strokeWidth={2} strokeDasharray="5 4" dot={false} isAnimationActive={false} connectNulls={false} />
                 <ReferenceLine x={jamKursor} stroke="#64748b" strokeWidth={1.5} strokeDasharray="4 4" />
               </ComposedChart>
@@ -342,12 +312,12 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
             </div>
           </div>
           <p className="mt-3 text-xs text-slate-500">
-            Semua daya = data rumah ÷ {SKALA}. PV yang dipakai purwarupa = PV terukur, atau potensi PV (daya langit cerah bulan itu × indeks awan hari itu) saat aki
-            rumah Dess penuh dan PV-nya dibatasi inverter. Aki purwarupa = daya aki rumah terukur ÷ {SKALA}, dikurangi beban relai yang tidak tertutup PV terbuang; SoC = Ah tersisa ÷
-            {FW.kapasitasAh} Ah, mengisi × {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi Peukert {fmt(FW.peukert, 2)}. PENUH saat aki rumah penuh (tegangan float
-            tertahan); setelah dikuras relai, PENUH lagi hanya bila kekurangannya sudah terisi. Demo hanya memakai aturan SoC &lt; {FW.batasLepasSoc} %; di alat, batas cadangan firmware
-            tegangan &lt; {fmt(FW.teganganAman, 1)} V bisa melepas beban lebih awal saat aki ikut menyuplai beban. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00
-            dihitung mundur dari saat aki rumah pertama kali penuh (SoC 100 %).
+            Hari contoh: angka karangan dalam batas alat (panel 50 Wp, aki 12 V {FW.kapasitasAh} Ah), bukan data terukur. Saat aki penuh, PV dibatasi sehingga sebagian
+            potensi PV terbuang; relai memakai PV terbuang itu lebih dulu, kekurangannya diambil dari aki. SoC = Ah tersisa ÷ {FW.kapasitasAh} Ah, mengisi ×{" "}
+            {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi Peukert {fmt(FW.peukert, 2)}. Firmware menambah 1 beban tiap waktu tunggu selama tegangan float tertahan; beban
+            ketiga di contoh ini ikut menyala walau surplus tidak cukup, lalu aki menutup kekurangannya sampai SoC &lt; {FW.batasLepasSoc} % (beban dilepas mulai prioritas
+            terendah). Urutan contoh LED → Pompa → Pemanas; urutan di alat diatur firmware. Demo hanya memakai aturan SoC &lt; {FW.batasLepasSoc} %; di alat, batas cadangan
+            tegangan &lt; {fmt(FW.teganganAman, 1)} V (terfilter EMA) bisa melepas beban lebih awal. Arsir hijau = aki PENUH.
           </p>
         </>
       )}
