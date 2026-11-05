@@ -70,6 +70,8 @@ export interface Telemetry {
   dasar?: "soc" | "tegangan";
   /** dikirim ESP32 palsu (SPEC 7.14); dipakai Riwayat Data untuk menyembunyikan data uji */
   palsu?: boolean;
+  /** firmware dikompilasi dengan MODE_UJI = 1 (SPEC 7.65): syarat menyala memakai SoC acuan, bukan aki PENUH */
+  uji?: boolean;
 }
 export interface ChannelState {
   mode: "AUTO" | "MANUAL";

@@ -36,6 +36,13 @@
  *  6. Kanal yang dibuat MANUAL dari dashboard tidak diubah logika ini.
  *  7. Logika tetap berjalan walau WiFi / MQTT / Firebase terputus.
  *
+ *  MODE UJI (MODE_UJI = 1, SPEC 7.65): untuk menguji urutan otomatis saat aki
+ *  TIDAK penuh (mendung). SoC saat ESP32 menyala dicatat sebagai SoC acuan.
+ *  Syarat langkah 2 diganti: SoC >= acuan - 5 % dan V >= TEGANGAN_AMAN
+ *  (tanpa status PENUH & tanpa V >= 13,5 V). Langkah 3 memakai SoC < acuan - 5 %
+ *  (bukan 90 %) atau V < TEGANGAN_AMAN (tetap 12,7 V). Telemetri diberi "uji":true.
+ *  WAJIB dikembalikan ke 0 lalu upload ulang setelah uji selesai.
+ *
  *  Yang bisa diubah dari dashboard (halaman Pengaturan -> MQTT config,
  *  disimpan di NVS supaya tetap dipakai setelah restart):
  *  - Tegangan float (floatV) -> TEGANGAN_PENUH = floatV - 0,1 (bawaan 13,5 V),
@@ -124,6 +131,12 @@ const int   SAMPEL_TURUN    = 3;      // 3 x 2 s = 6 detik stabil sebelum lepas 
 const unsigned long WAIT_SEC_BAWAAN    = 60;                      // = SAMPEL_NAIK 30 di kode lama
 const unsigned long JEDA_SETELAH_LEPAS = 10UL * 60UL * 1000UL;   // 10 menit
 
+// ---------- MODE UJI (SPEC 7.65) ----------
+// 0 = normal (aki harus PENUH & V >= 13,5 V). 1 = uji logika otomatis saat aki tidak penuh.
+// Setelah uji, KEMBALIKAN ke 0 lalu upload ulang.
+#define MODE_UJI 0
+const float TURUN_SOC_UJI = 5.0;   // MODE_UJI: lepas beban bila SoC turun 5 % dari SoC acuan
+
 // ---------- SoC baterai (Coulomb counting) ----------
 // 3 x VRLA 12 V 9 Ah paralel = 27 Ah (kapasitas datasheet pada laju 20 jam / C20).
 // Aki VRLA yang sudah dipakai lama kapasitasnya bisa jauh di bawah ini:
@@ -203,6 +216,7 @@ unsigned long lastBattValid = 0;
 double sisaAh       = 0.5 * KAPASITAS_AH;   // muatan tersisa (Ah efektif), double supaya
                                             // tambahan kecil tiap 2 s tidak hilang pembulatan
 bool   socValid     = false;   // sudah punya acuan (NVS / OCV / sinkron penuh)
+float  socAcuanUji  = NAN;     // MODE_UJI: SoC saat logika pertama kali punya SoC valid
 bool   statusPenuh  = false;   // true sejak sinkron penuh sampai SoC < BATAS_PENUH_SOC
 bool   adaIntegrasi = false;
 unsigned long lastIntegrasi = 0;
@@ -305,6 +319,9 @@ void muatPengaturan() {
     }
   }
   cetakPengaturan("NVS");
+#if MODE_UJI
+  Serial.println("[UJI] MODE_UJI = 1: syarat PENUH & 13,5 V diganti SoC acuan. Kembalikan ke 0 setelah uji!");
+#endif
 }
 
 // ============================================================
@@ -348,8 +365,20 @@ float socSekarang() { return (float)(sisaAh / KAPASITAS_AH * 100.0); }
 void  aturSoC(float persen) { sisaAh = (double)persen / 100.0 * KAPASITAS_AH; }
 
 // Kondisi yang dipakai logika beban, telemetri, dan riwayat
-bool socRendah()     { return socValid && socSekarang() < BATAS_LEPAS_SOC; }
+// Batas SoC lepas beban: 90 % (normal) atau SoC acuan - 5 % (MODE_UJI)
+float batasLepasSoc() {
+#if MODE_UJI
+  if (!isnan(socAcuanUji)) return socAcuanUji - TURUN_SOC_UJI;
+#endif
+  return BATAS_LEPAS_SOC;
+}
+bool socRendah()     { return socValid && socSekarang() < batasLepasSoc(); }
+#if MODE_UJI
+// MODE_UJI: tidak perlu PENUH & 13,5 V; cukup SoC belum turun 5 % dari acuan dan V >= TEGANGAN_AMAN
+bool kondisiTambah() { return socValid && !isnan(socAcuanUji) && !socRendah() && bateraiV >= TEGANGAN_AMAN; }
+#else
 bool kondisiTambah() { return statusPenuh && bateraiV >= teganganPenuh(); }   // penuh + ada surplus PV
+#endif
 bool kondisiLepas()  { return bateraiV < TEGANGAN_AMAN || socRendah(); }
 
 // Interpolasi linier tabel OCV -> SoC (%)
@@ -577,6 +606,14 @@ void jalankanLoadShifting(bool sampelBaru) {
   }
   if (!sampelBaru) return;
 
+#if MODE_UJI
+  if (socValid && isnan(socAcuanUji)) {
+    socAcuanUji = socSekarang();
+    Serial.printf("[UJI] SoC acuan %.1f %%: beban AUTO dinyalakan bila V >= %.2f V, dilepas bila SoC < %.1f %% atau V < %.2f V.\n",
+                  socAcuanUji, TEGANGAN_AMAN, batasLepasSoc(), TEGANGAN_AMAN);
+  }
+#endif
+
   hitungTinggi = kondisiTambah() ? hitungTinggi + 1 : 0;
   hitungRendah = kondisiLepas()  ? hitungRendah + 1 : 0;
 
@@ -587,8 +624,8 @@ void jalankanLoadShifting(bool sampelBaru) {
   // 1. SoC rendah / tegangan turun -> lepas kanal AUTO prioritas terendah yang sedang ON
   if (terakhir >= 0 && hitungRendah >= SAMPEL_TURUN) {
     if (socRendah()) {
-      Serial.printf("[AUTO] SoC %.1f %% < %.0f %% -> lepas %s. Penambahan beban ditunda %lu menit.\n",
-                    socSekarang(), BATAS_LEPAS_SOC, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+      Serial.printf("[AUTO] SoC %.1f %% < %.1f %% -> lepas %s. Penambahan beban ditunda %lu menit.\n",
+                    socSekarang(), batasLepasSoc(), NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
     } else {
       Serial.printf("[AUTO] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
                     bateraiV, TEGANGAN_AMAN, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
@@ -601,8 +638,13 @@ void jalankanLoadShifting(bool sampelBaru) {
   }
   // 2. Aki PENUH (sinkron) & SCC masih menahan tegangan stabil -> nyalakan kanal AUTO berikutnya
   else if (berikut >= 0 && hitungTinggi >= sampelNaik() && !masaJeda) {
+#if MODE_UJI
+    Serial.printf("[UJI] SoC %.1f %% >= %.1f %% & %.2f V >= %.2f V stabil %lu s -> nyalakan %s\n",
+                  socSekarang(), batasLepasSoc(), bateraiV, TEGANGAN_AMAN, waitSec, NAMA_KANAL[berikut]);
+#else
     Serial.printf("[AUTO] Aki PENUH (SoC %.1f %%, %.2f V >= %.2f V) stabil %lu s -> nyalakan %s\n",
                   socSekarang(), bateraiV, teganganPenuh(), waitSec, NAMA_KANAL[berikut]);
+#endif
     setKanal(berikut, true, true);
     hitungTinggi = 0;
   }
@@ -658,6 +700,9 @@ void publishTelemetri() {
   if (socValid) {
     len += snprintf(buf + len, sizeof(buf) - len, ",\"soc\":%.1f", socSekarang());
   }
+#if MODE_UJI
+  len += snprintf(buf + len, sizeof(buf) - len, ",\"uji\":true");   // dashboard menampilkan peringatan MODE UJI
+#endif
 
   if (acValid) {
     float loadW = acW / EFISIENSI_INVERTER;

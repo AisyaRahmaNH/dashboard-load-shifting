@@ -1261,6 +1261,7 @@ Perbedaan dengan firmware repo sebelumnya (7.41/7.46):
   Perintah Serial Monitor: `soc`, `soc 85`, `soc reset`. Perintah MQTT `cmd/soc` tidak ada lagi.
 - **Config dari dashboard** yang dipakai: `floatV`, `waitSec`, `priority` saja.
 - **Telemetri**: `v, i, p, limit` (= syarat tambah beban), `kuras` (= syarat lepas), `ts`, `soc`, PZEM `ac_*`, `load_w`, `pv_w`
+  Opsional `uji: true` saat firmware `MODE_UJI 1` (SPEC 7.65).
   (taksiran, tanpa `pv_ukur` → tidak ditampilkan dashboard). Tidak dikirim lagi: `soc_kal`, `ah_keluar`, `dasar`, `v_ok`,
   INA226 #2 (`pv_v/pv_i/pv_ukur`). Riwayat Firebase tiap 60 s menyertakan `soc`, tanpa `ac_*`.
 - **INA226** dirata-rata 256 × 4,156 ms ≈ 2,13 s (= selang sampel).
@@ -1490,6 +1491,23 @@ logika pengontrolan dari dashboard diserahkan pada firmware saja agar tidak redu
   kerja alat; keduanya boleh menggerakkan relai lewat perintah MANUAL lalu mengembalikan ke AUTO).
 - **Kartu Filter** (`FilterSinyal.tsx`) dan menu Beranda → Filter dihapus.
 - Diuji di harness (Pengaturan: prioritas tanpa seret, tanpa hitung mundur; Beranda tanpa Filter, menu 6 bagian); `tsc` & build lulus.
+
+### 7.65 MODE_UJI firmware: uji mode otomatis saat aki tidak penuh (5 Nov 2026)
+
+Permintaan Aisya: mensimulasikan mode otomatis di alat asli saat aki tidak penuh (cuaca mendung). Mengubah SoC saja tidak cukup:
+syarat menyala butuh status PENUH **dan** V ≥ 13,5 V (tidak tercapai saat mendung). Keputusan Aisya: batas tegangan lepas **tetap
+12,7 V** (sama seperti firmware normal); ambang SoC diambil **dari SoC saat ESP32 menyala**.
+- `firmware/lsh_a02/lsh_a02.ino`: `#define MODE_UJI 0` (bawaan) + `TURUN_SOC_UJI = 5.0`. Bila `1`: SoC valid pertama dicatat sebagai
+  `socAcuanUji` (Serial `[UJI] SoC acuan …`); `kondisiTambah()` = SoC ≥ acuan − 5 % **dan** V ≥ 12,7 V (tanpa PENUH & 13,5 V);
+  `socRendah()` memakai `batasLepasSoc()` = acuan − 5 % (normal 90 %); lepas tetap juga bila V < 12,7 V selama 6 s. Prioritas,
+  waktu tunggu (`waitSec`), jeda 10 menit setelah lepas, fail-safe data hilang, dan kanal MANUAL tidak berubah. Telemetri diberi
+  `"uji":true`. Dengan `MODE_UJI 0` perilaku identik dengan sebelumnya (hanya teks log lepas memakai `batasLepasSoc()`).
+- Dashboard: `Telemetry.uji`, dibaca di `sumberAsli.ts`; `App.tsx` menampilkan peringatan kuning "ESP32 sedang MODE UJI" di semua
+  halaman selama bendera itu ada.
+- Catatan perilaku: saat aki tidak penuh, tegangan bisa turun di bawah 12,7 V begitu beban menyala (OCV 90 % ≈ 12,62 V), sehingga
+  beban bisa dilepas setelah 6 s lalu menunggu jeda 10 menit. Itu perilaku yang diharapkan dengan batas 12,7 V.
+- **Belum dikompilasi**: `arduino-cli` di laptop gagal menjalankan `cc1plus.exe` (masalah lingkungan, juga untuk versi `MODE_UJI 0`);
+  kode diperiksa manual. Aisya perlu Verify/Upload dari Arduino IDE. Riwayat Firebase tidak diberi tanda uji.
 
 ## 8. Keputusan penting
 
@@ -1796,3 +1814,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Pengaturan hanya tarif listrik (+ data uji); menu atas Beranda/Kontrol Beban/Riwayat Data/Tentang/Pengaturan dengan dropdown bertingkat ke bagian halaman; Kinerja Load Shifting diganti kartu Filter MA vs EMA (7.62) |
 | 5 Nov 2026 | Claude | Status Aki & Prioritas Beban digabung ke Pengaturan; Simulator Replay, sakelar data uji, dan daya per beban di Kontrol Beban dihapus (7.63) |
 | 5 Nov 2026 | Claude | Logika kendali diserahkan ke firmware: dashboard berhenti mengirim MQTT config, prioritas jadi tampilan saja, hitung mundur keputusan dihapus; kartu Filter MA/EMA dihapus (7.64) |
+| 5 Nov 2026 | Claude | Firmware MODE_UJI (bawaan 0): uji mode otomatis saat aki tidak penuh, SoC acuan − 5 %, tetap 12,7 V; dashboard menampilkan peringatan MODE UJI (7.65) |

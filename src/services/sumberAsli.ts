@@ -133,6 +133,7 @@ export class MqttTransport implements Transport {
                 pv_i: angkaAtau(t.pv_i),
                 pv_ukur: t.pv_ukur === true && angkaAtau(t.pv_w) !== undefined ? true : undefined,
                 palsu: t.palsu === true ? true : undefined,
+                uji: t.uji === true ? true : undefined,
                 dasar: t.dasar === "soc" || t.dasar === "tegangan" ? t.dasar : undefined,
                 v_ok: typeof t.v_ok === "boolean" ? t.v_ok : undefined,
                 soc: angkaAtau(t.soc),

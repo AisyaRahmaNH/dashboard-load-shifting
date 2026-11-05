@@ -99,6 +99,16 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
             {/* Header (Langsung/History, badge simulasi) hanya di halaman yang memerlukannya (SPEC 6.1) */}
             {pakaiHeader && <Header simulasi={sys.simulasi} />}
             {pakaiHeader && replay.mode === "request" && <ReplayBar r={replay} />}
+            {/* SPEC 7.65: firmware MODE_UJI — peringatan di semua halaman supaya tidak dikira operasi normal */}
+            {sys.online && sys.telemetry.uji && (
+              <div role="status" className="flex items-start gap-3 rounded-2xl border-l-4 border-warn bg-warn/12 px-4 py-3 font-semibold text-[#92400e]">
+                <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" />
+                <p className="flex-1">
+                  ESP32 sedang <b>MODE UJI</b>: beban AUTO dinyalakan tanpa menunggu aki penuh (cukup SoC belum turun 5 % dari SoC saat ESP32
+                  menyala dan tegangan ≥ 12,7 V). Setelah uji, ubah <code>MODE_UJI</code> kembali ke 0 di firmware lalu upload ulang.
+                </p>
+              </div>
+            )}
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
             {/* SPEC 7.30: tegangan 0 V = VBS INA226 tidak tersambung; firmware mematikan semua kanal AUTO sampai terbaca */}
             {sys.online && sys.ready && replay.mode !== "request" && !teganganValid(sys.telemetry) && (
