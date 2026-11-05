@@ -1627,6 +1627,17 @@ bawah 90%".
   atau V < 12,7 V (tidak ada tahap "sisakan beban 1" di SoC < 98 %).
 - `tsc` & build lulus; dicek di harness.
 
+### 7.73 Simulasi bertahap: jarak 10 menit antar beban dinyalakan (6 Nov 2026)
+
+Permintaan Aisya: "buat per 10 menit untuk selisih antarbeban menyala" (setelah penjelasan bahwa waktu selesai dibatasi jatah
+energi ±66–71 Wh = PV terbuang ±32 Wh + 10 % aki ±34 Wh, sehingga paling sore ±16.05).
+- `demoFirmware.ts`: `OpsiDemo.jarakTambahMenit` (kelipatan 5, bawaan 5) + `tambahTerakhir`; di mode bertahap beban berikutnya
+  baru ditambah bila sudah lewat jarak itu sejak penambahan terakhir (syarat PENUH, SoC ≥ 98 % tetap).
+- `GrafikHarianDess.tsx`: `JARAK_TAMBAH_SIM = 10`; teks "dinyalakan bertahap tiap 10 menit".
+- Hasil: **Pompa ON 13.15 → Pemanas ON 13.25 → LED ON 13.35** (SoC 98,6 %) → LED OFF 13.40 (SoC 97,5 % < 98 %) → Pemanas OFF
+  13.45 → **Pompa OFF 15.35** (SoC < 90 %). Jarak 15 menit membuat LED tidak sempat menyala (SoC sudah < 98 %).
+- `tsc` & build lulus; dicek di harness.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1687,8 +1698,8 @@ bawah 90%".
   (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya; dashboard selalu hanya
   menghitung data alat asli (sakelar data uji dihapus).
 - **Simulasi Cara Kerja Alat = simulasi penuh, bertahap** (Aisya, 5 Nov 2026, 7.69–7.72): kurva contoh tanpa tanggal, tidak
-  membaca nilai alat; selama PENUH (SoC ≥ 98 %) beban ditambah 1 per 5 menit (1 → 1+2 → 1+2+3); di bawah 98 % dilepas sampai
-  tersisa beban 1; beban 1 dilepas saat SoC < 90 %.
+  membaca nilai alat; selama PENUH (SoC ≥ 98 %) beban ditambah 1 per 10 menit (1 → 1+2 → 1+2+3, sejak 7.73); di bawah 98 %
+  dilepas sampai tersisa beban 1; beban 1 dilepas saat SoC < 90 %.
 - **Batas lepas SoC 90 % berlaku di semua mode** (Aisya, 5 Nov 2026, 7.70): firmware normal, firmware mode uji, dan simulasi.
 - **Logika kendali hanya di firmware** (catatan Aisya, 5 Nov 2026, 7.64): dashboard tidak mengirim config/prioritas dan tidak
   menebak keputusan; yang boleh dari dashboard hanya kontrol manual dan simulasi dari riwayat data. Filter MA/EMA tidak dipakai di dashboard.
@@ -1944,3 +1955,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Kartu Beban total vs batas dihapus; simulasi penuh (ambang mode uji 12,5 V/10 s saat PENUH) menyalakan Pompa, Pemanas, LED, lepas SoC < 90 %; firmware mode uji ikut lepas di SoC 90 % (7.70) |
 | 5 Nov 2026 | Claude | Grafik cara kerja alat disamakan persis dengan versi lama: aturan normal firmware nilai bawaan, Pompa 13.15–16.05, sumbu 0–50 W (7.71) |
 | 5 Nov 2026 | Claude | Simulasi nyala-lepas bertahap: Pompa 13.15, Pemanas 13.20, LED 13.25, lepas LED 13.35 & Pemanas 13.40 (SoC < 98 %), Pompa 15.30 (SoC < 90 %) (7.72) |
+| 6 Nov 2026 | Claude | Simulasi bertahap jarak 10 menit: Pompa 13.15, Pemanas 13.25, LED 13.35, lepas LED 13.40 & Pemanas 13.45, Pompa 15.35 (7.73) |

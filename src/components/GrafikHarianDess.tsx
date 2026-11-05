@@ -41,6 +41,8 @@ const PANEL_WP = 4950;
 const FLOAT_V_SIM = 13.6;
 /** Waktu tunggu simulasi = bawaan firmware (WAIT_SEC_BAWAAN 60 s) */
 const WAIT_SEC_SIM = 60;
+/** Jarak antar beban dinyalakan di simulasi bertahap (menit, SPEC 7.73 permintaan Aisya) */
+const JARAK_TAMBAH_SIM = 10;
 /** Jam simulasi dengan detik bila ada (beban ditambah tiap 10 s) */
 const teksJamDetik = (menit: number) => {
   const d = Math.round((menit % 1) * 60);
@@ -113,7 +115,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
   // SPEC 7.70/7.71: simulasi penuh, tidak membaca pengaturan alat; aturan normal firmware dengan nilai bawaan
   // (urutan Pompa → Pemanas → LED, float 13,6 V, waktu tunggu 60 s), lepas hanya SoC < 90 %
   const urut = CHANNEL_IDS;
-  const opsi = useMemo(() => ({ prioritas: [...CHANNEL_IDS], floatV: FLOAT_V_SIM, waitSec: WAIT_SEC_SIM, bertahap: true }), []);
+  const opsi = useMemo(() => ({ prioritas: [...CHANNEL_IDS], floatV: FLOAT_V_SIM, waitSec: WAIT_SEC_SIM, bertahap: true, jarakTambahMenit: JARAK_TAMBAH_SIM }), []);
 
   const timeline = useMemo(
     () => (hari && potensiPada && hari.get(tanggal) ? simulasikanHari(hari.get(tanggal)!, tanggal, potensiPada, opsi) : []),
@@ -179,7 +181,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
       <p className="-mt-2 mb-3 text-sm text-slate-500">
         <b className="text-ink">Contoh satu hari (simulasi)</b> PLTS atap rumah 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah <b>mengikuti aki rumah</b> (daya aki ÷ {SKALA}, rumus SoC firmware): saat aki rumah penuh, PV
         dipangkas inverter dan energinya terbuang. Simulasi penuh (tidak membaca alat): beban (
-        {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan <b>bertahap</b> tiap 5 menit selama aki PENUH (SoC ≥ {FW.batasPenuhSoc} %): beban 1, lalu 1 + 2, lalu 1 + 2 + 3. Begitu SoC &lt;{" "}
+        {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan <b>bertahap</b> tiap {JARAK_TAMBAH_SIM} menit selama aki PENUH (SoC ≥ {FW.batasPenuhSoc} %): beban 1, lalu 1 + 2, lalu 1 + 2 + 3. Begitu SoC &lt;{" "}
         {FW.batasPenuhSoc} %, beban dilepas mulai prioritas terendah sampai tersisa beban 1, dan beban 1 dilepas saat <b>SoC &lt; {FW.batasLepasSoc} %</b>. Jam simulasi berjalan
         00.00 → 23.55, tidak mengikuti jam asli.
       </p>

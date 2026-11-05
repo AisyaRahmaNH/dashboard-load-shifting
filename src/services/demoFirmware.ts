@@ -102,6 +102,8 @@ export interface OpsiDemo {
    * - SoC < 90 %: lepas beban yang tersisa.
    */
   bertahap?: boolean;
+  /** SPEC 7.73: jarak minimum antar penambahan beban di mode bertahap (menit, kelipatan 5); bawaan 5 */
+  jarakTambahMenit?: number;
 }
 
 /** Isi slot kosong (sampel inverter tidak selalu tepat 5 menit) dari nilai sebelumnya / sesudahnya. */
@@ -159,6 +161,8 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
 
   let penuh = false;
   let jedaSampai = -1;
+  let tambahTerakhir = -Infinity; // langkah terakhir beban ditambah (mode bertahap)
+  const langkahJarak = Math.max(1, Math.round((o.jarakTambahMenit ?? LANGKAH_MENIT) / LANGKAH_MENIT));
   const on: ChannelId[] = [];
   const hasil: LangkahDemo[] = [];
   for (let s = 0; s < N_LANGKAH; s++) {
@@ -198,10 +202,11 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
         const t = terendah();
         on.splice(on.indexOf(t), 1);
         kejadian.push({ ch: t, on: false, alasan: `SoC ${fmt(Math.floor(soc * 10) / 10, 1)} % < ${FW.batasPenuhSoc} % (tidak PENUH): sisakan beban prioritas 1` });
-      } else if (penuh && soc >= FW.batasPenuhSoc && s >= jedaSampai) {
+      } else if (penuh && soc >= FW.batasPenuhSoc && s >= jedaSampai && s >= tambahTerakhir + langkahJarak) {
         const b = o.prioritas.find((k) => !on.includes(k));
         if (b) {
           on.push(b);
+          tambahTerakhir = s;
           kejadian.push({ ch: b, on: true, alasan: `aki PENUH (SoC ${fmt(soc, 1)} % ≥ ${FW.batasPenuhSoc} %): tambah 1 beban` });
         }
       }
