@@ -1,6 +1,6 @@
 /**
  * NavAtas — navigasi atas (SPEC 6.1/6.2). Sejak 5 Nov 2026 (SPEC 7.62, permintaan Aisya): menu Pantau & Kendali diganti
- * Beranda ▾ · Kontrol Beban ▾ · Riwayat Data ▾ · Tentang ▾ · Pengaturan, lalu (dipisah garis) Rumah 4,95 kWp ▾.
+ * Beranda ▾ · Kontrol Beban ▾ · Riwayat Data ▾ · Simulasi Beban ▾ · Pengaturan ▾ (7.66), lalu (dipisah garis) Rumah 4,95 kWp ▾.
  * Tiap menu punya daftar tarik-turun berisi bagian-bagian halamannya (jangkar gulir); bagian yang punya anak membuka
  * sub-menu ke kanan (inspirasi: situs Padukuhan Blunyah Gede, menu Lembaga → LPM → UMKM).
  *
@@ -8,7 +8,7 @@
  * Layar sentuh: ketuk label/bagian yang punya anak hanya membuka daftarnya. HP: tombol Menu → panel navy layar penuh.
  */
 import { useEffect, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE } from "react";
-import { ChevronDown, ChevronRight, FlaskConical, History, Home, House, Info, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, X } from "lucide-react";
+import { ChevronDown, ChevronRight, FlaskConical, History, Home, House, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, X } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, fmtUmur, type SystemState } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
@@ -36,7 +36,7 @@ interface Item {
 interface MenuUtama {
   kunci: string;
   label: string;
-  /** halaman yang dibuka saat label diklik; kosong = menu pengelompok saja (Tentang) */
+  /** halaman yang dibuka saat label diklik; kosong = menu pengelompok saja */
   page?: PageKey;
   ikon: Ikon;
   anak?: Item[];
@@ -83,21 +83,16 @@ const MENU: MenuUtama[] = [
     ],
   },
   {
-    kunci: "tentang",
-    label: "Tentang",
-    ikon: Info,
+    // SPEC 7.66: Simulasi Beban jadi menu sendiri; menu Tentang dihapus
+    kunci: "simulasi",
+    label: "Simulasi Beban",
+    page: "simulasi",
+    ikon: FlaskConical,
     anak: [
-      {
-        label: "Simulasi Beban",
-        page: "simulasi",
-        ikon: FlaskConical,
-        anak: [
-          b("Beban Total vs Batas", "simulasi", "beban-total"),
-          b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"),
-          b("Beban Tambahan", "simulasi", "beban-tambahan"),
-          b("Skala Rumah ↔ Purwarupa", "simulasi", "skala"),
-        ],
-      },
+      b("Beban Total vs Batas", "simulasi", "beban-total"),
+      b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"),
+      b("Beban Tambahan", "simulasi", "beban-tambahan"),
+      b("Skala Rumah ↔ Purwarupa", "simulasi", "skala"),
     ],
   },
   {

@@ -151,6 +151,14 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
     [titik, demo.idx],
   );
   const bisaRelai = bisaKontrol && sys.online && sys.sumber !== "firebase";
+  // SPEC 7.66: alasan tombol relai nyata mati ditampilkan, bukan hanya di tooltip
+  const alasanRelai = !bisaKontrol
+    ? "akun tamu hanya bisa melihat."
+    : sys.sumber === "firebase"
+      ? "dashboard membaca data lewat Firebase (lihat saja), bukan broker MQTT. Masuk dengan akun admin/anggota yang punya akses MQTT."
+      : !sys.online
+        ? "alat offline: dashboard belum menerima telemetri ESP32 dari broker MQTT dalam 20 detik terakhir. Pastikan ESP32 menyala dan Serial Monitor menampilkan MQTT tersambung."
+        : null;
 
   return (
     <Card>
@@ -209,6 +217,14 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
           )}
         </span>
       </div>
+      {!demo.relai && alasanRelai && (
+        <p className="mb-3 rounded-md bg-warn/12 px-3 py-2 text-sm font-semibold text-[#92400e]">Kendalikan relai nyata belum bisa: {alasanRelai}</p>
+      )}
+      {demo.relai && !sys.online && (
+        <p className="mb-3 rounded-md bg-danger/10 px-3 py-2 text-sm font-semibold text-danger">
+          Alat offline: perintah ON/OFF relai tertahan dan dikirim lagi otomatis begitu ESP32 tersambung.
+        </p>
+      )}
       <input
         type="range"
         min={0}

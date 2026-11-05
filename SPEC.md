@@ -274,12 +274,12 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 **Navigasi atas** (`NavAtas.tsx`, sejak 4 Nov 2026, 7.42; dirombak 5 Nov 2026, 7.62): bilah tipis (identitas
 proyek "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI
   UGM" · nama & peran · Keluar · tema) + bilah utama (logo → Beranda, **Beranda ▾ · Kontrol Beban ▾ · Riwayat Data ▾ ·
-Tentang ▾ · Pengaturan**, garis pemisah, **Rumah 4,95 kWp ▾**, status alat). Tiap menu ▾ = daftar tarik-turun berisi bagian
+Simulasi Beban ▾ · Pengaturan ▾** (sejak 7.66; menu Tentang dihapus), garis pemisah, **Rumah 4,95 kWp ▾**, status alat). Tiap menu ▾ = daftar tarik-turun berisi bagian
 halaman (jangkar gulir); bagian yang punya anak membuka sub-menu ke kanan (inspirasi situs Padukuhan Blunyah Gede):
 - Beranda: Bacaan Sensor ▸ (Baterai, Arus Aki, Beban Saat Ini) · Alur Energi · Ringkasan Hari Ini · Pengisian Aki ·
   Pengukuran Listrik · Data Aki dan Konsumsi.
 - Kontrol Beban: CH1 Pompa · CH2 Pemanas · CH3 Lampu LED. Riwayat Data: Tegangan & Arus Aki · Energi Teralihkan · Log Kejadian.
-- Tentang: Simulasi Beban ▸ (Beban Total vs Batas, Simulasi Cara Kerja Alat, Beban Tambahan, Skala).
+- Simulasi Beban (menu sendiri sejak 7.66): Beban Total vs Batas · Simulasi Cara Kerja Alat · Beban Tambahan · Skala.
 - Pengaturan (sejak 7.63): Prioritas Kanal · Tarif Listrik · Status Logika (SoC) · Rumus & Perhitungan SoC.
 - Rumah: Rata-rata Beban & Aki · Cuaca Setahun.
 Menu atas tampil mulai lebar `lg` (1024 px); di bawahnya tombol **Menu** → panel navy layar penuh (menu + bagian-bagiannya).
@@ -1509,6 +1509,21 @@ syarat menyala butuh status PENUH **dan** V ≥ 13,5 V (tidak tercapai saat mend
 - **Belum dikompilasi**: `arduino-cli` di laptop gagal menjalankan `cc1plus.exe` (masalah lingkungan, juga untuk versi `MODE_UJI 0`);
   kode diperiksa manual. Aisya perlu Verify/Upload dari Arduino IDE. Riwayat Firebase tidak diberi tanda uji.
 
+### 7.66 Simulasi Beban jadi menu sendiri; alasan tombol "Kendalikan relai nyata" mati ditampilkan (5 Nov 2026)
+
+Permintaan Aisya: (1) Simulasi Beban menu sendiri, Tentang dihapus (urutan … Riwayat Data, Simulasi Beban, Pengaturan);
+(2) Status Aki dan Prioritas Beban digabung ke Pengaturan, sudah sejak 7.63 (tangkapan layar Aisya masih versi lama: ada
+Tentang, Pengaturan tanpa ▾); (3) "grafik sudah benar, tetapi telemetri belum kerja untuk ON OFF relay masing-masing beban".
+- `NavAtas.tsx`: entri `tentang` diganti `simulasi` (Simulasi Beban ▾: Beban Total vs Batas, Simulasi Cara Kerja Alat, Beban
+  Tambahan, Skala); ikon `Info` dihapus. Menu HP ikut (dibangun dari data `MENU`).
+- Analisis (3): pada tangkapan layar status **Alat offline**, jadi tombol "Kendalikan relai nyata" nonaktif (syaratnya akun
+  admin/anggota, sumber MQTT, dan alat online = telemetri ESP32 < 20 s). Logika pengiriman tidak salah: di harness (data tiruan)
+  relai nyata CH1 ikut MANUAL ON 13.20 → OFF 16.10 sesuai simulasi (simulasi hari itu hanya menyalakan Pompa karena PV
+  terbuang tidak cukup untuk kanal berikutnya). Dashboard online (`lsh-a02.vercel.app`) tidak dicek karena perlu login.
+- `GrafikHarianDess.tsx`: alasan tombol mati kini tampil sebagai teks kuning (akun tamu / sumber Firebase / alat offline +
+  saran cek Serial Monitor), dan teks merah bila alat offline saat kendali relai aktif (perintah tertahan, dikirim ulang otomatis).
+- `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1573,7 +1588,7 @@ syarat menyala butuh status PENUH **dan** V ≥ 13,5 V (tidak tercapai saat mend
 - **Tanpa angka daya per beban** (Aisya, 5 Nov 2026, 7.63): PZEM-004T hanya mengukur total; membagi total menurut rating watt
   tanpa memperhitungkan lama menyala tidak benar, jadi tidak ditampilkan di Kontrol Beban.
 - **Menu purwarupa = Beranda, Kontrol Beban, Riwayat Data, Tentang, Pengaturan** (Aisya, 5 Nov 2026, 7.62), tiap menu berisi
-  daftar bagian halaman. Simulasi Beban dimasukkan ke Tentang (keputusan Claude, Aisya tidak menyebutkannya; bisa dipindah).
+  daftar bagian halaman. Sejak 7.66 (Aisya): Beranda, Kontrol Beban, Riwayat Data, **Simulasi Beban**, Pengaturan; Tentang dihapus.
 
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
@@ -1815,3 +1830,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Status Aki & Prioritas Beban digabung ke Pengaturan; Simulator Replay, sakelar data uji, dan daya per beban di Kontrol Beban dihapus (7.63) |
 | 5 Nov 2026 | Claude | Logika kendali diserahkan ke firmware: dashboard berhenti mengirim MQTT config, prioritas jadi tampilan saja, hitung mundur keputusan dihapus; kartu Filter MA/EMA dihapus (7.64) |
 | 5 Nov 2026 | Claude | Firmware MODE_UJI (bawaan 0): uji mode otomatis saat aki tidak penuh, SoC acuan − 5 %, tetap 12,7 V; dashboard menampilkan peringatan MODE UJI (7.65) |
+| 5 Nov 2026 | Claude | Simulasi Beban jadi menu sendiri (Tentang dihapus); alasan tombol Kendalikan relai nyata mati ditampilkan; relai mati karena alat offline (7.66) |
