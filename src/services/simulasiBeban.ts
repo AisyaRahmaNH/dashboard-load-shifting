@@ -6,7 +6,7 @@ import { jamDesimalWIB, sekarang } from "./jam";
  * Simulasi Beban Rumah (SPEC 7.25): demo proteksi beban lebih untuk dosen/expo.
  * PLTS rumah 4,95 kWp diskalakan ke purwarupa 50 Wp → 1 : 99 untuk daya & energi.
  * Beban total = beban relai nyata (PZEM-004T, atau rating bila PZEM belum terbaca) + profil beban harian rumah menurut jam
- * simulasi + beban tambahan (alat besar), keduanya ÷ 99.
+ * simulasi ÷ 99, ditambah beban tambahan purwarupa (rencana kipas angin 30 W).
  * Bila total > batas (daya rumah, bawaan 5,5 kW mis. sambungan 5.500 VA → 55,6 W) selama 2 detik, kanal prioritas terendah yang
  * menyala diputus (MANUAL OFF); dipulihkan otomatis bila total + rating kanal ≤ 90% batas selama 10 detik.
  * Mesin berjalan di browser admin selama simulasi aktif; firmware tidak diubah (perintah MANUAL biasa lewat MQTT).
@@ -63,21 +63,13 @@ export interface Alat {
   id: string;
   nama: string;
   wattRumah: number;
+  ket?: string;
 }
-/** Beban tambahan: alat rumah tangga besar (daya tipikal, asumsi; hanya angka). Kulkas/TV dsb. sudah termasuk profil harian. */
-export const ALAT: Alat[] = [
-  { id: "rice", nama: "Rice cooker", wattRumah: 400 },
-  { id: "cuci", nama: "Mesin cuci", wattRumah: 500 },
-  { id: "ac", nama: "AC 1 PK", wattRumah: 800 },
-  { id: "setrika", nama: "Setrika", wattRumah: 1000 },
-  { id: "microwave", nama: "Microwave", wattRumah: 1200 },
-  { id: "pemanas", nama: "Pemanas air listrik", wattRumah: 2500 },
-];
-export const SKENARIO: { nama: string; alat: string[] }[] = [
-  { nama: "Masak", alat: ["rice", "microwave"] },
-  { nama: "AC + setrika", alat: ["ac", "setrika"] },
-  { nama: "Beban besar", alat: ["ac", "setrika", "microwave", "pemanas"] },
-];
+/**
+ * Beban tambahan (SPEC 7.60): satu panel dulu. Rencana tim: kipas angin 30 W dipasang di purwarupa sebagai beban rumah
+ * (belum pasti), jadi 30 W purwarupa = 30 × 99 ≈ 3,0 kW rumah. Daftar alat besar (rice cooker, AC, setrika, …) dihapus.
+ */
+export const ALAT: Alat[] = [{ id: "tambahan", nama: "Beban tambahan", wattRumah: 30 * SKALA, ket: "rencana: kipas angin 30 W" }];
 
 const LEBIH_MS = 2000;
 const AMAN_MS = 10_000;
@@ -230,19 +222,13 @@ export function hentikanSimulasi() {
 export function aturAlat(id: string, on: boolean) {
   ubah({ alat: { ...k.alat, [id]: on } });
 }
-export function pakaiSkenario(alat: string[]) {
-  ubah({ alat: Object.fromEntries(alat.map((x) => [x, true])), lain: 0 });
-}
-export function aturLain(wRumah: number) {
-  ubah({ lain: Math.max(0, Math.min(10_000, wRumah || 0)) });
-}
 export function aturBatas(wRumah: number) {
   ubah({ batasRumah: wRumah });
 }
 /**
  * Jam profil mode Sekarang (SPEC 7.36, 7.44). Bawaan = jam asli WIB. Bisa dipercepat 2×/4×/8×/16× untuk demo: yang
  * dipercepat HANYA jam profil beban rumah (kurva tiruan), mulai dari jam saat tombol ditekan; data alat (aki, panel,
- * relai, PZEM) tetap data sekarang, bukan ramalan. Hari yang sudah lewat dihitung di mode History (`simulasiHistory.ts`).
+ * relai, PZEM) tetap data sekarang, bukan ramalan. Riwayat hari yang sudah lewat ada di Beranda mode History.
  */
 export const KECEPATAN = [1, 2, 4, 8, 16, 32, 64, 100] as const;
 export type Kecepatan = (typeof KECEPATAN)[number];

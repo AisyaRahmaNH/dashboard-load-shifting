@@ -1396,6 +1396,19 @@ Permintaan Aisya: "jangan ubah 12,7 V menjadi 12,0 V"; area merah diperpanjang, 
   melepas beban lebih awal saat aki ikut menyuplai beban". Hasil: Pompa ON 13.15 → OFF 16.05 (SoC 89,5 %), area merah utuh.
 - `tsc` & build lulus; diuji di harness `uji-tema?hal=simulasi`.
 
+### 7.60 Simulasi Beban: pilihan "Hari history" dihapus; satu panel "Beban tambahan" 30 W (5 Nov 2026)
+
+Permintaan Aisya: (1) opsi history di Simulasi Beban dihapus karena sudah ada di Beranda; (2) beban tambahan cukup 1 panel bernama
+"Beban tambahan" (rencana, belum pasti: kipas angin 30 W sebagai beban rumah).
+- **(1)** Tombol "Sekarang | Hari history" dihapus; halaman langsung mode Sekarang. `src/components/SimulasiHistory.tsx` dan
+  `src/services/simulasiHistory.ts` (mode seandainya pada hari lewat, 7.36) **dihapus**. Riwayat hari lalu tetap di Beranda mode
+  History & Riwayat Data.
+- **(2)** `ALAT` = satu item **"Beban tambahan"** 30 W di purwarupa (= 30 × 99 ≈ 3,0 kW rumah, keterangan "rencana: kipas angin
+  30 W"); daftar rice cooker / mesin cuci / AC / setrika / microwave / pemanas air, tombol skenario (Masak, AC + setrika, Beban
+  besar, Kosongkan), dan isian "Beban lain" dihapus (`SKENARIO`, `pakaiSkenario`, `aturLain` dihapus). Saat menyala, meter beban
+  bertambah 30 W (relai + beban rumah + 30 W bisa melewati batas 55,6 W → proteksi beban lebih bekerja).
+- Diuji di harness (`?hal=simulasi`: tidak ada "Hari history", panel tunggal, meter "Tambahan 30,0 W"); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1683,3 +1696,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Pengaman tegangan firmware & demo 12,7 → 12,0 V: relai bertahan sampai SoC < 90 % (Pompa 15.05–16.50 di demo) (7.57) |
 | 4 Nov 2026 | Claude | Demo: aki purwarupa mengikuti aki rumah Dess terukur, Pompa langsung ON 13.15 saat PV dipangkas, OFF 16.05 saat SoC < 90 % (7.58) |
 | 4 Nov 2026 | Claude | Firmware & teks kembali 12,7 V; demo melepas beban hanya saat SoC < 90 % + catatan batas 12,7 V di alat (7.59) |
+| 5 Nov 2026 | Claude | Simulasi Beban: opsi Hari history dihapus (SimulasiHistory dihapus); beban tambahan jadi satu panel "Beban tambahan" 30 W (rencana kipas angin) (7.60) |

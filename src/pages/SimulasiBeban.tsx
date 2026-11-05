@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Eye, FlaskConical, History, Info, Play, Radio, Square } from "lucide-react";
+import { Eye, FlaskConical, Info, Play, Square } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClockDetik, type SystemState } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { useAkses } from "../services/sesi";
@@ -8,10 +7,8 @@ import {
   PURWARUPA,
   RUMAH,
   SKALA,
-  SKENARIO,
   aturAlat,
   aturBatas,
-  aturLain,
   aturRelai,
   hentikanSimulasi,
   cariProfil,
@@ -21,13 +18,11 @@ import {
   keRumah,
   menitSekarang,
   mulaiSimulasi,
-  pakaiSkenario,
   teksJam,
   teksRumah,
   useSimulasiBeban,
 } from "../services/simulasiBeban";
 import { Card, CardTitle, ChannelIcon, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
-import { SimulasiHistory } from "../components/SimulasiHistory";
 import { GrafikHarianDess } from "../components/GrafikHarianDess";
 import { useDemo } from "../services/demoFirmware";
 
@@ -41,7 +36,6 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
   const demo = useDemo(); // SPEC 7.55: demo cara kerja alat (grafik Dess) bisa mengendalikan relai nyata
   // Konsumsi harian di tabel skala: beban rumah hari Dess terpilih (SPEC 7.50), cadangan rata-rata setahun (RUMAH.bebanHarianKwh)
   const kwhRumah = sim.kurvaHari ? kwhKurva(sim.kurvaHari.w) : RUMAH.bebanHarianKwh;
-  const [sumber, setSumber] = useState<"sekarang" | "history">("sekarang");
   useJam(); // profil mode Sekarang ikut jam asli
   const { bisaKontrol } = useAkses();
   const offline = !sys.online;
@@ -55,32 +49,11 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Simulasi Beban Rumah"
-        desc={
-          sumber === "sekarang"
-            ? `Demo proteksi beban lebih: PLTS rumah ${fmt(RUMAH.panelWp / 1000, 2)} kWp diskalakan 1 : ${SKALA} ke purwarupa ${PURWARUPA.panelWp} Wp. Relai nyata ikut diputus/dinyalakan.`
-            : "Seandainya beban rumah ditambah pada hari yang sudah lewat: rekaman alat + profil rumah + beban tambahan, tanpa menggerakkan relai."
-        }
+        desc={`Demo proteksi beban lebih: PLTS rumah ${fmt(RUMAH.panelWp / 1000, 2)} kWp diskalakan 1 : ${SKALA} ke purwarupa ${PURWARUPA.panelWp} Wp. Relai nyata ikut diputus/dinyalakan.`}
         right={
           <div className="flex flex-wrap items-center gap-2">
-            <div role="radiogroup" aria-label="Sumber data simulasi" className="flex rounded-md bg-white p-1 shadow-card">
-              {(
-                [
-                  ["sekarang", "Sekarang", Radio],
-                  ["history", "Hari history", History],
-                ] as const
-              ).map(([k, label, Ikon]) => (
-                <button
-                  key={k}
-                  role="radio"
-                  aria-checked={sumber === k}
-                  onClick={() => setSumber(k)}
-                  className={cx("flex items-center gap-1.5 rounded px-3 py-2 text-sm font-bold transition", sumber === k ? "bg-ink text-white" : "text-slate-500 hover:bg-slate-50")}
-                >
-                  <Ikon className="h-4 w-4" /> {label}
-                </button>
-              ))}
-            </div>
-            {sumber === "sekarang" && (sim.aktif ? (
+            {/* SPEC 7.60: pilihan "Hari history" dihapus (riwayat sudah ada di Beranda mode History) */}
+            {sim.aktif ? (
             <button className={cx(btnPrimary, "bg-danger hover:bg-[#c81e1e]")} onClick={hentikanSimulasi} disabled={!bisaKontrol}>
               <Square className="h-4 w-4" /> Selesai simulasi
             </button>
@@ -93,14 +66,10 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
             >
               <Play className="h-4 w-4" /> Mulai simulasi
             </button>
-            ))}
+            )}
           </div>
         }
       />
-      {sumber === "history" ? (
-        <SimulasiHistory sys={sys} sim={sim} />
-      ) : (
-        <>
       {!bisaKontrol && (
         <p className="flex items-center gap-2 rounded-xl bg-warn/10 px-4 py-3 font-semibold text-[#92400e]">
           <Eye className="h-5 w-5 shrink-0" /> Mode lihat saja: akun tamu tidak bisa menjalankan simulasi.
@@ -170,7 +139,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-violet-500" />
               <b>Tambahan {fmt(tambahan)} W</b>
               <br />
-              <span className="text-slate-500">alat besar ÷ {SKALA}</span>
+              <span className="text-slate-500">beban tambahan purwarupa</span>
             </p>
             <p>
               <span className="mr-1.5 inline-block h-3 w-0.5 bg-danger align-middle" /> <b>Batas {fmt(batas)} W</b>
@@ -234,50 +203,22 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
           <GrafikHarianDess sys={sys} />
         </div>
 
-        {/* Beban tambahan: alat besar */}
+        {/* SPEC 7.60: satu panel "Beban tambahan" (rencana kipas angin 30 W di purwarupa) */}
         <Card className="xl:col-span-7">
-          <CardTitle
-            right={
-              <div className="flex flex-wrap gap-2">
-                {SKENARIO.map((s) => (
-                  <button key={s.nama} className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-600 hover:bg-slate-200" onClick={() => pakaiSkenario(s.alat)}>
-                    {s.nama}
-                  </button>
-                ))}
-                <button className="rounded-lg px-3 py-1.5 text-sm font-bold text-slate-500 hover:bg-slate-100" onClick={() => pakaiSkenario([])}>
-                  Kosongkan
-                </button>
-              </div>
-            }
-          >
-            Beban tambahan (alat besar)
-          </CardTitle>
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <CardTitle>Beban tambahan</CardTitle>
+          <div className="grid grid-cols-1 gap-2">
             {ALAT.map((a) => (
               <div key={a.id} className={cx("flex items-center gap-3 rounded-xl border px-3 py-2", sim.alat[a.id] ? "border-warn/60 bg-warn/8" : "border-slate-200")}>
                 <div className="min-w-0 flex-1 leading-tight">
                   <p className="font-bold">{a.nama}</p>
                   <p className="text-sm text-slate-500">
-                    {teksRumah(a.wattRumah)} → {fmt(kePurwarupa(a.wattRumah))} W
+                    {fmt(kePurwarupa(a.wattRumah), 0)} W di purwarupa (setara ±{teksRumah(a.wattRumah)} di rumah){a.ket ? ` · ${a.ket}` : ""}
                   </p>
                 </div>
                 <Toggle on={!!sim.alat[a.id]} onChange={(v) => aturAlat(a.id, v)} label={a.nama} />
               </div>
             ))}
           </div>
-          <label className="mt-4 flex flex-wrap items-center gap-3">
-            <span className="text-sm font-bold text-slate-600">Beban lain (W rumah)</span>
-            <input
-              type="number"
-              min={0}
-              max={10000}
-              step={100}
-              value={sim.lain}
-              onChange={(e) => aturLain(Number(e.target.value))}
-              className="w-32 rounded-lg border border-slate-300 px-3 py-1.5 font-semibold"
-            />
-            <span className="text-sm text-slate-500">= {fmt(kePurwarupa(sim.lain))} W purwarupa</span>
-          </label>
         </Card>
 
         {/* Kejadian */}
@@ -298,12 +239,10 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
               ))}
             </ol>
           ) : (
-            <p className="text-slate-500">Belum ada kejadian. Mulai simulasi, lalu tambahkan alat besar sampai melewati batas.</p>
+            <p className="text-slate-500">Belum ada kejadian. Mulai simulasi, lalu nyalakan Beban tambahan sampai melewati batas.</p>
           )}
         </Card>
       </div>
-        </>
-      )}
 
       {/* Skala */}
       <Card>
@@ -351,7 +290,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         <p className="mt-3 text-sm text-slate-500">
           Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian ={" "}
           {sim.kurvaHari ? "beban rumah terukur Dess pada hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`};
-          daya alat besar adalah asumsi tipikal.
+          beban tambahan = rencana kipas angin 30 W di purwarupa.
         </p>
       </Card>
     </div>
