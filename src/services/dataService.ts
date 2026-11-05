@@ -364,20 +364,14 @@ export interface SystemState {
   notifikasi: Notifikasi[];
 }
 
-// Pilihan Mode DEMO disimpan per browser (bukan Firebase), supaya layar lain tidak ikut berubah.
-const DEMO_KEY = "lsh-demo";
+// Mode DEMO (data tiruan) hanya untuk harness uji lokal (SPEC 7.62): tombolnya dihapus dari Pengaturan, jadi kunci lama
+// "lsh-demo" diabaikan supaya browser yang dulu menyalakan DEMO otomatis kembali ke data alat asli.
+const DEMO_KEY = "lsh-demo-uji";
 function bacaDemo() {
   try {
     return localStorage.getItem(DEMO_KEY) === "1";
   } catch {
     return false;
-  }
-}
-function simpanDemo(v: boolean) {
-  try {
-    localStorage.setItem(DEMO_KEY, v ? "1" : "0");
-  } catch {
-    /* mode privat: pilihan tidak diingat */
   }
 }
 
@@ -474,7 +468,7 @@ function jelaskan(id: ChannelId, a: ChannelState, b: ChannelState, s: Status, se
     const tanda = tandaPerintah[id];
     delete tandaPerintah[id];
     if (tanda && tanda.sampai > now) return { ...dasar, jenis, oleh: "Simulasi", alasan: tanda.alasan };
-    return { ...dasar, jenis, oleh: "Pengguna", alasan: "dari Kontrol Manual" };
+    return { ...dasar, jenis, oleh: "Pengguna", alasan: "dari Kontrol Beban" };
   }
   const t = state.telemetry;
   if (b.on) return { ...dasar, jenis: "AUTO ON", oleh: "CSTC", alasan: t.limit ? "SCC membatasi, aki penuh" : "ada surplus panel" };
@@ -791,7 +785,6 @@ export async function saveSettings(s: Settings): Promise<string | null> {
   transport?.configure({ settings: state.settings, priority: state.priority });
   transport?.kirimConfig?.({ settings: state.settings, priority: state.priority }); // ke ESP32 (MQTT config, SPEC 5.1)
   if (demoBerubah) {
-    simpanDemo(s.demo);
     void pasangTransport();
   }
   return galatAki;

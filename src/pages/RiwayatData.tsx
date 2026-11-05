@@ -236,7 +236,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
         </div>
       )}
 
-      <Card>
+      <Card id="tegangan-arus-aki">
         <CardTitle
           right={
             <div className="flex items-center gap-4 text-sm font-semibold">
@@ -312,7 +312,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
         )}
       </Card>
 
-      <Card>
+      <Card id="energi-teralihkan">
         <CardTitle>Energi Teralihkan per Kanal per Hari (Wh)</CardTitle>
         {memuat ? (
           <Skeleton className="h-64 w-full" />
@@ -337,7 +337,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
         {!demo && !memuat && hAsli && <TabelEnergi rincian={hAsli.rincian} />}
       </Card>
 
-      <Card>
+      <Card id="log-kejadian">
         <CardTitle
           right={
             <div className="flex flex-wrap gap-2">

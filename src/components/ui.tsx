@@ -25,15 +25,18 @@ export function Card({
   offline,
   offlineText,
   compact,
+  id,
 }: {
   children: ReactNode;
   className?: string;
   offline?: boolean;
   offlineText?: string;
   compact?: boolean;
+  /** id = jangkar anak menu atas (SPEC 7.62); scroll-mt supaya tidak tertutup navigasi lengket */
+  id?: string;
 }) {
   return (
-    <section className={cx("relative overflow-hidden rounded-2xl bg-white p-5 shadow-card", className)}>
+    <section id={id} className={cx("relative overflow-hidden rounded-2xl bg-white p-5 shadow-card", id && "scroll-mt-28", className)}>
       {children}
       {offline && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2 bg-slate-500/65 p-4 text-center text-white backdrop-blur-[2px]">

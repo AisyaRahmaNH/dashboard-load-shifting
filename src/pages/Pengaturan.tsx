@@ -1,108 +1,47 @@
-import { useState, type ReactNode } from "react";
-import { BatteryFull, Check, Lock, Monitor, Plug, Radio, Save, Sun } from "lucide-react";
-import { KAPASITAS_LABEL_AH, fmt, fmtClock, saveSettings, socAki, setScenario, type Scenario, type Settings, type SystemState } from "../services/dataService";
+/**
+ * Pengaturan (dirombak 5 Nov 2026, SPEC 7.62): hanya nilai yang dipakai PERHITUNGAN DASHBOARD.
+ * Dihapus: tegangan float & waktu tunggu (aturan tetap di firmware), Mode DEMO & skenario, kartu Koneksi, kapasitas aki,
+ * pilihan sumber pengisian (panel/charger), tabel pencocokan PZEM-015 (tidak dipakai sistem), dan "Layar tetap menyala".
+ */
+import { useState } from "react";
+import { Calculator, Check, Lock, Save } from "lucide-react";
+import { fmtInt, saveSettings, type SystemState } from "../services/dataService";
 import { useAkses } from "../services/sesi";
-import { layarDidukung, setLayarMenyala, useLayarMenyala, useStatusLayar } from "../services/layar";
 import { setTampilkanUji, useTampilkanUji } from "../services/dataUji";
-import { Card, CardTitle, PageHeading, Toggle, btnPrimary, cx } from "../components/ui";
+import { Card, CardTitle, PageHeading, Toggle, btnPrimary } from "../components/ui";
 
-function Field({ label, hint, unit, children }: { label: string; hint?: string; unit?: string; children: ReactNode }) {
-  return (
-    <label className="flex flex-col gap-1.5">
-      <span className="font-semibold">{label}</span>
-      <span className="flex items-center gap-2">
-        {children}
-        {unit && <span className="w-16 text-sm font-semibold text-slate-400">{unit}</span>}
-      </span>
-      {hint && <span className="text-xs text-slate-400">{hint}</span>}
-    </label>
-  );
-}
-type KunciAngka = "floatV" | "kurasA" | "protV" | "waitSec" | "tarif" | "kapasitasAh" | "socNyala" | "socLepas";
-const LABEL_ANGKA: Record<KunciAngka, string> = {
-  floatV: "Tegangan float",
-  kurasA: "Ambang kuras",
-  protV: "Tegangan proteksi",
-  waitSec: "Waktu tunggu keputusan",
-  tarif: "Tarif listrik",
-  kapasitasAh: "Kapasitas aki terukur",
-  socNyala: "SoC nyalakan beban",
-  socLepas: "SoC lepas beban",
-};
 const keTeks = (n: number) => String(n).replace(".", ",");
 const keAngka = (t: string) => (t.trim() === "" ? NaN : Number(t.replace(",", ".")));
-
-/** Pengaturan dibaca ESP32 secara langsung, jadi nilai yang tidak masuk akal ditolak sebelum disimpan. */
-function periksa(d: Settings, teks: Record<KunciAngka, string>): string | null {
-  for (const k of Object.keys(LABEL_ANGKA) as KunciAngka[]) {
-    if (Number.isNaN(keAngka(teks[k]))) return `${LABEL_ANGKA[k]} belum diisi atau bukan angka.`;
-  }
-  if (d.floatV < 12.5 || d.floatV > 15) return "Tegangan float harus antara 12,5 dan 15 V.";
-  if (!Number.isInteger(d.waitSec) || d.waitSec < 5 || d.waitSec > 3600) return "Waktu tunggu harus bilangan bulat 5–3600 detik.";
-  if (d.tarif <= 0) return "Tarif listrik harus lebih dari 0.";
-  return null;
-}
-
-const input = "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-bold tabular-nums outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15 disabled:cursor-not-allowed disabled:text-slate-500";
+const input =
+  "w-full rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 font-bold tabular-nums outline-none transition focus:border-brand focus:bg-white focus:ring-4 focus:ring-brand/15 disabled:cursor-not-allowed disabled:text-slate-500";
 
 export function Pengaturan({ sys }: { sys: SystemState }) {
-  const [d, setD] = useState<Settings>(sys.settings);
+  const { bisaAtur } = useAkses();
+  const tampilkanUji = useTampilkanUji();
+  const [teks, setTeks] = useState(() => keTeks(sys.settings.tarif));
   const [saved, setSaved] = useState(false);
   const [menyimpan, setMenyimpan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
-  const { bisaAtur } = useAkses();
-  const layarMenyala = useLayarMenyala();
-  const tampilkanUji = useTampilkanUji();
-  const statusLayar = useStatusLayar();
-  const t = sys.telemetry;
-  const soc = socAki(t);
-  // Teks isian angka disimpan apa adanya selama mengetik, supaya "0," tidak langsung berubah jadi "0".
-  const [teks, setTeks] = useState<Record<KunciAngka, string>>(() => ({
-    floatV: keTeks(sys.settings.floatV),
-    kurasA: keTeks(sys.settings.kurasA),
-    protV: keTeks(sys.settings.protV),
-    waitSec: keTeks(sys.settings.waitSec),
-    tarif: keTeks(sys.settings.tarif),
-    kapasitasAh: keTeks(sys.settings.kapasitasAh),
-    socNyala: keTeks(sys.settings.socNyala),
-    socLepas: keTeks(sys.settings.socLepas),
-  }));
-  const num = (k: KunciAngka, bulat = false) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    const t = e.target.value.replace(bulat ? /[^\d]/g : /[^\d.,]/g, "");
-    if ((t.match(/[.,]/g) ?? []).length > 1) return; // hanya satu tanda desimal
-    setTeks({ ...teks, [k]: t });
-    const n = keAngka(t);
-    if (!Number.isNaN(n)) setD({ ...d, [k]: n });
-    setSaved(false);
-    setGalat(null);
+  const tarif = keAngka(teks);
+  const dirty = tarif !== sys.settings.tarif;
+
+  const simpan = async () => {
+    if (Number.isNaN(tarif)) return setGalat("Tarif listrik belum diisi atau bukan angka.");
+    if (tarif <= 0) return setGalat("Tarif listrik harus lebih dari 0.");
+    setMenyimpan(true);
+    const g = await saveSettings({ ...sys.settings, tarif });
+    setMenyimpan(false);
+    setGalat(g);
+    setSaved(!g);
   };
-  const dirty = JSON.stringify({ ...d, broker: "", topicPrefix: "" }) !== JSON.stringify({ ...sys.settings, broker: "", topicPrefix: "" });
-  const sumber = { demo: "DEMO (data tiruan)", mqtt: "Broker MQTT (realtime)", firebase: "Riwayat Firebase (tiap ±60 detik)" }[sys.sumber];
-  const scenarios: { k: Scenario; label: string; desc: string }[] = [
-    { k: "normal", label: "Normal", desc: "Data berjalan wajar" },
-    { k: "proteksi", label: "Proteksi aki", desc: "V ≤ ambang, semua OFF" },
-    { k: "offline", label: "Alat offline", desc: "Koneksi terputus" },
-  ];
 
   return (
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Pengaturan"
-        desc="Parameter aktif logika CSTC dan koneksi ke alat."
+        desc="Nilai yang dipakai perhitungan di dashboard. Aturan kendali alat (SoC, tegangan, waktu tunggu) tetap di firmware ESP32."
         right={
-          <button
-            className={btnPrimary}
-            disabled={!dirty || !bisaAtur || menyimpan}
-            onClick={async () => {
-              const salah = periksa(d, teks);
-              if (salah) return setGalat(salah);
-              setMenyimpan(true);
-              const g = await saveSettings(d);
-              setMenyimpan(false);
-              setGalat(g);
-              setSaved(!g);
-            }}
-          >
+          <button className={btnPrimary} disabled={!dirty || !bisaAtur || menyimpan} onClick={simpan}>
             {saved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />} {saved ? "Tersimpan" : "Simpan"}
           </button>
         }
@@ -110,203 +49,59 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
       {galat && <p className="-mt-2 rounded-xl bg-danger/10 px-4 py-3 font-semibold text-danger">{galat}</p>}
       {!bisaAtur && (
         <p className="-mt-2 flex items-center gap-2 rounded-xl bg-slate-200/60 px-4 py-3 font-semibold text-slate-600">
-          <Lock className="h-5 w-5 shrink-0" /> Hanya admin yang bisa mengubah pengaturan. Kamu bisa melihat nilai yang sedang aktif.
+          <Lock className="h-5 w-5 shrink-0" /> Hanya admin yang bisa mengubah tarif. Kamu bisa melihat nilai yang sedang aktif.
         </p>
       )}
-      <fieldset disabled={!bisaAtur} className="grid min-w-0 grid-cols-1 gap-5 xl:grid-cols-5">
-        <Card className="xl:col-span-3">
-          <CardTitle>Parameter Logika</CardTitle>
-          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-            {/* SPEC 7.52: firmware 4 Nov 2026 tidak memakai ambang SoC dari dashboard; aturannya tetap di firmware */}
-            <p className="rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-slate-600 md:col-span-2">
-              <b className="text-ink">Aturan alat</b> (tetap di firmware): beban dinyalakan satu per satu saat aki <b>PENUH</b> dan tegangan ≥ float − 0,1 V
-              bertahan selama waktu tunggu; dilepas saat <b>SoC &lt; 90 %</b> atau tegangan &lt; 12,7 V selama 6 detik. Rumus SoC ada di Kendali → Status Aki dan
-              Prioritas Beban. Yang bisa diatur dari sini: tegangan float, waktu tunggu, dan urutan prioritas.
+
+      <Card id="tarif-listrik">
+        <CardTitle right={<Calculator className="h-5 w-5 text-slate-400" />}>Tarif Listrik</CardTitle>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          <label className="flex flex-col gap-1.5">
+            <span className="font-semibold">Tarif listrik</span>
+            <span className="flex items-center gap-2">
+              <input
+                className={input}
+                inputMode="decimal"
+                disabled={!bisaAtur}
+                value={teks}
+                onChange={(e) => {
+                  const t = e.target.value.replace(/[^\d.,]/g, "");
+                  if ((t.match(/[.,]/g) ?? []).length > 1) return; // hanya satu tanda desimal
+                  setTeks(t);
+                  setSaved(false);
+                  setGalat(null);
+                }}
+              />
+              <span className="w-20 text-sm font-semibold text-slate-400">Rp/kWh</span>
+            </span>
+            <span className="text-xs text-slate-400">Tarif PLN rumah tangga, misalnya 1.444,70 Rp/kWh (R-1 1.300–2.200 VA).</span>
+          </label>
+          <div className="rounded-xl bg-canvas px-4 py-3 text-sm text-slate-600">
+            <p className="font-bold text-ink">Dipakai untuk</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              <li>Beranda → Ringkasan: nilai rupiah energi yang dialihkan ke beban.</li>
+              <li>Tentang → Status Aki dan Prioritas Beban → Simulator: nilai rupiah penghematan.</li>
+            </ul>
+            <p className="mt-2">
+              Contoh: 100 Wh dialihkan = 0,1 kWh × Rp {fmtInt(Number.isNaN(tarif) ? sys.settings.tarif : tarif)} ={" "}
+              <b className="text-ink">Rp {fmtInt(0.1 * (Number.isNaN(tarif) ? sys.settings.tarif : tarif))}</b>
             </p>
-            {/* SPEC 7.51: ambang kuras, tegangan proteksi & jendela operasi dihapus dari layar (tidak dipakai ESP32 asli) */}
-            <Field label="Tegangan float" unit="V" hint="Tegangan penuh = float − 0,1 V: syarat sinkron PENUH (SoC 100 %) dan syarat menambah beban"><input className={input} inputMode="decimal" value={teks.floatV} onChange={num("floatV")} /></Field>
-            <Field label="Waktu tunggu keputusan" unit="detik" hint="Aki PENUH & tegangan harus bertahan selama ini sebelum 1 beban dinyalakan (pelepasan tetap 6 detik)"><input className={input} inputMode="numeric" value={teks.waitSec} onChange={num("waitSec", true)} /></Field>
-            <Field label="Tarif listrik" unit="Rp/kWh" hint="Dipakai untuk estimasi penghematan"><input className={input} inputMode="decimal" value={teks.tarif} onChange={num("tarif")} /></Field>
           </div>
-          <div className="mt-6 flex items-center justify-between gap-4 rounded-xl bg-canvas p-4">
-            <div>
-              <p className="font-bold">Mode DEMO</p>
-              <p className="text-sm text-slate-500">Memakai data tiruan, hanya di browser ini. Matikan untuk memakai data asli dari alat.</p>
-            </div>
-            <Toggle size="lg" label="Mode DEMO" on={d.demo} onChange={(v) => { setD({ ...d, demo: v }); setSaved(false); }} />
-          </div>
-        </Card>
-
-        <div className="flex flex-col gap-5 xl:col-span-2">
-          <Card>
-            <CardTitle
-              right={
-                <span className={cx("flex items-center gap-2 rounded-full px-3 py-1 text-sm font-bold", sys.online ? "bg-ok/12 text-[#15803d]" : "bg-danger/12 text-danger")}>
-                  <span className={cx("h-2 w-2 rounded-full", sys.online ? "bg-ok" : "bg-danger")} />
-                  {sys.online ? "Terhubung" : "Terputus"}
-                </span>
-              }
-            >
-              Koneksi
-            </CardTitle>
-            <div className="flex flex-col gap-4">
-              <Field label="Alamat broker MQTT (WebSocket)" hint="Diatur di Firebase rumah/…/rahasia/mqtt">
-                <input readOnly className={cx(input, "font-mono !text-sm")} value={sys.settings.broker || (sys.sumber === "demo" ? "– (Mode DEMO)" : "– (tidak ditampilkan untuk tamu)")} />
-              </Field>
-              <Field label="Prefix topik" hint={`Topik: ${sys.settings.topicPrefix}/telemetri · /status · /online · /cmd/ch1`}>
-                <input readOnly className={cx(input, "font-mono !text-sm")} value={sys.settings.topicPrefix} />
-              </Field>
-              <p className="rounded-xl bg-canvas px-3.5 py-2.5 text-sm text-slate-600">
-                Sumber data: <b>{sumber}</b> · Data terakhir <b>{sys.ready ? fmtClock(sys.lastSeen) : "–"}</b>
-              </p>
-            </div>
-          </Card>
-
-          {sys.settings.demo && (
-            <Card>
-              <CardTitle right={<Radio className="h-5 w-5 text-slate-400" />}>Skenario Demo</CardTitle>
-              <p className="-mt-2 mb-3 text-sm text-slate-500">Picu keadaan khusus untuk presentasi expo.</p>
-              <div className="grid grid-cols-3 gap-2">
-                {scenarios.map((s) => (
-                  <button
-                    key={s.k}
-                    onClick={() => setScenario(s.k)}
-                    className={cx("rounded-xl border-2 p-3 text-left transition", sys.scenario === s.k ? (s.k === "normal" ? "border-ok bg-ok/8" : s.k === "proteksi" ? "border-danger bg-danger/8" : "border-slate-500 bg-slate-100") : "border-slate-100 hover:border-slate-200")}
-                  >
-                    <p className="font-bold">{s.label}</p>
-                    <p className="text-xs text-slate-500">{s.desc}</p>
-                  </button>
-                ))}
-              </div>
-            </Card>
-          )}
         </div>
+      </Card>
 
-        {/* SPEC 7.27/7.34: kapasitas aki (untuk SoC; SoH dihapus) dan sumber pengisian (label charger saat expo) */}
-        <Card className="xl:col-span-5">
-          <CardTitle right={<BatteryFull className="h-5 w-5 text-slate-400" />}>Aki &amp; Pengisian</CardTitle>
-          <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-            <div className="flex flex-col gap-3">
-              <div>
-                <p className="font-semibold">Kapasitas aki</p>
-                <p className="mt-1.5 text-2xl font-bold">
-                  {KAPASITAS_LABEL_AH} <span className="text-base text-slate-500">Ah</span>
-                </p>
-                <p className="mt-1 text-xs text-slate-500">3 × 9 Ah paralel. Tetap di firmware (tidak diatur dari dashboard).</p>
-              </div>
-              {/* SPEC 7.46: SoC utama = hitungan ESP32 dari arus INA226; PZEM-015 tidak mengukur SoC */}
-              <p className="rounded-md border-l-4 border-brand bg-brand/5 px-3 py-2 text-sm text-slate-600">
-                <b className="text-ink">SoC sekarang {soc.pct === null ? "—" : `${soc.pct} %`}</b>
-                {soc.sumber === "esp32" ? " · dari ESP32" : " · ESP32 belum mengirim SoC (taksiran tegangan)"}. SoC dihitung ESP32 dari arus aki yang diukur
-                INA226 (coulomb counting, koreksi Peukert) dan disetel 100 % otomatis saat sinkron PENUH. Rumus & perhitungannya ada di
-                Kendali → Status Aki dan Prioritas Beban.
-              </p>
-            </div>
-            <div>
-              <p className="font-semibold">Sumber pengisian aki</p>
-              <div className="mt-1.5 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="radiogroup" aria-label="Sumber pengisian aki">
-                {(
-                  [
-                    ["panel", "Panel surya", Sun],
-                    ["charger", "Charger aki", Plug],
-                  ] as const
-                ).map(([k, label, Ikon]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    role="radio"
-                    aria-checked={d.sumberIsi === k}
-                    onClick={() => {
-                      setD({ ...d, sumberIsi: k });
-                      setSaved(false);
-                    }}
-                    className={cx(
-                      "flex items-center justify-center gap-2 rounded-lg px-2 py-2.5 text-sm font-bold transition",
-                      d.sumberIsi === k ? "bg-white text-brand shadow" : "text-slate-500 enabled:hover:bg-white",
-                    )}
-                  >
-                    <Ikon className="h-4 w-4" /> {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-5 grid grid-cols-1 gap-5 border-t border-slate-100 pt-5 lg:grid-cols-3">
-            <div className="lg:col-span-3">
-              <p className="font-bold">Cocokkan dengan layar PZEM-015</p>
-              <p className="text-sm text-slate-500">
-                PZEM-015 dan INA226 memakai shunt yang sama, jadi tegangan, arus, dan daya harus hampir sama. Layar PZEM-015 tidak dibaca ESP32. Angka
-                SoC di layar PZEM-015 <b>tidak dipakai</b>: meter itu tidak mengukur SoC, angkanya hanya perkiraan meter sendiri.
-              </p>
-              <div className="mt-2 overflow-x-auto">
-                <table className="w-full min-w-[30rem] text-left text-sm">
-                  <thead className="text-slate-500">
-                    <tr>
-                      <th className="py-1.5 pr-3 font-semibold">Di layar PZEM-015</th>
-                      <th className="py-1.5 pr-3 font-semibold">Dashboard (INA226) sekarang</th>
-                      <th className="py-1.5 font-semibold">Catatan</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    <tr>
-                      <td className="py-1.5 pr-3">VOLTAGE</td>
-                      <td className="py-1.5 pr-3 font-bold">{fmt(t.v, 2)} V</td>
-                      <td className="py-1.5 text-slate-500">selisih wajar ±0,1 V</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 pr-3">CURRENT</td>
-                      <td className="py-1.5 pr-3 font-bold">
-                        {Math.abs(t.i) < 1 ? `${Math.round(Math.abs(t.i) * 1000)} mA` : `${fmt(Math.abs(t.i), 2)} A`} {t.i >= 0 ? "(masuk)" : "(keluar)"}
-                      </td>
-                      <td className="py-1.5 text-slate-500">PZEM-015 tidak memberi tanda +/−; selisih jauh = cek offset arus (SPEC 3.1)</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 pr-3">POWER</td>
-                      <td className="py-1.5 pr-3 font-bold">{fmt(Math.abs(t.p), 2)} W</td>
-                      <td className="py-1.5 text-slate-500">tegangan × arus</td>
-                    </tr>
-                    <tr>
-                      <td className="py-1.5 pr-3">EXT RESISTANCE</td>
-                      <td className="py-1.5 pr-3 font-bold">{Math.abs(t.i) > 0.05 ? `${fmt(t.v / Math.abs(t.i), 1)} Ω` : "–"}</td>
-                      <td className="py-1.5 text-slate-500">= tegangan ÷ arus beban, <b>bukan</b> hambatan dalam aki</td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </Card>
-      </fieldset>
-
-      {/* Di luar fieldset: hanya mengatur perangkat ini, jadi boleh untuk semua peran */}
-      <Card>
-        <CardTitle right={<Monitor className="h-5 w-5 text-slate-400" />}>Layar Perangkat Ini</CardTitle>
+      {/* Bukan pengaturan alat: hanya memilih data mana yang ikut dihitung di grafik & ringkasan (per browser, SPEC 7.14) */}
+      <Card id="data-perhitungan">
+        <CardTitle>Data yang Ikut Dihitung</CardTitle>
         <div className="flex items-center justify-between gap-4 rounded-xl bg-canvas p-4">
           <div>
-            <p className="font-bold">Layar tetap menyala</p>
+            <p className="font-bold">Sertakan data uji &amp; simulasi</p>
             <p className="text-sm text-slate-500">
-              Untuk laptop expo: layar tidak meredup atau terkunci selama dashboard terbuka di depan. Hanya berlaku di browser ini.
-            </p>
-            {!layarDidukung && <p className="mt-1 text-sm font-semibold text-danger">Browser ini tidak mendukung fitur ini. Pakai Chrome atau Edge terbaru.</p>}
-            {layarMenyala && statusLayar === "aktif" && <p className="mt-1 text-sm font-semibold text-[#15803d]">Aktif: layar tidak akan meredup selama tab ini terlihat.</p>}
-            {layarMenyala && statusLayar === "menunggu" && <p className="mt-1 text-sm font-semibold text-[#b45309]">Menunggu: aktif lagi saat tab dashboard terlihat.</p>}
-            {layarMenyala && statusLayar === "ditolak" && (
-              <p className="mt-1 text-sm font-semibold text-danger">Ditolak browser. Buka dashboard di Chrome/Edge biasa (bukan jendela tertanam), lalu matikan dan nyalakan lagi sakelar ini.</p>
-            )}
-          </div>
-          <Toggle size="lg" label="Layar tetap menyala" on={layarMenyala} disabled={!layarDidukung} onChange={setLayarMenyala} />
-        </div>
-        <div className="mt-3 flex items-center justify-between gap-4 rounded-xl bg-canvas p-4">
-          <div>
-            <p className="font-bold">Tampilkan data uji &amp; simulasi</p>
-            <p className="text-sm text-slate-500">
-              Mati (bawaan): grafik riwayat, log kejadian, dan ringkasan hari ini hanya memakai data alat asli; hari tanpa data alat dibiarkan
-              kosong. Nyala: ikut menampilkan data uji ESP32 palsu. Data tidak dihapus. Hanya berlaku di browser ini. Untuk cerita cuaca saat
-              expo, pakai mode <b>Request</b> dari Simulator di halaman Otomatis (selalu simulasi, tidak terpengaruh tombol ini).
+              Mati (bawaan): grafik riwayat, log kejadian, dan ringkasan hanya menghitung data alat asli; hari tanpa data alat dibiarkan kosong.
+              Nyala: data uji ESP32 palsu ikut dihitung. Data tidak dihapus. Hanya berlaku di browser ini.
             </p>
           </div>
-          <Toggle size="lg" label="Tampilkan data uji dan simulasi" on={tampilkanUji} onChange={setTampilkanUji} />
+          <Toggle size="lg" label="Sertakan data uji dan simulasi" on={tampilkanUji} onChange={setTampilkanUji} />
         </div>
       </Card>
     </div>

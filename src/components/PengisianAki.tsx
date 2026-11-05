@@ -1,4 +1,4 @@
-import { BatteryCharging, Plug, Sun } from "lucide-react";
+import { BatteryCharging, Sun } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ARUS_ISI_A, TEGANGAN_SENSOR_MIN_V, ambilSesiIsi, ambilTitikLangsung, fmt, fmtClock, fmtClockDetik, socAki, teganganValid, type SystemState, type Telemetry } from "../services/dataService";
 import { useJam } from "../services/jam";
@@ -27,7 +27,6 @@ const JENDELA_MS = 30 * 60_000;
 /** Kartu Pengisian Aki (SPEC 7.27): demo charging expo — tahap, arus, Ah/Wh masuk, SoC, grafik tegangan & arus. */
 export function PengisianAki({ sys, loading, offline }: { sys: SystemState; loading: boolean; offline: boolean }) {
   const t = sys.telemetry;
-  const charger = sys.settings.sumberIsi === "charger";
   const tahap = tahapIsi(t, sys.settings.floatV);
   const soc = socAki(t);
   const sesi = ambilSesiIsi();
@@ -51,9 +50,9 @@ export function PengisianAki({ sys, loading, offline }: { sys: SystemState; load
     <Card offline={offline} offlineText="Alat terputus">
       <CardTitle
         right={
-          <span className={cx("flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold", charger ? "bg-brand/10 text-brand" : "bg-ok/12 text-[#15803d]")}>
-            {charger ? <Plug className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-            {charger ? "Sumber: charger aki (expo)" : "Sumber: panel surya"}
+          <span className="flex items-center gap-1.5 rounded-full bg-ok/12 px-3 py-1 text-sm font-bold text-[#15803d]">
+            <Sun className="h-4 w-4" />
+            Sumber: panel surya
           </span>
         }
       >
@@ -167,7 +166,6 @@ export function PengisianAki({ sys, loading, offline }: { sys: SystemState; load
               <span className="font-bold text-[#1561B8]">Biru = tegangan aki (V, kiri)</span>,{" "}
               <span className="font-bold text-[#b45309]">oranye = arus aki (A, kanan)</span>, + masuk, − keluar; sampai 30 menit terakhir sejak halaman
               dibuka.
-              {charger ? " Charger dipasang di BUS (titik keluaran SCC) supaya arusnya terbaca shunt INA226." : ""}
             </p>
           </div>
         </div>

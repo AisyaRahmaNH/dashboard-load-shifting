@@ -15,7 +15,7 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
   return (
     <div>
       <PageHeading
-        title="Kontrol Manual"
+        title="Kontrol Beban"
         desc="Ambil alih tiap kanal secara langsung, atau serahkan kembali ke logika otomatis."
         right={
           <button className={btnGhost} onClick={allToAuto} disabled={offline || !bisaKontrol}>
@@ -33,7 +33,7 @@ export function KontrolManual({ sys }: { sys: SystemState }) {
           const c = sys.status[id];
           const current = c.mode === "AUTO" ? "AUTO" : c.want ? "MANUAL ON" : "MANUAL OFF";
           return (
-            <Card key={id} offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(sys.lastSeen)}`} className="flex flex-col gap-5">
+            <Card key={id} id={`kanal-${id}`} offline={offline} offlineText={`Alat terputus – menampilkan data terakhir pukul ${fmtClock(sys.lastSeen)}`} className="flex flex-col gap-5">
               <div className="flex items-center gap-4">
                 <span className={cx("flex h-16 w-16 items-center justify-center rounded-2xl transition", c.on ? "bg-ok/15 text-ok" : "bg-slate-100 text-slate-400")}>
                   <ChannelIcon id={id} className="h-8 w-8" />

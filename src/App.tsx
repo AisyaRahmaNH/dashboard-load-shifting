@@ -18,7 +18,6 @@ import { SimulasiBeban } from "./pages/SimulasiBeban";
 import { hentikanSimulasi, useSimulasiBeban } from "./services/simulasiBeban";
 import Login from "./pages/Login";
 import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
-import { useJagaLayar } from "./services/layar";
 import { setModeWaktu, usePilihanWaktu } from "./services/tampilan";
 import { ChevronLeft, ChevronRight, FlaskConical, History, TriangleAlert } from "lucide-react";
 import { fmt, fmtDate, teganganValid } from "./services/dataService";
@@ -75,7 +74,6 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   }, [sim.aktif]);
   // Sumber data (MQTT / Firebase / DEMO) berjalan selama login; berhenti saat keluar.
   useEffect(() => mulaiData({ rumahId: sesi.rumahId, uid: sesi.uid, peran: sesi.peran }), [sesi.rumahId, sesi.uid, sesi.peran]);
-  useJagaLayar(); // "Layar tetap menyala" (Pengaturan → Layar Perangkat Ini)
   // Mode Request (SPEC 7.16): kartu, grafik, dan alur energi memakai simulasi; kontrol & pengaturan tetap alat asli
   const replay = useReplay();
   useEffect(() => aturParameter(sys.settings, sys.priority), [sys.settings, sys.priority]);

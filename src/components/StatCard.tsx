@@ -11,6 +11,7 @@ export function StatCard({
   loading,
   offline,
   footer,
+  id,
 }: {
   icon: ReactNode;
   title: string;
@@ -21,6 +22,7 @@ export function StatCard({
   loading?: boolean;
   offline?: boolean;
   footer?: ReactNode;
+  id?: string;
 }) {
   const tones = {
     ok: "bg-ok/12 text-ok",
@@ -29,7 +31,7 @@ export function StatCard({
     danger: "bg-danger/12 text-danger",
   };
   return (
-    <Card offline={offline} compact offlineText="Alat terputus" className="flex flex-col gap-2 !p-4">
+    <Card id={id} offline={offline} compact offlineText="Alat terputus" className="flex flex-col gap-2 !p-4">
       <div className="flex items-center gap-2.5">
         <span className={cx("flex h-9 w-9 items-center justify-center rounded-xl [&_svg]:h-5 [&_svg]:w-5", tones[tone])}>{icon}</span>
         <p className="eyebrow text-slate-600">{title}</p>

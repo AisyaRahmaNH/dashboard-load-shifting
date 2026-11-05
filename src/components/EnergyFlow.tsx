@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { BatteryCharging, Plug, Sun, TriangleAlert, Zap, House } from "lucide-react";
+import { BatteryCharging, Sun, TriangleAlert, Zap, House } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, arahArus, dayaBeban, fmt, fmtClock, sumberTerukur, teganganValid, teksDaya, type Status, type Telemetry } from "../services/dataService";
 import { useReplay } from "../services/replay";
 import { Card, CardTitle, ChannelIcon, Skeleton, cx } from "./ui";
@@ -49,9 +49,8 @@ function Link({ active, reverse, color, label, labelColor, speed = 1.6 }: { acti
 /**
  * Alur energi dari angka TERUKUR saja (SPEC 7.28): sumber pengisian (panel + SCC, atau charger aki saat expo) tidak punya
  * sensor, jadi tanpa angka watt; statusnya dari arus & tegangan aki INA226. Baterai dari INA226, beban dari PZEM-004T.
- * `charger` = aki diisi charger aki saat expo (Pengaturan → Sumber pengisian, SPEC 7.27), bukan panel.
  */
-export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Telemetry; s: Status; offline: boolean; loading: boolean; charger?: boolean }) {
+export function EnergyFlow({ t, s, offline, loading }: { t: Telemetry; s: Status; offline: boolean; loading: boolean }) {
   const charging = arahArus(t.i) === "isi";
   const discharging = arahArus(t.i) === "suplai";
   const vOk = teganganValid(t); // SPEC 7.30
@@ -81,8 +80,8 @@ export function EnergyFlow({ t, s, offline, loading, charger = false }: { t: Tel
         <div className="my-auto overflow-x-auto pb-1">
           <div className="flex min-w-[40rem] items-start justify-between pt-2">
             <Node
-              icon={charger ? <Plug /> : <Sun />}
-              label={charger ? "Charger Aki" : "Panel + SCC"}
+              icon={<Sun />}
+              label="Panel + SCC"
               watt={sumberW === null ? undefined : `${fmt(sumberW, 0)} W`}
               color="#22C55E"
               extra={

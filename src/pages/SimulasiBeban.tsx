@@ -84,7 +84,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
         {/* Meter beban total vs batas */}
-        <Card className="xl:col-span-7">
+        <Card id="beban-total" className="xl:col-span-7">
           <CardTitle
             right={
               <span
@@ -199,12 +199,12 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
 
         {/* SPEC 7.48/7.50: PV, beban & baterai rumah Dess terukur ÷ 99 (skala purwarupa) + simulasi load shifting LSH.
             Grafik profil beban harian tiruan dihapus (7.50); beban rumah meter = beban rumah hari Dess yang dipilih di sini. */}
-        <div className="xl:col-span-12">
+        <div id="cara-kerja-alat" className="scroll-mt-28 xl:col-span-12">
           <GrafikHarianDess sys={sys} />
         </div>
 
         {/* SPEC 7.60: satu panel "Beban tambahan" (rencana kipas angin 30 W di purwarupa) */}
-        <Card className="xl:col-span-7">
+        <Card id="beban-tambahan" className="xl:col-span-7">
           <CardTitle>Beban tambahan</CardTitle>
           <div className="grid grid-cols-1 gap-2">
             {ALAT.map((a) => (
@@ -245,7 +245,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
       </div>
 
       {/* Skala */}
-      <Card>
+      <Card id="skala">
         <CardTitle>Skala rumah ↔ purwarupa (1 : {SKALA})</CardTitle>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[34rem] text-left">

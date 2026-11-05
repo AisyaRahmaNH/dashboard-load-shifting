@@ -69,7 +69,7 @@ export function Otomatis({ sys }: { sys: SystemState }) {
         desc="Keputusan alat memakai SoC aki dari coulomb counting ESP32 + INA226: beban dinyalakan satu per satu saat aki PENUH dan PV masih surplus, dilepas saat SoC turun di bawah 90 %, urut prioritas."
       />
 
-      <Card>
+      <Card id="status-logika">
         <CardTitle
           right={
             <span className="flex items-center gap-2 rounded-full bg-canvas px-3.5 py-1.5 text-sm font-semibold text-slate-600">
@@ -114,7 +114,7 @@ export function Otomatis({ sys }: { sys: SystemState }) {
           ))}
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Tegangan float, waktu tunggu, dan urutan prioritas diatur di Pengaturan; ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah tetap di firmware.
+          Urutan prioritas diatur di kartu Prioritas Kanal di bawah; tegangan float, waktu tunggu, ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah tetap di firmware.
           Proteksi beban lebih ada di Simulasi Beban.
         </p>
       </Card>
@@ -122,7 +122,9 @@ export function Otomatis({ sys }: { sys: SystemState }) {
       <RumusSoc t={t} settings={settings} loading={loading} />
 
       <PriorityCard priority={sys.priority} />
-      <ReplaySimulator sys={sys} />
+      <div id="simulator-replay" className="scroll-mt-28">
+        <ReplaySimulator sys={sys} />
+      </div>
     </div>
   );
 }
@@ -137,7 +139,7 @@ function PriorityCard({ priority }: { priority: ChannelId[] }) {
     setPriority(next);
   };
   return (
-    <Card>
+    <Card id="prioritas-kanal">
       <CardTitle right={<span className="text-sm text-slate-500">{bisaAtur ? "Seret untuk mengurutkan" : "Hanya admin yang bisa mengubah urutan"}</span>}>Prioritas Kanal</CardTitle>
       <ol className="grid grid-cols-1 gap-3 md:grid-cols-3">
         {priority.map((id, k) => (
@@ -202,7 +204,7 @@ function RumusSoc({ t, settings, loading }: { t: Telemetry; settings: Settings; 
   );
   const f6 = fmt(DT_DETIK / 3600, 6);
   return (
-    <Card>
+    <Card id="rumus-soc">
       <CardTitle>Rumus &amp; Perhitungan SoC</CardTitle>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="space-y-3">

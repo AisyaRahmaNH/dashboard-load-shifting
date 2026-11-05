@@ -4,18 +4,17 @@ import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
 import { PengukuranListrik } from "../components/PengukuranListrik";
-import { KinerjaLoadShifting } from "../components/KinerjaLoadShifting";
+import { FilterSinyal } from "../components/FilterSinyal";
 import { PengisianAki } from "../components/PengisianAki";
 import { RingkasanHari } from "../components/RingkasanHari";
 import { cx } from "../components/ui";
 
 export function Beranda({ sys }: { sys: SystemState }) {
-  const { telemetry: t, status: s, settings } = sys;
+  const { telemetry: t, status: s } = sys;
   const loading = !sys.ready;
   const offline = !sys.online;
   const soc = socAki(t); // SPEC 7.27: SoC coulomb counting ESP32, cadangan taksiran tegangan
   const pct = soc.pct;
-  const charger = settings.sumberIsi === "charger";
   const chOn = (["ch1", "ch2", "ch3"] as const).filter((id) => s[id].on).length;
   const vOk = teganganValid(t); // SPEC 7.30: 0 V = VBS INA226 tidak tersambung, bukan aki kosong
   const arah = arahArus(t.i);
@@ -25,14 +24,15 @@ export function Beranda({ sys }: { sys: SystemState }) {
   return (
     <div className="flex flex-col gap-4">
       {/* SPEC 7.28/7.29: kartu sumber hanya tampil bila daya sumber TERUKUR INA226 #2 (tanpa sensor = tanpa taksiran) */}
-      <div className={cx("grid grid-cols-1 gap-4", sumberW === null ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
+      {/* id = jangkar anak menu Beranda (SPEC 7.62) */}
+      <div id="bacaan-sensor" className={cx("grid scroll-mt-28 grid-cols-1 gap-4", sumberW === null ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
         {sumberW !== null && (
           <StatCard
             loading={loading}
             offline={offline}
             tone="ok"
-            icon={charger ? <Plug /> : <Sun />}
-            title={charger ? "Charger Aki" : "Panel Surya"}
+            icon={<Sun />}
+            title="Panel Surya"
             value={fmt(sumberW, 1)}
             unit="W"
             sub={
@@ -45,6 +45,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
         <StatCard
           loading={loading}
           offline={offline}
+          id="sensor-baterai"
           tone={pct === null || pct < 30 ? "danger" : "ok"}
           icon={<BatteryMedium />}
           title="Baterai (SoC)"
@@ -74,6 +75,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
         <StatCard
           loading={loading}
           offline={offline}
+          id="sensor-arus"
           tone={arah === "isi" ? "ok" : arah === "suplai" ? "warn" : "brand"}
           icon={<Zap />}
           title="Arus Aki"
@@ -94,6 +96,7 @@ export function Beranda({ sys }: { sys: SystemState }) {
         <StatCard
           loading={loading}
           offline={offline}
+          id="sensor-beban"
           tone="brand"
           icon={<Plug />}
           title="Beban Saat Ini"
@@ -109,24 +112,33 @@ export function Beranda({ sys }: { sys: SystemState }) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="xl:col-span-8">
-          <EnergyFlow t={t} s={s} offline={offline} loading={loading} charger={charger} />
+        <div id="alur-energi" className="scroll-mt-28 xl:col-span-8">
+          <EnergyFlow t={t} s={s} offline={offline} loading={loading} />
         </div>
-        <div className="xl:col-span-4">
+        <div id="ringkasan" className="scroll-mt-28 xl:col-span-4">
           {/* SPEC 7.45: rumus sama dengan grafik Riwayat Data (per beban: Wh, berapa kali menyala) */}
           <RingkasanHari sys={sys} loading={loading} />
         </div>
       </div>
 
       {/* SPEC 7.27: demo charging expo — tahap pengisian, arus & energi masuk, SoC, grafik tegangan/arus */}
-      <PengisianAki sys={sys} loading={loading} offline={offline} />
+      <div id="pengisian-aki" className="scroll-mt-28">
+        <PengisianAki sys={sys} loading={loading} offline={offline} />
+      </div>
 
-      <PengukuranListrik t={t} offline={offline} loading={loading} />
+      <div id="pengukuran-listrik" className="scroll-mt-28">
+        <PengukuranListrik t={t} offline={offline} loading={loading} />
+      </div>
 
-      <KinerjaLoadShifting tarif={settings.tarif} />
+      {/* SPEC 7.62: kartu Kinerja Load Shifting diganti pembanding filter MA vs EMA (pilihan filter masih didiskusikan tim) */}
+      <div id="filter" className="scroll-mt-28">
+        <FilterSinyal loading={loading} />
+      </div>
 
-      {/* Kontrol Perangkat dihapus dari Beranda (SPEC 7.23): nyala/mati beban hanya di halaman Kontrol Manual */}
-      <EnergyChart sys={sys} />
+      {/* Kontrol Perangkat dihapus dari Beranda (SPEC 7.23): nyala/mati beban hanya di halaman Kontrol Beban */}
+      <div id="data-aki-konsumsi" className="scroll-mt-28">
+        <EnergyChart sys={sys} />
+      </div>
     </div>
   );
 }

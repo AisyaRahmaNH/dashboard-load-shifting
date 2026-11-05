@@ -178,7 +178,7 @@ export function EnergyChart({ sys }: { sys: SystemState }) {
             {kosong && (
               <p className="absolute inset-0 flex items-center justify-center text-center font-semibold text-slate-400">
                 Belum ada riwayat alat {uji ? "" : "asli "}di tanggal ini.<br />
-                {uji ? "ESP32 menulis satu baris tiap ±60 detik." : "Data uji & simulasi disembunyikan (Pengaturan → Layar Perangkat Ini)."}
+                {uji ? "ESP32 menulis satu baris tiap ±60 detik." : "Data uji & simulasi disembunyikan (Pengaturan → Data yang Ikut Dihitung)."}
               </p>
             )}
           </div>

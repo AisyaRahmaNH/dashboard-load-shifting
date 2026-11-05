@@ -1,37 +1,17 @@
 /**
- * NavAtas — navigasi atas dengan menu tarik-turun berkolom (SPEC 6.1/6.2, 4 Nov 2026), menggantikan sidebar.
- * Referensi Aisya: menu Notion (kolom pertama huruf besar tebal), XM (judul kolom kapital abu + garis pemisah kolom),
- * Harvard (panel navy layar penuh berikon untuk HP).
+ * NavAtas — navigasi atas (SPEC 6.1/6.2). Sejak 5 Nov 2026 (SPEC 7.62, permintaan Aisya): menu Pantau & Kendali diganti
+ * Beranda ▾ · Kontrol Beban ▾ · Riwayat Data ▾ · Tentang ▾ · Pengaturan, lalu (dipisah garis) Rumah 4,95 kWp ▾.
+ * Tiap menu punya daftar tarik-turun berisi bagian-bagian halamannya (jangkar gulir); bagian yang punya anak membuka
+ * sub-menu ke kanan (inspirasi: situs Padukuhan Blunyah Gede, menu Lembaga → LPM → UMKM).
  *
- * Bilah 1 (laptop): identitas proyek · akun · tema. Bilah 2: logo, Pantau ▾, Kendali ▾, Simulasi Beban, Pengaturan,
- * status alat. Menu terbuka saat diklik atau disorot mouse; Esc / klik di luar menutup.
+ * Mouse: sorot membuka daftar, klik label membuka halaman. Keyboard: Tab masuk ke daftar (focus-within), Esc menutup.
+ * Layar sentuh: ketuk label/bagian yang punya anak hanya membuka daftarnya. HP: tombol Menu → panel navy layar penuh.
  */
-import { useEffect, useRef, useState, type PointerEvent as PE, type ReactNode } from "react";
-import {
-  CalendarDays,
-  ChevronDown,
-  Droplets,
-  FlaskConical,
-  Flame,
-  History,
-  Home,
-  House,
-  Lightbulb,
-  LogOut,
-  Menu,
-  Moon,
-  Radio,
-  Settings,
-  SlidersHorizontal,
-  Sun,
-  Workflow,
-  X,
-} from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, fmtDate, fmtUmur, type ChannelId, type SystemState } from "../services/dataService";
-import { sekarang, useJam } from "../services/jam";
+import { useEffect, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE } from "react";
+import { ChevronDown, ChevronRight, FlaskConical, History, Home, House, Info, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, Workflow, X } from "lucide-react";
+import { CHANNEL_IDS, CHANNEL_META, fmtUmur, type SystemState } from "../services/dataService";
+import { useJam } from "../services/jam";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
-import { setModeWaktu, usePilihanWaktu } from "../services/tampilan";
-import { tanggalWIB } from "../services/sumberAsli";
 import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
 
@@ -43,35 +23,108 @@ export const HALAMAN_BERHEADER: PageKey[] = ["beranda", "otomatis"];
 export type Navigasi = (p: PageKey, jangkar?: string) => void;
 
 type Ikon = typeof House;
-const IKON_KANAL: Record<ChannelId, Ikon> = { ch1: Droplets, ch2: Flame, ch3: Lightbulb };
-const HARI = 86_400_000;
 
 /* ----------------------------------------- isi menu ----------------------------------------- */
-interface ItemBesar {
-  page: PageKey;
+/** Satu baris di daftar tarik-turun: bagian halaman (`id` = jangkar) atau halaman utuh (tanpa `id`). */
+interface Item {
   label: string;
-  ket: string;
+  page: PageKey;
+  id?: string;
+  ikon?: Ikon;
+  anak?: Item[];
+}
+interface MenuUtama {
+  kunci: string;
+  label: string;
+  /** halaman yang dibuka saat label diklik; kosong = menu pengelompok saja (Tentang) */
+  page?: PageKey;
   ikon: Ikon;
+  anak?: Item[];
 }
-const PANTAU: ItemBesar[] = [
-  { page: "beranda", label: "Beranda", ket: "Kondisi alat sekarang", ikon: House },
-  { page: "riwayat", label: "Riwayat Data", ket: "Grafik, log kejadian, unduh CSV", ikon: History },
-];
-const KENDALI: ItemBesar[] = [
-  { page: "manual", label: "Kontrol Manual", ket: "AUTO / ON / OFF tiap kanal", ikon: SlidersHorizontal },
-  { page: "otomatis", label: "Status Aki dan Prioritas Beban", ket: "SoC aki, logika keputusan, rumus, prioritas", ikon: Workflow },
-];
-type IdMenu = "pantau" | "kendali";
-const GRUP: Record<IdMenu, PageKey[]> = { pantau: ["beranda", "riwayat"], kendali: ["manual", "otomatis"] };
 
-/** Tanggal yang bisa dibuka cepat di mode History: kemarin s.d. 3 hari lalu */
-function daftarHari() {
-  const kini = sekarang();
-  return [1, 2, 3].map((n) => {
-    const ts = kini - n * HARI;
-    return { tanggal: tanggalWIB(ts), label: n === 1 ? "Kemarin" : `${n} hari lalu`, tgl: fmtDate(ts) };
-  });
-}
+const b = (label: string, page: PageKey, id: string, anak?: Item[]): Item => ({ label, page, id, anak });
+
+/** Urutan menu purwarupa (SPEC 7.62). Id jangkar dipasang di halaman masing-masing. */
+const MENU: MenuUtama[] = [
+  {
+    kunci: "beranda",
+    label: "Beranda",
+    page: "beranda",
+    ikon: House,
+    anak: [
+      b("Bacaan Sensor", "beranda", "bacaan-sensor", [
+        b("Baterai (SoC)", "beranda", "sensor-baterai"),
+        b("Arus Aki", "beranda", "sensor-arus"),
+        b("Beban Saat Ini", "beranda", "sensor-beban"),
+      ]),
+      b("Alur Energi", "beranda", "alur-energi"),
+      b("Ringkasan Hari Ini", "beranda", "ringkasan"),
+      b("Pengisian Aki", "beranda", "pengisian-aki"),
+      b("Pengukuran Listrik", "beranda", "pengukuran-listrik"),
+      b("Filter (MA / EMA)", "beranda", "filter"),
+      b("Data Aki dan Konsumsi", "beranda", "data-aki-konsumsi"),
+    ],
+  },
+  {
+    kunci: "kontrol",
+    label: "Kontrol Beban",
+    page: "manual",
+    ikon: SlidersHorizontal,
+    anak: CHANNEL_IDS.map((id) => b(`${CHANNEL_META[id].code} · ${CHANNEL_META[id].name}`, "manual", `kanal-${id}`)),
+  },
+  {
+    kunci: "riwayat",
+    label: "Riwayat Data",
+    page: "riwayat",
+    ikon: History,
+    anak: [
+      b("Tegangan & Arus Aki", "riwayat", "tegangan-arus-aki"),
+      b("Energi Teralihkan per Kanal", "riwayat", "energi-teralihkan"),
+      b("Log Kejadian", "riwayat", "log-kejadian"),
+    ],
+  },
+  {
+    kunci: "tentang",
+    label: "Tentang",
+    ikon: Info,
+    anak: [
+      {
+        label: "Status Aki dan Prioritas Beban",
+        page: "otomatis",
+        ikon: Workflow,
+        anak: [
+          b("Status Logika (SoC)", "otomatis", "status-logika"),
+          b("Rumus & Perhitungan SoC", "otomatis", "rumus-soc"),
+          b("Prioritas Kanal", "otomatis", "prioritas-kanal"),
+          b("Simulator Replay Dess", "otomatis", "simulator-replay"),
+        ],
+      },
+      {
+        label: "Simulasi Beban",
+        page: "simulasi",
+        ikon: FlaskConical,
+        anak: [
+          b("Beban Total vs Batas", "simulasi", "beban-total"),
+          b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"),
+          b("Beban Tambahan", "simulasi", "beban-tambahan"),
+          b("Skala Rumah ↔ Purwarupa", "simulasi", "skala"),
+        ],
+      },
+    ],
+  },
+  { kunci: "pengaturan", label: "Pengaturan", page: "pengaturan", ikon: Settings },
+];
+/** SPEC 7.61: menu rumah user dipisah dari menu purwarupa */
+const MENU_RUMAH: MenuUtama = {
+  kunci: "rumah",
+  label: "Rumah 4,95 kWp",
+  page: "rumah",
+  ikon: Home,
+  anak: [b("Rata-rata Beban & Aki", "rumah", "beban-aki-dess"), b("Cuaca Setahun", "rumah", "cuaca-setahun")],
+};
+
+/** Halaman yang termasuk sebuah menu (untuk garis bawah menu aktif) */
+const halamanMenu = (m: MenuUtama): PageKey[] => [...(m.page ? [m.page] : []), ...(m.anak ?? []).map((a) => a.page)];
 
 /* ------------------------------------------ bagian kecil ------------------------------------------ */
 function StatusAlat({ sys, ringkas, gelap }: { sys: SystemState; ringkas?: boolean; gelap?: boolean }) {
@@ -96,93 +149,40 @@ function Logo({ onClick, terang }: { onClick: () => void; terang?: boolean }) {
   );
 }
 
-/** Judul kolom ala XM: kapital kecil abu-abu */
-const JudulKolom = ({ children, gelap }: { children: ReactNode; gelap?: boolean }) => (
-  <p className={cx("eyebrow mb-3", gelap ? "text-white/55" : "text-slate-400")}>{children}</p>
-);
+const JudulKolom = ({ children }: { children: string }) => <p className="eyebrow mb-1 text-white/55">{children}</p>;
 
-/* -------------------------------------------- panel -------------------------------------------- */
-function PanelPantau({ pergi, page }: { pergi: Navigasi; page: PageKey }) {
-  const w = usePilihanWaktu();
-  return (
-    <div className="grid grid-cols-[1.2fr_auto] divide-x divide-slate-200">
-      <div className="pr-8">
-        <JudulKolom>Halaman</JudulKolom>
-        {PANTAU.map((it) => (
-          <button key={it.page} onClick={() => pergi(it.page)} className="group mb-3 block text-left last:mb-0">
-            <span className={cx("font-display block text-[1.6rem] leading-tight font-bold group-hover:text-brand", page === it.page && "text-brand")}>{it.label}</span>
-            <span className="text-sm text-slate-500">{it.ket}</span>
-          </button>
-        ))}
-      </div>
-      <div className="pl-8">
-        <JudulKolom>Lihat tanggal</JudulKolom>
-        <ul className="space-y-2.5">
-          <li>
-            <button
-              onClick={() => {
-                setModeWaktu("langsung");
-                pergi("beranda");
-              }}
-              className={cx("flex items-center gap-2 whitespace-nowrap hover:text-brand", w.mode === "langsung" && "font-bold")}
-            >
-              <Radio className="h-4 w-4 text-ok" /> Sekarang (Langsung)
-            </button>
-          </li>
-          {daftarHari().map((h) => (
-            <li key={h.tanggal}>
-              <button
-                onClick={() => {
-                  setModeWaktu("historis", h.tanggal);
-                  pergi("beranda");
-                }}
-                className={cx("flex items-baseline gap-2 whitespace-nowrap hover:text-brand", w.mode === "historis" && w.tanggal === h.tanggal && "font-bold")}
-              >
-                {h.label} <span className="text-sm text-slate-500">{h.tgl}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </div>
-  );
-}
+/* -------------------------------------- daftar tarik-turun (laptop) -------------------------------------- */
+/** Kelas tampil/sembunyi daftar: muncul saat grup disorot atau ada fokus di dalamnya (keyboard / ketuk) */
+const daftarKelas = "rounded-lg border border-slate-200 bg-white py-2 shadow-[0_18px_40px_-18px_rgba(11,37,69,0.35)]";
 
-function PanelKendali({ pergi, page, sys }: { pergi: Navigasi; page: PageKey; sys: SystemState }) {
+function BarisMenu({ it, page, pilih }: { it: Item; page: PageKey; pilih: (it: Item, e: React.MouseEvent) => void }) {
+  const aktif = !it.id && it.page === page;
   return (
-    <div className="grid grid-cols-[1.25fr_1.4fr] divide-x divide-slate-200">
-      <div className="pr-8">
-        <JudulKolom>Halaman</JudulKolom>
-        {KENDALI.map((it) => (
-          <button key={it.page} onClick={() => pergi(it.page)} className="group mb-3 block text-left last:mb-0">
-            <span className={cx("font-display block text-[1.6rem] leading-tight font-bold group-hover:text-brand", page === it.page && "text-brand")}>{it.label}</span>
-            <span className="text-sm text-slate-500">{it.ket}</span>
-          </button>
-        ))}
-      </div>
-      <div className="pl-8">
-        <JudulKolom>Kanal sekarang</JudulKolom>
-        <ul className="divide-y divide-slate-100">
-          {CHANNEL_IDS.map((id) => {
-            const k = sys.status[id];
-            const I = IKON_KANAL[id];
-            return (
-              <li key={id}>
-                <button onClick={() => pergi("manual")} className="flex w-full items-center gap-3 py-2 text-left hover:text-brand">
-                  <I className="h-4 w-4 shrink-0 text-slate-500" />
-                  <span className="flex-1">
-                    <b>{CHANNEL_META[id].code}</b> {CHANNEL_META[id].short}
-                  </span>
-                  <span className={cx("text-sm font-bold", k.on ? "text-ok" : "text-slate-500")}>{k.on ? "ON" : "OFF"}</span>
-                  <span className="w-16 text-right text-xs font-semibold text-slate-500">{k.mode}</span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-        {sys.status.proteksi && <p className="mt-2 text-sm font-bold text-danger">Proteksi aki aktif: semua beban dimatikan.</p>}
-      </div>
-    </div>
+    <li className="group/sub relative">
+      <button
+        onClick={(e) => pilih(it, e)}
+        aria-haspopup={it.anak ? "true" : undefined}
+        className={cx(
+          "flex w-full items-center justify-between gap-8 px-4 py-2.5 text-left text-[0.95rem] whitespace-nowrap transition hover:bg-slate-100 focus-visible:bg-slate-100 group-hover/sub:bg-slate-100",
+          aktif ? "font-bold text-brand" : "text-ink",
+        )}
+      >
+        <span className="flex items-center gap-2.5">
+          {it.ikon && <it.ikon className="h-4 w-4 shrink-0 text-slate-500" />}
+          {it.label}
+        </span>
+        {it.anak && <ChevronRight className="h-4 w-4 shrink-0 text-slate-500" />}
+      </button>
+      {it.anak && (
+        <div className="invisible absolute top-0 left-full z-10 -mt-2 pl-1.5 opacity-0 transition group-focus-within/sub:visible group-focus-within/sub:opacity-100 group-hover/sub:visible group-hover/sub:opacity-100">
+          <ul className={cx(daftarKelas, "min-w-52")}>
+            {it.anak.map((a) => (
+              <BarisMenu key={a.id ?? a.page} it={a} page={page} pilih={pilih} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </li>
   );
 }
 
@@ -190,7 +190,6 @@ function PanelKendali({ pergi, page, sys }: { pergi: Navigasi; page: PageKey; sy
 function MenuHP({ sys, page, pergi, tutup }: { sys: SystemState; page: PageKey; pergi: Navigasi; tutup: () => void }) {
   const sesi = useRumah();
   const tema = useTema();
-  const w = usePilihanWaktu();
   const tombolX = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     tombolX.current?.focus();
@@ -200,14 +199,25 @@ function MenuHP({ sys, page, pergi, tutup }: { sys: SystemState; page: PageKey; 
       document.body.style.overflow = tahan;
     };
   }, []);
-  const item = (p: PageKey, label: string, I: Ikon) => (
-    <button key={p} onClick={() => pergi(p)} className={cx("flex items-center gap-3 py-2.5 text-lg font-semibold", page === p ? "text-white" : "text-white/80")}>
+  const besar = (p: PageKey, label: string, I: Ikon) => (
+    <button key={p + label} onClick={() => pergi(p)} className={cx("flex items-center gap-3 py-2 text-lg font-semibold", page === p ? "text-white" : "text-white/85")}>
       <I className="h-5 w-5 shrink-0" />
       <span className={cx(page === p && "underline decoration-2 underline-offset-[6px]")}>{label}</span>
     </button>
   );
+  const kecil = (it: Item) => (
+    <button key={it.id} onClick={() => pergi(it.page, it.id)} className="block py-1 pl-8 text-left text-[0.95rem] text-white/70 hover:text-white">
+      {it.label}
+    </button>
+  );
+  const kelompok = (m: MenuUtama) => (
+    <section key={m.kunci}>
+      {m.page ? besar(m.page, m.label, m.ikon) : <JudulKolom>{m.label}</JudulKolom>}
+      {m.anak?.map((it) => (it.id ? kecil(it) : <div key={it.page}>{besar(it.page, it.label, it.ikon ?? m.ikon)}{it.anak?.map(kecil)}</div>))}
+    </section>
+  );
   return (
-    <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 overflow-y-auto bg-ink px-5 pt-4 pb-10 text-white md:hidden">
+    <div role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 overflow-y-auto bg-ink px-5 pt-4 pb-10 text-white lg:hidden">
       <div className="flex items-center justify-between">
         <button ref={tombolX} onClick={tutup} aria-label="Tutup menu" className="-ml-1 p-1">
           <X className="h-8 w-8" strokeWidth={2.5} />
@@ -216,39 +226,15 @@ function MenuHP({ sys, page, pergi, tutup }: { sys: SystemState; page: PageKey; 
       </div>
       <p className="font-display mt-5 border-b border-white/30 pb-3 text-4xl font-bold">Menu</p>
 
-      <div className="mt-4 grid gap-6">
-        <section>
-          <JudulKolom gelap>Pantau</JudulKolom>
-          {item("beranda", "Beranda", House)}
-          {item("riwayat", "Riwayat Data", History)}
-          <button
-            onClick={() => {
-              setModeWaktu(w.mode === "historis" ? "langsung" : "historis", tanggalWIB(sekarang() - HARI));
-              pergi("beranda");
-            }}
-            className="flex items-center gap-3 py-2.5 text-lg font-semibold text-white/80"
-          >
-            <CalendarDays className="h-5 w-5 shrink-0" /> {w.mode === "historis" ? "Kembali ke Langsung" : "Lihat kemarin (History)"}
-          </button>
-        </section>
-        <section>
-          <JudulKolom gelap>Kendali</JudulKolom>
-          {item("manual", "Kontrol Manual", SlidersHorizontal)}
-          {item("otomatis", "Status Aki dan Prioritas Beban", Workflow)}
-          {item("simulasi", "Simulasi Beban", FlaskConical)}
-        </section>
-        {/* SPEC 7.61: data rumah user dipisah dari menu purwarupa */}
-        <section>
-          <JudulKolom gelap>Rumah user</JudulKolom>
-          {item("rumah", "Rumah PLTS 4,95 kWp", Home)}
-        </section>
-        <section>
-          <JudulKolom gelap>Sistem</JudulKolom>
-          {item("pengaturan", "Pengaturan", Settings)}
-          <button onClick={gantiTema} className="flex items-center gap-3 py-2.5 text-lg font-semibold text-white/80">
-            {tema === "gelap" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />} Mode {tema === "gelap" ? "terang" : "gelap"}
-          </button>
-        </section>
+      <div className="mt-4 grid gap-5">
+        {MENU.map(kelompok)}
+        <div className="border-t border-white/30 pt-4">
+          <JudulKolom>Rumah user</JudulKolom>
+          {kelompok(MENU_RUMAH)}
+        </div>
+        <button onClick={gantiTema} className="flex items-center gap-3 py-2 text-lg font-semibold text-white/85">
+          {tema === "gelap" ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />} Mode {tema === "gelap" ? "terang" : "gelap"}
+        </button>
       </div>
 
       {sesi.status === "masuk" && (
@@ -270,88 +256,78 @@ function MenuHP({ sys, page, pergi, tutup }: { sys: SystemState; page: PageKey; 
 export function NavAtas({ page, onNavigate, sys }: { page: PageKey; onNavigate: Navigasi; sys: SystemState }) {
   const sesi = useRumah();
   const tema = useTema();
-  const [buka, setBuka] = useState<IdMenu | null>(null);
   const [hp, setHp] = useState(false);
-  const akar = useRef<HTMLDivElement>(null);
-  const tundaTutup = useRef<number | undefined>(undefined);
-  /** Menu dibuka karena disorot mouse: klik berikutnya menahan menu tetap terbuka, bukan menutupnya */
-  const dariSorot = useRef(false);
+  /** Menu yang baru dipakai untuk pindah halaman: disembunyikan sampai mouse keluar dari menu itu */
+  const [ditutup, setDitutup] = useState<string | null>(null);
+  /** Ketukan terakhir dari layar sentuh/pena (bukan mouse) */
+  const sentuh = useRef(false);
 
   const pergi: Navigasi = (p, jangkar) => {
-    setBuka(null);
     setHp(false);
     onNavigate(p, jangkar);
   };
-
-  // Esc & klik di luar menutup menu
-  useEffect(() => {
-    if (!buka) return;
-    const esc = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setBuka(null);
-      akar.current?.querySelector<HTMLButtonElement>(`[data-menu="${buka}"]`)?.focus();
-    };
-    const luar = (e: PointerEvent) => !akar.current?.contains(e.target as Node) && setBuka(null);
-    addEventListener("keydown", esc);
-    addEventListener("pointerdown", luar);
-    return () => {
-      removeEventListener("keydown", esc);
-      removeEventListener("pointerdown", luar);
-    };
-  }, [buka]);
-
-  // Sorot mouse: buka langsung, tutup dengan jeda kecil supaya mouse sempat pindah ke panel
-  const masuk = (id: IdMenu) => (e: PE) => {
-    if (e.pointerType !== "mouse") return;
-    clearTimeout(tundaTutup.current);
-    setBuka((b) => {
-      if (b !== id) dariSorot.current = true;
-      return id;
-    });
+  const tutupDaftar = (kunci: string) => {
+    setDitutup(kunci);
+    (document.activeElement as HTMLElement | null)?.blur();
   };
-  const keluarMouse = (e: PE) => {
-    if (e.pointerType !== "mouse") return;
-    clearTimeout(tundaTutup.current);
-    tundaTutup.current = window.setTimeout(() => setBuka(null), 180);
-  };
-  const tetap = () => clearTimeout(tundaTutup.current);
 
-  const pemicu = (id: IdMenu, label: string) => {
-    const aktif = GRUP[id].includes(page);
+  const menuAtas = (m: MenuUtama) => {
+    const aktif = halamanMenu(m).includes(page);
+    const tutup = ditutup === m.kunci;
+    const pilih = (it: Item, e: React.MouseEvent) => {
+      // Layar sentuh: bagian yang punya anak cukup membuka sub-menunya (fokus), tidak pindah halaman
+      if (sentuh.current && it.anak) return (e.currentTarget as HTMLElement).focus();
+      tutupDaftar(m.kunci);
+      pergi(it.page, it.id);
+    };
+    const kelasLabel = cx(
+      "flex h-full items-center gap-1.5 border-b-2 px-3 font-semibold xl:px-4 whitespace-nowrap transition",
+      aktif ? "border-brand text-brand" : "border-transparent hover:text-brand group-focus-within:text-brand",
+    );
+    if (!m.anak)
+      return (
+        <button key={m.kunci} onClick={() => m.page && pergi(m.page)} className={kelasLabel}>
+          {m.label}
+        </button>
+      );
     return (
-      <div onPointerEnter={masuk(id)} onPointerLeave={keluarMouse} className="relative flex h-full items-stretch">
+      <div key={m.kunci} className="group relative flex items-stretch" onPointerLeave={() => tutup && setDitutup(null)}>
         <button
-          data-menu={id}
-          aria-expanded={buka === id}
           aria-haspopup="true"
-          onClick={() => {
-            const tutup = buka === id && !dariSorot.current;
-            dariSorot.current = false;
-            setBuka(tutup ? null : id);
+          onClick={(e) => {
+            if (sentuh.current || !m.page) return (e.currentTarget as HTMLElement).focus();
+            tutupDaftar(m.kunci);
+            pergi(m.page);
           }}
+          className={kelasLabel}
+        >
+          {m.label}
+          <ChevronDown className="h-4 w-4 transition-transform group-focus-within:rotate-180 group-hover:rotate-180" />
+        </button>
+        <div
           className={cx(
-            "flex items-center gap-1.5 border-b-2 px-4 font-semibold transition",
-            aktif ? "border-brand text-brand" : "border-transparent hover:text-brand",
-            buka === id && "text-brand",
+            "invisible absolute top-full left-0 z-50 pt-1 opacity-0 transition",
+            !tutup && "group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100",
           )}
         >
-          {label}
-          <ChevronDown className={cx("h-4 w-4 transition-transform", buka === id && "rotate-180")} />
-        </button>
+          <ul className={cx(daftarKelas, "min-w-60")}>
+            {m.anak.map((it) => (
+              <BarisMenu key={it.id ?? it.page} it={it} page={page} pilih={pilih} />
+            ))}
+          </ul>
+        </div>
       </div>
     );
   };
-  const tautan = (p: PageKey, label: string) => (
-    <button
-      onClick={() => pergi(p)}
-      className={cx("flex items-center border-b-2 px-4 font-semibold transition", page === p ? "border-brand text-brand" : "border-transparent hover:text-brand")}
-    >
-      {label}
-    </button>
-  );
 
   return (
-    <div ref={akar} className="sticky top-0 z-40">
+    <div
+      className="sticky top-0 z-40"
+      onPointerDownCapture={(e: PE) => (sentuh.current = e.pointerType !== "mouse")}
+      onKeyDown={(e: KE) => {
+        if (e.key === "Escape") (document.activeElement as HTMLElement | null)?.blur();
+      }}
+    >
       {/* Bilah 1 (XM): identitas & akun */}
       <div className="hidden border-b border-slate-200 bg-slate-50 md:block">
         <div className="mx-auto flex h-9 max-w-[110rem] items-center justify-between px-7 text-sm">
@@ -377,40 +353,25 @@ export function NavAtas({ page, onNavigate, sys }: { page: PageKey; onNavigate: 
       {/* Bilah 2: logo + menu + status alat */}
       <nav aria-label="Menu utama" className="border-b border-slate-200 bg-white">
         <div className="relative mx-auto flex h-16 max-w-[110rem] items-stretch gap-2 px-4 md:px-7">
-          <div className="flex items-center pr-4">
+          <div className="flex items-center pr-2">
             <Logo onClick={() => pergi("beranda")} />
           </div>
-          <div className="hidden items-stretch md:flex">
-            {pemicu("pantau", "Pantau")}
-            {pemicu("kendali", "Kendali")}
-            {tautan("simulasi", "Simulasi Beban")}
-            {tautan("pengaturan", "Pengaturan")}
-            {/* SPEC 7.61: menu rumah user (data Dess 4,95 kWp), dipisah garis dari menu purwarupa */}
+          <div className="hidden items-stretch lg:flex">
+            {MENU.map(menuAtas)}
             <span className="mx-2 my-4 w-px bg-slate-300" aria-hidden="true" />
-            {tautan("rumah", "Rumah 4,95 kWp")}
+            {menuAtas(MENU_RUMAH)}
           </div>
           <div className="ml-auto flex items-center gap-3">
-            <span className="hidden sm:block">
+            <span className="hidden 2xl:block">
               <StatusAlat sys={sys} />
             </span>
-            <span className="sm:hidden">
+            <span className="2xl:hidden">
               <StatusAlat sys={sys} ringkas />
             </span>
-            <button onClick={() => setHp(true)} className="flex items-center gap-1.5 border border-slate-300 px-3 py-1.5 font-bold md:hidden" aria-label="Buka menu">
+            <button onClick={() => setHp(true)} className="flex items-center gap-1.5 border border-slate-300 px-3 py-1.5 font-bold lg:hidden" aria-label="Buka menu">
               <Menu className="h-5 w-5" /> Menu
             </button>
           </div>
-
-          {/* Panel tarik-turun (Notion/XM): menempel di bawah bilah, rata kiri dengan menu */}
-          {buka && (
-            <div
-              onPointerEnter={tetap}
-              onPointerLeave={keluarMouse}
-              className="absolute top-full left-4 z-50 mt-2 hidden w-[min(54rem,calc(100vw-2rem))] rounded-lg border border-slate-300 bg-white p-7 shadow-[0_18px_40px_-18px_rgba(11,37,69,0.35)] md:left-7 md:block"
-            >
-              {buka === "pantau" ? <PanelPantau pergi={pergi} page={page} /> : <PanelKendali pergi={pergi} page={page} sys={sys} />}
-            </div>
-          )}
         </div>
       </nav>
 
