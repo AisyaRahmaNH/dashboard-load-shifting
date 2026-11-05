@@ -191,6 +191,8 @@ export interface BarisRiwayat {
   /** daya sumber rata-rata INA226 #2 (SPEC 7.29); hanya dipakai bila pv_ukur */
   pv_w?: number;
   pv_ukur?: boolean;
+  /** daya AC PZEM-004T rata-rata 1 menit (W), SPEC 7.33/7.74 */
+  ac_w?: number;
   palsu?: boolean;
 }
 

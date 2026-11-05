@@ -948,7 +948,8 @@ export interface History {
   domain: [number, number];
   samples: HistorySample[];
   segments: Segments;
-  bars: { label: string; ch1: number; ch2: number; ch3: number }[];
+  /** energi dialihkan per hari (Wh, PZEM-004T selama relai AUTO menyala, SPEC 7.74) */
+  bars: { label: string; wh: number }[];
   logs: LogEvent[];
 }
 function rng(seed: number) {
@@ -996,9 +997,7 @@ export function buildHistory(days: number, nowTs = Date.now()): History {
     const ds = new Date(nowTs - (barDays - 1 - d) * DAY);
     bars.push({
       label: barDays > 14 ? String(ds.getDate()) : fmtDate(ds.getTime()),
-      ch1: Math.round(130 + r() * 50),
-      ch2: Math.round(55 + r() * 60),
-      ch3: Math.round(25 + r() * 30),
+      wh: Math.round(210 + r() * 140),
     });
   }
 

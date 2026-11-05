@@ -248,6 +248,8 @@ bool   fbSiap = false;
 unsigned long fbLoginSejak = 0, fbCobaTerakhir = 0, fbKejadianCoba = 0;
 
 double sumV = 0, sumI = 0, sumP = 0;
+double sumAcW = 0;   // SPEC 7.74: rata-rata daya AC PZEM-004T per menit untuk riwayat
+int    nAc    = 0;
 int    nSampel = 0;
 bool   limitTerakhir = false, kurasTerakhir = false;
 
@@ -985,6 +987,10 @@ void kumpulkanRiwayat() {
   sumI += i;
   sumP += bateraiV * i;
   nSampel++;
+  if (acValid) {
+    sumAcW += acW;
+    nAc++;
+  }
   limitTerakhir = kondisiTambah();
   kurasTerakhir = kondisiLepas();
 }
@@ -994,6 +1000,10 @@ void tulisRiwayat() {
   double v = sumV / nSampel, i = sumI / nSampel, p = sumP / nSampel;
   sumV = sumI = sumP = 0;
   nSampel = 0;
+  char acStr[24] = "";
+  if (nAc > 0) snprintf(acStr, sizeof(acStr), ",\"ac_w\":%.1f", sumAcW / nAc);
+  sumAcW = 0;
+  nAc    = 0;
 
   if (!fbSiap || WiFi.status() != WL_CONNECTED || !waktuValid()) return;
 
@@ -1003,11 +1013,11 @@ void tulisRiwayat() {
   char isi[320];
   snprintf(isi, sizeof(isi),
            "{\"v\":%.2f,\"i\":%.2f,\"p\":%.1f,\"limit\":%s,\"kuras\":%s,\"proteksi\":false,"
-           "\"ch1\":%s,\"ch2\":%s,\"ch3\":%s,\"m1\":\"%s\",\"m2\":\"%s\",\"m3\":\"%s\"%s}",
+           "\"ch1\":%s,\"ch2\":%s,\"ch3\":%s,\"m1\":\"%s\",\"m2\":\"%s\",\"m3\":\"%s\"%s%s}",
            v, i, p, limitTerakhir ? "true" : "false", kurasTerakhir ? "true" : "false",
            kanal[0].on ? "true" : "false", kanal[1].on ? "true" : "false", kanal[2].on ? "true" : "false",
            kanal[0].otomatis ? "AUTO" : "MANUAL", kanal[1].otomatis ? "AUTO" : "MANUAL",
-           kanal[2].otomatis ? "AUTO" : "MANUAL", socStr);
+           kanal[2].otomatis ? "AUTO" : "MANUAL", socStr, acStr);
 
   char tanggal[12];
   tanggalWIB(tanggal, sizeof(tanggal));

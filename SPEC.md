@@ -183,6 +183,7 @@ rumah/rumah1/
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
                tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?, soc_nyala?, soc_lepas?}   ← 2 kolom terakhir sejak 3 Nov 2026
   telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, ac_w?, ac_v?, ac_kwh?, ac_pf?, palsu?}
+  (ac_w di riwayat ditulis lagi oleh firmware sejak 7.74 = rata-rata 1 menit; dipakai energi dialihkan)
   (ac_*: sejak 3 Nov 2026, 7.33: ac_w rata-rata 60 s, ac_v/ac_kwh/ac_pf nilai terakhir; hanya bila PZEM-004T terbaca)
   (pv_w + pv_ukur: true = rata-rata daya sumber INA226 #2, hanya bila sensor terpasang, 7.29)
   kejadian/<push-id>: {ts, kanal, jenis, sumber, uid, palsu?}
@@ -1638,6 +1639,33 @@ energi ±66–71 Wh = PV terbuang ±32 Wh + 10 % aki ±34 Wh, sehingga paling so
   13.45 → **Pompa OFF 15.35** (SoC < 90 %). Jarak 15 menit membuat LED tidak sempat menyala (SoC sudah < 98 %).
 - `tsc` & build lulus; dicek di harness.
 
+### 7.73 Ringkasan Hari Ini tanpa Wh per kanal (6 Nov 2026)
+
+Permintaan Aisya: "pada Ringkasan hari ini, jangan ada Wh untuk masing-masing CH, karena pzem004t hanya bisa mengukur semuanya
+sekaligus tanpa memisah-misahkan Wh".
+- `RingkasanHari.tsx`: kolom Wh per kanal dihapus; tiap beban hanya "n× · lama menyala". Catatan bawah: energi per beban tidak
+  ditampilkan karena PZEM-004T hanya mengukur total.
+- Lanjutan di 7.74: total energi & grafik Riwayat Data kini dari PZEM-004T.
+- `tsc` & build lulus; dicek di harness.
+
+### 7.74 Energi dialihkan dari daya terukur PZEM-004T, bukan rating × menit (6 Nov 2026)
+
+Lanjutan 7.73 ("Ya, pakai PZEM"): PZEM-004T hanya mengukur total ketiga beban, jadi energi dialihkan dihitung dari daya AC terukur.
+- **Rumus** (`riwayat.ts`, `whPzem` + `ringkasEnergi`): tiap baris 1 menit dihitung `ac_w ÷ 60` Wh bila ada relai menyala dan
+  **semua relai yang menyala dalam mode AUTO**; menit campuran MANUAL tidak dihitung; menit AUTO tanpa `ac_w` dihitung sebagai
+  `menitTanpaPzem` (ditampilkan, tidak masuk total). `RingkasKanal.wh` dihapus; per beban hanya `nyala` & `menit`.
+  Diuji dengan baris contoh: 26 + 52 + 63 W → 2,35 Wh (tampil 2,4), menit MANUAL & tanpa PZEM terpisah.
+- **Firmware** (`tulisRiwayat`): rata-rata `acW` per menit (`sumAcW`/`nAc`, hanya sampel saat PZEM terbaca) kembali ditulis ke
+  riwayat Firebase sebagai `ac_w` (firmware tim 7.67 tidak menulisnya). Rules `telemetri` tidak membatasi kolom, tidak perlu diubah.
+  Perlu Verify/Upload dari Arduino IDE; riwayat sebelum upload tidak punya `ac_w` (energi hari itu = 0 + menit tanpa PZEM).
+- **Salinan browser** (`rekamanLokal.ts`): rata-rata `ac_w` telemetri MQTT per menit disimpan sebagai elemen ke-11 (opsional, data
+  lama tetap terbaca).
+- **Tampilan**: Ringkasan Hari Ini (catatan rumus + peringatan menit tanpa PZEM); Riwayat Data "Energi Teralihkan per Hari (Wh,
+  PZEM-004T)" satu batang total per hari (bukan tumpukan per kanal); tooltip & tabel "Rincian per hari" per beban hanya ×/lama
+  menyala, kolom total = energi PZEM. `History.bars` = `{label, wh}` (data tiruan ikut).
+- Belum diubah: `kinerja.ts`/`KinerjaLoadShifting.tsx` (tidak dipakai aplikasi, hanya harness) masih rating × menit.
+- `tsc` & build lulus; dicek di harness.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1703,6 +1731,8 @@ energi ±66–71 Wh = PV terbuang ±32 Wh + 10 % aki ±34 Wh, sehingga paling so
 - **Batas lepas SoC 90 % berlaku di semua mode** (Aisya, 5 Nov 2026, 7.70): firmware normal, firmware mode uji, dan simulasi.
 - **Logika kendali hanya di firmware** (catatan Aisya, 5 Nov 2026, 7.64): dashboard tidak mengirim config/prioritas dan tidak
   menebak keputusan; yang boleh dari dashboard hanya kontrol manual dan simulasi dari riwayat data. Filter MA/EMA tidak dipakai di dashboard.
+- **Energi dialihkan = daya terukur PZEM-004T** (Aisya, 6 Nov 2026, 7.73/7.74): total saja, tidak dipecah per beban; dihitung
+  pada menit semua relai yang menyala berstatus AUTO.
 - **Tanpa angka daya per beban** (Aisya, 5 Nov 2026, 7.63): PZEM-004T hanya mengukur total; membagi total menurut rating watt
   tanpa memperhitungkan lama menyala tidak benar, jadi tidak ditampilkan di Kontrol Beban.
 - **Menu purwarupa = Beranda, Kontrol Beban, Riwayat Data, Tentang, Pengaturan** (Aisya, 5 Nov 2026, 7.62), tiap menu berisi
@@ -1956,3 +1986,5 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Grafik cara kerja alat disamakan persis dengan versi lama: aturan normal firmware nilai bawaan, Pompa 13.15–16.05, sumbu 0–50 W (7.71) |
 | 5 Nov 2026 | Claude | Simulasi nyala-lepas bertahap: Pompa 13.15, Pemanas 13.20, LED 13.25, lepas LED 13.35 & Pemanas 13.40 (SoC < 98 %), Pompa 15.30 (SoC < 90 %) (7.72) |
 | 6 Nov 2026 | Claude | Simulasi bertahap jarak 10 menit: Pompa 13.15, Pemanas 13.25, LED 13.35, lepas LED 13.40 & Pemanas 13.45, Pompa 15.35 (7.73) |
+| 6 Nov 2026 | Claude | Ringkasan Hari Ini: Wh per kanal dihapus (PZEM-004T hanya mengukur total) (7.73) |
+| 6 Nov 2026 | Claude | Energi dialihkan dari daya terukur PZEM-004T (ac_w per menit, relai AUTO), grafik Riwayat Data satu batang total; firmware kembali menulis ac_w ke riwayat Firebase (7.74) |

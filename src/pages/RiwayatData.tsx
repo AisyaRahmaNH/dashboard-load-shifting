@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, ComposedChart, Line, LineChart, ReferenceArea, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { ArrowLeft, Crosshair, Download, History as IkonHistory, Maximize2, ZoomIn, ZoomOut } from "lucide-react";
 import { TombolUnduhRekaman } from "../components/EnergyChart";
 import { unduhTeks } from "../services/unduh";
 import {
   CHANNEL_IDS,
-  CHANNEL_META,
   buildHistory,
   fmtClock,
   fmtDate,
@@ -313,7 +312,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
       </Card>
 
       <Card id="energi-teralihkan">
-        <CardTitle>Energi Teralihkan per Kanal per Hari (Wh)</CardTitle>
+        <CardTitle>Energi Teralihkan per Hari (Wh, PZEM-004T)</CardTitle>
         {memuat ? (
           <Skeleton className="h-64 w-full" />
         ) : (
@@ -324,16 +323,16 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
               <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} interval={h.bars.length > 14 ? 2 : 0} />
               <YAxis width={AXIS_W} tick={{ fontSize: 12, fill: "#64748b" }} tickLine={false} axisLine={false} />
               <Tooltip cursor={{ fill: "rgba(30,136,229,0.06)" }} content={hAsli ? <TipEnergi rincian={hAsli.rincian} /> : undefined} />
-              <Legend verticalAlign="top" align="right" height={30} iconType="circle" />
-              <Bar dataKey="ch1" name="CH1 Pompa" stackId="a" fill="#1E88E5" isAnimationActive={false} />
-              <Bar dataKey="ch2" name="CH2 Pemanas" stackId="a" fill="#22C55E" isAnimationActive={false} />
-              <Bar dataKey="ch3" name="CH3 Lampu" stackId="a" fill="#F59E0B" radius={[6, 6, 0, 0]} isAnimationActive={false} />
+              {/* SPEC 7.74: satu batang total (PZEM mengukur ketiga beban sekaligus), bukan tumpukan per kanal */}
+              <Bar dataKey="wh" name="Energi dialihkan" fill="#1E88E5" radius={[6, 6, 0, 0]} isAnimationActive={false} />
             </BarChart>
           </ResponsiveContainer>
         </div>
         )}
-        {!demo && !memuat && <p className="mt-2 text-xs text-slate-400">Energi dialihkan = rating kanal × lama menyala dalam mode AUTO (dinyalakan CSTC saat surplus).</p>}
-        {/* SPEC 7.45: berapa kali menyala & Wh tiap beban per hari, rumus sama dengan Ringkasan Beranda */}
+        {!demo && !memuat && (
+          <p className="mt-2 text-xs text-slate-400">Energi dialihkan = daya terukur PZEM-004T selama relai menyala dalam mode AUTO (dinyalakan firmware saat surplus).</p>
+        )}
+        {/* SPEC 7.45/7.74: berapa kali & lama tiap beban menyala per hari, energi total dari PZEM */}
         {!demo && !memuat && hAsli && <TabelEnergi rincian={hAsli.rincian} />}
       </Card>
 

@@ -1,24 +1,24 @@
 /**
- * Kartu Ringkasan di Beranda (SPEC 7.45): energi dialihkan, estimasi hemat, dan rincian per beban (Wh, berapa kali
- * menyala, lama menyala). Dihitung dengan `ringkasEnergi` dari baris riwayat yang SAMA dengan grafik Riwayat Data
+ * Kartu Ringkasan di Beranda (SPEC 7.45, 7.74): energi dialihkan (terukur PZEM-004T), estimasi hemat, dan per beban
+ * berapa kali menyala & lama menyala. Dihitung dengan `ringkasEnergi` dari baris riwayat yang SAMA dengan grafik Riwayat Data
  * (Firebase + salinan browser), jadi angkanya selalu sama. Mode DEMO memakai angka tiruan lama.
  */
 import { ArrowRight, Coins, Zap } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, fmt, fmtDate, fmtInt, type SystemState } from "../services/dataService";
 import { useTampilkanUji } from "../services/dataUji";
-import { ringkasEnergi, useHariGrafik } from "../services/riwayat";
+import { HARI, ringkasEnergi, useHariGrafik, useKejadian } from "../services/riwayat";
 import { useWaktuTampilan } from "../services/tampilan";
-import { WARNA_KANAL } from "./RincianEnergi";
+import { WARNA_KANAL, teksDurasi } from "./RincianEnergi";
 import { Card, CardTitle, Skeleton } from "./ui";
-
-const teksMenit = (m: number) => (m >= 60 ? `${Math.floor(m / 60)} j ${m % 60} m` : `${m} m`);
 
 export function RingkasanHari({ sys, loading }: { sys: SystemState; loading: boolean }) {
   const waktu = useWaktuTampilan(sys);
   const demo = sys.sumber === "demo" && !waktu.historis;
   const uji = useTampilkanUji();
   const { awal, baris } = useHariGrafik(!demo, waktu.tanggal, { aktif: false, uji, settings: sys.settings, priority: sys.priority, batasTs: null });
-  const r = demo || !baris ? null : ringkasEnergi(baris, awal);
+  // SPEC 7.75: Log Kejadian hari itu untuk lama menyala sampai detik
+  const log = useKejadian(!demo, awal, awal + HARI, uji);
+  const r = demo || !baris ? null : ringkasEnergi(baris, awal, awal + HARI, log ?? undefined);
   const totalWh = demo ? sys.today.divertedWh : (r?.totalWh ?? 0);
   const judul = waktu.historis ? `Ringkasan ${fmtDate(awal + 12 * 3600_000)}` : "Ringkasan Hari Ini";
 
@@ -52,7 +52,7 @@ export function RingkasanHari({ sys, loading }: { sys: SystemState; loading: boo
             </div>
           </div>
 
-          {/* Per beban: jumlah ketiganya = Energi dialihkan di atas = batang hari ini di Riwayat Data */}
+          {/* SPEC 7.73: per beban hanya berapa kali & lama menyala; Wh per kanal dihapus (PZEM-004T hanya mengukur total) */}
           <ul className="divide-y divide-slate-100 text-sm">
             {CHANNEL_IDS.map((k) => (
               <li key={k} className="flex items-center gap-2 py-1.5">
@@ -61,14 +61,11 @@ export function RingkasanHari({ sys, loading }: { sys: SystemState; loading: boo
                   {CHANNEL_META[k].code} {CHANNEL_META[k].short}
                 </span>
                 {r ? (
-                  <>
-                    <span className="text-slate-500 tabular-nums">
-                      {r.kanal[k].nyala}× · {teksMenit(r.kanal[k].menit)}
-                    </span>
-                    <b className="w-16 text-right tabular-nums">{fmt(r.kanal[k].wh, 1)} Wh</b>
-                  </>
+                  <span className="text-slate-500 tabular-nums">
+                    {r.kanal[k].nyala}× · {teksDurasi(r.kanal[k].detik)}
+                  </span>
                 ) : (
-                  <span className="text-slate-500 tabular-nums">menyala {teksMenit(Math.round(sys.today.runtimeSec[k] / 60))}</span>
+                  <span className="text-slate-500 tabular-nums">menyala {teksDurasi(sys.today.runtimeSec[k])}</span>
                 )}
               </li>
             ))}
@@ -86,7 +83,9 @@ export function RingkasanHari({ sys, loading }: { sys: SystemState; loading: boo
             </div>
           </div>
           <p className="text-xs text-slate-500">
-            "×" = berapa kali menyala, lalu lama menyala. Wh = rating × menit menyala mode AUTO. Sama dengan Riwayat Data.
+            Energi dialihkan = daya terukur PZEM-004T selama relai menyala dalam mode AUTO. "×" = berapa kali menyala, lalu lama menyala; energi per
+            beban tidak ditampilkan karena PZEM-004T hanya mengukur total ketiga beban.
+            {r && r.menitTanpaPzem > 0 && <b className="text-[#b45309]"> {r.menitTanpaPzem} menit relai AUTO menyala tanpa data PZEM (tidak dihitung).</b>}
           </p>
         </>
       )}

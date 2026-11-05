@@ -34,6 +34,8 @@ export interface Baris {
   soc?: number;
   /** asal baris: riwayat Firebase dari ESP32, atau salinan per menit di browser ini (SPEC 7.39) */
   asal?: "firebase" | "browser";
+  /** daya AC terukur PZEM-004T rata-rata menit itu (W); tidak ada = PZEM tidak terbaca (SPEC 7.74) */
+  acW?: number;
 }
 
 function keBaris(detik: string, b: BarisRiwayat): Baris {
@@ -51,6 +53,7 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     vOk: Number.isFinite(telemetri.v) && telemetri.v >= TEGANGAN_SENSOR_MIN_V,
     soc: telemetri.soc,
     asal: "firebase",
+    acW: typeof b.ac_w === "number" && Number.isFinite(b.ac_w) ? b.ac_w : undefined,
   };
 }
 
@@ -374,36 +377,93 @@ function slotVI(baris: Baris[], mulai: number, slotMs: number, jumlah: number, k
 }
 
 /** Energi (Wh) yang dialihkan CSTC per kanal: rating kanal × menit menyala dalam mode AUTO. */
-const whBaris = (b: Baris, k: ChannelId) => (b.on[k] && b.auto[k] ? CHANNEL_META[k].watt / 60 : 0);
+/**
+ * Energi dialihkan 1 menit dari PZEM-004T (SPEC 7.74). PZEM hanya mengukur TOTAL ketiga beban, jadi menit dihitung bila ada
+ * relai menyala dan SEMUA relai yang menyala dalam mode AUTO (dinyalakan firmware). Menit campuran MANUAL tidak dihitung.
+ * Hasil: Wh, 0 bila tidak dihitung, NaN bila menit itu dihitung tetapi PZEM tidak terbaca.
+ */
+function whPzem(b: Baris) {
+  const nyala = CHANNEL_IDS.filter((k) => b.on[k]);
+  if (!nyala.length || nyala.some((k) => !b.auto[k])) return 0;
+  return b.acW !== undefined ? b.acW / 60 : NaN;
+}
 
 /** Ringkasan satu kanal dalam satu hari (SPEC 7.45). */
 export interface RingkasKanal {
-  /** energi dialihkan (Wh, 0,1): rating × menit menyala dalam mode AUTO */
-  wh: number;
   /** berapa kali menyala: perubahan mati → menyala (baris pertama hari itu yang menyala dihitung 1) */
   nyala: number;
-  /** lama menyala (menit, semua mode) */
+  /** lama menyala (menit, semua mode), dari baris riwayat per menit */
   menit: number;
+  /**
+   * lama menyala dalam DETIK (SPEC 7.75): tiap rentang menyala di riwayat per menit dipertajam dengan jam kejadian ON/OFF
+   * kanal itu di Log Kejadian (tercatat sampai detik); rentang tanpa kejadian yang cocok tetap dihitung 60 s per menit
+   */
+  detik: number;
 }
 export interface RingkasHari {
   awal: number;
   label: string;
   kanal: Record<ChannelId, RingkasKanal>;
-  /** jumlah wh ketiga kanal yang SUDAH dibulatkan, supaya total = CH1 + CH2 + CH3 seperti yang tampil */
+  /** energi dialihkan (Wh, 0,1) dari daya terukur PZEM-004T selama relai AUTO menyala (SPEC 7.74) */
   totalWh: number;
+  /** menit relai AUTO menyala tanpa data PZEM (tidak ikut totalWh) */
+  menitTanpaPzem: number;
   /** jumlah baris (menit) data alat hari itu; 0 = tidak ada data */
   nBaris: number;
 }
 const r1e = (x: number) => Math.round(x * 10) / 10;
+const EV_NYALA = new Set<LogEvent["event"]>(["AUTO ON", "MANUAL ON"]);
+const EV_MATI = new Set<LogEvent["event"]>(["AUTO OFF", "MANUAL OFF"]);
+const JEDA_SEGMEN = 3 * MENIT;
+
+/**
+ * Lama menyala satu kanal (detik, SPEC 7.75). Rentang menyala diambil dari baris per menit (jeda > 3 menit = rentang baru),
+ * lalu awal & akhirnya diganti jam kejadian ON / OFF terdekat (±3 menit) bila ada. Rentang yang masih menyala sampai baris
+ * terakhir dan baris itu baru (< 3 menit) dihitung sampai sekarang.
+ */
+function detikMenyala(baris: Baris[], k: ChannelId, log: LogEvent[] | undefined, kini: number) {
+  const kode = CHANNEL_META[k].code;
+  const ev = (log ?? []).filter((l) => l.channel === kode).sort((a, b) => a.ts - b.ts);
+  const segmen: { a: Baris; z: Baris; n: number }[] = [];
+  let cur: { a: Baris; z: Baris; n: number } | null = null;
+  for (const b of baris) {
+    if (b.on[k]) {
+      if (cur && b.ts - cur.z.ts <= JEDA_SEGMEN) {
+        cur.z = b;
+        cur.n++;
+      } else {
+        if (cur) segmen.push(cur);
+        cur = { a: b, z: b, n: 1 };
+      }
+    } else if (cur) {
+      segmen.push(cur);
+      cur = null;
+    }
+  }
+  if (cur) segmen.push(cur);
+  const terakhir = baris[baris.length - 1];
+  let total = 0;
+  for (const s of segmen) {
+    const on = ev.find((l) => EV_NYALA.has(l.event) && l.ts >= s.a.ts - JEDA_SEGMEN && l.ts <= s.a.ts + MENIT);
+    const mulai = on?.ts;
+    const off = ev.find((l) => EV_MATI.has(l.event) && l.ts > (mulai ?? s.a.ts - JEDA_SEGMEN) && l.ts >= s.z.ts - MENIT && l.ts <= s.z.ts + JEDA_SEGMEN);
+    const masihNyala = s.z === terakhir && kini - s.z.ts < JEDA_SEGMEN;
+    if (mulai !== undefined && off) total += (off.ts - mulai) / 1000;
+    else if (mulai !== undefined && masihNyala) total += Math.max(0, kini - mulai) / 1000;
+    else total += s.n * 60;
+  }
+  return Math.round(total);
+}
+
 /**
  * Satu-satunya rumus energi dialihkan & jumlah nyala (SPEC 7.45), dipakai grafik Riwayat Data DAN kartu Ringkasan di
- * Beranda supaya angkanya selalu sama. Satu baris riwayat = 1 menit.
+ * Beranda supaya angkanya selalu sama. Satu baris riwayat = 1 menit. `log` (opsional) = Log Kejadian untuk lama menyala
+ * sampai detik (SPEC 7.75).
  */
-export function ringkasEnergi(semua: Baris[], awal: number, akhir = awal + HARI): Omit<RingkasHari, "label" | "awal"> {
+export function ringkasEnergi(semua: Baris[], awal: number, akhir = awal + HARI, log?: LogEvent[]): Omit<RingkasHari, "label" | "awal"> {
   const baris = semua.filter((b) => Number.isFinite(b.ts) && b.ts >= awal && b.ts < akhir).sort((a, b) => a.ts - b.ts);
   const kanal = Object.fromEntries(
     CHANNEL_IDS.map((k) => {
-      let wh = 0;
       let nyala = 0;
       let menit = 0;
       let sebelum: Baris | undefined;
@@ -412,13 +472,19 @@ export function ringkasEnergi(semua: Baris[], awal: number, akhir = awal + HARI)
           menit++;
           if (!sebelum?.on[k]) nyala++;
         }
-        wh += whBaris(b, k);
         sebelum = b;
       }
-      return [k, { wh: r1e(wh), nyala, menit }];
+      return [k, { nyala, menit, detik: detikMenyala(baris, k, log, Math.min(sekarang(), akhir)) }];
     }),
   ) as Record<ChannelId, RingkasKanal>;
-  return { kanal, totalWh: r1e(CHANNEL_IDS.reduce((a, k) => a + kanal[k].wh, 0)), nBaris: baris.length };
+  let wh = 0;
+  let menitTanpaPzem = 0;
+  for (const b of baris) {
+    const x = whPzem(b);
+    if (Number.isNaN(x)) menitTanpaPzem++;
+    else wh += x;
+  }
+  return { kanal, totalWh: r1e(wh), menitTanpaPzem, nBaris: baris.length };
 }
 
 /** Bentuk `History` yang sama dengan data tiruan, supaya halaman Riwayat Data tidak perlu dua versi. */
@@ -454,9 +520,9 @@ export function susunRiwayat(semua: Baris[], awal: number, hari: number, logs: L
   const awalBatang = akhir - hariBatang * HARI;
   const rincian: RingkasHari[] = Array.from({ length: hariBatang }, (_, d) => {
     const a = awalBatang + d * HARI;
-    return { awal: a, label: hariBatang > 14 ? fmtDate(a + 12 * 3600_000).split(" ")[0] : fmtDate(a + 12 * 3600_000), ...ringkasEnergi(semua, a) };
+    return { awal: a, label: hariBatang > 14 ? fmtDate(a + 12 * 3600_000).split(" ")[0] : fmtDate(a + 12 * 3600_000), ...ringkasEnergi(semua, a, a + HARI, logs) };
   });
-  const bars = rincian.map((r) => ({ label: r.label, ch1: r.kanal.ch1.wh, ch2: r.kanal.ch2.wh, ch3: r.kanal.ch3.wh }));
+  const bars = rincian.map((r) => ({ label: r.label, wh: r.totalWh }));
 
   return { days: hari, startTs: awal, domain: single ? [0, 24] : [0, hari], samples, segments, bars, logs, rincian };
 }

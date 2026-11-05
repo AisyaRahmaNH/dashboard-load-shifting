@@ -31,20 +31,22 @@ export interface BarisMenit {
   auto: Record<ChannelId, boolean>;
   palsu: false;
   asal: "browser";
+  /** daya AC PZEM-004T rata-rata menit (W), SPEC 7.74 */
+  acW?: number;
 }
 
-/** Bentuk ringkas di localStorage: [ts, v, i, vOk, pv_w, pvUkur, load_w, soc, relai(bit), auto(bit)] */
-type Ringkas = [number, number, number, 0 | 1, number, 0 | 1, number, number | null, number, number];
+/** Bentuk ringkas di localStorage: [ts, v, i, vOk, pv_w, pvUkur, load_w, soc, relai(bit), auto(bit), ac_w?] (ac_w sejak 7.74) */
+type Ringkas = [number, number, number, 0 | 1, number, 0 | 1, number, number | null, number, number, (number | null)?];
 const KANAL: ChannelId[] = ["ch1", "ch2", "ch3"];
 const keBit = (r: Record<ChannelId, boolean>) => KANAL.reduce((a, k, n) => a | (r[k] ? 1 << n : 0), 0);
 const dariBit = (x: number) => Object.fromEntries(KANAL.map((k, n) => [k, !!(x & (1 << n))])) as Record<ChannelId, boolean>;
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 
 function keRingkas(b: BarisMenit): Ringkas {
-  return [b.ts, r3(b.v), r3(b.i), b.vOk ? 1 : 0, Math.round(b.pv_w * 10) / 10, b.pvUkur ? 1 : 0, Math.round(b.load_w * 10) / 10, b.soc ?? null, keBit(b.on), keBit(b.auto)];
+  return [b.ts, r3(b.v), r3(b.i), b.vOk ? 1 : 0, Math.round(b.pv_w * 10) / 10, b.pvUkur ? 1 : 0, Math.round(b.load_w * 10) / 10, b.soc ?? null, keBit(b.on), keBit(b.auto), b.acW === undefined ? null : Math.round(b.acW * 10) / 10];
 }
 function dariRingkas(x: Ringkas): BarisMenit {
-  return { ts: x[0], v: x[1], i: x[2], vOk: x[3] === 1, pv_w: x[4], pvUkur: x[5] === 1 || undefined, load_w: x[6], soc: x[7] ?? undefined, on: dariBit(x[8]), auto: dariBit(x[9]), palsu: false, asal: "browser" };
+  return { ts: x[0], v: x[1], i: x[2], vOk: x[3] === 1, pv_w: x[4], pvUkur: x[5] === 1 || undefined, load_w: x[6], soc: x[7] ?? undefined, on: dariBit(x[8]), auto: dariBit(x[9]), palsu: false, asal: "browser", acW: typeof x[10] === "number" ? x[10] : undefined };
 }
 
 function muat(): BarisMenit[] {
@@ -80,6 +82,8 @@ interface Kumpul {
   sv: number;
   nv: number;
   si: number;
+  sac: number;
+  nac: number;
   t: Telemetry;
   s: Status;
 }
@@ -100,6 +104,7 @@ function tutupMenit(k: Kumpul): BarisMenit {
     auto: { ch1: s.ch1.mode === "AUTO", ch2: s.ch2.mode === "AUTO", ch3: s.ch3.mode === "AUTO" },
     palsu: false,
     asal: "browser",
+    acW: k.nac ? k.sac / k.nac : undefined,
   };
 }
 
@@ -116,8 +121,12 @@ export function catatTelemetriLokal(t: Telemetry, s: Status) {
     simpan();
   }
   const ok = t.v_ok !== false && t.v >= V_MIN;
-  if (!kini) kini = { menit, n: 0, sv: 0, nv: 0, si: 0, t, s };
+  if (!kini) kini = { menit, n: 0, sv: 0, nv: 0, si: 0, sac: 0, nac: 0, t, s };
   kini.n++;
+  if (t.ac_w !== undefined && Number.isFinite(t.ac_w)) {
+    kini.sac += t.ac_w;
+    kini.nac++;
+  }
   kini.si += t.i;
   if (ok) {
     kini.sv += t.v;
