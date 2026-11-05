@@ -10,11 +10,11 @@ import { useEffect, useRef, useState, type PointerEvent as PE, type ReactNode } 
 import {
   CalendarDays,
   ChevronDown,
-  CloudSun,
   Droplets,
   FlaskConical,
   Flame,
   History,
+  Home,
   House,
   Lightbulb,
   LogOut,
@@ -24,7 +24,6 @@ import {
   Settings,
   SlidersHorizontal,
   Sun,
-  BatteryMedium,
   Workflow,
   X,
 } from "lucide-react";
@@ -36,7 +35,7 @@ import { tanggalWIB } from "../services/sumberAsli";
 import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
 
-export type PageKey = "beranda" | "manual" | "otomatis" | "simulasi" | "riwayat" | "pengaturan";
+export type PageKey = "beranda" | "manual" | "otomatis" | "simulasi" | "riwayat" | "pengaturan" | "rumah";
 /** Halaman yang memakai header lengkap (Langsung/History, badge simulasi); halaman lain tanpa header (SPEC 6.1). */
 export const HALAMAN_BERHEADER: PageKey[] = ["beranda", "otomatis"];
 
@@ -106,7 +105,7 @@ const JudulKolom = ({ children, gelap }: { children: ReactNode; gelap?: boolean 
 function PanelPantau({ pergi, page }: { pergi: Navigasi; page: PageKey }) {
   const w = usePilihanWaktu();
   return (
-    <div className="grid grid-cols-[1.2fr_auto_auto] divide-x divide-slate-200">
+    <div className="grid grid-cols-[1.2fr_auto] divide-x divide-slate-200">
       <div className="pr-8">
         <JudulKolom>Halaman</JudulKolom>
         {PANTAU.map((it) => (
@@ -116,7 +115,7 @@ function PanelPantau({ pergi, page }: { pergi: Navigasi; page: PageKey }) {
           </button>
         ))}
       </div>
-      <div className="px-8">
+      <div className="pl-8">
         <JudulKolom>Lihat tanggal</JudulKolom>
         <ul className="space-y-2.5">
           <li>
@@ -143,26 +142,6 @@ function PanelPantau({ pergi, page }: { pergi: Navigasi; page: PageKey }) {
               </button>
             </li>
           ))}
-        </ul>
-      </div>
-      <div className="pl-8">
-        <JudulKolom>Data rumah Dess</JudulKolom>
-        <ul className="space-y-2.5">
-          <li>
-            <button onClick={() => pergi("riwayat", "beban-aki-dess")} className="flex items-center gap-2 hover:text-brand">
-              <BatteryMedium className="h-4 w-4 text-slate-500" /> Beban &amp; aki setahun
-            </button>
-          </li>
-          <li>
-            <button onClick={() => pergi("riwayat", "cuaca-setahun")} className="flex items-center gap-2 hover:text-brand">
-              <CloudSun className="h-4 w-4 text-slate-500" /> Cuaca setahun
-            </button>
-          </li>
-          <li>
-            <button onClick={() => pergi("simulasi")} className="flex items-center gap-2 hover:text-brand">
-              <CalendarDays className="h-4 w-4 text-slate-500" /> Profil beban harian
-            </button>
-          </li>
         </ul>
       </div>
     </div>
@@ -257,6 +236,11 @@ function MenuHP({ sys, page, pergi, tutup }: { sys: SystemState; page: PageKey; 
           {item("manual", "Kontrol Manual", SlidersHorizontal)}
           {item("otomatis", "Status Aki dan Prioritas Beban", Workflow)}
           {item("simulasi", "Simulasi Beban", FlaskConical)}
+        </section>
+        {/* SPEC 7.61: data rumah user dipisah dari menu purwarupa */}
+        <section>
+          <JudulKolom gelap>Rumah user</JudulKolom>
+          {item("rumah", "Rumah PLTS 4,95 kWp", Home)}
         </section>
         <section>
           <JudulKolom gelap>Sistem</JudulKolom>
@@ -401,6 +385,9 @@ export function NavAtas({ page, onNavigate, sys }: { page: PageKey; onNavigate: 
             {pemicu("kendali", "Kendali")}
             {tautan("simulasi", "Simulasi Beban")}
             {tautan("pengaturan", "Pengaturan")}
+            {/* SPEC 7.61: menu rumah user (data Dess 4,95 kWp), dipisah garis dari menu purwarupa */}
+            <span className="mx-2 my-4 w-px bg-slate-300" aria-hidden="true" />
+            {tautan("rumah", "Rumah 4,95 kWp")}
           </div>
           <div className="ml-auto flex items-center gap-3">
             <span className="hidden sm:block">

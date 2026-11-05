@@ -21,8 +21,6 @@ import { useTampilkanUji } from "../services/dataUji";
 import { csvBaris, csvLog, sampelVI, susunRiwayat, useRiwayat } from "../services/riwayat";
 import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, PageHeading, Skeleton, btnGhost, cx } from "../components/ui";
-import { CuacaSetahun } from "../components/CuacaSetahun";
-import { BebanAkiDess } from "../components/BebanAkiDess";
 import { TabelEnergi, TipEnergi } from "../components/RincianEnergi";
 import { HapusData } from "../components/HapusData";
 import { useAkses } from "../services/sesi";
@@ -392,13 +390,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
       {/* SPEC 7.45: admin menghapus hari/rentang jam yang tidak terpakai, dengan konfirmasi */}
       {!demo && bisaAtur && <HapusData key={tglAkhir} tanggalAwal={tglAkhir} />}
 
-      {/* id = jangkar menu atas Pantau → Data rumah Dess (SPEC 6.1) */}
-      <div id="cuaca-setahun" className="scroll-mt-28">
-        <CuacaSetahun />
-      </div>
-      <div id="beban-aki-dess" className="scroll-mt-28">
-        <BebanAkiDess />
-      </div>
+      {/* Cuaca Setahun & Rata-rata Beban & Aki rumah Dess pindah ke halaman Rumah PLTS 4,95 kWp (SPEC 7.61) */}
     </div>
   );
 }

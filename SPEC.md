@@ -261,16 +261,20 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
    firmware), rumus & perhitungan SoC coulomb counting dengan angka alat sekarang, prioritas, simulator digital twin (unggah CSV, putar ulang).
 3a. **Simulasi Beban** (sejak 3 Nov 2026, 7.25): demo proteksi beban lebih, beban rumah 4,95 kWp diskalakan 1 : 99; relai nyata
    ikut diputus/dinyalakan. Terpisah dari mode Langsung/History (header).
-4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV.
+4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV (data purwarupa saja;
+   kartu rumah Dess pindah ke halaman Rumah, 7.61).
 5. **Pengaturan**: parameter kendali, koneksi MQTT, mode DEMO.
+6. **Rumah PLTS 4,95 kWp** (`RumahUser.tsx`, `#rumah`, sejak 5 Nov 2026, 7.61): menu khusus rumah user (data inverter Dess),
+   terpisah dari menu purwarupa: kartu identitas rumah, **Rata-rata Beban & Aki Rumah Dess** (`#beban-aki-dess`), **Cuaca
+   Setahun** (`#cuaca-setahun`).
 
 **Navigasi atas** (`NavAtas.tsx`, sejak 4 Nov 2026, 7.42; sidebar & bilah bawah HP dihapus): bilah tipis (identitas
 proyek "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI
   UGM" (4 Nov 2026) · nama & peran · Keluar · tema) + bilah utama (logo → Beranda, **Pantau ▾**, **Kendali ▾**, Simulasi Beban,
-Pengaturan, status alat Online/Offline + data x dtk lalu). Menu ▾ = panel berkolom: Pantau (Beranda, Riwayat Data ·
-lihat tanggal Sekarang/Kemarin/2–3 hari lalu → Beranda History · data rumah Dess → jangkar `#beban-aki-dess`,
-`#cuaca-setahun`, Profil beban); Kendali (Kontrol Manual, Status Aki dan Prioritas Beban · status ON/OFF & AUTO/MANUAL tiap kanal, hanya
-baca). HP: tombol **Menu** → panel navy layar penuh berikon (Pantau, Kendali, Sistem, akun).
+Pengaturan, garis pemisah, **Rumah 4,95 kWp**, status alat Online/Offline + data x dtk lalu). Menu ▾ = panel berkolom: Pantau
+(Beranda, Riwayat Data · lihat tanggal Sekarang/Kemarin/2–3 hari lalu → Beranda History; kolom "Data rumah Dess" dihapus 7.61);
+Kendali (Kontrol Manual, Status Aki dan Prioritas Beban · status ON/OFF & AUTO/MANUAL tiap kanal, hanya
+baca). HP: tombol **Menu** → panel navy layar penuh berikon (Pantau, Kendali, **Rumah user**, Sistem, akun).
 **Header** (judul, Langsung/History, badge simulasi, jam) **hanya di Beranda & Status Aki dan Prioritas Beban** (`HALAMAN_BERHEADER`,
 4 Nov 2026, permintaan Aisya: Simulasi Beban hanya memakai data history/profil, jadi tidak perlu header). Status alat,
 akun, dan tema tidak diulang di header (ada di navigasi atas). Banner History & bilah Request ikut header.
@@ -1409,6 +1413,19 @@ Permintaan Aisya: (1) opsi history di Simulasi Beban dihapus karena sudah ada di
   bertambah 30 W (relai + beban rumah + 30 W bisa melewati batas 55,6 W → proteksi beban lebih bekerja).
 - Diuji di harness (`?hal=simulasi`: tidak ada "Hari history", panel tunggal, meter "Tambahan 30,0 W"); `tsc` & build lulus.
 
+### 7.61 Menu khusus rumah user (PLTS 4,95 kWp), terpisah dari menu purwarupa (5 Nov 2026)
+
+Permintaan Aisya: "buat menu khusus rumah user (4,95kw), jangan dicampur dengan menu menu milik prototipe", contohnya Riwayat
+Data tidak boleh berisi Cuaca Setahun dan Rata-rata Beban & Aki Rumah Dess.
+- Halaman baru `src/pages/RumahUser.tsx` (kunci halaman `rumah`, URL `#rumah`): kartu identitas rumah (panel 4,95 kWp, inverter
+  hybrid 48 V / 5 kVA, aki LFP 48 V, Yogyakarta, sumber data ekspor Dess Monitor) + `BebanAkiDess` + `CuacaSetahun` (komponen
+  tidak diubah, hanya dipindah).
+- `RiwayatData.tsx`: kedua kartu Dess dihapus → Riwayat Data hanya data purwarupa.
+- `NavAtas.tsx`: `PageKey` + `"rumah"`; menu atas diberi garis pemisah lalu tautan **Rumah 4,95 kWp**; kolom "Data rumah Dess"
+  di panel Pantau dihapus (panel jadi 2 kolom); menu HP diberi kelompok **Rumah user**. `App.tsx`: rute `rumah`.
+- Kartu demo "Simulasi Cara Kerja Alat" tetap di Simulasi Beban karena isinya purwarupa (data Dess sudah diskalakan 1 : 99).
+- Diuji di harness (`?hal=rumah`, `?hal=riwayat`, panel Pantau, menu HP); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1459,6 +1476,9 @@ Permintaan Aisya: (1) opsi history di Simulasi Beban dihapus karena sudah ada di
   (simulasi: `limit` pertama rata-rata 10.08), sehingga jendela 14.30–16.45 hanya menyelamatkan 10 %.
 - **Data ESP32 asli disalin per menit di browser** (4 Nov 2026, 7.39) supaya grafik tetap jalan bila riwayat Firebase
   belum/gagal ditulis firmware; data ESP32 palsu tetap tidak disimpan di mana pun.
+- **Data rumah user dipisah dari menu purwarupa** (Aisya, 5 Nov 2026, 7.61): data inverter Dess 4,95 kWp (skala asli) hanya di
+  halaman **Rumah PLTS 4,95 kWp**; Pantau/Kendali/Riwayat Data hanya untuk purwarupa 50 Wp. Data Dess yang sudah diskalakan
+  1 : 99 untuk demo purwarupa boleh tetap di Simulasi Beban.
 - **Dua meter daya, dua fungsi** (Aisya, 20 Okt 2026): PZEM-015 = layar DC di pintu box (shunt sama dengan INA226),
   PZEM-004T + CT = daya AC beban yang dibaca ESP32. Keduanya terpasang dan aktif.
 
@@ -1697,3 +1717,4 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Demo: aki purwarupa mengikuti aki rumah Dess terukur, Pompa langsung ON 13.15 saat PV dipangkas, OFF 16.05 saat SoC < 90 % (7.58) |
 | 4 Nov 2026 | Claude | Firmware & teks kembali 12,7 V; demo melepas beban hanya saat SoC < 90 % + catatan batas 12,7 V di alat (7.59) |
 | 5 Nov 2026 | Claude | Simulasi Beban: opsi Hari history dihapus (SimulasiHistory dihapus); beban tambahan jadi satu panel "Beban tambahan" 30 W (rencana kipas angin) (7.60) |
+| 5 Nov 2026 | Claude | Menu khusus Rumah PLTS 4,95 kWp (RumahUser.tsx): kartu Rata-rata Beban & Aki Rumah Dess dan Cuaca Setahun pindah dari Riwayat Data; menu atas/HP dipisah dari purwarupa (7.61) |
