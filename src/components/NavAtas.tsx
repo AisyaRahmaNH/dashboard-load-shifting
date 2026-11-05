@@ -8,16 +8,16 @@
  * Layar sentuh: ketuk label/bagian yang punya anak hanya membuka daftarnya. HP: tombol Menu → panel navy layar penuh.
  */
 import { useEffect, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE } from "react";
-import { ChevronDown, ChevronRight, FlaskConical, History, Home, House, Info, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, Workflow, X } from "lucide-react";
+import { ChevronDown, ChevronRight, FlaskConical, History, Home, House, Info, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, X } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, fmtUmur, type SystemState } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
 import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
 
-export type PageKey = "beranda" | "manual" | "otomatis" | "simulasi" | "riwayat" | "pengaturan" | "rumah";
+export type PageKey = "beranda" | "manual" | "simulasi" | "riwayat" | "pengaturan" | "rumah";
 /** Halaman yang memakai header lengkap (Langsung/History, badge simulasi); halaman lain tanpa header (SPEC 6.1). */
-export const HALAMAN_BERHEADER: PageKey[] = ["beranda", "otomatis"];
+export const HALAMAN_BERHEADER: PageKey[] = ["beranda"];
 
 /** Pindah halaman; `jangkar` = id bagian di halaman tujuan yang perlu digulir ke layar. */
 export type Navigasi = (p: PageKey, jangkar?: string) => void;
@@ -89,17 +89,6 @@ const MENU: MenuUtama[] = [
     ikon: Info,
     anak: [
       {
-        label: "Status Aki dan Prioritas Beban",
-        page: "otomatis",
-        ikon: Workflow,
-        anak: [
-          b("Status Logika (SoC)", "otomatis", "status-logika"),
-          b("Rumus & Perhitungan SoC", "otomatis", "rumus-soc"),
-          b("Prioritas Kanal", "otomatis", "prioritas-kanal"),
-          b("Simulator Replay Dess", "otomatis", "simulator-replay"),
-        ],
-      },
-      {
         label: "Simulasi Beban",
         page: "simulasi",
         ikon: FlaskConical,
@@ -112,7 +101,19 @@ const MENU: MenuUtama[] = [
       },
     ],
   },
-  { kunci: "pengaturan", label: "Pengaturan", page: "pengaturan", ikon: Settings },
+  {
+    // SPEC 7.63: halaman Status Aki dan Prioritas Beban digabung ke Pengaturan
+    kunci: "pengaturan",
+    label: "Pengaturan",
+    page: "pengaturan",
+    ikon: Settings,
+    anak: [
+      b("Prioritas Kanal", "pengaturan", "prioritas-kanal"),
+      b("Tarif Listrik", "pengaturan", "tarif-listrik"),
+      b("Status Logika (SoC)", "pengaturan", "status-logika"),
+      b("Rumus & Perhitungan SoC", "pengaturan", "rumus-soc"),
+    ],
+  },
 ];
 /** SPEC 7.61: menu rumah user dipisah dari menu purwarupa */
 const MENU_RUMAH: MenuUtama = {

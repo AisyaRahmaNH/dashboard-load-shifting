@@ -9,7 +9,6 @@ import { aturParameter, sysReplay, useReplay } from "./services/replay";
 import { CommandContext, cx } from "./components/ui";
 import { Beranda } from "./pages/Beranda";
 import { KontrolManual } from "./pages/KontrolManual";
-import { Otomatis } from "./pages/Otomatis";
 import { RiwayatData } from "./pages/RiwayatData";
 import { RumahUser } from "./pages/RumahUser";
 import { UnduhHari } from "./components/UnduhHari";
@@ -44,7 +43,7 @@ function Gerbang() {
 function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const sys = useSystem();
   const { bisaKontrol } = useAkses();
-  const [page, setPage] = useState<PageKey>(() => (["manual", "otomatis", "simulasi", "riwayat", "pengaturan", "rumah"].find((k) => location.hash === `#${k}`) as PageKey) ?? "beranda");
+  const [page, setPage] = useState<PageKey>(() => (location.hash === "#otomatis" ? "pengaturan" : (["manual", "simulasi", "riwayat", "pengaturan", "rumah"].find((k) => location.hash === `#${k}`) as PageKey)) ?? "beranda");
   const waktu = usePilihanWaktu();
   const tsHistoris = Date.parse(`${waktu.tanggal}T12:00:00+07:00`);
   const hariIni = tanggalWIB(sekarang());
@@ -162,7 +161,6 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
             <div key={page} className={cx("pop")}>
               {page === "beranda" && <Beranda sys={tampil} />}
               {page === "manual" && <KontrolManual sys={sys} />}
-              {page === "otomatis" && <Otomatis sys={tampil} />}
               {page === "simulasi" && <SimulasiBeban sys={sys} />}
               {page === "riwayat" && <RiwayatData sys={sys} onNavigate={pindah} />}
               {page === "rumah" && <RumahUser />}

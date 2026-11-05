@@ -2,8 +2,7 @@ import { useState, type ReactNode } from "react";
 import { ChevronDown, ChevronUp, GripVertical, Timer } from "lucide-react";
 import { CHANNEL_META, fmt, setPriority, type ChannelId, type Settings, type SystemState, type Telemetry } from "../services/dataService";
 import { useAkses } from "../services/sesi";
-import { Card, CardTitle, ChannelIcon, Countdown, PageHeading, cx } from "../components/ui";
-import { ReplaySimulator } from "../components/ReplaySimulator";
+import { Card, CardTitle, ChannelIcon, Countdown, cx } from "./ui";
 
 const LAMP = {
   warn: "bg-warn shadow-[0_0_0_6px_rgba(245,158,11,0.2),0_0_18px_rgba(245,158,11,0.7)]",
@@ -13,6 +12,7 @@ const LAMP = {
 };
 
 /**
+ * Status Aki (dulu halaman "Status Aki dan Prioritas Beban", digabung ke Pengaturan 5 Nov 2026, SPEC 7.63).
  * Konstanta firmware (firmware/lsh_a02/lsh_a02.ino versi 4 Nov 2026, SPEC 7.52) yang ikut tampil di aturan & rumus.
  * Hanya floatV, waitSec, dan prioritas yang bisa diubah dari dashboard; sisanya tetap di firmware.
  */
@@ -41,7 +41,8 @@ function langkahFirmware(t: Telemetry, online: boolean): 1 | 2 | 3 | 4 {
   return 2;
 }
 
-export function Otomatis({ sys }: { sys: SystemState }) {
+/** Kartu Status Logika (SoC): 4 langkah keputusan firmware, yang aktif disorot (SPEC 7.52). */
+export function StatusLogika({ sys }: { sys: SystemState }) {
   const { telemetry: t, settings } = sys;
   const loading = !sys.ready;
   const step = loading ? null : langkahFirmware(t, sys.online);
@@ -63,12 +64,6 @@ export function Otomatis({ sys }: { sys: SystemState }) {
   const toneBg = { warn: "bg-warn", ok: "bg-ok", orange: "bg-orange-500", danger: "bg-danger" };
 
   return (
-    <div className="flex flex-col gap-5">
-      <PageHeading
-        title="Status Aki dan Prioritas Beban"
-        desc="Keputusan alat memakai SoC aki dari coulomb counting ESP32 + INA226: beban dinyalakan satu per satu saat aki PENUH dan PV masih surplus, dilepas saat SoC turun di bawah 90 %, urut prioritas."
-      />
-
       <Card id="status-logika">
         <CardTitle
           right={
@@ -114,22 +109,14 @@ export function Otomatis({ sys }: { sys: SystemState }) {
           ))}
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Urutan prioritas diatur di kartu Prioritas Kanal di bawah; tegangan float, waktu tunggu, ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah tetap di firmware.
-          Proteksi beban lebih ada di Simulasi Beban.
+          Urutan prioritas diatur di kartu Prioritas Kanal di atas; tegangan float, waktu tunggu, ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah tetap di firmware.
+          Proteksi beban lebih ada di Tentang → Simulasi Beban.
         </p>
       </Card>
-
-      <RumusSoc t={t} settings={settings} loading={loading} />
-
-      <PriorityCard priority={sys.priority} />
-      <div id="simulator-replay" className="scroll-mt-28">
-        <ReplaySimulator sys={sys} />
-      </div>
-    </div>
   );
 }
 
-function PriorityCard({ priority }: { priority: ChannelId[] }) {
+export function PriorityCard({ priority }: { priority: ChannelId[] }) {
   const [drag, setDrag] = useState<number | null>(null);
   const { bisaAtur } = useAkses();
   const move = (from: number, to: number) => {
@@ -179,7 +166,7 @@ function PriorityCard({ priority }: { priority: ChannelId[] }) {
 
 
 /** Rumus & perhitungan SoC coulomb counting firmware (SPEC 7.52) dengan angka alat sekarang. */
-function RumusSoc({ t, settings, loading }: { t: Telemetry; settings: Settings; loading: boolean }) {
+export function RumusSoc({ t, settings, loading }: { t: Telemetry; settings: Settings; loading: boolean }) {
   const adaSoc = t.soc !== undefined && Number.isFinite(t.soc);
   const soc = adaSoc ? t.soc! : null;
   const ah = soc === null ? null : (soc / 100) * KAPASITAS_AH;

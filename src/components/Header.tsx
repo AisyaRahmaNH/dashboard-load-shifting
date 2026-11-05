@@ -29,7 +29,7 @@ function BadgeSimulasi({ simulasi, now }: { simulasi: InfoSimulasi | null; now: 
 /**
  * Dua mode tampilan (SPEC 7.26): Langsung = data alat sekarang; History = grafik menampilkan riwayat tanggal pilihan
  * (bawaan kemarin, tanggal diganti di bilah biru di bawah header). Tombol Request dihapus sejak ada menu Simulasi Beban;
- * replay Request masih bisa dimulai dari Simulator di halaman Otomatis. Keduanya tidak mengubah mode AUTO/MANUAL alat.
+ * Simulator replay dihapus 5 Nov 2026 (SPEC 7.63), jadi mode Request tidak bisa dimulai lagi dari layar. Keduanya tidak mengubah mode AUTO/MANUAL alat.
  */
 function PilihanWaktu() {
   const r = useReplay();

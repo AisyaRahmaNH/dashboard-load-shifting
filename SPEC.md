@@ -258,15 +258,15 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
    ringkasan energi dialihkan & rupiah, kartu **Filter** MA vs EMA (pengganti Kinerja Load Shifting, 7.62). Tanpa kontrol perangkat
    (sejak 30 Okt 2026, 7.23): nyala/mati beban hanya di Kontrol Beban.
 2. **Kontrol Beban** (dulu "Kontrol Manual", nama baru 5 Nov 2026, 7.62): AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi
-   pemanas dihapus 29 Okt 2026, 7.18).
-3. **Status Aki dan Prioritas Beban** (dulu "Otomatis", nama baru 4 Nov 2026, 7.46): status logika berbasis **SoC** (4 langkah
-   firmware), rumus & perhitungan SoC coulomb counting dengan angka alat sekarang, prioritas, simulator digital twin (unggah CSV, putar ulang).
+   pemanas dihapus 29 Okt 2026, 7.18), relai ON/OFF, menyala hari ini, perubahan terakhir (angka daya per beban dihapus, 7.63).
+3. ~~Status Aki dan Prioritas Beban~~ (dulu "Otomatis") **digabung ke Pengaturan** 5 Nov 2026 (7.63); simulator replay dihapus.
 3a. **Simulasi Beban** (sejak 3 Nov 2026, 7.25): demo proteksi beban lebih, beban rumah 4,95 kWp diskalakan 1 : 99; relai nyata
    ikut diputus/dinyalakan. Terpisah dari mode Langsung/History (header).
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV (data purwarupa saja;
    kartu rumah Dess pindah ke halaman Rumah, 7.61).
-5. **Pengaturan** (dirombak 5 Nov 2026, 7.62): hanya nilai untuk perhitungan dashboard: **Tarif listrik** (Rp/kWh) dan pilihan
-   "Sertakan data uji & simulasi". Parameter kendali, koneksi MQTT, Mode DEMO, sumber pengisian, dan PZEM-015 dihapus.
+5. **Pengaturan** (dirombak 5 Nov 2026, 7.62/7.63): **Prioritas Kanal** (seret/naik-turun, admin) · **Tarif Listrik** (Rp/kWh) ·
+   **Status Logika (SoC)** (4 langkah firmware) · **Rumus & Perhitungan SoC**. Parameter kendali, koneksi MQTT, Mode DEMO,
+   sumber pengisian, PZEM-015, dan sakelar data uji dihapus.
 6. **Rumah PLTS 4,95 kWp** (`RumahUser.tsx`, `#rumah`, sejak 5 Nov 2026, 7.61): menu khusus rumah user (data inverter Dess),
    terpisah dari menu purwarupa: kartu identitas rumah, **Rata-rata Beban & Aki Rumah Dess** (`#beban-aki-dess`), **Cuaca
    Setahun** (`#cuaca-setahun`).
@@ -279,11 +279,12 @@ halaman (jangkar gulir); bagian yang punya anak membuka sub-menu ke kanan (inspi
 - Beranda: Bacaan Sensor ▸ (Baterai, Arus Aki, Beban Saat Ini) · Alur Energi · Ringkasan Hari Ini · Pengisian Aki ·
   Pengukuran Listrik · Filter (MA / EMA) · Data Aki dan Konsumsi.
 - Kontrol Beban: CH1 Pompa · CH2 Pemanas · CH3 Lampu LED. Riwayat Data: Tegangan & Arus Aki · Energi Teralihkan · Log Kejadian.
-- Tentang: Status Aki dan Prioritas Beban ▸ (Status Logika, Rumus SoC, Prioritas Kanal, Simulator Replay) · Simulasi Beban ▸
-  (Beban Total vs Batas, Simulasi Cara Kerja Alat, Beban Tambahan, Skala). Rumah: Rata-rata Beban & Aki · Cuaca Setahun.
+- Tentang: Simulasi Beban ▸ (Beban Total vs Batas, Simulasi Cara Kerja Alat, Beban Tambahan, Skala).
+- Pengaturan (sejak 7.63): Prioritas Kanal · Tarif Listrik · Status Logika (SoC) · Rumus & Perhitungan SoC.
+- Rumah: Rata-rata Beban & Aki · Cuaca Setahun.
 Menu atas tampil mulai lebar `lg` (1024 px); di bawahnya tombol **Menu** → panel navy layar penuh (menu + bagian-bagiannya).
 Mouse: sorot membuka, klik label membuka halaman; keyboard: Tab/Esc; layar sentuh: ketuk membuka daftar.
-**Header** (judul, Langsung/History, badge simulasi, jam) **hanya di Beranda & Status Aki dan Prioritas Beban** (`HALAMAN_BERHEADER`,
+**Header** (judul, Langsung/History, badge simulasi, jam) **hanya di Beranda** (sejak 7.63; dulu juga Status Aki) (`HALAMAN_BERHEADER`,
 4 Nov 2026, permintaan Aisya: Simulasi Beban hanya memakai data history/profil, jadi tidak perlu header). Status alat,
 akun, dan tema tidak diulang di header (ada di navigasi atas). Banner History & bilah Request ikut header.
 
@@ -1459,6 +1460,21 @@ dengan sub-menu seperti situs Padukuhan Blunyah Gede; Kinerja Load Shifting diga
 - Diuji di harness (sorot Beranda → Bacaan Sensor ▸, Tentang → Simulasi Beban ▸ → gulir ke bagian, Pengaturan, Filter, menu HP);
   `tsc` & build lulus.
 
+### 7.63 Status Aki digabung ke Pengaturan; simulator replay, sakelar data uji & daya per beban dihapus (5 Nov 2026)
+
+Permintaan Aisya: (1) "Data yang Ikut Dihitung" dihapus; (2) angka "Daya (PZEM belum terbaca)" tiap beban dihapus karena
+perhitungannya hanya membagi daya menurut watt, bukan durasi menyala; (3) Status Aki dan Prioritas Beban digabung ke Pengaturan
+(urutan: Prioritas Kanal, Tarif Listrik, Status Logika (SoC), Rumus & Perhitungan SoC); Simulator – Replay Data Dess dihapus.
+- `dataUji.ts`: `getTampilkanUji`/`useTampilkanUji` selalu `false` (kunci browser lama diabaikan) → grafik, ringkasan, log, CSV
+  hanya data alat asli.
+- `KontrolManual.tsx`: kolom daya dihapus; tersisa Menyala hari ini & Perubahan terakhir.
+- `src/pages/Otomatis.tsx` → `src/components/StatusAki.tsx` (ekspor `PriorityCard`, `StatusLogika`, `RumusSoc`); `Pengaturan.tsx`
+  menyusunnya. `ReplaySimulator.tsx` dihapus (mode Request tidak bisa dimulai dari layar; `replay.ts`, `ReplayBar.tsx` dibiarkan).
+- Rute `otomatis` dihapus dari `PageKey`; tautan lama `#otomatis` membuka Pengaturan. Header Langsung/History hanya di Beranda.
+  Menu Pengaturan ▾ berisi 4 bagian; Tentang ▾ tinggal Simulasi Beban.
+- Diuji di harness (`?hal=pengaturan` 4 kartu urut, tanpa Simulator/data uji; `?hal=manual` tanpa daya; daftar menu); `tsc` &
+  build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1515,8 +1531,11 @@ dengan sub-menu seperti situs Padukuhan Blunyah Gede; Kinerja Load Shifting diga
 - **Dua meter daya, dua fungsi** (Aisya, 20 Okt 2026): PZEM-015 = layar DC di pintu box (shunt sama dengan INA226),
   PZEM-004T + CT = daya AC beban yang dibaca ESP32. Keduanya terpasang dan aktif. **PZEM-015 tidak dipakai dashboard maupun
   sistem** (Aisya, 5 Nov 2026, 7.62): SoC di layarnya berbeda dari coulomb counting firmware, jadi tabel pencocokannya dihapus.
-- **Pengaturan hanya untuk perhitungan dashboard** (Aisya, 5 Nov 2026, 7.62): tarif listrik (+ pilihan data uji). Aturan kendali
-  (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya.
+- **Pengaturan = Prioritas Kanal, Tarif Listrik, Status Logika (SoC), Rumus SoC** (Aisya, 5 Nov 2026, 7.62/7.63). Aturan kendali
+  (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya; dashboard selalu hanya
+  menghitung data alat asli (sakelar data uji dihapus).
+- **Tanpa angka daya per beban** (Aisya, 5 Nov 2026, 7.63): PZEM-004T hanya mengukur total; membagi total menurut rating watt
+  tanpa memperhitungkan lama menyala tidak benar, jadi tidak ditampilkan di Kontrol Beban.
 - **Menu purwarupa = Beranda, Kontrol Beban, Riwayat Data, Tentang, Pengaturan** (Aisya, 5 Nov 2026, 7.62), tiap menu berisi
   daftar bagian halaman. Simulasi Beban dimasukkan ke Tentang (keputusan Claude, Aisya tidak menyebutkannya; bisa dipindah).
 
@@ -1757,3 +1776,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Simulasi Beban: opsi Hari history dihapus (SimulasiHistory dihapus); beban tambahan jadi satu panel "Beban tambahan" 30 W (rencana kipas angin) (7.60) |
 | 5 Nov 2026 | Claude | Menu khusus Rumah PLTS 4,95 kWp (RumahUser.tsx): kartu Rata-rata Beban & Aki Rumah Dess dan Cuaca Setahun pindah dari Riwayat Data; menu atas/HP dipisah dari purwarupa (7.61) |
 | 5 Nov 2026 | Claude | Pengaturan hanya tarif listrik (+ data uji); menu atas Beranda/Kontrol Beban/Riwayat Data/Tentang/Pengaturan dengan dropdown bertingkat ke bagian halaman; Kinerja Load Shifting diganti kartu Filter MA vs EMA (7.62) |
+| 5 Nov 2026 | Claude | Status Aki & Prioritas Beban digabung ke Pengaturan; Simulator Replay, sakelar data uji, dan daya per beban di Kontrol Beban dihapus (7.63) |
