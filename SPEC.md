@@ -1580,6 +1580,28 @@ simulasi, jangan baca gambar sebagai 29 agustus". Hari contoh karangan 7.68 diba
   (skala purwarupa) tidak cukup menutup Pompa 25 W.
 - `tsc` & build lulus; diuji di harness.
 
+### 7.70 Kartu "Beban total vs batas" dihapus; simulasi penuh menyalakan 3 beban; semua pelepasan SoC di 90 % (5 Nov 2026)
+
+Permintaan Aisya: (1) hapus "Beban total vs batas"; (2) SoC dihitung coulomb counting, grafik seperti sebelumnya, simulasi bisa
+menyalakan 3 beban dengan parameter yang ada; pilihan: ambang mode uji firmware (tambah bila V ≥ 12,5 V tiap 10 s, urutan
+Pompa → Pemanas → LED), dilepas saat SoC < 90 %; lalu "simulasi jangan menggunakan bacaan dari firmware, semuanya full simulasi
+(soc 90% ke bawah dilepas). semua soc lepas baik langsung maupun simulasi di 90%".
+- `SimulasiBeban.tsx`: kartu meter "Beban total vs batas" (+ penggeser batas daya rumah) dihapus; kartu Relai jadi selebar penuh;
+  menu Simulasi Beban ▾ tanpa "Beban Total vs Batas". Proteksi beban lebih saat "Mulai simulasi" tetap berjalan dengan batas bawaan.
+- Analisis: surplus PV (potensi − beban rumah) di kurva contoh maks ±35 W (≥ 25 W hanya ±10.15–13.45); aturan normal
+  (PENUH & V ≥ 13,5 V tertahan) baru menyalakan LED bila surplus ≥ 50 W → tidak mungkin, jadi dipakai ambang mode uji.
+- `demoFirmware.ts`: `OpsiDemo.uji` + `FW.vUjiTambah 12,5`, `FW.waitUjiSec 10`. Mode uji simulasi: tambah 1 kanal tiap 10 s saat
+  aki **PENUH** dan V (sesudah beban baru ikut menarik arus) ≥ 12,5 V; lepas **hanya SoC < 90 %** (mulai prioritas terendah).
+  Syarat PENUH dipakai karena tanpa itu relai nyala-mati tiap 10–20 menit (SoC berputar di sekitar 90 %). `menitLebih` kini
+  pecahan (detik), daftar kejadian menampilkan detik (13.15, 13.15.10, 13.15.20).
+- `GrafikHarianDess.tsx`: simulasi penuh, **tidak membaca nilai alat**: urutan = `CHANNEL_IDS` (bawaan firmware), float 13,6 V
+  (`FLOAT_V_SIM`), waktu tunggu 10 s, `uji: true`; teks deskripsi & catatan disesuaikan.
+- Hasil: **Pompa ON 13.15 → Pemanas 13.15.10 → LED 13.15.20**; LED OFF 14.05, Pemanas OFF 14.10, Pompa OFF 14.15 (SoC < 90 %).
+- Firmware (`lsh_a02.ino`, mode uji Serial): `kondisiLepas()` mode uji = V < 12,2 V **atau SoC < 90 %**; `kondisiTambah()` mode uji =
+  V ≥ 12,5 V **dan SoC ≥ 90 %** (supaya tidak menyala lalu langsung dilepas); log lepas mendahulukan alasan SoC. Mode normal tidak
+  berubah (lepas SoC < 90 % atau V < 12,7 V). Perlu Verify/Upload dari Arduino IDE. Peringatan MODE UJI (`App.tsx`) & kontrak diperbarui.
+- `tsc` & build lulus; diuji di harness.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1639,8 +1661,9 @@ simulasi, jangan baca gambar sebagai 29 agustus". Hari contoh karangan 7.68 diba
 - **Pengaturan = Prioritas Kanal, Tarif Listrik, Status Logika (SoC), Rumus SoC** (Aisya, 5 Nov 2026, 7.62/7.63). Aturan kendali
   (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya; dashboard selalu hanya
   menghitung data alat asli (sakelar data uji dihapus).
-- **Simulasi Cara Kerja Alat = contoh simulasi berbentuk kurva 7.56, urutan firmware** (Aisya, 5 Nov 2026, 7.69; menggantikan
-  hari karangan 7.68): tanpa tanggal dan tidak disebut data terukur; hanya Pompa yang menyala di contoh ini.
+- **Simulasi Cara Kerja Alat = simulasi penuh** (Aisya, 5 Nov 2026, 7.69/7.70): kurva contoh 7.56 tanpa tanggal, tidak membaca
+  nilai alat, ambang tambah mode uji (12,5 V tiap 10 s) saat aki PENUH, ketiga beban menyala; lepas hanya SoC < 90 %.
+- **Batas lepas SoC 90 % berlaku di semua mode** (Aisya, 5 Nov 2026, 7.70): firmware normal, firmware mode uji, dan simulasi.
 - **Logika kendali hanya di firmware** (catatan Aisya, 5 Nov 2026, 7.64): dashboard tidak mengirim config/prioritas dan tidak
   menebak keputusan; yang boleh dari dashboard hanya kontrol manual dan simulasi dari riwayat data. Filter MA/EMA tidak dipakai di dashboard.
 - **Tanpa angka daya per beban** (Aisya, 5 Nov 2026, 7.63): PZEM-004T hanya mengukur total; membagi total menurut rating watt
@@ -1892,3 +1915,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Firmware baru tim dipasang (tanpa password, pakai rahasia.h): filter EMA tegangan, mode uji Serial uji on/off menggantikan MODE_UJI, pin relai {33,25,26}; teks dashboard disesuaikan (7.67) |
 | 5 Nov 2026 | Claude | Simulasi Cara Kerja Alat memakai hari contoh karangan (hariContoh.ts, tanpa tanggal); urutan contoh LED → Pompa → Pemanas, ketiga beban menyala 12.00–12.06 (7.68) |
 | 5 Nov 2026 | Claude | Grafik cara kerja alat kembali ke bentuk kurva sebelumnya, urutan beban ikut firmware, teks "contoh simulasi" tanpa tanggal/terukur; hariContoh.ts dihapus (7.69) |
+| 5 Nov 2026 | Claude | Kartu Beban total vs batas dihapus; simulasi penuh (ambang mode uji 12,5 V/10 s saat PENUH) menyalakan Pompa, Pemanas, LED, lepas SoC < 90 %; firmware mode uji ikut lepas di SoC 90 % (7.70) |

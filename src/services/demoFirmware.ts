@@ -32,6 +32,10 @@ export const FW = {
   /** batas cadangan firmware (V); ditampilkan saja, tidak dipakai keputusan demo (SPEC 7.59) */
   teganganAman: 12.7,
   jedaLepasMenit: 10,
+  /** mode uji firmware (perintah Serial "uji on", SPEC 7.67): tambah beban bila V ≥ 12,5 V tiap 10 s, lepas bila V < 12,2 V */
+  vUjiTambah: 12.5,
+  vUjiLepas: 12.2,
+  waitUjiSec: 10,
 };
 /** Hambatan dalam aki 12 V 27 Ah (Ω, perkiraan tipikal VRLA) untuk tegangan saat berbeban */
 const R_DALAM = 0.05;
@@ -85,6 +89,12 @@ export interface OpsiDemo {
   prioritas: ChannelId[];
   floatV: number;
   waitSec: number;
+  /**
+   * SPEC 7.70 (pilihan Aisya): simulasi penuh (tidak membaca nilai alat). Tambah beban memakai ambang mode uji firmware
+   * (V ≥ 12,5 V, tiap 10 s, tanpa syarat 13,5 V tertahan) saat aki berstatus PENUH supaya tidak nyala-mati berulang;
+   * pelepasan HANYA SoC < 90 %.
+   */
+  uji?: boolean;
 }
 
 /** Isi slot kosong (sampel inverter tidak selalu tepat 5 menit) dari nilai sebelumnya / sesudahnya. */
@@ -125,7 +135,8 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
   const h = { pv: isiKosong(hRaw.pv), beban: isiKosong(hRaw.beban), v: isiKosong(hRaw.v), aki: isiKosong(hRaw.aki) };
   const awalTs = Date.parse(`${tanggal}T00:00:00+07:00`);
   const vPenuh = o.floatV - 0.1;
-  const tambahPerLangkah = Math.max(1, Math.floor((LANGKAH_MENIT * 60) / Math.max(1, o.waitSec)));
+  const tunggu = o.uji ? FW.waitUjiSec : o.waitSec;
+  const tambahPerLangkah = Math.max(1, Math.floor((LANGKAH_MENIT * 60) / Math.max(1, tunggu)));
   const langkahJeda = FW.jedaLepasMenit / LANGKAH_MENIT;
   const watt = (k: ChannelId) => CHANNEL_META[k].watt;
   const dessPenuh = (s: number) => (h.v[s] ?? 0) >= V_PENUH_DESS && (h.pv[s] ?? 0) > 50;
@@ -174,7 +185,23 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
       on.splice(on.indexOf(t), 1);
       kejadian.push({ ch: t, on: false, alasan: `SoC ${fmt(soc, 1)} % < ${FW.batasLepasSoc} %` });
       jedaSampai = s + langkahJeda;
-    } else if (penuh && v >= vPenuh && s >= jedaSampai) {
+    } else if (o.uji && penuh && v >= FW.vUjiTambah && s >= jedaSampai) {
+      // Mode uji: 1 kanal tiap 10 s selama tegangan (sesudah beban baru ikut menarik arus) masih ≥ 12,5 V
+      for (let n = 0; n < tambahPerLangkah; n++) {
+        const b = o.prioritas.find((k) => !on.includes(k));
+        if (!b) break;
+        const defisit = Math.max(0, on.reduce((a, k) => a + watt(k), 0) + watt(b) - terbuangPv - Math.max(0, akiRumah(s)));
+        const vBaru = defisit > 0 ? ocv(soc) - R_DALAM * (defisit / 12.4) : v;
+        if (n > 0 && vBaru < FW.vUjiTambah) break;
+        on.push(b);
+        kejadian.push({
+          ch: b,
+          on: true,
+          alasan: `aki PENUH & ${fmt(n === 0 ? v : vBaru, 2)} V ≥ ${fmt(FW.vUjiTambah, 1)} V (ambang mode uji, tiap ${tunggu} s)`,
+          menitLebih: (n * tunggu) / 60,
+        });
+      }
+    } else if (!o.uji && penuh && v >= vPenuh && s >= jedaSampai) {
       // Firmware menambah 1 kanal tiap waitSec selama tegangan float tertahan; begitu beban melebihi PV terbuang,
       // aki ikut menyuplai, tegangan turun, dan penambahan berhenti
       for (let n = 0; n < tambahPerLangkah; n++) {
@@ -185,7 +212,7 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
           ch: b,
           on: true,
           alasan: `aki PENUH & ${fmt(v, 2)} V ≥ ${fmt(vPenuh, 2)} V (PV dipangkas, ada energi terbuang)`,
-          menitLebih: Math.round((n * o.waitSec) / 60),
+          menitLebih: (n * o.waitSec) / 60,
         });
         if (on.reduce((a, k) => a + watt(k), 0) > terbuangPv) break;
       }

@@ -54,8 +54,8 @@
   - Histeresis sinkron penuh: mulai <= 0,54 A, batal bila > 0,70 A.
 - MODE UJI (ditambahkan, hanya untuk menguji logika AUTO saat aki belum penuh):
   - "uji on"  : syarat tambah beban = V >= V_UJI_TAMBAH, syarat lepas beban =
-            V < V_UJI_LEPAS. SoC / status PENUH / floatV TIDAK dipakai  
-            dan TIDAK diubah. Proteksi V_UJI_LEPAS menjaga aki tidak  
+            V < V_UJI_LEPAS atau SoC < 90 % (SPEC 7.70: batas SoC sama dengan mode normal). Status PENUH / floatV TIDAK dipakai  
+            dan SoC TIDAK diubah. Proteksi V_UJI_LEPAS menjaga aki tidak  
             terkuras saat uji. Waktu tunggu uji menggunakan WAIT_UJI_SEC (10 s).
   - "uji off" : kembali ke logika normal dan semua kanal AUTO dimatikan.
   - Mode uji hanya ada di RAM: hilang saat restart / reset ESP32.
@@ -378,12 +378,12 @@ void  aturSoC(float persen) { sisaAh = (double)persen / 100.0 * KAPASITAS_AH; }
 bool socRendah() { return socValid && socSekarang() < BATAS_LEPAS_SOC; }
 
 bool kondisiTambah() {
-  if (modeUji) return vKeputusan() >= V_UJI_TAMBAH;
+  if (modeUji) return vKeputusan() >= V_UJI_TAMBAH && !socRendah();   // SPEC 7.70: tidak menambah beban di bawah SoC 90 %
   return statusPenuh && vKeputusan() >= teganganPenuh();   
 }
 
 bool kondisiLepas() {
-  if (modeUji) return vKeputusan() < V_UJI_LEPAS;
+  if (modeUji) return vKeputusan() < V_UJI_LEPAS || socRendah();   // SPEC 7.70: SoC < 90 % juga melepas di mode uji
   return vKeputusan() < TEGANGAN_AMAN || socRendah();
 }
 
@@ -624,12 +624,12 @@ void jalankanLoadShifting(bool sampelBaru) {
 
   // 1. SoC rendah / tegangan turun -> lepas kanal AUTO prioritas terendah yang sedang ON
   if (terakhir >= 0 && hitungRendah >= SAMPEL_TURUN) {
-    if (modeUji) {
-      Serial.printf("[AUTO][UJI] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
-                    vKeputusan(), V_UJI_LEPAS, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
-    } else if (socRendah()) {
+    if (socRendah()) {
       Serial.printf("[AUTO] SoC %.1f %% < %.0f %% -> lepas %s. Penambahan beban ditunda %lu menit.\n",
                     socSekarang(), BATAS_LEPAS_SOC, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+    } else if (modeUji) {
+      Serial.printf("[AUTO][UJI] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
+                    vKeputusan(), V_UJI_LEPAS, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
     } else {
       Serial.printf("[AUTO] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
                     vKeputusan(), TEGANGAN_AMAN, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);

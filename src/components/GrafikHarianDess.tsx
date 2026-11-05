@@ -37,6 +37,13 @@ const BEBAN = "#1E88E5";
 const SHIFT = "#C2410C";
 const AKI = "#15803D";
 const PANEL_WP = 4950;
+/** Tegangan float simulasi = bawaan firmware (FLOAT_V_BAWAAN 13,6 V), bukan nilai dari alat (SPEC 7.70) */
+const FLOAT_V_SIM = 13.6;
+/** Jam simulasi dengan detik bila ada (beban ditambah tiap 10 s) */
+const teksJamDetik = (menit: number) => {
+  const d = Math.round((menit % 1) * 60);
+  return d ? `${teksJam(Math.floor(menit))}.${String(d).padStart(2, "0")}` : teksJam(menit);
+};
 /** Kunci baris contoh di CSV (SPEC 7.56/7.69): hanya pengenal data, tidak ditampilkan & tidak diartikan sebagai tanggal */
 const TANGGAL_DEMO = "2026-08-29";
 const deret = (s: string, bagi = 1) => s.split(";").map((x) => (x === "" ? null : Number(x) / bagi));
@@ -101,8 +108,9 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
   // Meninggalkan halaman: pemutar berhenti, relai kembali AUTO, jam simulasi kembali ke jam asli
   useEffect(() => () => tutupDemo(), []);
 
-  const urut = sys.priority.length ? sys.priority : CHANNEL_IDS;
-  const opsi = useMemo(() => ({ prioritas: urut, floatV: sys.settings.floatV, waitSec: sys.settings.waitSec }), [urut.join(), sys.settings.floatV, sys.settings.waitSec]); // eslint-disable-line react-hooks/exhaustive-deps
+  // SPEC 7.70: simulasi penuh, tidak membaca pengaturan alat. Urutan & tegangan float = bawaan firmware, ambang tambah = mode uji
+  const urut = CHANNEL_IDS;
+  const opsi = useMemo(() => ({ prioritas: [...CHANNEL_IDS], floatV: FLOAT_V_SIM, waitSec: FW.waitUjiSec, uji: true }), []);
 
   const timeline = useMemo(
     () => (hari && potensiPada && hari.get(tanggal) ? simulasikanHari(hari.get(tanggal)!, tanggal, potensiPada, opsi) : []),
@@ -167,9 +175,9 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
       </CardTitle>
       <p className="-mt-2 mb-3 text-sm text-slate-500">
         <b className="text-ink">Contoh satu hari (simulasi)</b> PLTS atap rumah 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah <b>mengikuti aki rumah</b> (daya aki ÷ {SKALA}, rumus SoC firmware): saat aki rumah penuh, PV
-        dipangkas inverter dan energinya terbuang, maka relai mengikuti <b>logika firmware</b>: beban (
-        {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan satu per satu saat aki PENUH dan tegangan ≥{" "}
-        {fmt(sys.settings.floatV - 0.1, 1)} V, dan baru dilepas saat SoC &lt; {FW.batasLepasSoc} %. Jam simulasi berjalan
+        dipangkas inverter dan energinya terbuang. Simulasi penuh (tidak membaca alat): beban (
+        {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan satu per satu tiap {FW.waitUjiSec} detik saat aki PENUH dan tegangan ≥{" "}
+        {fmt(FW.vUjiTambah, 1)} V (ambang mode uji firmware), dan dilepas mulai prioritas terendah saat <b>SoC &lt; {FW.batasLepasSoc} %</b>. Jam simulasi berjalan
         00.00 → 23.55, tidak mengikuti jam asli.
       </p>
 
@@ -328,7 +336,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
                 <ul className="divide-y divide-slate-100">
                   {kejadian.map((k, n) => (
                     <li key={`${k.menit}-${k.ch}-${n}`} className="flex gap-2 py-1">
-                      <span className="w-12 shrink-0 font-semibold tabular-nums">{teksJam(k.menit)}</span>
+                      <span className="w-16 shrink-0 font-semibold tabular-nums">{teksJamDetik(k.menit)}</span>
                       <b className={k.on ? "text-ok" : "text-slate-600"}>
                         {CHANNEL_META[k.ch].code} {CHANNEL_META[k.ch].short} {k.on ? "ON" : "OFF"}
                       </b>
@@ -343,11 +351,10 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
           </div>
           <p className="mt-3 text-xs text-slate-500">
             Grafik ini contoh simulasi, bukan data hari tertentu. Semua daya = daya rumah ÷ {SKALA}. PV yang dipakai purwarupa = produksi PV, atau potensi PV (langit cerah ×
-            indeks awan) saat aki rumah penuh dan PV-nya dibatasi inverter. Aki purwarupa = daya aki rumah ÷ {SKALA}, dikurangi beban relai yang tidak tertutup PV terbuang; SoC = Ah tersisa ÷
-            {FW.kapasitasAh} Ah, mengisi × {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi Peukert {fmt(FW.peukert, 2)}. PENUH saat aki rumah penuh (tegangan float
-            tertahan); setelah dikuras relai, PENUH lagi hanya bila kekurangannya sudah terisi. Demo hanya memakai aturan SoC &lt; {FW.batasLepasSoc} %; di alat, batas cadangan firmware
-            tegangan &lt; {fmt(FW.teganganAman, 1)} V bisa melepas beban lebih awal saat aki ikut menyuplai beban. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00
-            dihitung mundur dari saat aki rumah pertama kali penuh (SoC 100 %).
+            indeks awan) saat aki rumah penuh dan PV-nya dibatasi inverter. Aki purwarupa = daya aki rumah ÷ {SKALA}, dikurangi beban relai yang tidak tertutup PV terbuang; SoC
+            (coulomb counting) = Ah tersisa ÷ {FW.kapasitasAh} Ah, mengisi × {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi Peukert {fmt(FW.peukert, 2)}. PENUH saat aki rumah penuh
+            (tegangan float tertahan); setelah dikuras relai, PENUH lagi hanya bila kekurangannya sudah terisi. Semua beban dilepas hanya karena SoC &lt; {FW.batasLepasSoc} %, sama
+            seperti batas SoC di alat. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00 dihitung mundur dari saat aki rumah pertama kali penuh (SoC 100 %).
           </p>
         </>
       )}

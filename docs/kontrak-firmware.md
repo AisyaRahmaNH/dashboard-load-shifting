@@ -101,7 +101,7 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `pv_w` | taksiran daya panel: `p + load_w + P_idle` (P_idle = daya diam inverter, ukur saat instalasi; ±4 W). Batas bawah saat SCC membatasi |
 | `limit` | (firmware 4 Nov 2026) syarat **tambah beban**: aki berstatus PENUH (sinkron) **dan** `v ≥ floatV − 0,1` |
 | `kuras` | (firmware 4 Nov 2026) syarat **lepas beban**: SoC < 90 % **atau** tegangan terfilter EMA < 12,7 V (SPEC 7.59/7.67); `v` di telemetri tetap mentah |
-| `uji` | (opsional, SPEC 7.67) `true` selama mode uji aktif (perintah Serial `uji on`, hanya di RAM): `limit` = V terfilter ≥ 12,5 V, `kuras` = V terfilter < 12,2 V, waktu tunggu 10 s; dashboard menampilkan peringatan kuning |
+| `uji` | (opsional, SPEC 7.67) `true` selama mode uji aktif (perintah Serial `uji on`, hanya di RAM): `limit` = V terfilter ≥ 12,5 V & SoC ≥ 90 %, `kuras` = V terfilter < 12,2 V atau SoC < 90 % (SPEC 7.70), waktu tunggu 10 s; dashboard menampilkan peringatan kuning |
 | `ts` | waktu **milidetik Unix** (UTC) dari NTP, mis. `time(nullptr) * 1000LL` |
 | `soc` | SoC aki % dari **coulomb counting** arus INA226 (firmware 4 Nov 2026, SPEC 7.52): mengisi × 0,90, membuang dikoreksi Peukert k = 1,15 bila \|I\| > 1,35 A, deadband 0,05 A, kapasitas tetap 27 Ah; sinkron PENUH (V ≥ float − 0,1 dan \|I\| ≤ 0,54 A selama 3 menit) → 100 %; simpan di NVS. Tidak dikirim bila SoC belum punya acuan |
 

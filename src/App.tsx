@@ -105,7 +105,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
                 <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" />
                 <p className="flex-1">
                   ESP32 sedang <b>MODE UJI</b> (perintah Serial <code>uji on</code>): beban AUTO dinyalakan bila tegangan ≥ 12,5 V (tiap 10 s)
-                  dan dilepas bila &lt; 12,2 V; SoC dan status PENUH tidak dipakai. Lampu status logika mengikuti mode uji. Ketik <code>uji off</code>{" "}
+                  selama SoC ≥ 90 %, dan dilepas bila &lt; 12,2 V atau SoC &lt; 90 %; status PENUH tidak dipakai. Lampu status logika mengikuti mode uji. Ketik <code>uji off</code>{" "}
                   di Serial Monitor (atau restart ESP32) untuk kembali normal.
                 </p>
               </div>

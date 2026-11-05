@@ -8,17 +8,12 @@ import {
   RUMAH,
   SKALA,
   aturAlat,
-  aturBatas,
   aturRelai,
   hentikanSimulasi,
-  cariProfil,
-  hitung,
   kwhKurva,
   kePurwarupa,
   keRumah,
-  menitSekarang,
   mulaiSimulasi,
-  teksJam,
   teksRumah,
   useSimulasiBeban,
 } from "../services/simulasiBeban";
@@ -39,10 +34,6 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
   useJam(); // profil mode Sekarang ikut jam asli
   const { bisaKontrol } = useAkses();
   const offline = !sys.online;
-  const { relai, profil, tambahan, total, batas } = hitung(sim, sys);
-  const rasio = batas > 0 ? total / batas : 0;
-  const keadaan = rasio > 1 ? "lebih" : rasio > 0.9 ? "dekat" : "aman";
-  const skalaBar = Math.max(batas * 1.4, total * 1.05);
   const urut = sys.priority;
 
   return (
@@ -83,93 +74,9 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
       </p>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
-        {/* Meter beban total vs batas */}
-        <Card id="beban-total" className="xl:col-span-7">
-          <CardTitle
-            right={
-              <span
-                className={cx(
-                  "rounded-full px-3 py-1 text-sm font-bold",
-                  keadaan === "lebih" ? "bg-danger/12 text-danger" : keadaan === "dekat" ? "bg-warn/15 text-[#b45309]" : "bg-ok/15 text-[#15803d]",
-                )}
-              >
-                {keadaan === "lebih" ? "BEBAN LEBIH" : keadaan === "dekat" ? "Mendekati batas" : "Aman"}
-              </span>
-            }
-          >
-            Beban total vs batas
-          </CardTitle>
-          <div className="flex flex-wrap items-end gap-x-6 gap-y-1">
-            <p className="text-5xl font-extrabold tracking-tight">
-              {fmt(total)} <span className="text-2xl text-slate-500">W</span>
-            </p>
-            <p className="pb-1.5 text-lg font-semibold text-slate-500">
-              setara <b className="text-ink">{teksRumah(keRumah(total))}</b> di rumah · batas {fmt(batas)} W ({teksRumah(sim.batasRumah)})
-            </p>
-          </div>
-          <div className="relative mt-4 h-5 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`Beban ${fmt(total)} W dari batas ${fmt(batas)} W`}>
-            <div className="absolute inset-y-0 left-0 bg-brand transition-all" style={{ width: `${(relai.total / skalaBar) * 100}%` }} />
-            <div
-              className="absolute inset-y-0 bg-warn transition-all"
-              style={{ left: `${(relai.total / skalaBar) * 100}%`, width: `${(profil / skalaBar) * 100}%` }}
-            />
-            <div
-              className="absolute inset-y-0 bg-violet-500 transition-all"
-              style={{ left: `${((relai.total + profil) / skalaBar) * 100}%`, width: `${(tambahan / skalaBar) * 100}%` }}
-            />
-            <div className="absolute inset-y-0 w-0.5 bg-danger" style={{ left: `${(batas / skalaBar) * 100}%` }} />
-          </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-            <p>
-              <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-brand" />
-              <b>Relai nyata {fmt(relai.total)} W</b>
-              <br />
-              <span className="text-slate-500">{relai.sumber === "pzem" ? "terukur PZEM-004T" : "taksiran rating (PZEM belum terbaca)"}</span>
-            </p>
-            <p>
-              <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-warn" />
-              <b>Beban rumah {fmt(profil)} W</b>
-              <br />
-              <span className="text-slate-500">
-                {sim.kurvaHari ? "beban rumah Dess (hari simulasi)" : cariProfil(sim.profil).nama}, pukul {teksJam(menitSekarang())}
-                {sim.jam ? ` (simulasi ×${sim.percepat})` : ""}
-              </span>
-            </p>
-            <p>
-              <span className="mr-1.5 inline-block h-3 w-3 rounded-sm bg-violet-500" />
-              <b>Tambahan {fmt(tambahan)} W</b>
-              <br />
-              <span className="text-slate-500">beban tambahan purwarupa</span>
-            </p>
-            <p>
-              <span className="mr-1.5 inline-block h-3 w-0.5 bg-danger align-middle" /> <b>Batas {fmt(batas)} W</b>
-              <br />
-              <span className="text-slate-500">batas daya rumah {teksRumah(sim.batasRumah)}</span>
-            </p>
-          </div>
-          <label className="mt-5 block">
-            <span className="text-sm font-bold text-slate-600">
-              Batas daya rumah: {teksRumah(sim.batasRumah)} → {fmt(kePurwarupa(sim.batasRumah))} W purwarupa
-            </span>
-            <input
-              type="range"
-              min={2000}
-              max={8000}
-              step={100}
-              value={sim.batasRumah}
-              onChange={(e) => aturBatas(Number(e.target.value))}
-              className="mt-2 w-full accent-brand"
-            />
-          </label>
-          <p className="mt-3 text-sm text-slate-500">
-            Daya aki sekarang {sys.telemetry.p >= 0 ? "+" : "−"}
-            {fmt(Math.abs(sys.telemetry.p))} W ({sys.telemetry.p >= 0 ? "mengisi" : "menyuplai"}, ≈ {teksRumah(keRumah(Math.abs(sys.telemetry.p)))} rumah) · aki{" "}
-            {fmt(sys.telemetry.v, 2)} V
-          </p>
-        </Card>
-
+        {/* SPEC 7.70: kartu "Beban total vs batas" dihapus (permintaan Aisya); proteksi beban lebih tetap memakai batas bawaan */}
         {/* Relai nyata */}
-        <Card className="xl:col-span-5" offline={offline} offlineText="Alat terputus: relai tidak bisa dikendalikan">
+        <Card className="xl:col-span-12" offline={offline} offlineText="Alat terputus: relai tidak bisa dikendalikan">
           <CardTitle right={<span className="text-sm font-semibold text-slate-500">diputus mulai prioritas terendah</span>}>Relai (beban nyata)</CardTitle>
           <ul className="flex flex-col gap-3">
             {urut.map((id, n) => {

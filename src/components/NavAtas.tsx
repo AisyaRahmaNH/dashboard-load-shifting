@@ -89,7 +89,6 @@ const MENU: MenuUtama[] = [
     page: "simulasi",
     ikon: FlaskConical,
     anak: [
-      b("Beban Total vs Batas", "simulasi", "beban-total"),
       b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"),
       b("Beban Tambahan", "simulasi", "beban-tambahan"),
       b("Skala Rumah ↔ Purwarupa", "simulasi", "skala"),
