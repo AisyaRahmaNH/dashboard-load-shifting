@@ -1602,6 +1602,31 @@ Pompa → Pemanas → LED), dilepas saat SoC < 90 %; lalu "simulasi jangan mengg
   berubah (lepas SoC < 90 % atau V < 12,7 V). Perlu Verify/Upload dari Arduino IDE. Peringatan MODE UJI (`App.tsx`) & kontrak diperbarui.
 - `tsc` & build lulus; diuji di harness.
 
+### 7.71 Grafik cara kerja alat disamakan persis dengan versi 7.56–7.69 (5 Nov 2026)
+
+Permintaan Aisya (tangkapan layar grafik lama, load shifting 13.15–16.05, sumbu 0–50 W): "samakan persis dengan ini".
+- `GrafikHarianDess.tsx`: simulasi kembali ke **aturan normal firmware** dengan nilai bawaan tetap (bukan bacaan alat):
+  urutan Pompa → Pemanas → LED, float 13,6 V (`FLOAT_V_SIM`), waktu tunggu 60 s (`WAIT_SEC_SIM`), tanpa `uji`. Lepas hanya
+  SoC < 90 %. Hasil: **Pompa ON 13.15 → OFF 16.05**, sumbu daya 0–50 W, sama dengan gambar. Legenda kembali "Produksi PV (terukur)".
+- Opsi `uji` di `demoFirmware.ts` (7.70) dibiarkan tetapi tidak dipakai grafik. Perubahan firmware 7.70 (mode uji lepas di
+  SoC < 90 %) dan penghapusan kartu "Beban total vs batas" tetap.
+- `tsc` & build lulus; dicek di harness.
+
+### 7.72 Simulasi nyala-lepas bertahap (1 → 1+2 → 1+2+3, lepas 3 → 2, beban 1 sampai SoC < 90 %) (5 Nov 2026)
+
+Permintaan Aisya (dengan konstanta `MAKS_SOC_HITUNG 99,5`, `BATAS_PENUH_SOC 98`, `BATAS_LEPAS_SOC 90`): "load 1 nyala dulu, load 2,
+baru load 3. nyalanya berjarak beberapa menit (jangan kontinu) … kemudian beban 3 dilepas, lalu sisa beban 1, sampai mati di
+bawah 90%".
+- `demoFirmware.ts`: `OpsiDemo.bertahap`. Satu keputusan tiap langkah 5 menit: aki PENUH (sinkron ≥ 99,5 % → 100 %, bertahan
+  selama SoC ≥ 98 %) → tambah 1 beban (urut prioritas); 90 % ≤ SoC < 98 % → lepas 1 beban prioritas terendah sampai tersisa
+  beban prioritas 1; SoC < 90 % → lepas sisa beban (jeda tambah 10 menit). Angka SoC di keterangan lepas dibulatkan ke bawah.
+- `GrafikHarianDess.tsx`: `bertahap: true` (nilai simulasi tetap: urutan Pompa → Pemanas → LED, float 13,6 V); teks deskripsi.
+- Hasil di kurva contoh: **Pompa ON 13.15 → Pemanas ON 13.20 → LED ON 13.25 → LED OFF 13.35 → Pemanas OFF 13.40 → Pompa OFF
+  15.30** (SoC < 90 %). Jarak 5 menit = 1 langkah simulasi (jarak lebih pendek, mis. 2 menit, tidak bisa tampil di data 5 menit).
+- Ini aturan SIMULASI. Firmware di alat tetap: tambah 1 kanal tiap `waitSec` selama PENUH & V ≥ 13,5 V; lepas bila SoC < 90 %
+  atau V < 12,7 V (tidak ada tahap "sisakan beban 1" di SoC < 98 %).
+- `tsc` & build lulus; dicek di harness.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1661,8 +1686,9 @@ Pompa → Pemanas → LED), dilepas saat SoC < 90 %; lalu "simulasi jangan mengg
 - **Pengaturan = Prioritas Kanal, Tarif Listrik, Status Logika (SoC), Rumus SoC** (Aisya, 5 Nov 2026, 7.62/7.63). Aturan kendali
   (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya; dashboard selalu hanya
   menghitung data alat asli (sakelar data uji dihapus).
-- **Simulasi Cara Kerja Alat = simulasi penuh** (Aisya, 5 Nov 2026, 7.69/7.70): kurva contoh 7.56 tanpa tanggal, tidak membaca
-  nilai alat, ambang tambah mode uji (12,5 V tiap 10 s) saat aki PENUH, ketiga beban menyala; lepas hanya SoC < 90 %.
+- **Simulasi Cara Kerja Alat = simulasi penuh, bertahap** (Aisya, 5 Nov 2026, 7.69–7.72): kurva contoh tanpa tanggal, tidak
+  membaca nilai alat; selama PENUH (SoC ≥ 98 %) beban ditambah 1 per 5 menit (1 → 1+2 → 1+2+3); di bawah 98 % dilepas sampai
+  tersisa beban 1; beban 1 dilepas saat SoC < 90 %.
 - **Batas lepas SoC 90 % berlaku di semua mode** (Aisya, 5 Nov 2026, 7.70): firmware normal, firmware mode uji, dan simulasi.
 - **Logika kendali hanya di firmware** (catatan Aisya, 5 Nov 2026, 7.64): dashboard tidak mengirim config/prioritas dan tidak
   menebak keputusan; yang boleh dari dashboard hanya kontrol manual dan simulasi dari riwayat data. Filter MA/EMA tidak dipakai di dashboard.
@@ -1916,3 +1942,5 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Simulasi Cara Kerja Alat memakai hari contoh karangan (hariContoh.ts, tanpa tanggal); urutan contoh LED → Pompa → Pemanas, ketiga beban menyala 12.00–12.06 (7.68) |
 | 5 Nov 2026 | Claude | Grafik cara kerja alat kembali ke bentuk kurva sebelumnya, urutan beban ikut firmware, teks "contoh simulasi" tanpa tanggal/terukur; hariContoh.ts dihapus (7.69) |
 | 5 Nov 2026 | Claude | Kartu Beban total vs batas dihapus; simulasi penuh (ambang mode uji 12,5 V/10 s saat PENUH) menyalakan Pompa, Pemanas, LED, lepas SoC < 90 %; firmware mode uji ikut lepas di SoC 90 % (7.70) |
+| 5 Nov 2026 | Claude | Grafik cara kerja alat disamakan persis dengan versi lama: aturan normal firmware nilai bawaan, Pompa 13.15–16.05, sumbu 0–50 W (7.71) |
+| 5 Nov 2026 | Claude | Simulasi nyala-lepas bertahap: Pompa 13.15, Pemanas 13.20, LED 13.25, lepas LED 13.35 & Pemanas 13.40 (SoC < 98 %), Pompa 15.30 (SoC < 90 %) (7.72) |

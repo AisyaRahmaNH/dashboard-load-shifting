@@ -95,6 +95,13 @@ export interface OpsiDemo {
    * pelepasan HANYA SoC < 90 %.
    */
   uji?: boolean;
+  /**
+   * SPEC 7.72 (Aisya): nyala-lepas BERTAHAP, 1 keputusan tiap langkah 5 menit, memakai batas SoC firmware:
+   * - aki PENUH (sinkron ≥ 99,5 % → 100 %, bertahan selama SoC ≥ 98 %): tambah 1 beban per langkah (1 → 1+2 → 1+2+3);
+   * - 90 % ≤ SoC < 98 % (tidak PENUH lagi): lepas 1 beban prioritas terendah per langkah sampai tersisa beban prioritas 1;
+   * - SoC < 90 %: lepas beban yang tersisa.
+   */
+  bertahap?: boolean;
 }
 
 /** Isi slot kosong (sampel inverter tidak selalu tepat 5 menit) dari nilai sebelumnya / sesudahnya. */
@@ -180,10 +187,28 @@ export function simulasikanHari(hRaw: HariDess, tanggal: string, potensiPada: (t
 
     // ---- keputusan firmware (jalankanLoadShifting) ----
     const kejadian: KejadianDemo[] = [];
-    if (on.length && soc < FW.batasLepasSoc) {
+    if (o.bertahap) {
+      const terendah = () => [...o.prioritas].reverse().find((k) => on.includes(k))!;
+      if (on.length && soc < FW.batasLepasSoc) {
+        const t = terendah();
+        on.splice(on.indexOf(t), 1);
+        kejadian.push({ ch: t, on: false, alasan: `SoC ${fmt(Math.floor(soc * 10) / 10, 1)} % < ${FW.batasLepasSoc} %` });
+        jedaSampai = s + langkahJeda;
+      } else if (on.length > 1 && soc < FW.batasPenuhSoc) {
+        const t = terendah();
+        on.splice(on.indexOf(t), 1);
+        kejadian.push({ ch: t, on: false, alasan: `SoC ${fmt(Math.floor(soc * 10) / 10, 1)} % < ${FW.batasPenuhSoc} % (tidak PENUH): sisakan beban prioritas 1` });
+      } else if (penuh && soc >= FW.batasPenuhSoc && s >= jedaSampai) {
+        const b = o.prioritas.find((k) => !on.includes(k));
+        if (b) {
+          on.push(b);
+          kejadian.push({ ch: b, on: true, alasan: `aki PENUH (SoC ${fmt(soc, 1)} % ≥ ${FW.batasPenuhSoc} %): tambah 1 beban` });
+        }
+      }
+    } else if (on.length && soc < FW.batasLepasSoc) {
       const t = [...o.prioritas].reverse().find((k) => on.includes(k))!;
       on.splice(on.indexOf(t), 1);
-      kejadian.push({ ch: t, on: false, alasan: `SoC ${fmt(soc, 1)} % < ${FW.batasLepasSoc} %` });
+      kejadian.push({ ch: t, on: false, alasan: `SoC ${fmt(Math.floor(soc * 10) / 10, 1)} % < ${FW.batasLepasSoc} %` });
       jedaSampai = s + langkahJeda;
     } else if (o.uji && penuh && v >= FW.vUjiTambah && s >= jedaSampai) {
       // Mode uji: 1 kanal tiap 10 s selama tegangan (sesudah beban baru ikut menarik arus) masih ≥ 12,5 V
