@@ -3,7 +3,7 @@
  * Bentuk data mengikuti SPEC.md bagian 5.1 (topik MQTT) dan 5.2 (Firebase). Ubah SPEC dulu, baru file ini.
  */
 import mqtt, { type MqttClient } from "mqtt";
-import { get, limitToLast, onValue, orderByKey, push, query, ref, serverTimestamp, set, update, type Database } from "firebase/database";
+import { get, limitToLast, onValue, orderByKey, push, query, ref, serverTimestamp, update, type Database } from "firebase/database";
 import { dataPalsu } from "./dataUji";
 import {
   CHANNEL_IDS,
@@ -65,15 +65,12 @@ function bacaStatus(x: unknown): Status | null {
   return { ch1: kanal("ch1"), ch2: kanal("ch2"), ch3: kanal("ch3"), proteksi: o.proteksi === true };
 }
 
-const relaiBerubah = (a: Status | null, b: Status) => !a || CHANNEL_IDS.some((k) => a[k].on !== b[k].on);
-
 /* ------------------------- MQTT (admin & anggota) ------------------------- */
 export class MqttTransport implements Transport {
   private c: MqttClient | null = null;
   private status: Status | null = null;
   private alatOnline = false;
   private terakhir = 0; // jam laptop saat telemetri terakhir diterima
-  private tungguMs = 600_000;
 
   constructor(private akun: AkunMqtt) {}
 
@@ -109,7 +106,6 @@ export class MqttTransport implements Transport {
         else if (topic === this.T("status")) {
           const s = bacaStatus(JSON.parse(isi));
           if (s) {
-            if (relaiBerubah(this.status, s)) h.onMeta({ nextDecisionAt: Date.now() + this.tungguMs });
             this.status = s;
             h.onStatus(s);
           }
@@ -166,20 +162,14 @@ export class MqttTransport implements Transport {
     this.c.publish(this.T(`cmd/${cmd.channel}`), JSON.stringify(isi), { qos: 1 }, (e) => selesai?.(e ?? undefined));
   }
 
-  configure(p: { settings: Settings }) {
-    this.tungguMs = p.settings.waitSec * 1000;
-  }
+  /** SPEC 7.64: tidak ada lagi tebakan "keputusan berikutnya" di dashboard; keputusan sepenuhnya di firmware */
+  configure() {}
 
   kirimSoc(persen: number, selesai?: (galat?: Error) => void) {
     if (!this.c?.connected) return selesai?.(new Error("belum tersambung ke broker"));
     this.c.publish(this.T("cmd/soc"), JSON.stringify({ soc: Math.round(persen) }), { qos: 1 }, (e) => selesai?.(e ?? undefined));
   }
 
-  kirimConfig({ settings: s, priority }: { settings: Settings; priority: ChannelId[] }) {
-    if (!this.c?.connected) return console.warn("Config tidak terkirim: belum tersambung ke broker");
-    const config = { floatV: s.floatV, kurasA: s.kurasA, protV: s.protV, waitSec: s.waitSec, windowStart: s.windowStart, windowEnd: s.windowEnd, priority, kapasitasAh: s.kapasitasAh, socNyala: s.socNyala, socLepas: s.socLepas };
-    this.c.publish(this.T("config"), JSON.stringify(config), { qos: 1, retain: true });
-  }
 }
 
 /* ------------------------- Firebase (tamu, lihat saja) ------------------------- */
@@ -316,8 +306,6 @@ export const simpanPengaturan = (db: Database, rumahId: string, s: Settings) =>
 export const simpanPengaturanAki = (db: Database, rumahId: string, s: Settings) =>
   update(ref(db, `rumah/${rumahId}/pengaturan`), { kapasitas_ah: s.kapasitasAh, sumber_isi: s.sumberIsi, soc_nyala: s.socNyala, soc_lepas: s.socLepas } satisfies PengaturanFb);
 
-export const simpanPrioritas = (db: Database, rumahId: string, prioritas: ChannelId[]) =>
-  set(ref(db, `rumah/${rumahId}/pengaturan/prioritas`), prioritas);
 
 /* ------------------------- Firebase: kejadian ------------------------- */
 interface KejadianFb {

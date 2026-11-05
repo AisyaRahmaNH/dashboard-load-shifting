@@ -4,7 +4,6 @@ import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
 import { EnergyChart } from "../components/EnergyChart";
 import { PengukuranListrik } from "../components/PengukuranListrik";
-import { FilterSinyal } from "../components/FilterSinyal";
 import { PengisianAki } from "../components/PengisianAki";
 import { RingkasanHari } from "../components/RingkasanHari";
 import { cx } from "../components/ui";
@@ -130,10 +129,6 @@ export function Beranda({ sys }: { sys: SystemState }) {
         <PengukuranListrik t={t} offline={offline} loading={loading} />
       </div>
 
-      {/* SPEC 7.62: kartu Kinerja Load Shifting diganti pembanding filter MA vs EMA (pilihan filter masih didiskusikan tim) */}
-      <div id="filter" className="scroll-mt-28">
-        <FilterSinyal loading={loading} />
-      </div>
 
       {/* Kontrol Perangkat dihapus dari Beranda (SPEC 7.23): nyala/mati beban hanya di halaman Kontrol Beban */}
       <div id="data-aki-konsumsi" className="scroll-mt-28">

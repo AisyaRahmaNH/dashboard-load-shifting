@@ -23,7 +23,6 @@ import {
   ringkasanHariIni,
   simpanPengaturan,
   simpanPengaturanAki,
-  simpanPrioritas,
   type AkunMqtt,
 } from "./sumberAsli";
 
@@ -152,7 +151,6 @@ export interface Transport {
   connect(h: Handlers): () => void;
   publish(cmd: Command, selesai?: (galat?: Error) => void): void;
   /** Kirim parameter CSTC ke ESP32 (MQTT `config`, retained; SPEC 5.1). Hanya transport MQTT. */
-  kirimConfig?(p: { settings: Settings; priority: ChannelId[] }): void;
   configure(p: { settings: Settings; priority: ChannelId[] }): void;
   setScenario?(s: Scenario): void;
   /** Samakan SoC ESP32 dengan layar PZEM-015 (MQTT `cmd/soc`, tidak retained; SPEC 7.27). */
@@ -783,17 +781,11 @@ export async function saveSettings(s: Settings): Promise<string | null> {
   const demoBerubah = s.demo !== state.settings.demo;
   set({ settings: { ...s, broker: state.settings.broker, topicPrefix: state.settings.topicPrefix } });
   transport?.configure({ settings: state.settings, priority: state.priority });
-  transport?.kirimConfig?.({ settings: state.settings, priority: state.priority }); // ke ESP32 (MQTT config, SPEC 5.1)
+  // SPEC 7.64: logika kendali milik firmware; dashboard TIDAK lagi mengirim MQTT config (float, waktu tunggu, prioritas)
   if (demoBerubah) {
     void pasangTransport();
   }
   return galatAki;
-}
-export function setPriority(priority: ChannelId[]) {
-  set({ priority });
-  transport?.configure({ settings: state.settings, priority });
-  transport?.kirimConfig?.({ settings: state.settings, priority });
-  if (db && sesiAktif) simpanPrioritas(db, sesiAktif.rumahId, priority).catch((e) => console.warn("Gagal menyimpan prioritas:", e.message));
 }
 /** Samakan SoC ESP32 dengan angka SoC di layar PZEM-015 (admin). Mengembalikan pesan galat, atau null. */
 export function samakanSoc(persen: number): Promise<string | null> {

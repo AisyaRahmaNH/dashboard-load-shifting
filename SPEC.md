@@ -150,7 +150,7 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
 | `lsh/a02-demo/cmd/soc` | web → ESP32, saat admin menekan **Samakan SoC** (Pengaturan, sejak 3 Nov 2026) | `{"soc":79}` = SoC di layar PZEM-015; ESP32 menyetel hitungan coulomb counting ke nilai ini (`soc_kal` = true, simpan NVS). ESP32 palsu ikut | tidak / 1 |
-| `lsh/a02-demo/config` | web → ESP32, saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}` (`kapasitasAh` sejak 3 Nov 2026, 5–60 Ah; `socNyala` 50–100 % & `socLepas` 10 % sampai `socNyala` − 5 sejak 4 Nov 2026, 7.41). ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
+| `lsh/a02-demo/config` | web → ESP32 — **tidak dikirim lagi sejak 5 Nov 2026 (7.64)**: logika kendali sepenuhnya di firmware; pesan retained lama (bila ada) & nilai NVS tetap dipakai firmware. Dulu: saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}` (`kapasitasAh` sejak 3 Nov 2026, 5–60 Ah; `socNyala` 50–100 % & `socLepas` 10 % sampai `socNyala` − 5 sejak 4 Nov 2026, 7.41). ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
 | `lsh/a02-demo/simulasi` | **khusus ESP32 palsu** → web, tiap 5 s | `{"ts_sim":1782876600000,"percepat":20,"sumber":"profil langit Dess","ts":1760668800000}` (`ts_sim` = jam simulasi, ms Unix; `ts` = jam asli saat dikirim). Dihapus (payload kosong, retain) saat ESP32 palsu berhenti. **Firmware asli tidak mengirim topik ini** | **ya** / 0 |
 
@@ -255,7 +255,7 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
 ### 6.1 Halaman
 1. **Beranda**: kartu status (panel, baterai, arus aki, beban dari PZEM-004T), alur energi beranimasi, kartu **Pengukuran Listrik**
    (sisi DC INA226 + sisi AC PZEM-004T), grafik **daya aki vs konsumsi** (tab **Realtime 30 menit** dari telemetri ESP32 / **Hari ini 24 jam**; sejak 3 Nov 2026 tanpa taksiran panel, 7.28),
-   ringkasan energi dialihkan & rupiah, kartu **Filter** MA vs EMA (pengganti Kinerja Load Shifting, 7.62). Tanpa kontrol perangkat
+   ringkasan energi dialihkan & rupiah (kartu Kinerja Load Shifting dihapus 7.62; kartu Filter MA/EMA dihapus 7.64). Tanpa kontrol perangkat
    (sejak 30 Okt 2026, 7.23): nyala/mati beban hanya di Kontrol Beban.
 2. **Kontrol Beban** (dulu "Kontrol Manual", nama baru 5 Nov 2026, 7.62): AUTO | MANUAL ON | MANUAL OFF per kanal (konfirmasi
    pemanas dihapus 29 Okt 2026, 7.18), relai ON/OFF, menyala hari ini, perubahan terakhir (angka daya per beban dihapus, 7.63).
@@ -264,7 +264,7 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
    ikut diputus/dinyalakan. Terpisah dari mode Langsung/History (header).
 4. **Riwayat Data**: grafik V & I, gantt kanal, energi teralihkan per hari, log kejadian, unduh CSV (data purwarupa saja;
    kartu rumah Dess pindah ke halaman Rumah, 7.61).
-5. **Pengaturan** (dirombak 5 Nov 2026, 7.62/7.63): **Prioritas Kanal** (seret/naik-turun, admin) · **Tarif Listrik** (Rp/kWh) ·
+5. **Pengaturan** (dirombak 5 Nov 2026, 7.62–7.64): **Prioritas Kanal** (hanya tampilan, milik firmware, 7.64) · **Tarif Listrik** (Rp/kWh) ·
    **Status Logika (SoC)** (4 langkah firmware) · **Rumus & Perhitungan SoC**. Parameter kendali, koneksi MQTT, Mode DEMO,
    sumber pengisian, PZEM-015, dan sakelar data uji dihapus.
 6. **Rumah PLTS 4,95 kWp** (`RumahUser.tsx`, `#rumah`, sejak 5 Nov 2026, 7.61): menu khusus rumah user (data inverter Dess),
@@ -277,7 +277,7 @@ proyek "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Of
 Tentang ▾ · Pengaturan**, garis pemisah, **Rumah 4,95 kWp ▾**, status alat). Tiap menu ▾ = daftar tarik-turun berisi bagian
 halaman (jangkar gulir); bagian yang punya anak membuka sub-menu ke kanan (inspirasi situs Padukuhan Blunyah Gede):
 - Beranda: Bacaan Sensor ▸ (Baterai, Arus Aki, Beban Saat Ini) · Alur Energi · Ringkasan Hari Ini · Pengisian Aki ·
-  Pengukuran Listrik · Filter (MA / EMA) · Data Aki dan Konsumsi.
+  Pengukuran Listrik · Data Aki dan Konsumsi.
 - Kontrol Beban: CH1 Pompa · CH2 Pemanas · CH3 Lampu LED. Riwayat Data: Tegangan & Arus Aki · Energi Teralihkan · Log Kejadian.
 - Tentang: Simulasi Beban ▸ (Beban Total vs Batas, Simulasi Cara Kerja Alat, Beban Tambahan, Skala).
 - Pengaturan (sejak 7.63): Prioritas Kanal · Tarif Listrik · Status Logika (SoC) · Rumus & Perhitungan SoC.
@@ -1475,6 +1475,22 @@ perhitungannya hanya membagi daya menurut watt, bukan durasi menyala; (3) Status
 - Diuji di harness (`?hal=pengaturan` 4 kartu urut, tanpa Simulator/data uji; `?hal=manual` tanpa daya; daftar menu); `tsc` &
   build lulus.
 
+### 7.64 Logika kendali sepenuhnya di firmware; kartu Filter dihapus (5 Nov 2026)
+
+Catatan yang ditempel Aisya: "Logika bergantung pada kode firmware, sehingga selain kontrol manual & simulasi dari riwayat data,
+logika pengontrolan dari dashboard diserahkan pada firmware saja agar tidak redundan" dan "kolom filter (MA dan EMA) dihapuskan".
+- **Dashboard tidak lagi mengirim MQTT `config`** (`kirimConfig` dihapus dari `dataService.ts`/`sumberAsli.ts`). Sebelumnya tombol
+  Simpan tarif ikut mengirim float, waktu tunggu & prioritas (retained) ke ESP32. Firmware tetap memakai nilai di NVS-nya
+  (terakhir yang pernah dikirim dashboard) atau bawaan kode; pesan retained lama di broker (bila ada) tidak dihapus.
+- **Prioritas Kanal hanya ditampilkan** ("diatur di firmware"); seret/naik-turun & `setPriority`/`simpanPrioritas` dihapus. Urutan
+  yang tampil = urutan terakhir yang tercatat di Firebase (firmware belum melaporkan urutannya lewat telemetri).
+- **Hitung mundur "Keputusan berikutnya"** di Status Logika dihapus (itu tebakan dashboard dari waitSec); langkah aktif tetap
+  dibaca dari bendera firmware `limit`/`kuras`.
+- Tetap dari dashboard: **Kontrol Beban** (MANUAL/AUTO per kanal) dan **simulasi dari riwayat data** (Simulasi Beban, demo cara
+  kerja alat; keduanya boleh menggerakkan relai lewat perintah MANUAL lalu mengembalikan ke AUTO).
+- **Kartu Filter** (`FilterSinyal.tsx`) dan menu Beranda → Filter dihapus.
+- Diuji di harness (Pengaturan: prioritas tanpa seret, tanpa hitung mundur; Beranda tanpa Filter, menu 6 bagian); `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1534,6 +1550,8 @@ perhitungannya hanya membagi daya menurut watt, bukan durasi menyala; (3) Status
 - **Pengaturan = Prioritas Kanal, Tarif Listrik, Status Logika (SoC), Rumus SoC** (Aisya, 5 Nov 2026, 7.62/7.63). Aturan kendali
   (float, waktu tunggu, ambang SoC/tegangan) tetap di firmware; sumber pengisian selalu panel surya; dashboard selalu hanya
   menghitung data alat asli (sakelar data uji dihapus).
+- **Logika kendali hanya di firmware** (catatan Aisya, 5 Nov 2026, 7.64): dashboard tidak mengirim config/prioritas dan tidak
+  menebak keputusan; yang boleh dari dashboard hanya kontrol manual dan simulasi dari riwayat data. Filter MA/EMA tidak dipakai di dashboard.
 - **Tanpa angka daya per beban** (Aisya, 5 Nov 2026, 7.63): PZEM-004T hanya mengukur total; membagi total menurut rating watt
   tanpa memperhitungkan lama menyala tidak benar, jadi tidak ditampilkan di Kontrol Beban.
 - **Menu purwarupa = Beranda, Kontrol Beban, Riwayat Data, Tentang, Pengaturan** (Aisya, 5 Nov 2026, 7.62), tiap menu berisi
@@ -1777,3 +1795,4 @@ akhir menggantikan `logo-a02*`.
 | 5 Nov 2026 | Claude | Menu khusus Rumah PLTS 4,95 kWp (RumahUser.tsx): kartu Rata-rata Beban & Aki Rumah Dess dan Cuaca Setahun pindah dari Riwayat Data; menu atas/HP dipisah dari purwarupa (7.61) |
 | 5 Nov 2026 | Claude | Pengaturan hanya tarif listrik (+ data uji); menu atas Beranda/Kontrol Beban/Riwayat Data/Tentang/Pengaturan dengan dropdown bertingkat ke bagian halaman; Kinerja Load Shifting diganti kartu Filter MA vs EMA (7.62) |
 | 5 Nov 2026 | Claude | Status Aki & Prioritas Beban digabung ke Pengaturan; Simulator Replay, sakelar data uji, dan daya per beban di Kontrol Beban dihapus (7.63) |
+| 5 Nov 2026 | Claude | Logika kendali diserahkan ke firmware: dashboard berhenti mengirim MQTT config, prioritas jadi tampilan saja, hitung mundur keputusan dihapus; kartu Filter MA/EMA dihapus (7.64) |

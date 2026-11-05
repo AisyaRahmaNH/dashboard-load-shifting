@@ -39,7 +39,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Pengaturan"
-        desc="Urutan prioritas beban, tarif untuk perhitungan rupiah, serta status dan rumus SoC aki. Ambang SoC, tegangan, dan waktu tunggu tetap di firmware ESP32."
+        desc="Tarif untuk perhitungan rupiah (satu-satunya nilai yang diatur di sini), serta prioritas, status, dan rumus SoC dari firmware ESP32. Logika kendali sepenuhnya di firmware."
         right={
           <button className={btnPrimary} disabled={!dirty || !bisaAtur || menyimpan} onClick={simpan}>
             {saved ? <Check className="h-4 w-4" /> : <Save className="h-4 w-4" />} {saved ? "Tersimpan" : "Simpan"}
@@ -49,7 +49,7 @@ export function Pengaturan({ sys }: { sys: SystemState }) {
       {galat && <p className="-mt-2 rounded-xl bg-danger/10 px-4 py-3 font-semibold text-danger">{galat}</p>}
       {!bisaAtur && (
         <p className="-mt-2 flex items-center gap-2 rounded-xl bg-slate-200/60 px-4 py-3 font-semibold text-slate-600">
-          <Lock className="h-5 w-5 shrink-0" /> Hanya admin yang bisa mengubah tarif dan urutan prioritas. Kamu bisa melihat nilai yang sedang aktif.
+          <Lock className="h-5 w-5 shrink-0" /> Hanya admin yang bisa mengubah tarif. Kamu bisa melihat nilai yang sedang aktif.
         </p>
       )}
 

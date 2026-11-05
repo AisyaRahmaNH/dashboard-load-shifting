@@ -61,7 +61,6 @@ const MENU: MenuUtama[] = [
       b("Ringkasan Hari Ini", "beranda", "ringkasan"),
       b("Pengisian Aki", "beranda", "pengisian-aki"),
       b("Pengukuran Listrik", "beranda", "pengukuran-listrik"),
-      b("Filter (MA / EMA)", "beranda", "filter"),
       b("Data Aki dan Konsumsi", "beranda", "data-aki-konsumsi"),
     ],
   },
