@@ -1,13 +1,11 @@
 import { Eye, FlaskConical, Info, Play, Square } from "lucide-react";
-import { CHANNEL_IDS, CHANNEL_META, fmt, fmtClockDetik, type SystemState } from "../services/dataService";
+import { CHANNEL_IDS, CHANNEL_META, fmt, type SystemState } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { useAkses } from "../services/sesi";
 import {
-  ALAT,
   PURWARUPA,
   RUMAH,
   SKALA,
-  aturAlat,
   aturRelai,
   hentikanSimulasi,
   kwhKurva,
@@ -70,7 +68,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         {sim.aktif ? <FlaskConical className="mt-0.5 h-5 w-5 shrink-0" /> : <Info className="mt-0.5 h-5 w-5 shrink-0" />}
         {sim.aktif
           ? "Simulasi aktif: semua kanal MANUAL, CSTC dijeda. Bila beban total melewati batas, relai prioritas terendah diputus otomatis. Tekan Selesai untuk mengembalikan semua kanal ke AUTO."
-          : "Simulasi belum berjalan: relai masih dikendalikan CSTC. Alat rumah boleh dipilih dulu, proteksi baru bekerja setelah Mulai simulasi."}
+          : "Simulasi belum berjalan: relai masih dikendalikan CSTC. Proteksi beban lebih baru bekerja setelah Mulai simulasi."}
       </p>
 
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-12">
@@ -110,45 +108,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
           <GrafikHarianDess sys={sys} />
         </div>
 
-        {/* SPEC 7.60: satu panel "Beban tambahan" (rencana kipas angin 30 W di purwarupa) */}
-        <Card id="beban-tambahan" className="xl:col-span-7">
-          <CardTitle>Beban tambahan</CardTitle>
-          <div className="grid grid-cols-1 gap-2">
-            {ALAT.map((a) => (
-              <div key={a.id} className={cx("flex items-center gap-3 rounded-xl border px-3 py-2", sim.alat[a.id] ? "border-warn/60 bg-warn/8" : "border-slate-200")}>
-                <div className="min-w-0 flex-1 leading-tight">
-                  <p className="font-bold">{a.nama}</p>
-                  <p className="text-sm text-slate-500">
-                    {fmt(kePurwarupa(a.wattRumah), 0)} W di purwarupa (setara ±{teksRumah(a.wattRumah)} di rumah){a.ket ? ` · ${a.ket}` : ""}
-                  </p>
-                </div>
-                <Toggle on={!!sim.alat[a.id]} onChange={(v) => aturAlat(a.id, v)} label={a.nama} />
-              </div>
-            ))}
-          </div>
-        </Card>
-
-        {/* Kejadian */}
-        <Card className="xl:col-span-5">
-          <CardTitle>Kejadian simulasi</CardTitle>
-          {sim.kejadian.length ? (
-            <ol className="flex max-h-80 flex-col gap-2 overflow-y-auto pr-1">
-              {sim.kejadian.map((e, n) => (
-                <li
-                  key={`${e.ts}-${n}`}
-                  className={cx(
-                    "rounded-lg border-l-4 bg-slate-50 px-3 py-2 text-sm",
-                    e.nada === "danger" ? "border-danger" : e.nada === "ok" ? "border-ok" : "border-brand",
-                  )}
-                >
-                  <span className="font-bold text-slate-500">{fmtClockDetik(e.ts)}</span> {e.teks}
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="text-slate-500">Belum ada kejadian. Mulai simulasi, lalu nyalakan Beban tambahan sampai melewati batas.</p>
-          )}
-        </Card>
+        {/* SPEC 7.76: kartu "Beban tambahan" & "Kejadian simulasi" dihapus (kelompok tidak jadi memakai beban rumah tambahan) */}
       </div>
 
       {/* Skala */}
@@ -196,8 +156,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         </div>
         <p className="mt-3 text-sm text-slate-500">
           Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian ={" "}
-          {sim.kurvaHari ? "beban rumah pada contoh hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`};
-          beban tambahan = rencana kipas angin 30 W di purwarupa.
+          {sim.kurvaHari ? "beban rumah pada contoh hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`}.
         </p>
       </Card>
     </div>

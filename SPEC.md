@@ -1666,6 +1666,26 @@ Lanjutan 7.73 ("Ya, pakai PZEM"): PZEM-004T hanya mengukur total ketiga beban, j
 - Belum diubah: `kinerja.ts`/`KinerjaLoadShifting.tsx` (tidak dipakai aplikasi, hanya harness) masih rating × menit.
 - `tsc` & build lulus; dicek di harness.
 
+### 7.75 Lama menyala tiap beban sampai detik dari Log Kejadian (6 Nov 2026)
+
+Aisya: "Ya, sampai detik" (lanjutan 7.74). Riwayat Firebase hanya per menit, jadi lama menyala dipertajam dengan jam kejadian.
+- `riwayat.ts` (`detikMenyala`, `RingkasKanal.detik`): rentang menyala diambil dari baris per menit (jeda > 3 menit = rentang
+  baru); awal/akhirnya diganti jam kejadian `AUTO ON`/`MANUAL ON` dan `AUTO OFF`/`MANUAL OFF` kanal itu (±3 menit) bila ada;
+  rentang yang masih menyala dihitung sampai sekarang; tanpa kejadian yang cocok tetap 60 s per menit. `ringkasEnergi(..., log)`.
+- Tampilan "1 j 05 m 12 d" / "20 m 35 d" / "45 d" (`teksDurasi` di `RincianEnergi.tsx`): tooltip & tabel Riwayat Data,
+  Ringkasan Hari Ini (memuat Log Kejadian hari itu lewat `useKejadian`; mode DEMO memakai `runtimeSec`).
+- Diuji dengan baris contoh: AUTO ON 10.00.37 → AUTO OFF 10.20.12 = 1175 s (tanpa log = 1200 s). Ikut ter-commit di `fdb7a00`;
+  SPEC ditulis menyusul.
+
+### 7.76 Kartu "Beban tambahan" & "Kejadian simulasi" dihapus (6 Nov 2026)
+
+Aisya: "hilangkan ini. kelompokku tidak jadi memakai beban rumah" (rencana kipas angin 30 W batal).
+- `SimulasiBeban.tsx`: kartu **Beban tambahan** (panel tunggal 7.60) dan **Kejadian simulasi** dihapus; teks kartu Skala & info
+  "Mulai simulasi" tidak lagi menyebut beban tambahan. Menu Simulasi Beban ▾ tanpa "Beban Tambahan".
+- Tetap ada: tombol Mulai simulasi + kartu Relai (proteksi beban lebih memakai relai + kurva beban rumah contoh), grafik Simulasi
+  Cara Kerja Alat, kartu Skala. Logika `ALAT`/`aturAlat` di `simulasiBeban.ts` dibiarkan (tidak dipakai layar, tambahan = 0 W).
+- `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -1988,3 +2008,5 @@ akhir menggantikan `logo-a02*`.
 | 6 Nov 2026 | Claude | Simulasi bertahap jarak 10 menit: Pompa 13.15, Pemanas 13.25, LED 13.35, lepas LED 13.40 & Pemanas 13.45, Pompa 15.35 (7.73) |
 | 6 Nov 2026 | Claude | Ringkasan Hari Ini: Wh per kanal dihapus (PZEM-004T hanya mengukur total) (7.73) |
 | 6 Nov 2026 | Claude | Energi dialihkan dari daya terukur PZEM-004T (ac_w per menit, relai AUTO), grafik Riwayat Data satu batang total; firmware kembali menulis ac_w ke riwayat Firebase (7.74) |
+| 6 Nov 2026 | Claude | Simulasi Beban: kartu Beban tambahan & Kejadian simulasi dihapus (beban rumah tambahan batal) (7.76) |
+| 6 Nov 2026 | Claude | Lama menyala tiap beban sampai detik dari Log Kejadian (j/m/d) di Ringkasan & Riwayat Data; catatan SPEC menyusul (7.75) |
