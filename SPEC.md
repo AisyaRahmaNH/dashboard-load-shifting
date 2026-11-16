@@ -8,7 +8,7 @@
 > **Jangan pernah menulis password, API key rahasia, atau isi file `.env` di sini.** Repo ini
 > bisa dibaca anggota tim dan AI. Cukup tulis *nama* variabelnya.
 
-Terakhir diperbarui: **19 Okt 2026**
+Terakhir diperbarui: **16 Nov 2026**
 
 ---
 
@@ -1861,7 +1861,7 @@ Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
 sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo).
 `analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026), `prosedur-kalibrasi.md` (kalibrasi alat asli,
-20 Okt 2026), `analisis-waktu-tunggu.md` (pilihan `waitSec` skala purwarupa/expo/rumah tangga, 22 Okt 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
+20 Okt 2026), `analisis-waktu-tunggu.md` (pilihan `waitSec` skala purwarupa/expo/rumah tangga, 22 Okt 2026), `daftar-software.md` (rincian software & layanan untuk bab Alat dan Bahan laporan, 16 Nov 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
 `integrasi-sistem.pdf` Rev 1.0 (PCB final ↔ perangkat, PZEM-004T, CSTC v2), `panjang-kabel.pdf` Rev 1.2,
 `gambar-kerja-dudukan-hemat-rev4.pdf` Rev 4.0, `maket/` (poster PDF, maket 3D `maket-load-shifter-offline.html` +
 `.glb` via Git LFS; menulis inverter 500 W, yang benar 300 W). ZIP data Dess **tidak** di repo (nomor seri) dan akan
@@ -2010,3 +2010,4 @@ akhir menggantikan `logo-a02*`.
 | 6 Nov 2026 | Claude | Energi dialihkan dari daya terukur PZEM-004T (ac_w per menit, relai AUTO), grafik Riwayat Data satu batang total; firmware kembali menulis ac_w ke riwayat Firebase (7.74) |
 | 6 Nov 2026 | Claude | Simulasi Beban: kartu Beban tambahan & Kejadian simulasi dihapus (beban rumah tambahan batal) (7.76) |
 | 6 Nov 2026 | Claude | Lama menyala tiap beban sampai detik dari Log Kejadian (j/m/d) di Ringkasan & Riwayat Data; catatan SPEC menyusul (7.75) |
+| 16 Nov 2026 | Claude | Capstone Expo selesai; mulai tahap laporan C501/C601 & PPT sidang. Tambah `docs/daftar-software.md` (bagian 10) |
