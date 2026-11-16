@@ -168,7 +168,8 @@ const float BATAS_LEPAS_SOC      = 90.0;
 const float ARUS_ISTIRAHAT_A       = 0.03 * KAPASITAS_AH;   
 const unsigned long T_ISTIRAHAT_MS = 30UL * 60UL * 1000UL;  
 const float OCV_V_MAKS             = 13.0;   
-const float MAKS_SOC_OCV           = 95.0;   
+const float MAKS_SOC_OCV           = 95.0;
+const float SELISIH_KOREKSI_OCV    = 15.0;   // SPEC 7.77: koreksi SoC bila beda >= 15 % dari OCV saat istirahat   
 
 const float OCV_V[]   = {11.36, 11.51, 11.66, 11.81, 11.96, 12.10, 12.24, 12.37, 12.50, 12.62, 12.73};
 const float OCV_SOC[] = {    0,    10,    20,    30,    40,    50,    60,    70,    80,    90,   100};
@@ -226,6 +227,7 @@ bool   syaratPenuhAktif = false;
 unsigned long syaratPenuhSejak = 0;
 bool   istirahatAktif = false;
 unsigned long istirahatSejak = 0;
+bool   istirahatDikoreksi = false;   // SPEC 7.77: koreksi OCV paling banyak sekali per masa istirahat
 float  socTersimpan = -100.0;
 unsigned long lastSimpanSoC = 0;
 double ahMasuk = 0, ahKeluar = 0;   
@@ -525,12 +527,26 @@ void cekIstirahat() {
   }
 
   if (!istirahatAktif) {
-    istirahatAktif = true;
-    istirahatSejak = millis();
+    istirahatAktif     = true;
+    istirahatDikoreksi = false;
+    istirahatSejak     = millis();
     return;
   }
 
-  if (socValid || millis() - istirahatSejak < T_ISTIRAHAT_MS) return;
+  if (millis() - istirahatSejak < T_ISTIRAHAT_MS) return;
+
+  // SPEC 7.77: SoC sudah ada tetapi bergeser jauh dari tegangan istirahat (mis. lama tidak sinkron penuh) -> koreksi sekali
+  if (socValid) {
+    if (istirahatDikoreksi || statusPenuh) return;
+    istirahatDikoreksi = true;
+    float sOcv = fminf(socDariOcv(v), MAKS_SOC_OCV);
+    if (fabs(socSekarang() - sOcv) < SELISIH_KOREKSI_OCV) return;
+    Serial.printf("[SOC] Koreksi OCV: hitungan %.1f %% vs tegangan istirahat %.2f V (%.0f %%) -> SoC %.0f %%\n",
+                  socSekarang(), v, sOcv, sOcv);
+    aturSoC(sOcv);
+    simpanSoC(true);
+    return;
+  }
 
   float s = fminf(socDariOcv(v), MAKS_SOC_OCV);
   aturSoC(s);

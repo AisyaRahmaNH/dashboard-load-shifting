@@ -1686,6 +1686,20 @@ Aisya: "hilangkan ini. kelompokku tidak jadi memakai beban rumah" (rencana kipas
   Cara Kerja Alat, kartu Skala. Logika `ALAT`/`aturAlat` di `simulasiBeban.ts` dibiarkan (tidak dipakai layar, tambahan = 0 W).
 - `tsc` & build lulus.
 
+### 7.77 Koreksi SoC dari tegangan istirahat (6 Nov 2026)
+
+Aisya: dashboard menampilkan SoC 65 % (coulomb counting ESP32) padahal aki penuh; telemetri saat itu 12,90 V, −0,34 A (idle),
+yang menurut tabel OCV ≈ 100 %. Dashboard menampilkan `soc` dari ESP32 apa adanya (tidak ada bug di jalur dashboard); hitungan
+ESP32 bergeser karena lama tidak sinkron PENUH (butuh V ≥ 13,5 V & |I| ≤ 0,54 A selama 3 menit).
+- Firmware `cekIstirahat()`: bila SoC sudah valid, aki **diam ≥ 30 menit** (|I| ≤ 0,81 A, V terfilter < 13,0 V) dan hitungan beda
+  **≥ 15 %** dari `socDariOcv()` (maks 95 %), SoC dikoreksi ke nilai OCV, disimpan NVS, log `[SOC] Koreksi OCV …`; paling banyak
+  sekali per masa istirahat, tidak saat status PENUH. Konstanta `SELISIH_KOREKSI_OCV = 15`.
+- Koreksi cepat tanpa menunggu: Serial `soc 100` bila aki benar-benar penuh.
+- Penjelasan AUTO tidak menyala (pertanyaan Aisya): mode normal butuh status PENUH + V ≥ 13,5 V (ada surplus PV), dan beban
+  dilepas bila SoC < 90 %; dengan SoC 65 % & 12,9 V tanpa PV, AUTO memang tidak menyalakan beban. Untuk demo: `soc 100` lalu
+  `uji on` (tambah bila V ≥ 12,5 V & SoC ≥ 90 %, tiap 10 s).
+- Belum dikompilasi dari sisi Claude (arduino-cli gagal menjalankan `cc1plus.exe`); perlu Verify/Upload di Arduino IDE.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2010,3 +2024,4 @@ akhir menggantikan `logo-a02*`.
 | 6 Nov 2026 | Claude | Energi dialihkan dari daya terukur PZEM-004T (ac_w per menit, relai AUTO), grafik Riwayat Data satu batang total; firmware kembali menulis ac_w ke riwayat Firebase (7.74) |
 | 6 Nov 2026 | Claude | Simulasi Beban: kartu Beban tambahan & Kejadian simulasi dihapus (beban rumah tambahan batal) (7.76) |
 | 6 Nov 2026 | Claude | Lama menyala tiap beban sampai detik dari Log Kejadian (j/m/d) di Ringkasan & Riwayat Data; catatan SPEC menyusul (7.75) |
+| 6 Nov 2026 | Claude | Firmware: koreksi SoC dari tegangan istirahat (diam 30 menit, selisih ≥ 15 %); penjelasan SoC 65 % & AUTO tidak menyala (7.77) |

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Poster 1 · Cara Kerja JDSS EMS</title>
+<link rel="stylesheet" href="poster.css">
+<style>
+  .integrasi svg text { font-size: 11px; fill: var(--teks); }
+  .integrasi .lajur { font: 700 10.5px "Segoe UI", Arial; fill: #fff; letter-spacing: .6px; }
+  .integrasi .kotak { fill: #fff; stroke: var(--navy); stroke-width: 1.4; }
+  .integrasi .kotak.daya { fill: #fff7ec; stroke: var(--oranye); }
+  .integrasi .kotak.otak { fill: var(--navy); stroke: var(--navy); }
+  .integrasi .kotak.awan { fill: #eef5fc; stroke: var(--biru); }
+  .integrasi .t1 { font-weight: 700; font-size: 11.5px; }
+  .integrasi .t2 { font-size: 9.6px; fill: var(--abu); }
+  .integrasi .putih { fill: #fff; }
+  .integrasi .label { font-size: 9.4px; fill: var(--navy); font-weight: 600; }
+  .integrasi .label.o { fill: var(--oranye); }
+  .alir-daya { stroke: var(--oranye); stroke-width: 2.4; fill: none; }
+  .alir-data { stroke: var(--biru); stroke-width: 1.6; fill: none; stroke-dasharray: 5 3; }
+  .chip { display: flex; flex-wrap: wrap; gap: 1.2mm; align-items: center; font-size: 8.8pt; }
+  .chip span { background: #fff; border: .3mm solid var(--biru); border-radius: 3mm; padding: .2mm 2mm; font-family: Consolas, monospace; font-size: 8.4pt; }
+  .flow text { font-size: 10.6px; fill: var(--teks); }
+  .flow .n { fill: #fff; stroke: var(--navy); stroke-width: 1.3; }
+  .flow .n.mulai { fill: var(--navy); }
+  .flow .d { fill: var(--kuning); stroke: var(--kuning-garis); stroke-width: 1.3; }
+  .flow .a { fill: var(--kartu); stroke: var(--biru); stroke-width: 1.2; }
+  .flow .a.merah { fill: var(--merah-muda); stroke: var(--merah); }
+  .flow .a.hijau { fill: var(--hijau-muda); stroke: var(--hijau); }
+  .flow .g { stroke: var(--navy); stroke-width: 1.3; fill: none; }
+  .flow .ya { font-size: 9.4px; font-weight: 700; fill: var(--hijau); }
+  .flow .tidak { font-size: 9.4px; font-weight: 700; fill: var(--abu); }
+  .flow .putih { fill: #fff; font-weight: 700; }
+  .flow .ket { font-size: 9.4px; }
+  .rantai { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4mm; }
+  .langkah { background: var(--kartu); border-radius: 1.8mm; padding: 1.2mm 1.8mm 1.3mm; }
+  .langkah .jdl { font: 700 9.2pt/1.15 "Century Gothic", Arial; color: var(--navy); }
+  .langkah .jdl span { color: var(--oranye); margin-right: .8mm; }
+  .langkah .isi-l { font-size: 8.3pt; line-height: 1.22; margin-top: .4mm; }
+  .langkah .jenis { font-size: 7.6pt; color: var(--abu); line-height: 1.2; margin-top: .3mm; }
+  .grafik text { font-size: 10px; fill: var(--abu); }
+  .grafik .jg { font-size: 10px; font-weight: 700; fill: var(--teks); }
+</style>
+</head>
+<body>
+<div class="halaman">
+<header class="kepala">
+  <img class="logo-ugm" src="aset/logo-ugm.jpg" alt="Logo UGM">
+  <img class="logo-dteti" src="aset/logo-dteti.jpg" alt="Logo DTETI">
+  <div class="fak">Fakultas Teknik, Universitas Gadjah Mada</div>
+  <div class="dep">DEPARTEMEN TEKNIK ELEKTRO &amp; TEKNOLOGI INFORMASI</div>
+  <div class="judul">A-02 · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid</div>
+  <div class="nama">Aisya Rahma Noor Haqiqoh · Ivan De Guru · Zhafran Cikal Pinandito · Heikmal Imana Mutawali</div>
+  <div class="lencana">POSTER 1 · <b>Cara Kerja</b>: integrasi, logika, dan perhitungan</div>
+</header>
+
+<main>
+<!-- ================= 1. INTEGRASI ================= -->
+<section class="bagian integrasi">
+  <h2><span class="no">1</span>Integrasi Hardware–Software</h2>
+  <div class="lead">Satu ESP32 menyatukan <em>jalur daya</em>, <em>sensor</em>, dan <em>cloud</em>; keputusan tetap jalan walau internet putus</div>
+  <svg viewBox="0 0 1000 292" aria-label="Diagram integrasi">
+    <defs>
+      <marker id="po" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#d9661f"/></marker>
+      <marker id="pb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f6fb2"/></marker>
+    </defs>
+    <rect x="0" y="0" width="1000" height="96" fill="#fffaf3" rx="6"/>
+    <rect x="0" y="100" width="1000" height="92" fill="#f4f8fc" rx="6"/>
+    <rect x="0" y="196" width="1000" height="96" fill="#f7fbff" rx="6"/>
+    <rect x="0" y="0" width="22" height="96" fill="#d9661f" rx="4"/>
+    <rect x="0" y="100" width="22" height="92" fill="#01416b" rx="4"/>
+    <rect x="0" y="196" width="22" height="96" fill="#1f6fb2" rx="4"/>
+    <text class="lajur" transform="translate(15,48) rotate(-90)" text-anchor="middle">DAYA</text>
+    <text class="lajur" transform="translate(15,146) rotate(-90)" text-anchor="middle">SENSOR</text>
+    <text class="lajur" transform="translate(15,244) rotate(-90)" text-anchor="middle">CLOUD</text>
+
+    <rect class="kotak daya" x="36" y="10" width="96" height="46" rx="6"/>
+    <text class="t1" x="84" y="30" text-anchor="middle">Panel surya</text>
+    <text class="t2" x="84" y="45" text-anchor="middle">50 Wp · Vmp 18,2 V</text>
+    <rect class="kotak daya" x="166" y="10" width="100" height="46" rx="6"/>
+    <text class="t1" x="216" y="30" text-anchor="middle">SCC PWM</text>
+    <text class="t2" x="216" y="45" text-anchor="middle">MS-SC30A · 30 A</text>
+    <rect class="kotak daya" x="300" y="10" width="128" height="46" rx="6"/>
+    <text class="t1" x="364" y="30" text-anchor="middle">BUS 12 V + Aki</text>
+    <text class="t2" x="364" y="45" text-anchor="middle">VRLA 3 × 9 Ah = 27 Ah</text>
+    <rect class="kotak daya" x="462" y="10" width="104" height="46" rx="6"/>
+    <text class="t1" x="514" y="30" text-anchor="middle">Inverter</text>
+    <text class="t2" x="514" y="45" text-anchor="middle">12 V → 220 V · 300 W</text>
+    <rect class="kotak daya" x="618" y="10" width="112" height="46" rx="6"/>
+    <text class="t1" x="674" y="30" text-anchor="middle">Relai 4 kanal</text>
+    <text class="t2" x="674" y="45" text-anchor="middle">NO · fase L · 3 dipakai</text>
+    <rect class="kotak daya" x="770" y="6" width="214" height="22" rx="5"/>
+    <text x="877" y="21" text-anchor="middle"><tspan font-weight="700">CH1</tspan> pompa air 25 W · prioritas 1</text>
+    <rect class="kotak daya" x="770" y="32" width="214" height="22" rx="5"/>
+    <text x="877" y="47" text-anchor="middle"><tspan font-weight="700">CH2</tspan> pemanas air 25 W · prioritas 2</text>
+    <rect class="kotak daya" x="770" y="58" width="214" height="22" rx="5"/>
+    <text x="877" y="73" text-anchor="middle"><tspan font-weight="700">CH3</tspan> lampu LED 10 W · prioritas 3</text>
+    <path class="alir-daya" d="M132,33 H164" marker-end="url(#po)"/>
+    <text class="label o" x="149" y="52" text-anchor="middle">F1</text><text class="label o" x="149" y="63" text-anchor="middle">5 A</text>
+    <path class="alir-daya" d="M266,33 H298" marker-end="url(#po)"/>
+    <text class="label o" x="283" y="52" text-anchor="middle">F2</text><text class="label o" x="283" y="63" text-anchor="middle">10 A</text>
+    <path class="alir-daya" d="M428,33 H460" marker-end="url(#po)"/>
+    <text class="label o" x="445" y="52" text-anchor="middle">F3</text><text class="label o" x="445" y="63" text-anchor="middle">20 A</text>
+    <path class="alir-daya" d="M566,33 H616" marker-end="url(#po)"/>
+    <circle cx="590" cy="33" r="7" fill="#fff" stroke="#01416b" stroke-width="1.6"/>
+    <text class="label" x="590" y="54" text-anchor="middle">CT</text><text class="label" x="590" y="65" text-anchor="middle">kabel L</text>
+    <path class="alir-daya" d="M730,33 C750,33 750,17 768,17" marker-end="url(#po)"/>
+    <path class="alir-daya" d="M730,33 C750,33 750,43 768,43" marker-end="url(#po)"/>
+    <path class="alir-daya" d="M730,33 C750,33 750,69 768,69" marker-end="url(#po)"/>
+    <rect x="306" y="62" width="116" height="20" rx="4" fill="#fff" stroke="#01416b" stroke-width="1.2"/>
+    <text x="364" y="76" text-anchor="middle" font-size="9.4px">Shunt 50 A / 75 mV</text>
+    <text class="t2" x="36" y="88">Tanda arus: + mengisi aki · − aki menyuplai beban</text>
+
+    <rect class="kotak" x="300" y="108" width="128" height="38" rx="6"/>
+    <text class="t1" x="364" y="123" text-anchor="middle">INA226 (I²C 0x40)</text>
+    <text class="t2" x="364" y="138" text-anchor="middle">V bus, V shunt → I, P aki</text>
+    <rect class="kotak" x="462" y="108" width="128" height="38" rx="6"/>
+    <text class="t1" x="526" y="123" text-anchor="middle">PZEM-004T v3</text>
+    <text class="t2" x="526" y="138" text-anchor="middle">V, I, P, kWh, PF, f sisi AC</text>
+    <path class="alir-data" d="M364,82 V106" marker-end="url(#pb)"/>
+    <text class="label" x="292" y="100" text-anchor="end">IN+/IN−, VBS lewat F5 1 A</text>
+    <path class="alir-data" d="M590,40 C590,80 560,88 545,106" marker-end="url(#pb)"/>
+    <rect class="kotak otak" x="160" y="154" width="600" height="32" rx="6"/>
+    <text class="t1 putih" x="460" y="168" text-anchor="middle">ESP32 DevKitC di PCB buatan sendiri · logika berbasis SoC tiap 2 s</text>
+    <text class="putih" x="460" y="181" text-anchor="middle" font-size="9.6px">LM7805 + LM1117 dari BUS (F4 2 A) · pengaturan &amp; SoC di NVS · jam dari NTP</text>
+    <path class="alir-data" d="M364,146 V152" marker-end="url(#pb)"/>
+    <text class="label" x="292" y="151" text-anchor="end">I²C SDA 21 / SCL 22</text>
+    <path class="alir-data" d="M526,146 V152" marker-end="url(#pb)"/>
+    <text class="label" x="598" y="151">UART2 RX 16 / TX 17</text>
+    <path class="alir-data" d="M700,154 V58" marker-end="url(#pb)"/>
+    <text class="label" x="708" y="118">GPIO 32 / 33 / 25</text>
+    <text class="label" x="708" y="130">aktif-LOW</text>
+
+    <rect class="kotak awan" x="40" y="226" width="200" height="48" rx="6"/>
+    <text class="t1" x="140" y="243" text-anchor="middle">Firebase Realtime DB</text>
+    <text class="t2" x="140" y="257" text-anchor="middle">akun &amp; peran · riwayat 60 s</text>
+    <text class="t2" x="140" y="269" text-anchor="middle">log kejadian · pengaturan</text>
+    <rect class="kotak awan" x="380" y="226" width="170" height="48" rx="6"/>
+    <text class="t1" x="465" y="243" text-anchor="middle">EMQX Cloud (MQTT)</text>
+    <text class="t2" x="465" y="257" text-anchor="middle">broker serverless</text>
+    <text class="t2" x="465" y="269" text-anchor="middle">pesan retain untuk status</text>
+    <rect class="kotak awan" x="640" y="226" width="190" height="48" rx="6"/>
+    <text class="t1" x="735" y="243" text-anchor="middle">Dashboard web</text>
+    <text class="t2" x="735" y="257" text-anchor="middle">React + TypeScript · Vercel</text>
+    <text class="t2" x="735" y="269" text-anchor="middle">pantau · AUTO/MANUAL · atur</text>
+    <rect class="kotak awan" x="868" y="226" width="116" height="48" rx="6"/>
+    <text class="t1" x="926" y="243" text-anchor="middle">Pengguna</text>
+    <text class="t2" x="926" y="257" text-anchor="middle">HP / laptop</text>
+    <text class="t2" x="926" y="269" text-anchor="middle">admin · anggota · tamu</text>
+    <path class="alir-data" d="M440,188 V224" marker-start="url(#pb)" marker-end="url(#pb)"/>
+    <text class="label" x="448" y="204">MQTT TLS :8883</text>
+    <text class="t2" x="448" y="217">telemetri 2 s ↓ · perintah &amp; config ↑</text>
+    <path class="alir-data" d="M240,188 C240,208 170,208 160,224" marker-end="url(#pb)"/>
+    <text class="label" x="250" y="214">HTTPS · tiap 60 s</text>
+    <path class="alir-data" d="M552,250 H638" marker-start="url(#pb)" marker-end="url(#pb)"/>
+    <text class="label" x="595" y="244" text-anchor="middle">WSS :8084</text>
+    <path class="alir-data" d="M832,250 H866" marker-start="url(#pb)" marker-end="url(#pb)"/>
+    <path class="alir-data" d="M735,274 V282 H140 V276" marker-end="url(#pb)"/>
+    <text class="label" x="560" y="291" text-anchor="middle">login · riwayat grafik · simpan pengaturan</text>
+  </svg>
+  <div class="baris" style="margin-top:1.8mm;align-items:stretch">
+    <div class="kartu" style="flex:1.55;padding:1.5mm 2.4mm">
+      <div class="chip"><b>Topik MQTT</b> <span style="border:none;background:none;padding:0">lsh/a02-demo/…</span>
+        <span>telemetri · 2 s</span><span>status · retain</span><span>cmd/ch1–ch3</span><span>config · retain → NVS</span><span>online · LWT</span></div>
+    </div>
+    <div class="kartu kuning" style="flex:1;padding:1.5mm 2.4mm;font-size:8.8pt;line-height:1.28">
+      <b>MQTT</b> untuk yang cepat (relai klik ±0,09 s), <b>Firebase</b> untuk yang tersimpan (1 baris/menit ≈ 8,6 MB/bulan).
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2 & 3 ================= -->
+<div class="baris" style="gap:4mm">
+<section class="bagian flow" style="flex:.9">
+  <h2><span class="no">2</span>Flowchart Firmware</h2>
+  <div class="lead">Diulang <em>tiap 2 detik</em>; pengaman diperiksa paling awal</div>
+  <svg viewBox="0 0 400 316" aria-label="Flowchart firmware">
+    <defs><marker id="pn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#01416b"/></marker></defs>
+    <rect class="n mulai" x="50" y="2" width="150" height="22" rx="11"/>
+    <text class="putih" x="125" y="17" text-anchor="middle">Nyala / reset</text>
+    <path class="g" d="M125,24 V30" marker-end="url(#pn)"/>
+    <rect class="n" x="20" y="32" width="210" height="30" rx="5"/>
+    <text x="125" y="44" text-anchor="middle">Relai OFF · muat pengaturan &amp; SoC (NVS)</text>
+    <text x="125" y="56" text-anchor="middle">Wi-Fi, NTP, MQTT, Firebase di latar</text>
+    <path class="g" d="M125,62 V68" marker-end="url(#pn)"/>
+    <rect class="n" x="20" y="70" width="210" height="30" rx="5" style="stroke-width:2.2"/>
+    <text x="125" y="82" text-anchor="middle" font-weight="700">Baca INA226 &amp; PZEM-004T</text>
+    <text x="125" y="94" text-anchor="middle">filter (bagian 3) → hitung SoC</text>
+    <path class="g" d="M125,100 V106" marker-end="url(#pn)"/>
+
+    <polygon class="d" points="20,123 36,108 214,108 230,123 214,138 36,138"/>
+    <text x="125" y="120" text-anchor="middle">Data aki hilang &gt; 10 s</text>
+    <text x="125" y="132" text-anchor="middle">atau VBS &lt; 5 V?</text>
+    <path class="g" d="M230,123 H256" marker-end="url(#pn)"/><text class="ya" x="234" y="118">Ya</text>
+    <rect class="a merah" x="258" y="109" width="128" height="28" rx="5"/>
+    <text x="322" y="121" text-anchor="middle" font-weight="700">Semua kanal AUTO OFF</text>
+    <text x="322" y="132" text-anchor="middle" class="ket">fail-safe sensor</text>
+    <path class="g" d="M125,138 V146" marker-end="url(#pn)"/><text class="tidak" x="131" y="145">Tidak</text>
+
+    <polygon class="d" points="20,163 36,148 214,148 230,163 214,178 36,178"/>
+    <text x="125" y="160" text-anchor="middle">V &lt; 12,0 V selama 6 s</text>
+    <text x="125" y="172" text-anchor="middle">(3 sampel)?</text>
+    <path class="g" d="M125,178 V186" marker-end="url(#pn)"/><text class="tidak" x="131" y="185">Tidak</text>
+    <polygon class="d" points="20,203 36,188 214,188 230,203 214,218 36,218"/>
+    <text x="125" y="200" text-anchor="middle">SoC &lt; 80 %</text>
+    <text x="125" y="212" text-anchor="middle">selama t_wait?</text>
+    <rect class="a merah" x="258" y="150" width="128" height="66" rx="5"/>
+    <text x="322" y="172" text-anchor="middle" font-weight="700">Lepas 1 kanal AUTO</text>
+    <text x="322" y="185" text-anchor="middle">prioritas terendah,</text>
+    <text x="322" y="198" text-anchor="middle">lalu kunci 10 menit</text>
+    <path class="g" d="M230,163 H256" marker-end="url(#pn)"/><text class="ya" x="234" y="158">Ya</text>
+    <path class="g" d="M230,203 H256" marker-end="url(#pn)"/><text class="ya" x="234" y="198">Ya</text>
+    <path class="g" d="M125,218 V226" marker-end="url(#pn)"/><text class="tidak" x="131" y="225">Tidak</text>
+
+    <polygon class="d" points="20,249 36,228 214,228 230,249 214,270 36,270"/>
+    <text x="125" y="240" text-anchor="middle">SoC ≥ 95 % dan I ≥ −0,1 A</text>
+    <text x="125" y="252" text-anchor="middle">selama t_wait, tidak terkunci,</text>
+    <text x="125" y="264" text-anchor="middle">masih ada kanal AUTO mati?</text>
+    <path class="g" d="M230,249 H256" marker-end="url(#pn)"/><text class="ya" x="234" y="244">Ya</text>
+    <rect class="a hijau" x="258" y="234" width="128" height="30" rx="5"/>
+    <text x="322" y="246" text-anchor="middle" font-weight="700">Nyalakan 1 kanal</text>
+    <text x="322" y="258" text-anchor="middle">AUTO berikutnya</text>
+    <path class="g" d="M125,270 V280" marker-end="url(#pn)"/><text class="tidak" x="131" y="278">Tidak → tahan</text>
+
+    <rect class="n" x="20" y="282" width="210" height="30" rx="5"/>
+    <text x="125" y="294" text-anchor="middle">Kirim telemetri MQTT (2 s),</text>
+    <text x="125" y="306" text-anchor="middle">riwayat Firebase (60 s), Serial</text>
+    <path class="g" d="M386,123 H396 V297 H232" marker-end="url(#pn)"/>
+    <path class="g" d="M386,183 H396"/>
+    <path class="g" d="M386,249 H396"/>
+    <path class="g" d="M20,297 H8 V85 H18" marker-end="url(#pn)"/>
+    <text x="5" y="190" transform="rotate(-90 5 190)" text-anchor="middle" class="ket" style="fill:#5b6570">ulang tiap 2 s</text>
+
+  </svg>
+  <div class="kartu" style="font-size:8.4pt;line-height:1.26;padding:1.4mm 2.2mm;margin-top:1mm"><b>Sebelum SoC terkalibrasi</b> (belum pernah penuh), syarat memakai tegangan: nyala V ≥ V<sub>float</sub> − 0,1 V, lepas V &lt; 12,7 V selama 6 s. Kanal MANUAL tidak diubah logika. t<sub>wait</sub> &amp; ambang SoC diatur dari dashboard tanpa flash ulang.</div>
+</section>
+
+<section class="bagian" style="flex:1.1">
+  <h2><span class="no">3</span>Pengolahan Sinyal</h2>
+  <div class="lead">Enam lapis penyaring agar relai <em>tidak salah lepas</em></div>
+  <div class="rantai">
+    <div class="langkah"><div class="jdl"><span>①</span>Rata-rata INA226</div><div class="isi-l">256 × 4,156 ms × 2 ≈ 2,13 s</div><div class="jenis">boxcar di chip · PZEM: SMA 5–10 data</div></div>
+    <div class="langkah"><div class="jdl"><span>②</span>Deadband arus</div><div class="isi-l">|I| di bawah derau dibaca 0 A</div><div class="jenis">status "diam" tidak berkedip</div></div>
+    <div class="langkah"><div class="jdl"><span>③</span>EMA logika</div><div class="isi-l">V: α 0,3 · I: α 0,1</div><div class="jenis">redam lonjakan awal pompa</div></div>
+    <div class="langkah"><div class="jdl"><span>④</span>Histeresis</div><div class="isi-l">aktif ≥ 13,5 V, hilang &lt; 13,35 V</div><div class="jenis">pita SoC 95 / 80 % sama fungsinya</div></div>
+    <div class="langkah"><div class="jdl"><span>⑤</span>Konfirmasi waktu</div><div class="isi-l">tambah 60 s · lepas 6 s</div><div class="jenis">debounce keputusan</div></div>
+    <div class="langkah"><div class="jdl"><span>⑥</span>Kunci 10 menit</div><div class="isi-l">tidak menambah setelah lepas</div><div class="jenis">anti nyala-mati berulang</div></div>
+  </div>
+  <div class="grafik" style="margin-top:1.4mm"><svg id="gEma" viewBox="0 0 420 84"></svg></div>
+  <div class="cap"><b>Gbr 1.</b> Respons EMA pada kenaikan mendadak (rumus 4, Δt = 2 s); garis putus = 63 % = satu τ.</div>
+  <div class="grafik" style="margin-top:1mm"><svg id="gHis" viewBox="0 0 420 104"></svg></div>
+  <div class="cap"><b>Gbr 2.</b> Ilustrasi (bukan data ukur): tegangan berayun di sekitar 13,5 V. Satu ambang terus reset; histeresis menyalakan beban ±60 s.</div>
+</section>
+</div>
+
+<!-- ================= 4. MATEMATIKA ================= -->
+<section class="bagian">
+  <h2><span class="no">4</span>Model Matematis &amp; Perhitungan</h2>
+  <div class="rumus-grid">
+    <div class="rumus"><div class="jdl"><span>1</span>Arus dari shunt</div>
+      <div class="f"><math><mi>I</mi><mo>=</mo><mfrac><msub><mi>V</mi><mi>sh</mi></msub><msub><mi>R</mi><mi>sh</mi></msub></mfrac><mo>,</mo><mspace width=".3em"/><msub><mi>R</mi><mi>sh</mi></msub><mo>=</mo><mfrac><mrow><mn>75</mn><mtext>&#8202;mV</mtext></mrow><mrow><mn>50</mn><mtext>&#8202;A</mtext></mrow></mfrac><mo>=</mo><mn>1,5</mn><mtext>&#8202;mΩ</mtext></math></div>
+      <div class="ket">Resolusi INA226: 2,5 µV ÷ 1,5 mΩ ≈ <b>1,7 mA</b>.</div></div>
+    <div class="rumus"><div class="jdl"><span>2</span>Daya &amp; arah aliran</div>
+      <div class="f"><math><mi>P</mi><mo>=</mo><mi>V</mi><mo>·</mo><mi>I</mi><mspace width="1em"/><mi>I</mi><mo>&gt;</mo><mn>0</mn><mo>⇒</mo><mtext>mengisi</mtext></math></div>
+      <div class="ket">I &lt; 0: aki menyuplai beban. Energi aki = 12 V × 27 Ah = <b>324 Wh</b>.</div></div>
+    <div class="rumus"><div class="jdl"><span>3</span>Rata-rata hardware</div>
+      <div class="f"><math><msub><mi>t</mi><mi>avg</mi></msub><mo>=</mo><mi>N</mi><mo>·</mo><msub><mi>t</mi><mi>conv</mi></msub><mo>·</mo><mn>2</mn><mo>≈</mo><mn>2,13</mn><mtext>&#8202;s</mtext></math></div>
+      <div class="ket">N = 256, t<sub>conv</sub> = 4,156 ms; derau acak turun ≈ 1/√N = <b>1/16</b>.</div></div>
+    <div class="rumus"><div class="jdl"><span>4</span>Filter EMA</div>
+      <div class="f"><math><msub><mi>y</mi><mi>k</mi></msub><mo>=</mo><msub><mi>y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mi>α</mi><mo>(</mo><msub><mi>x</mi><mi>k</mi></msub><mo>−</mo><msub><mi>y</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>)</mo></math></div>
+      <div class="ket">τ = −Δt / ln(1 − α): α 0,3 → <b>5,6 s</b>; α 0,1 → <b>19 s</b>.</div></div>
+    <div class="rumus"><div class="jdl"><span>5</span>SoC coulomb counting</div>
+      <div class="f"><math><msub><mi>SoC</mi><mi>k</mi></msub><mo>=</mo><msub><mi>SoC</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><mfrac><mrow><mi>η</mi><mi>I</mi><mi>Δt</mi></mrow><mrow><mn>3600</mn><mi>C</mi></mrow></mfrac><mo>·</mo><mn>100</mn><mo>%</mo></math></div>
+      <div class="ket">C = 27 Ah; η 0,9 saat mengisi, 1 saat menyuplai. Disetel <b>100 %</b> bila V ≥ V<sub>float</sub> − 0,1 &amp; |I| &lt; 0,3 A selama 5 menit.</div></div>
+    <div class="rumus"><div class="jdl"><span>6</span>SoC awal dari tegangan</div>
+      <div class="f"><math><mi>SoC</mi><mo>=</mo><msub><mi>s</mi><mi>i</mi></msub><mo>+</mo><mfrac><mrow><mi>V</mi><mo>−</mo><msub><mi>V</mi><mi>i</mi></msub></mrow><mrow><msub><mi>V</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>V</mi><mi>i</mi></msub></mrow></mfrac><mo>(</mo><msub><mi>s</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>s</mi><mi>i</mi></msub><mo>)</mo></math></div>
+      <div class="ket">Tabel VRLA: 11,8 V = 0 % · 12,4 V = 45 % · 12,8 V = 85 % · 13,6 V = 100 %.</div></div>
+    <div class="rumus"><div class="jdl"><span>7</span>Konfirmasi waktu</div>
+      <div class="f"><math><mi>n</mi><mo>=</mo><mfrac><msub><mi>t</mi><mi>wait</mi></msub><mrow><mi>Δt</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>60</mn><mtext>&#8202;s</mtext></mrow><mrow><mn>2</mn><mtext>&#8202;s</mtext></mrow></mfrac><mo>=</mo><mn>30</mn><mtext>&#8202;sampel</mtext></math></div>
+      <div class="ket">Satu sampel gagal → hitungan kembali 0; histeresis (Gbr 2) mencegah reset palsu.</div></div>
+    <div class="rumus"><div class="jdl"><span>8</span>Aturan keputusan</div>
+      <div class="f" style="font-size:8.8pt;text-align:left;line-height:1.3;padding:.9mm 1.4mm"><b style="color:#2e7d4f">Nyala:</b> SoC ≥ 95 % ∧ I ≥ −0,1 A<br><b style="color:#b23a2e">Lepas:</b> SoC &lt; 80 % ∨ V &lt; 12,0 V (6 s)</div>
+      <div class="ket">Bertahan t<sub>wait</sub>. Syarat arus mencegah beban melebihi surplus.</div></div>
+    <div class="rumus"><div class="jdl"><span>9</span>Daya beban sisi DC</div>
+      <div class="f"><math><msub><mi>P</mi><mi>DC</mi></msub><mo>=</mo><mfrac><msub><mi>P</mi><mi>AC</mi></msub><msub><mi>η</mi><mi>inv</mi></msub></mfrac><mo>+</mo><msub><mi>P</mi><mi>idle</mi></msub></math></div>
+      <div class="ket">η<sub>inv</sub> ≈ 0,9, P<sub>idle</sub> ≈ 4 W (nilai awal, diukur ulang saat uji T3).</div></div>
+    <div class="rumus"><div class="jdl"><span>10</span>Energi dari data</div>
+      <div class="f"><math><mi>E</mi><mo>=</mo><munder><mo>∑</mo><mi>i</mi></munder><mfrac><mrow><msub><mi>P</mi><mi>i</mi></msub><mo>·</mo><msub><mi>Δt</mi><mi>i</mi></msub></mrow><mn>3600</mn></mfrac><mspace width=".3em"/><mtext>[Wh]</mtext></math></div>
+      <div class="ket">Δt dari stempel waktu asli, karena data bisa bolong.</div></div>
+    <div class="rumus"><div class="jdl"><span>11</span>Energi terbuang</div>
+      <div class="f"><math><msub><mi>P</mi><mi>buang</mi></msub><mo>=</mo><mi>max</mi><mo>(</mo><mn>0</mn><mo>,</mo><msub><mi>P</mi><mi>sumber</mi></msub><mo>−</mo><msub><mi>P</mi><mi>aki</mi></msub><mo>−</mo><msub><mi>P</mi><mi>sistem</mi></msub><mo>)</mo></math></div>
+      <div class="ket">Pengurangan = (E<sub>tanpa</sub> − E<sub>dengan</sub>) ÷ E<sub>tanpa</sub>. Hemat = E × Rp 1.444,70/kWh.</div></div>
+    <div class="rumus"><div class="jdl"><span>12</span>Ukuran &amp; skala</div>
+      <div class="f"><math><mtext>skala</mtext><mo>=</mo><mfrac><mrow><mn>4.950</mn><mtext>&#8202;Wp</mtext></mrow><mrow><mn>50</mn><mtext>&#8202;Wp</mtext></mrow></mfrac><mo>=</mo><mn>1</mn><mo>:</mo><mn>99</mn></math></div>
+      <div class="ket">Beban 60 W &gt; panel 50 Wp: sengaja, agar surplus selalu bisa diserap.</div></div>
+  </div>
+  <p class="pustaka" style="margin-top:1.6mm">[1] Texas Instruments, <i>INA226 Bi-Directional Current and Power Monitor</i>, SBOS547. [2] Peacefair, <i>PZEM-004T V3.0 User Manual</i>. [3] OASIS, <i>MQTT Version 3.1.1</i>, 2014. [4] S. W. Smith, <i>The Scientist and Engineer's Guide to Digital Signal Processing</i>, bab 15 &amp; 19, 1997.</p>
+</section>
+</main>
+
+<footer class="kaki">
+  <span><b>Dosen pembimbing:</b> Dr. Rian Fatah Mochamad, S.T., M.Eng. · ID Capstone A-02-01 Aisya · A-02-02 Ivan · A-02-03 Zhafran · A-02-04 Heikmal</span>
+  <span><b>Poster 1 dari 2</b> · jteti.ugm.ac.id</span>
+</footer>
+</div>
+
+<script>
+// Grafik dibuat dari rumus (tanpa data ukur)
+const NS = "http://www.w3.org/2000/svg";
+function el(svg, tag, attr, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attr) e.setAttribute(k, attr[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e); return e;
+}
+function garis(pts, sx, sy) { return pts.map((p, i) => (i ? "L" : "M") + sx(p[0]).toFixed(1) + "," + sy(p[1]).toFixed(1)).join(" "); }
+function legenda(s, x, y, warna, teks) {
+  el(s, "line", { x1: x, x2: x + 14, y1: y - 3.5, y2: y - 3.5, stroke: warna, "stroke-width": 2.6 });
+  el(s, "text", { x: x + 18, y: y, class: "jg", style: "fill:" + warna }, teks);
+}
+
+// Gbr 1: respons tangga EMA
+(function () {
+  const s = document.getElementById("gEma");
+  const L = 40, R = 410, T = 20, B = 68;
+  const sx = t => L + t / 60 * (R - L), sy = v => B - v * (B - T);
+  legenda(s, 40, 10, "#1f6fb2", "α = 0,3 (tegangan) · τ ≈ 5,6 s");
+  legenda(s, 220, 10, "#d9661f", "α = 0,1 (arus) · τ ≈ 19 s");
+  for (const v of [0, .5, 1]) { el(s, "line", { x1: L, x2: R, y1: sy(v), y2: sy(v), stroke: "#e3e9f1" }); el(s, "text", { x: L - 5, y: sy(v) + 3.5, "text-anchor": "end" }, Math.round(v * 100) + "%"); }
+  for (let t = 0; t <= 60; t += 10) el(s, "text", { x: sx(t), y: B + 13, "text-anchor": "middle" }, t + " s");
+  el(s, "line", { x1: L, x2: R, y1: sy(.632), y2: sy(.632), stroke: "#8a96a3", "stroke-dasharray": "4 3" });
+  el(s, "text", { x: R - 2, y: sy(.632) + 11, "text-anchor": "end" }, "63 %");
+  const step = [], a3 = [], a1 = []; let y3 = 0, y1 = 0;
+  for (let t = 0; t <= 60; t += 2) {
+    const x = t >= 4 ? 1 : 0; step.push([t, x]);
+    if (t > 0) { y3 += .3 * (x - y3); y1 += .1 * (x - y1); }
+    a3.push([t, y3]); a1.push([t, y1]);
+  }
+  el(s, "path", { d: garis(step, sx, sy), stroke: "#9aa5b1", "stroke-width": 1.4, fill: "none", "stroke-dasharray": "2 2" });
+  el(s, "path", { d: garis(a3, sx, sy), stroke: "#1f6fb2", "stroke-width": 2.4, fill: "none" });
+  el(s, "path", { d: garis(a1, sx, sy), stroke: "#d9661f", "stroke-width": 2.4, fill: "none" });
+  el(s, "text", { x: sx(4.6), y: sy(.5) }, "masukan");
+})();
+
+// Gbr 2: satu ambang vs histeresis
+(function () {
+  const s = document.getElementById("gHis");
+  const L = 40, R = 312, T = 12, M = 44, T2 = 60, B = 88;
+  const sx = t => L + t / 120 * (R - L);
+  const vy = v => M - (v - 13.3) / (13.65 - 13.3) * (M - T);
+  const cy = c => B - c / 30 * (B - T2);
+  const V = []; for (let t = 0; t <= 120; t += 2) V.push([t, 13.52 + 0.075 * Math.sin(t / 5.3) + 0.03 * Math.sin(t * 1.7 + 1)]);
+  el(s, "text", { class: "jg", x: L, y: 8 }, "Tegangan aki (V)");
+  for (const [v, w, t] of [[13.5, "#1f6fb2", "nyala 13,5 V"], [13.35, "#b23a2e", "lepas 13,35 V"]]) {
+    el(s, "line", { x1: L, x2: R, y1: vy(v), y2: vy(v), stroke: w, "stroke-dasharray": "4 3" });
+    el(s, "text", { x: R + 5, y: vy(v) + 3.5, style: "fill:" + w, "font-weight": 700 }, t);
+  }
+  el(s, "path", { d: garis(V, sx, vy), stroke: "#01416b", "stroke-width": 1.5, fill: "none" });
+  for (const p of V) el(s, "circle", { cx: sx(p[0]), cy: vy(p[1]), r: 1.7, fill: p[1] >= 13.5 ? "#01416b" : "#b23a2e" });
+  let c1 = 0, c2 = 0, aktif = false; const C1 = [], C2 = []; let on2 = null;
+  for (const [t, v] of V) {
+    c1 = v >= 13.5 ? c1 + 1 : 0;
+    aktif = aktif ? v >= 13.35 : v >= 13.5; c2 = aktif ? c2 + 1 : 0;
+    if (c2 >= 30 && on2 === null) on2 = t;
+    C1.push([t, Math.min(c1, 30)]); C2.push([t, Math.min(c2, 30)]);
+  }
+  el(s, "text", { class: "jg", x: L, y: T2 - 5 }, "Hitungan sampel menuju 30 (= 60 s)");
+  el(s, "line", { x1: L, x2: R, y1: cy(30), y2: cy(30), stroke: "#8a96a3", "stroke-dasharray": "4 3" });
+  el(s, "text", { x: L - 4, y: cy(30) + 3.5, "text-anchor": "end" }, "30");
+  el(s, "text", { x: L - 4, y: cy(0) + 3.5, "text-anchor": "end" }, "0");
+  el(s, "path", { d: garis(C1, sx, cy), stroke: "#8a96a3", "stroke-width": 2, fill: "none" });
+  el(s, "path", { d: garis(C2, sx, cy), stroke: "#1f6fb2", "stroke-width": 2.4, fill: "none" });
+  el(s, "text", { x: R + 5, y: cy(30) + 3.5, style: "fill:#1f6fb2", "font-weight": 700 }, "histeresis: ON " + on2 + " s");
+  el(s, "text", { x: R + 5, y: cy(16) + 3.5, style: "fill:#6b7682", "font-weight": 700 }, "satu ambang:");
+  el(s, "text", { x: R + 5, y: cy(16) + 14, style: "fill:#6b7682" }, "terus reset");
+  if (on2 !== null) el(s, "circle", { cx: sx(on2), cy: cy(30), r: 3.6, fill: "#1f6fb2" });
+  for (let t = 0; t <= 120; t += 20) el(s, "text", { x: sx(t), y: B + 12, "text-anchor": "middle" }, t + " s");
+})();
+</script>
+</body>
+</html>
