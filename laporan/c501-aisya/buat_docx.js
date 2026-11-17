@@ -19,6 +19,9 @@ function sampul() {
     c("DRAF LAPORAN C-501 KELOMPOK A-02", { size: 32, bold: true, after: 120 }),
     c("Bagian Aisya Rahma Noor Haqiqoh (PIC Bab 4 dan Lampiran)", { size: 26, bold: true }),
     c(`Draf ${TANGGAL} · dasar: C-251, Pembagian Penulisan (13 Nov), Log Perubahan dan SINKRONISASI_TIM (14 Nov), firmware_a02.ino (14 Nov), repositori dashboard`, { size: 22, after: 240 }),
+    ...(process.env.VERSI === "simulasi" ? keterangan("VERSI SEMENTARA (karena tenggat pengumpulan)", [
+      "Beberapa tangkapan layar dashboard dan Tabel hasil simulator di 5.1.11 berasal dari simulator perangkat lunak yang meniru ESP32, BUKAN dari alat asli. Semuanya diberi tanda [CEK: SEMENTARA]. Hasil uji alat (Tabel 5.1, 5.2, before-after) sengaja dikosongkan dan diisi setelah pengujian dengan ESP32 asli; presentasi sidang memakai data asli.",
+    ]) : []),
     judul(2, "Cara membaca draf ini"),
     ...butir([
       "Teks hitam biasa adalah isi yang sama dengan C-251 atau isi baru yang tidak bertentangan dengannya. Teks ini mengikuti keputusan tim 14 November 2026 dan siap disalin ke LaTeX bersama.",
@@ -110,7 +113,7 @@ const doc = new Document({
   }],
 });
 
-const keluar = process.argv[2] || "C501_A-02_Aisya_Draf.docx";
+const keluar = process.argv[2] || (process.env.VERSI === "simulasi" ? "C501_A-02_Aisya_Draf_SEMENTARA-simulasi.docx" : "C501_A-02_Aisya_Draf.docx");
 Packer.toBuffer(doc).then((buf) => {
   fs.writeFileSync(keluar, buf);
   console.log("tersimpan:", keluar, (buf.length / 1024).toFixed(0) + " KB",

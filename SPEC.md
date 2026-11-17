@@ -1806,6 +1806,17 @@ Aisya: "Ya, terapkan" (logika: SoC < 98 % kanal AUTO dilepas satu per satu, semu
   masih memakai aturan 98 % lama.
 - `tsc` & build lulus.
 
+### 7.85 Draf C-501 Aisya versi SEMENTARA dengan data simulator (17 Nov 2026)
+
+Aisya: buat .docx dengan data ESP32 palsu dan screenshot penting (sementara karena tenggat; PPT sidang memakai data asli).
+- `VERSI=simulasi node buat_docx.js` → `C501_A-02_Aisya_Draf_SEMENTARA-simulasi.docx` (draf biasa tetap). Kotak "VERSI
+  SEMENTARA" di sampul; Gambar Beranda, Beranda bagian bawah (baru), Kontrol Beban, Status Logika diganti tangkapan saat
+  ESP32 palsu jalan (dijalankan Aisya 13.33, `gambar/sim/`); tiap gambar & tabel diberi stabilo
+  "[CEK: SEMENTARA: data simulator perangkat lunak, bukan ESP32 asli]". 5.1.11 ditambah tabel `--bandingkan` (cuaca Dess
+  1–5 Jul 2026, aturan CSTC v2 Okt 2026: terbuang 145 → 21 Wh/hari, beban AUTO 99 Wh, dari aki 18,5 Wh, relai 11,2×).
+- Tetap kosong: Riwayat Data (simulator tidak menulis Firebase), log kejadian, proteksi, kolom uji ulang Tabel 5.1, tabel
+  before-after alat. Simulator memakai INA226 #2 (sumber PV) yang tidak ada di alat; disebut di keterangan gambar.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2144,3 +2155,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Simulasi Cara Kerja Alat kembali ke aturan 7.72 (lepas mulai 98 %, pompa sampai 90 %); kartu skala pakai aki asli 24 kWh & coulomb counting (7.83) |
 | 17 Nov 2026 | Claude | Firmware: lepas bertahap < 98 % (pompa disisakan), semua AUTO lepas < 90 %; dashboard & laporan disesuaikan (7.84) |
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya 4.3.5.7: alasan pompa prioritas 1 (5 butir + tabel arus aki 1,1 A vs 7,6 A); `npm run esp32-palsu` harus dari folder dashboard-load-shifting |
+| 17 Nov 2026 | Claude | Draf C-501 Aisya versi SEMENTARA (`VERSI=simulasi`): screenshot & tabel dari ESP32 palsu, berlabel jelas (7.85) |

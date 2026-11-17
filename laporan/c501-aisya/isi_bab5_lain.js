@@ -55,6 +55,14 @@ module.exports.bab5 = function (h) {
        ["[[m:Energi beban AUTO dari aki setelah status penuh lepas (Wh)]]", "–", "[[isi:]]", "[[m:Seberapa banyak aki ikut terkuras setelah surplus hilang (INA226)]]"],
        ["Jumlah pindah relai", "0", "[[isi:]]", "Dari log kejadian"]],
       [3.2, 1.5, 1.5, 2.4]),
+    ...(process.env.VERSI === "simulasi" ? [
+      p("[[cek:SEMENTARA, hapus setelah uji alat:]] Sebelum uji alat, perilaku logika dibandingkan dengan simulator perangkat lunak yang memakai cuaca asli data inverter rumah 1–5 Juli 2026 yang diskalakan ke panel 50 Wp, SoC awal 80 %, pukul 08.30–16.00. Simulator memakai aturan kendali versi Oktober 2026 (jendela 07.30–15.45, waktu tunggu 600 s), sehingga angkanya hanya gambaran arah, bukan hasil ukur alat ({tbl:hasil-simulator})."),
+      ...tabel("hasil-simulator", "[[cek:SEMENTARA]] Hasil simulator: tanpa kendali vs dengan kendali (rata-rata 5 hari)",
+        ["Besaran (per hari)", "Tanpa kendali", "Dengan kendali (simulator)"],
+        [["Energi surya terbuang (Wh)", "145", "21"], ["Energi dipakai beban AUTO (Wh)", "0", "99"], ["Energi diambil dari aki (Wh)", "0,0", "18,5"],
+         ["Relai nyala/mati otomatis (kali)", "0", "11,2"], ["SoC aki pukul 16.00 (%)", "100", "100"]],
+        [3.6, 2.0, 2.6], { kanan: [1, 2] }),
+    ] : []),
     ...gambarKosong("before-after", "grafik dua panel (hari EMS mati dan aktif): tegangan aki, status limit, dan daya AC per menit dari CSV ekspor", "Perbandingan hari EMS mati dan hari EMS aktif pada purwarupa"),
 
     judul(3, "5.2.6 Penambahan Dashboard Berbasis Firebase dan Simulasi Beban"),
