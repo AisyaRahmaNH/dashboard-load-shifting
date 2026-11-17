@@ -32,7 +32,7 @@ function daftarkan(jenis, kunci, bab) {
 
 function ganti(teks) {
   return teks.replace(/\{(gbr|tbl|per|ref):([a-z0-9-]+)\}/g, (_, j, k) => {
-    if (j === "ref") return `[${daftarkan("ref", k)}]`;
+    if (j === "ref") return `[A${daftarkan("ref", k)}]`;
     if (!nomor[j][k]) { if (passPertama) return "?"; throw new Error(`Label belum terdaftar: ${j}:${k}`); }
     return j === "gbr" ? `Gambar ${nomor[j][k]}` : j === "tbl" ? `Tabel ${nomor[j][k]}` : `(${nomor[j][k]})`;
   });
@@ -176,9 +176,9 @@ function keterangan(judulKotak, isi) {
 
 function referensi(kunci, teks, url) {
   const no = nomor.ref[kunci];
-  const anak = [new TextRun(`[${no}]\t`), ...runs(teks)];
+  const anak = [new TextRun(`[A${no}]\t`), ...runs(teks)];
   if (url) anak.push(new TextRun(" [Daring]. Tersedia: "), new ExternalHyperlink({ link: url, children: [new TextRun({ text: url, style: "Hyperlink" })] }));
-  return new Paragraph({ children: anak, indent: { left: 567, hanging: 567 }, tabStops: [{ type: TabStopType.LEFT, position: 567 }],
+  return new Paragraph({ children: anak, indent: { left: 737, hanging: 737 }, tabStops: [{ type: TabStopType.LEFT, position: 737 }],
     spacing: { after: 100, line: 276 }, alignment: AlignmentType.LEFT });
 }
 

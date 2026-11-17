@@ -39,7 +39,7 @@ module.exports.bab5 = function (h) {
 
     judul(3, "5.1.11 Pengujian Before-After (bagian Aisya: data riwayat dan grafik)"),
     ...keterangan("KETERANGAN", ["Subbab 5.1.11 disatukan Ivan (PIC Bab 5). Ivan: uji alat fisik (hari EMS mati vs aktif). Zhafran: skenario & simulasi. Aisya: ekspor riwayat Firebase, grafik, dan tabel hasil. Bagian di bawah ini adalah porsi Aisya."]),
-    p("**Sumber data.** Selama dua hari uji (satu hari EMS mati, satu hari EMS aktif dengan radiasi mirip), ESP32 menulis satu catatan riwayat per menit ke Realtime Database. [[m:Protokol C-251 (7 hari baseline + 7 hari operasi) dipersingkat menjadi 1 + 1 hari karena waktu; skala tahunan diambil dari simulasi replay (log G15).]] Data diekspor dari konsol Firebase (Export JSON per tanggal) lalu diolah dengan skrip ekspor_riwayat.py {ref:fb-readme}."),
+    p("**Sumber data.** Selama dua hari uji (satu hari EMS mati, satu hari EMS aktif dengan cuaca mirip), ESP32 menulis satu catatan riwayat per menit ke Realtime Database. [[m:Protokol C-251 (7 hari baseline + 7 hari operasi) dipersingkat menjadi 1 + 1 hari karena waktu. Semua indikator di bawah diukur langsung oleh sensor purwarupa (INA226 dan PZEM-004T); tidak ada angka dari simulasi.]] Data diekspor dari konsol Firebase (Export JSON per tanggal) lalu diolah dengan skrip ekspor_riwayat.py {ref:fb-readme}."),
     p("**Pengolahan.** Skrip mengubah JSON menjadi CSV per menit dan menghitung:"),
     ...butir([
       "energi AC total dari ac_w (Σ ac_w × 1 menit) dan dari selisih register ac_kwh sebagai pembanding;",
@@ -49,11 +49,10 @@ module.exports.bab5 = function (h) {
     ]),
     ...tabel("before-after", "[[m:Hasil before-after purwarupa (indikator C-501)]]",
       ["Indikator", "Hari EMS mati", "Hari EMS aktif", "Keterangan"],
-      [["Energi PV potensial (taksiran radiasi)", "[[isi:]]", "[[isi:]]", "Selisih ≤ 10 % agar pasangan hari sah"],
+      [["[[m:Energi masuk ke aki sebelum status penuh (Wh, INA226)]]", "[[isi:]]", "[[isi:]]", "[[m:Penanda cuaca mirip: selisih ≤ 10 % agar pasangan hari sah]]"],
        ["Durasi aki tertahan di float tanpa beban (menit)", "[[isi:]]", "[[isi:]]", "Ukuran surplus terbuang"],
        ["Energi surplus terserap beban AUTO (Wh)", "0", "[[isi:]]", "AUTO saat limit"],
-       ["[[m:Kurtailmen terserap (%)]]", "–", "[[isi:]]", "[[m:Pengganti target reduksi ≥ 70 % C-251]]"],
-       ["[[m:Energi beban AUTO dari aki setelah status penuh lepas (Wh)]]", "–", "[[isi:]]", "[[m:Padanan tambahan impor PLN pada skala rumah]]"],
+       ["[[m:Energi beban AUTO dari aki setelah status penuh lepas (Wh)]]", "–", "[[isi:]]", "[[m:Seberapa banyak aki ikut terkuras setelah surplus hilang (INA226)]]"],
        ["Jumlah pindah relai", "0", "[[isi:]]", "Dari log kejadian"]],
       [3.2, 1.5, 1.5, 2.4]),
     ...gambarKosong("before-after", "grafik dua panel (hari EMS mati dan aktif): tegangan aki, status limit, dan daya AC per menit dari CSV ekspor", "Perbandingan hari EMS mati dan hari EMS aktif pada purwarupa"),
@@ -67,7 +66,7 @@ module.exports.bab5 = function (h) {
        ["Broker HiveMQ (paket gratis)", "Paket HiveMQ Serverless gratis dihentikan saat pengembangan", "[[m:EMQX Cloud Serverless, TLS 8883 dan WSS 8084 (Subbab 5.2.4)]]"],
        ["Panel kendali relai manual tanpa batas", "Kanal MANUAL tidak diputus saat aki rendah", "[[m:Firmware memutus semua kanal saat proteksi; _dashboard_ menampilkan banner dan status want/on]]"],
        ["Parameter kendali dapat diubah dari _dashboard_", "Dua sumber kebenaran (dashboard dan firmware) menimbulkan nilai berbeda", "[[m:Logika dan konstanta hanya di firmware; Pengaturan menampilkan status logika dan tarif]]"],
-       ["Validasi \"digital twin\" (6.3)", "Belum ada alat saat _dashboard_ dikembangkan; istilah tidak tepat", "[[m:ESP32 palsu + profil langit dari data DESS; simulasi replay untuk skala rumah]]"],
+       ["Validasi \"digital twin\" (6.3)", "Belum ada alat saat _dashboard_ dikembangkan; istilah tidak tepat", "[[m:ESP32 palsu + profil langit dari data DESS untuk menguji dashboard tanpa alat]]"],
        ["Energi per kanal dicatat terpisah (8.5.1)", "Riwayat tidak menyimpan daya AC; satu PZEM mengukur total", "[[m:Riwayat ditambah ac_w, ac_kwh, ac_n, on1–on3; energi per kanal dihitung dengan skrip]]"]],
       [2.8, 2.8, 3.0]),
   ];
@@ -83,7 +82,7 @@ module.exports.revisi = function (h) {
         "Penyusunan dokumen C-501 berdasarkan C-251 dengan perubahan:\n" +
         "– Framing: rumah ber-PLTS atap dan aki sebagai studi kasus; PLTS desa off-grid sebagai relevansi; nama sistem JDSS EMS; identitas narasumber disamarkan.\n" +
         "– Kuantifikasi masalah: 936 kWh/tahun dikoreksi menjadi ±62 kWh/tahun (rentang 62–85) dari 12 bulan data aktual; \"Battery Capacity (%)\" DESS adalah peta tegangan.\n" +
-        "– Ekonomi: payback 10,8 bulan, NPV, dan IRR C-251 dihitung ulang dengan basis baru (payback S5 25,6 tahun, NPV negatif); manfaat dianalisis ulang di Bab 6.\n" +
+        "– Ekonomi: payback 10,8 bulan, NPV, dan IRR C-251 dihitung ulang dengan basis baru (payback S5 18,8 tahun, NPV negatif); manfaat dianalisis ulang di Bab 6.\n" +
         "– Deteksi surplus dari kondisi aki (INA226, tegangan float), bukan daya PZEM-004T.\n" +
         "– Parameter kendali: jendela waktu dan ambang daya dihapus; lepas pada SoC < 98 % atau V < 12,7 V; siklus 2 s dengan EMA; kunci 10 menit setelah pelepasan.\n" +
         "– Proteksi tegangan rendah untuk semua kanal termasuk manual. [[cek:hasil uji]]\n" +
@@ -91,7 +90,7 @@ module.exports.revisi = function (h) {
         "– Perangkat keras: SCC PWM 30 A, aki 3 × 9 Ah, inverter 300 W, INA226 + shunt, PCB sendiri, LED 10 W mewakili EV, tanpa halogen, pengaman fuse tanpa MCB.\n" +
         "– Perangkat lunak: MQTT TLS (EMQX Cloud), riwayat dan log kejadian di Firebase, dashboard web berperan di Vercel, simulator ESP32 palsu; riwayat memuat daya AC dan porsi nyala tiap kanal.\n" +
         "– RAB: realisasi Rp2.994.562 (rencana Rp2.686.000), di bawah plafon Rp3.000.000.\n" +
-        "– Spesifikasi: target SCR +20 % diganti kurtailmen terserap dan tambahan impor PLN; tambah akurasi DC; indikator tagihan, intervensi manual, kepuasan penghuni ke saran.\n" +
+        "– Spesifikasi: target SCR +20 % diganti energi surplus terserap beban AUTO dan energi yang diambil dari aki (diukur purwarupa); tambah akurasi DC; indikator tagihan, intervensi manual, kepuasan penghuni ke saran.\n" +
         "– Validasi skala rumah: \"digital twin\" dilaksanakan sebagai simulasi replay data aktual.\n" +
         "– Pengujian: Bab Simulasi Pendahuluan diganti hasil pengujian purwarupa dan subbab improvement. [[cek:lengkapi setelah uji ulang]]"]],
       [1.2, 1.6, 6.0]),

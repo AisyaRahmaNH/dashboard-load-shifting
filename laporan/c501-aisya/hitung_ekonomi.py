@@ -12,9 +12,9 @@ E_KURTAIL_RENTANG = (62.0, 85.0)
 E_BATAS_ATAS = 180.0       # kWh/tahun, batas atas metode selubung (log B4)
 PRODUKSI_PV = 21.3 * 365   # kWh/tahun (log B1: 21,3 kWh/hari)
 
-# Hasil simulasi replay ambang 98 % (log Lampiran 1)
+# Hasil simulasi replay ambang 98 % (log Lampiran 1). Hanya surplus terserap yang dipakai: tambahan impor PLN
+# tidak bisa diukur purwarupa, jadi tidak dimasukkan (keputusan Aisya 17 Nov 2026).
 SERAP_98 = 60.6            # kWh/tahun surplus terserap (3 beban C-251)
-PLN_98 = 10.3              # kWh/tahun tambahan impor PLN
 SERAP_POMPA = 16.0         # kWh/tahun bila hanya pompa (log B9)
 
 PARASIT_W = 2.5            # W, konsumsi modul kendali (C-251 Pers. 1.20)
@@ -58,14 +58,14 @@ hasil["S4"] = dict(inv=s4_inv, op=rp(s4_degradasi), e=E_KURTAIL, manfaat=rp(s4_b
 s5_inv = 1_050_000
 def s5(e_kurtail):
     serap = SERAP_98 / E_KURTAIL * e_kurtail
-    pln = PLN_98 / SERAP_98 * serap
-    bersih_kwh = serap - pln
-    bruto = bersih_kwh * TARIF
+    bruto = serap * TARIF
     bersih = bruto - O_S5
-    return dict(serap=serap, pln=pln, bersih_kwh=bersih_kwh, bruto=rp(bruto), bersih=rp(bersih),
+    return dict(serap=serap, bruto=rp(bruto), bersih=rp(bersih),
                 payback=(s5_inv / bersih) if bersih > 0 else None)
 hasil["S5"] = dict(inv=s5_inv, op=rp(O_S5), e_parasit=E_PARASIT, **s5(E_KURTAIL))
 hasil["S5_sens"] = {str(int(e)): s5(e) for e in (62, 85, 180)}
+# batas kritis: kurtailmen minimum agar payback <= 8 tahun (umur modul) dan <= 2 tahun (kriteria C-251)
+hasil["S5_kritis"] = {str(n): round(((s5_inv / n + O_S5) / TARIF) / (SERAP_98 / E_KURTAIL)) for n in (8, 2)}
 
 # NPV 8 tahun S5 (asumsi C-251: r 6 %, eskalasi tarif 3 %, degradasi PV 0,5 %)
 r, g, d = 0.06, 0.03, 0.005

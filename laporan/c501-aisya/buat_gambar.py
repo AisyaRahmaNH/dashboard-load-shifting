@@ -133,7 +133,7 @@ ek = list(range(40, 201, 5))
 pb = []
 for e in ek:
     serap = 60.6 / 62 * e
-    bersih = (serap - 10.3 / 60.6 * serap) * E["tarif"] - E["S5"]["op"]
+    bersih = serap * E["tarif"] - E["S5"]["op"]
     pb.append(1_050_000 / bersih if bersih > 0 else float("nan"))
 ax.plot(ek, pb, color=BIRU, lw=2)
 for e in (62, 85, 180):
@@ -144,22 +144,8 @@ ax.axhline(8, color=MERAH, ls="--", lw=1.2)
 ax.text(196, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
 ax.set_xlabel("Energi terkurtailmen rumah studi kasus (kWh/tahun)")
 ax.set_ylabel("Payback S5 (tahun)")
-ax.set_ylim(0, 45)
+ax.set_ylim(0, 35)
 fig.savefig(OUT + "as_sensitivitas_s5.png", dpi=200, bbox_inches="tight"); plt.close(fig)
-
-# ---------- 6. Ambang lepas vs tambahan impor PLN (simulasi replay) ----------
-amb = [90, 92, 94, 95, 96, 97, 98, 99]
-serap = [61.4, 61.3, 61.3, 61.2, 61.3, 60.7, 60.6, 57.9]
-pln = [46.7, 39.4, 32.0, 25.9, 18.2, 13.5, 10.3, 4.4]
-fig, ax = plt.subplots(figsize=(8, 3.8))
-ax.plot(amb, serap, "o-", color=HIJAU, lw=2, label="Surplus terserap")
-ax.plot(amb, pln, "s-", color=MERAH, lw=2, label="Tambahan impor PLN")
-ax.axvline(98, color=NAVY, ls=":", lw=1.4)
-ax.text(97.85, 50, "ambang\nterpilih 98 %", ha="right", fontsize=8.5, color=NAVY)
-ax.set_xlabel("Ambang lepas beban AUTO (SoC, %)")
-ax.set_ylabel("kWh/tahun")
-ax.legend(frameon=False, loc="center left")
-fig.savefig(OUT + "as_ambang_replay.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 # ---------- 7. RAB rencana vs realisasi per kelompok ----------
 kel = ["PLTS mini", "Kendali &\ninstrumentasi", "Mekanik, kabel\n& pengaman", "Beban", "Operasional\n& internet", "Expo &\ndokumentasi"]

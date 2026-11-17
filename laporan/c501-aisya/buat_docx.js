@@ -26,6 +26,7 @@ function sampul() {
       "[[isi:...]] berstabilo kuning adalah data yang belum ada (hasil uji ulang, tangkapan layar, nota). [[cek:...]] adalah hal yang perlu dicek atau disepakati tim. Tidak ada hasil uji yang dikarang.",
       "Kotak kuning KETERANGAN berisi petunjuk pengerjaan dan bagian anggota lain; hapus sebelum digabung.",
       "Nomor tabel, gambar, persamaan, dan referensi masih sementara (dinomori per bab dalam draf ini). Aisya sebagai PIC Bab 4 dan penyusun LaTeX menomori ulang saat penggabungan.",
+      "Hasil uji hanya memuat besaran yang benar-benar diukur purwarupa (INA226, PZEM-004T, riwayat Firebase). Angka dari simulasi data DESS hanya dipakai di Subbab 1.5 sebagai analisis alternatif dan selalu ditandai \"simulasi\"; tambahan impor PLN tidak dipakai karena tidak dapat diukur alat.",
       "Dua skala selalu dibedakan: rumah studi kasus (4,95 kWp, 24 kWh, 48 V) dan purwarupa (panel 50 Wp, aki 12 V 3 × 9 Ah).",
       "Semua angka ekonomi dihitung oleh skrip hitung_ekonomi.py dan gambar oleh buat_gambar.py di folder laporan/c501-aisya repositori, sehingga dapat dihitung ulang bila angka kurtailmen berubah.",
     ]),
@@ -37,7 +38,7 @@ function sampul() {
        ["2.9.4", "Aplikasi web dashboard dan hosting Vercel", "Baru", "Draf lengkap", "–"],
        ["3.4–3.4.4", "Metode penyimpanan data dan dashboard", "Perbarui", "Draf lengkap", "Samakan skor matriks dengan 3.6 (Zhafran)"],
        ["4.3.5.1–4.3.5.8", "Implementasi dashboard web", "Wajib / Baru", "Draf lengkap", "Tangkapan ulang saat alat online dan riwayat terisi"],
-       ["4.4.1–4.4.2", "RAB rencana dan realisasi", "Wajib", "Draf lengkap", "Cocokkan dengan nota; aki ketiga"],
+       ["4.4.1–4.4.2", "RAB rencana dan realisasi", "Wajib", "Draf lengkap", "Lampirkan nota tiap baris"],
        ["5.1.10", "Pengujian fungsionalitas dashboard", "Wajib", "Tabel uji siap", "Kolom uji ulang setelah firmware 14 Nov di-flash"],
        ["5.1.11", "Before-after (data riwayat dan grafik)", "Wajib", "Prosedur dan tabel siap", "Ekspor data 2 hari uji; grafik"],
        ["5.2.6", "Penambahan dashboard Firebase dan simulator", "Baru", "Draf lengkap", "–"],
@@ -70,7 +71,7 @@ if (belum.length) throw new Error("Referensi tanpa entri: " + belum.join(", "));
 const blokRef = [
   judul(1, "REFERENSI BAGIAN AISYA"),
   ...keterangan("KETERANGAN untuk Aisya (hapus sebelum digabung)", [
-    "Gaya IEEE, bernomor menurut urutan kemunculan dalam draf ini. Saat digabung, nomori ulang dan gabungkan duplikat dengan referensi anggota lain (C-251, Permen ESDM 2/2024, log perubahan kemungkinan juga dipakai Zhafran dan Ivan).",
+    "Gaya IEEE dengan kode [A1], [A2], … (A = Aisya, seperti [Z…] di draf Zhafran), bernomor menurut urutan kemunculan dalam draf ini. Saat digabung, nomori ulang dan gabungkan duplikat dengan referensi anggota lain (C-251, Permen ESDM 2/2024, log perubahan kemungkinan juga dipakai Zhafran dan Ivan).",
     "Setiap sumber daring diberi tautan ke sumber asli. Dokumen internal tim boleh dipindah ke lampiran bila pembimbing tidak menerimanya sebagai referensi.",
   ]),
   ...daftar.map(([k, t, u]) => referensi(k, t, u)),

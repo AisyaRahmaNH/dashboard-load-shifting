@@ -1747,6 +1747,22 @@ Aisya: "Ya, samakan" (ambang 90 % di dashboard dengan firmware 7.78).
   Pengaturan di draf C-501 (7.79) dipotret ulang. Catatan: langkah 1 menulis "bertahan 600 s" dari `tunggu_detik`
   Firebase, sedangkan bawaan firmware 60 s (nilai aktual alat ada di NVS); perlu dicek saat uji ulang.
 
+### 7.81 Draf C-501 Aisya: hanya klaim yang bisa diuji alat (17 Nov 2026)
+
+Aisya: kode referensi [A…] seperti [Z…] Zhafran; RAB memakai daftar `rab boong fix.pdf`; "jangan masukkan apapun yang tidak
+bisa diuji atau tidak sempat diuji alatku" (sidang < 1 bulan). Purwarupa tidak bisa mengukur impor PLN rumah.
+- **Tambahan impor PLN dihapus** dari draf (1.5, 5.1.11, Catatan Revisi). S5 kini: surplus terserap 60,6 kWh/th (simulasi,
+  diberi label) × tarif − biaya parasit → bersih Rp55.910/th, payback 18,8 th, NPV₈ −Rp664.548; layak dalam 8 th bila
+  kurtailmen ≥ ±115 kWh/th (≤ 2 th bila ±394). Tabel & grafik ambang replay (kolom PLN) dihapus dari 1.5.4; penetapan
+  ambang 98 % dirujuk ke 4.3.3.2 (Zhafran).
+- Indikator before-after (5.1.11) hanya yang diukur sensor: energi masuk aki sebelum penuh (penanda cuaca mirip), durasi
+  `limit` tanpa beban, energi beban AUTO saat `limit`, energi dari aki setelah status penuh lepas, jumlah pindah relai.
+  "Kurtailmen terserap (%)" dan taksiran radiasi dihapus.
+- Referensi tampil sebagai [A1]–[A32]. RAB 4.4.2 = daftar PDF (Rp2.000.000 + Rp994.562 = Rp2.994.562); catatan CEK
+  "tepat Rp2 juta" dan "aki ketiga" dihapus dari draf (daftar memuat 2 aki 9 Ah, alat memakai 3: dijelaskan ke Aisya di chat).
+- Akses DESS Monitor yang ditawarkan Aisya tidak dipakai Claude (tidak boleh login memakai kata sandi akun orang lain);
+  kredensial tidak dicatat di repo.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2080,3 +2096,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Daftar 29 screenshot + 2 file JSON untuk uji ESP32 asli: `laporan/c501-aisya/daftar-screenshot-uji.md` (protV uji K6 lewat MQTTX ke topik config) |
 | 17 Nov 2026 | Claude | Panduan screenshot bergambar (`laporan/c501-aisya/Panduan_Screenshot_Uji.html`, contoh saat offline + ilustrasi) dan 2 contoh JSON `data-uji/contoh/`; Simulasi Beban tetap (dipakai demo sidang di ruang tertutup) |
 | 17 Nov 2026 | Claude | Panduan screenshot: bagian G, bukti pengganti Serial Monitor (EMQX Clients, MQTTX Web subscribe `lsh/a02-demo/#`, Firebase) |
+| 17 Nov 2026 | Claude | Draf C-501 Aisya: tambahan impor PLN dihapus (tidak bisa diukur alat), payback S5 18,8 th, referensi [A…], RAB sesuai PDF (7.81) |
