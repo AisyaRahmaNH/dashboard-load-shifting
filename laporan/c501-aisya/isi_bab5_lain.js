@@ -113,6 +113,7 @@ module.exports.lampiran = function (h) {
 };
 
 module.exports.referensi = [
+  ["catatan-uji", "Kelompok Capstone A-02, \"Catatan uji fungsi firmware mode tes, 4 November 2026,\" dokumen internal, Yogyakarta, 2026."],
   ["analisis-dess", "Kelompok Capstone A-02, \"Analisis data DESS-monitor 1 tahun (1 Agustus 2025–31 Agustus 2026) dan profil langit,\" laporan internal dan skrip data/profil_langit.py, Yogyakarta, Okt. 2026."],
   ["engerer", "N. A. Engerer dan F. P. Mills, \"KPV: A clear-sky index for photovoltaics,\" _Solar Energy_, vol. 105, pp. 679–693, 2014, doi: 10.1016/j.solener.2014.04.019. [[cek:verifikasi DOI]]", "https://doi.org/10.1016/j.solener.2014.04.019"],
   ["nasa-power", "NASA Langley Research Center, \"NASA POWER: Prediction of Worldwide Energy Resources,\" data harian CERES SYN1deg.", "https://power.larc.nasa.gov/"],

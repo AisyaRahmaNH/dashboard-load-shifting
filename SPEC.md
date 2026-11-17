@@ -2143,3 +2143,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | ESP32 palsu disembunyikan (badge, teks); `?skenario=` dihapus; laporan: matriks kualitatif, Simulasi Beban + perhitungan indeks awan (7.82) |
 | 17 Nov 2026 | Claude | Simulasi Cara Kerja Alat kembali ke aturan 7.72 (lepas mulai 98 %, pompa sampai 90 %); kartu skala pakai aki asli 24 kWh & coulomb counting (7.83) |
 | 17 Nov 2026 | Claude | Firmware: lepas bertahap < 98 % (pompa disisakan), semua AUTO lepas < 90 %; dashboard & laporan disesuaikan (7.84) |
+| 17 Nov 2026 | Claude | Laporan C-501 Aisya 4.3.5.7: alasan pompa prioritas 1 (5 butir + tabel arus aki 1,1 A vs 7,6 A); `npm run esp32-palsu` harus dari folder dashboard-load-shifting |
