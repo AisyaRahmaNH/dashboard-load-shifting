@@ -1,0 +1,187 @@
+"""Membuat gambar bagian Aisya (C-501): diagram arsitektur, struktur database, alur akses,
+grafik ekonomi, dan grafik RAB. Jalankan dari folder ini: python buat_gambar.py
+"""
+import json
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
+
+E = json.load(open("ekonomi.json", encoding="utf-8"))
+OUT = "gambar/"
+NAVY, BIRU, HIJAU, ORANYE, MERAH, ABU = "#0B2545", "#1976D2", "#15803D", "#B45309", "#C81E1E", "#64748B"
+plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 10, "axes.spines.top": False,
+                     "axes.spines.right": False})
+
+
+def kotak(ax, x, y, w, h, judul, isi="", warna=BIRU, isi_size=8.2):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.02,rounding_size=0.08",
+                                fc="white", ec=warna, lw=1.8))
+    ax.add_patch(FancyBboxPatch((x, y + h - 0.42), w, 0.42, boxstyle="round,pad=0.02,rounding_size=0.08",
+                                fc=warna, ec=warna, lw=1.8))
+    ax.text(x + w / 2, y + h - 0.21, judul, ha="center", va="center", color="white", fontsize=9.5, weight="bold")
+    if isi:
+        ax.text(x + w / 2, y + (h - 0.42) / 2, isi, ha="center", va="center", fontsize=isi_size, color="#1E293B",
+                linespacing=1.35)
+
+
+def panah(ax, a, b, teks="", warna=NAVY, gaya="-|>", rad=0.0, dy=0.12, dx=0.0, ls="-"):
+    ax.add_patch(FancyArrowPatch(a, b, arrowstyle=gaya, mutation_scale=13, lw=1.4, color=warna,
+                                 connectionstyle=f"arc3,rad={rad}", linestyle=ls))
+    if teks:
+        ax.text((a[0] + b[0]) / 2 + dx, (a[1] + b[1]) / 2 + dy, teks, ha="center", va="bottom", fontsize=7.6,
+                color=warna, bbox=dict(fc="white", ec="none", pad=0.6))
+
+
+# ---------- 1. Arsitektur perangkat lunak dashboard ----------
+fig, ax = plt.subplots(figsize=(10, 5.6))
+ax.set_xlim(0, 10); ax.set_ylim(0, 5.6); ax.axis("off")
+kotak(ax, 0.2, 3.3, 2.3, 1.9, "ESP32 (purwarupa)", "Firmware lsh_a02\nINA226 + PZEM-004T\nlogika load shifting\n3 kanal relai", NAVY)
+kotak(ax, 3.85, 3.6, 2.3, 1.6, "EMQX Cloud", "Broker MQTT\nServerless (gratis)\nTLS 8883 · WSS 8084", ORANYE)
+kotak(ax, 7.5, 3.3, 2.3, 1.9, "Dashboard web", "React 19 + TypeScript\nVite · Tailwind · Recharts\nMQTT.js · Firebase SDK\ndi browser pengguna", BIRU)
+kotak(ax, 3.85, 0.55, 2.3, 2.15, "Firebase", "Authentication\n(akun & peran)\nRealtime Database\n(riwayat, kejadian,\npengaturan) · Rules", HIJAU)
+kotak(ax, 7.5, 0.55, 2.3, 1.75, "Vercel (Hobby)", "Hosting statis\nlsh-a02.vercel.app\ndeploy otomatis dari\nGitHub cabang main", ABU)
+kotak(ax, 0.2, 0.55, 2.3, 1.75, "Data rumah (DESS)", "CSV hasil olah data\ninverter 1 tahun\n(dibundel ke dashboard)", ABU)
+panah(ax, (2.5, 4.55), (3.85, 4.55), "telemetri 2 s, status")
+panah(ax, (3.85, 4.0), (2.5, 4.0), "perintah kanal", dy=-0.33)
+panah(ax, (6.15, 4.55), (7.5, 4.55), "realtime (WebSocket)")
+panah(ax, (7.5, 4.0), (6.15, 4.0), "perintah MANUAL/AUTO", dy=-0.33)
+panah(ax, (1.6, 3.3), (3.85, 1.9), "riwayat 60 s +\nkejadian AUTO (HTTPS)", rad=0.15, dx=-0.55, dy=-0.15)
+panah(ax, (8.4, 3.3), (6.15, 1.9), "login, baca riwayat,\ntulis kejadian pengguna", rad=-0.15, dx=0.6, dy=-0.15)
+panah(ax, (8.65, 2.3), (8.65, 3.3), "unduh halaman", dy=-0.05, dx=0.62)
+panah(ax, (2.5, 1.4), (3.85, 1.4), "", ls="--", warna=ABU)
+ax.text(3.15, 1.52, "build", fontsize=7.6, color=ABU, ha="center")
+ax.text(5.0, 5.45, "Logika kendali tetap di ESP32: dashboard hanya memantau, mencatat, dan mengirim perintah",
+        ha="center", fontsize=8.5, style="italic", color=ABU)
+fig.savefig(OUT + "as_arsitektur.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---------- 2. Struktur Realtime Database ----------
+fig, ax = plt.subplots(figsize=(10, 6.2))
+ax.set_xlim(0, 10); ax.set_ylim(0, 6.2); ax.axis("off")
+baris = [
+    (0, "(root)", "", NAVY),
+    (1, "pengguna/<uid>/rumah", "\"rumah1\": rumah tempat akun terdaftar", NAVY),
+    (1, "rumah/rumah1/", "", NAVY),
+    (2, "nama", "nama rumah (dibaca anggota)", ABU),
+    (2, "anggota/<uid>", "{nama, peran: admin | anggota | tamu | perangkat}", HIJAU),
+    (2, "rahasia/mqtt", "{url, username, password, prefix}: hanya admin & anggota", MERAH),
+    (2, "pengaturan", "{float_v, v_proteksi, tunggu_detik, prioritas, tarif_rp_kwh, ...}: tulis admin", ORANYE),
+    (2, "telemetri/<YYYY-MM-DD>/<detik>", "{v, i, p, soc, ch1..ch3, m1..m3, proteksi,", BIRU),
+    (3, "", "ac_w, ac_kwh, ac_n, on1..on3}: ditulis ESP32 tiap 60 s", BIRU),
+    (2, "kejadian/<push-id>", "{ts, kanal, jenis, sumber: Otomatis | Pengguna, uid}", BIRU),
+]
+y = 5.85
+for lvl, kunci, ket, w in baris:
+    x = 0.3 + lvl * 0.55
+    if kunci:
+        if lvl > 0:
+            ax.plot([x - 0.38, x - 0.38, x - 0.08], [y + 0.32, y, y], color="#94A3B8", lw=1)
+        ax.text(x, y, kunci, va="center", fontsize=9.5, family="DejaVu Sans Mono", color=w, weight="bold")
+        ax.text(5.15, y, ket, va="center", fontsize=8.6, color="#1E293B")
+    else:
+        ax.text(5.15, y, ket, va="center", fontsize=8.6, color="#1E293B")
+    y -= 0.58
+ax.axvline(5.0, ymin=0.05, ymax=0.9, color="#CBD5E1", lw=1)
+ax.text(0.3, 0.12, "Hijau: data akun · Merah: data rahasia · Oranye: pengaturan · Biru: data alat (riwayat dan log kejadian)",
+        fontsize=8, color=ABU)
+fig.savefig(OUT + "as_struktur_rtdb.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---------- 3. Alur autentikasi dan hak akses ----------
+fig, ax = plt.subplots(figsize=(10, 4.6))
+ax.set_xlim(0, 10); ax.set_ylim(0, 4.6); ax.axis("off")
+kotak(ax, 0.1, 2.6, 1.9, 1.4, "Halaman Masuk", "email + password\n(akun dibuat admin)", NAVY)
+kotak(ax, 2.5, 2.6, 2.0, 1.4, "Firebase Auth", "verifikasi akun\n→ ID token (uid)", HIJAU)
+kotak(ax, 5.0, 2.6, 2.1, 1.4, "Baca peran", "pengguna/<uid>/rumah\nrumah/../anggota/<uid>", HIJAU)
+for i, (j, isi, w) in enumerate([
+    ("admin", "pantau · kendali kanal\nubah pengaturan · hapus data", BIRU),
+    ("anggota", "pantau · kendali kanal", BIRU),
+    ("tamu", "lihat saja (tanpa MQTT)", ABU),
+    ("perangkat", "ditolak: khusus ESP32", MERAH),
+]):
+    kotak(ax, 7.6, 3.45 - i * 1.02, 2.3, 0.92, j, isi, w, isi_size=7.6)
+panah(ax, (2.0, 3.3), (2.5, 3.3))
+panah(ax, (4.5, 3.3), (5.0, 3.3))
+for i in range(4):
+    panah(ax, (7.1, 3.3), (7.6, 3.85 - i * 1.02), rad=0.0)
+ax.text(3.55, 1.9, "Rules Realtime Database memeriksa peran yang sama\npada setiap baca/tulis, jadi tombol yang disembunyikan\ndi layar juga ditolak di server.",
+        ha="center", fontsize=8.4, color="#1E293B", bbox=dict(fc="#F1F5F9", ec="#CBD5E1", pad=6))
+fig.savefig(OUT + "as_alur_akses.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---------- 4. Perbandingan payback alternatif ----------
+fig, ax = plt.subplots(figsize=(9, 4.2))
+nama = ["S1 Tambah\nbaterai", "S4 Timer\nstatis", "S5 Load shifting\nIoT (terpilih)", "S6 Diverter\nkomersial"]
+nilai = [E["S1"]["payback"], None, E["S5"]["payback"], E["S6"]["payback"]]
+umur = [10, 3, 8, 10]
+warna = [ABU, ABU, BIRU, ABU]
+for i, (n, u) in enumerate(zip(nilai, umur)):
+    if n is None:
+        ax.text(i, 1.35, "manfaat bersih\nnegatif\n(tidak kembali)", ha="center", fontsize=8.5, color=MERAH)
+    else:
+        ax.bar(i, n, color=warna[i], width=0.55)
+        ax.text(i, n * 1.12, f"{n:.1f} th".replace(".", ","), ha="center", fontsize=9, weight="bold")
+    ax.plot([i - 0.33, i + 0.33], [u, u], color=MERAH, lw=2)
+ax.text(3.42, 10, "umur\npakai", color=MERAH, fontsize=8, va="center")
+ax.set_yscale("log"); ax.set_ylim(1, 400)
+ax.set_xticks(range(4)); ax.set_xticklabels(nama)
+ax.set_ylabel("Waktu pengembalian modal (tahun, skala log)")
+ax.set_title("Basis kurtailmen 62 kWh/tahun (±Rp89.571/tahun)", fontsize=10)
+fig.savefig(OUT + "as_alternatif_payback.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---------- 5. Sensitivitas S5 terhadap angka kurtailmen ----------
+fig, ax = plt.subplots(figsize=(8, 3.8))
+ek = list(range(40, 201, 5))
+pb = []
+for e in ek:
+    serap = 60.6 / 62 * e
+    bersih = (serap - 10.3 / 60.6 * serap) * E["tarif"] - E["S5"]["op"]
+    pb.append(1_050_000 / bersih if bersih > 0 else float("nan"))
+ax.plot(ek, pb, color=BIRU, lw=2)
+for e in (62, 85, 180):
+    p = E["S5_sens"][str(e)]["payback"]
+    ax.scatter([e], [p], color=NAVY, zorder=3)
+    ax.annotate(f"{e} kWh → {p:.1f} th".replace(".", ","), (e, p), textcoords="offset points", xytext=(8, 6), fontsize=8.5)
+ax.axhline(8, color=MERAH, ls="--", lw=1.2)
+ax.text(196, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
+ax.set_xlabel("Energi terkurtailmen rumah studi kasus (kWh/tahun)")
+ax.set_ylabel("Payback S5 (tahun)")
+ax.set_ylim(0, 45)
+fig.savefig(OUT + "as_sensitivitas_s5.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---------- 6. Ambang lepas vs tambahan impor PLN (simulasi replay) ----------
+amb = [90, 92, 94, 95, 96, 97, 98, 99]
+serap = [61.4, 61.3, 61.3, 61.2, 61.3, 60.7, 60.6, 57.9]
+pln = [46.7, 39.4, 32.0, 25.9, 18.2, 13.5, 10.3, 4.4]
+fig, ax = plt.subplots(figsize=(8, 3.8))
+ax.plot(amb, serap, "o-", color=HIJAU, lw=2, label="Surplus terserap")
+ax.plot(amb, pln, "s-", color=MERAH, lw=2, label="Tambahan impor PLN")
+ax.axvline(98, color=NAVY, ls=":", lw=1.4)
+ax.text(97.85, 50, "ambang\nterpilih 98 %", ha="right", fontsize=8.5, color=NAVY)
+ax.set_xlabel("Ambang lepas beban AUTO (SoC, %)")
+ax.set_ylabel("kWh/tahun")
+ax.legend(frameon=False, loc="center left")
+fig.savefig(OUT + "as_ambang_replay.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+# ---------- 7. RAB rencana vs realisasi per kelompok ----------
+kel = ["PLTS mini", "Kendali &\ninstrumentasi", "Mekanik, kabel\n& pengaman", "Beban", "Operasional\n& internet", "Expo &\ndokumentasi"]
+rencana = [815_000, 257_000, 419_000, 215_000, 150_000, 830_000]
+realisasi = [308_800 + 451_850 + 150_985 + 157_530 + 80_500 + 59_999 + 300_000,
+             80_000 + 25_000 + 140_000 + 28_326 + 182_000 + 193_000,
+             169_340 + 27_000 + 34_000 + 12_000 + 3_000 + 2_000 + 600 + 2_000 + 2_400 + 1_200 + 160_000 + 56_000 + 48_000,
+             65_999 + 20_000 + 20_000 + 73_033,
+             0,
+             140_000]
+assert sum(realisasi) == 2_994_562, sum(realisasi)
+fig, ax = plt.subplots(figsize=(9, 4))
+x = range(len(kel))
+ax.bar([i - 0.2 for i in x], [v / 1000 for v in rencana], 0.38, color="#94A3B8", label="Rencana C-251 (Rp2.686.000)")
+ax.bar([i + 0.2 for i in x], [v / 1000 for v in realisasi], 0.38, color=BIRU, label="Realisasi C-501 (Rp2.994.562)")
+for i, v in enumerate(realisasi):
+    ax.text(i + 0.2, v / 1000 + 20, f"{v/1000:.0f}", ha="center", fontsize=7.8)
+for i, v in enumerate(rencana):
+    ax.text(i - 0.2, v / 1000 + 20, f"{v/1000:.0f}", ha="center", fontsize=7.8, color=ABU)
+ax.set_xticks(list(x)); ax.set_xticklabels(kel, fontsize=8.5)
+ax.set_ylabel("Ribu rupiah")
+ax.legend(frameon=False)
+fig.savefig(OUT + "as_rab.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+print("selesai")

@@ -1715,6 +1715,23 @@ saat expo/uji di lokasi Ivan dipakai hotspot Ivan).
 - Koreksi SoC dari tegangan istirahat (7.77) **tidak ada** di versi Ivan; versi 7.77 tetap ada di riwayat git.
 - Belum dikompilasi dari sisi Claude; perlu Verify/Upload di Arduino IDE (cabut F4 saat upload USB).
 
+### 7.79 Draf laporan C-501 bagian Aisya (17 Nov 2026)
+
+Aisya: buat bagian Aisya di .docx beserta gambar dan referensi (link sumber asli), acuan C-251, format draf LaTeX Ivan &
+`SINKRONISASI_TIM.md`; perubahan dari C-251 diberi warna merah. Hasil di `laporan/c501-aisya/` (README di sana).
+- `C501_A-02_Aisya_Draf.docx` (38 halaman, 13 gambar, 19 tabel, 32 referensi): Catatan Revisi V.0, 1.5–1.5.5, 2.9.3–2.9.4,
+  3.4, 4.3.5.1–4.3.5.8, 4.4, 5.1.10, 5.1.11 (porsi Aisya), 5.2.6, Lampiran F. Format mengikuti draf Zhafran (TNR 12, A4,
+  kotak KETERANGAN); merah = berubah dari C-251; stabilo kuning `[ISI]`/`[CEK]` = belum ada / perlu disepakati.
+- Ekonomi dihitung ulang (`hitung_ekonomi.py`) dengan basis log tim: kurtailmen 62 kWh/tahun (Rp89.571/tahun), serapan
+  simulasi replay ambang 98 % 60,6 kWh + tambahan PLN 10,3 kWh → S5 bersih Rp41.029/tahun, payback 25,6 tahun, NPV₈
+  −Rp767.140 (C-251: 10,8 bulan). Layak dalam umur 8 tahun bila kurtailmen ≥ ±139 kWh/tahun. Angka 62 vs 180 masih
+  menunggu keputusan tim.
+- RAB realisasi dari `rab boong fix.pdf`: DTETI Rp2.000.000 + lainnya Rp994.562 = Rp2.994.562 (rencana C-251 Rp2.686.000).
+  Hanya 2 aki 9 Ah tercatat (alat memakai 3): perlu dicek ke nota.
+- Belum ada: tangkapan layar versi akhir (Beranda, Riwayat Data, Kontrol Beban, Pengaturan) karena butuh login; kolom uji
+  ulang 5.1.10 dan data before-after menunggu firmware 7.78 di-flash.
+- Pustaka `docx` (npm) dipasang di luar repo; folder punya `package.json` sendiri (`"type": "commonjs"`).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2042,3 +2059,4 @@ akhir menggantikan `logo-a02*`.
 | 6 Nov 2026 | Claude | Firmware: koreksi SoC dari tegangan istirahat (diam 30 menit, selisih ≥ 15 %); penjelasan SoC 65 % & AUTO tidak menyala (7.77) |
 | 16 Nov 2026 | Claude | Capstone Expo selesai; mulai tahap laporan C501/C601 & PPT sidang. Tambah `docs/daftar-software.md` (bagian 10) |
 | 17 Nov 2026 | Claude | Firmware diganti versi tim dari Ivan (ambang 98 %, proteksi tegangan rendah, riwayat AC); akun tetap di rahasia.h (7.78) |
+| 17 Nov 2026 | Claude | Draf laporan C-501 bagian Aisya (.docx + skrip hitung ekonomi & gambar) di `laporan/c501-aisya/` (7.79) |
