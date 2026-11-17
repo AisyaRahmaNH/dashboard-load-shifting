@@ -6,7 +6,7 @@
  * 0,90, Peukert 1,15), dan keputusan beban memakai LOGIKA FIRMWARE `jalankanLoadShifting` (firmware/lsh_a02, 7.52):
  *   - status PENUH: V ≥ float − 0,1 dan |I| ≤ 0,54 A (sinkron, ≥ 3 menit) → SoC 100 %; lepas bila SoC < 98 %
  *   - tambah 1 kanal (urut prioritas): PENUH dan V ≥ float − 0,1 bertahan waitSec, tidak dalam 10 menit setelah lepas
- *   - lepas 1 kanal prioritas terendah: SoC < 98 % (firmware 14 Nov 2026, SPEC 7.80; 6 detik ≤ 1 langkah). Demo TIDAK memakai batas cadangan firmware
+ *   - lepas 1 kanal prioritas terendah: SoC < 90 % (6 detik ≤ 1 langkah). Demo TIDAK memakai batas cadangan firmware
  *     V < 12,7 V (keputusan Aisya, SPEC 7.59): di alat, batas itu bisa memutus lebih awal saat aki ikut menyuplai beban
  * Saat "Kendalikan relai nyata" aktif, setiap perubahan relai di simulasi dikirim ke ESP32 sebagai perintah MQTT
  * `cmd/chN` (MANUAL ON/OFF), bergantian per kanal dan paling cepat 1 perintah per kanal tiap 1,5 detik (melindungi relai).
@@ -28,7 +28,7 @@ export const FW = {
   arusEkorA: 0.02 * 27,
   maksSocHitung: 99.5,
   batasPenuhSoc: 98,
-  batasLepasSoc: 98, // SPEC 7.80: sama dengan firmware 14 Nov 2026 (dulu 90)
+  batasLepasSoc: 90,
   /** batas cadangan firmware (V); ditampilkan saja, tidak dipakai keputusan demo (SPEC 7.59) */
   teganganAman: 12.7,
   jedaLepasMenit: 10,
@@ -92,14 +92,14 @@ export interface OpsiDemo {
   /**
    * SPEC 7.70 (pilihan Aisya): simulasi penuh (tidak membaca nilai alat). Tambah beban memakai ambang mode uji firmware
    * (V ≥ 12,5 V, tiap 10 s, tanpa syarat 13,5 V tertahan) saat aki berstatus PENUH supaya tidak nyala-mati berulang;
-   * pelepasan HANYA SoC < 98 % (SPEC 7.80; dulu 90 %).
+   * pelepasan HANYA SoC < 90 %.
    */
   uji?: boolean;
   /**
    * SPEC 7.72 (Aisya): nyala-lepas BERTAHAP, 1 keputusan tiap langkah 5 menit, memakai batas SoC firmware:
    * - aki PENUH (sinkron ≥ 99,5 % → 100 %, bertahan selama SoC ≥ 98 %): tambah 1 beban per langkah (1 → 1+2 → 1+2+3);
-   * - SoC < 98 % (tidak PENUH lagi = batas lepas firmware sejak 14 Nov 2026, SPEC 7.80): lepas 1 beban prioritas terendah
-   *   per langkah sampai semua lepas. (Dulu: 90–98 % sisakan beban 1, < 90 % lepas semua.)
+   * - 90 % ≤ SoC < 98 % (tidak PENUH lagi): lepas 1 beban prioritas terendah per langkah sampai tersisa beban prioritas 1;
+   * - SoC < 90 %: lepas beban yang tersisa.
    */
   bertahap?: boolean;
   /** SPEC 7.73: jarak minimum antar penambahan beban di mode bertahap (menit, kelipatan 5); bawaan 5 */

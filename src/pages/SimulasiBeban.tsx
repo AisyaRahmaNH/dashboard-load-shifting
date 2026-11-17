@@ -3,6 +3,7 @@ import { CHANNEL_IDS, CHANNEL_META, fmt, type SystemState } from "../services/da
 import { useJam } from "../services/jam";
 import { useAkses } from "../services/sesi";
 import {
+  AMBANG_SOC,
   PURWARUPA,
   RUMAH,
   SKALA,
@@ -137,9 +138,29 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
                 </td>
               </tr>
               <tr>
-                <td className="py-2 pr-4">Baterai</td>
-                <td className="py-2 pr-4 font-semibold">setara ± {fmt((PURWARUPA.akiWh * SKALA) / 1000, 0)} kWh (± {fmt((PURWARUPA.akiWh * SKALA) / 2000, 0)} kWh terpakai)</td>
-                <td className="py-2 font-semibold">12 V 27 Ah = {PURWARUPA.akiWh} Wh (aki timbal, ± 50% terpakai)</td>
+                <td className="py-2 pr-4">Baterai (kapasitas nominal)</td>
+                <td className="py-2 pr-4 font-semibold">{fmt(RUMAH.akiWh / 1000, 0)} kWh (LFP 48 V, 5 × 100 Ah)</td>
+                <td className="py-2 font-semibold">{PURWARUPA.akiWh} Wh (aki timbal 12 V 27 Ah) · skala baterai 1 : {Math.round(RUMAH.akiWh / PURWARUPA.akiWh)}</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4">Energi keluar aki per hari (coulomb counting)</td>
+                <td className="py-2 pr-4 font-semibold">
+                  ± {fmt(RUMAH.akiKeluarHarianKwh, 1)} kWh/hari (± {Math.round((RUMAH.akiKeluarHarianKwh * 1000 * 100) / RUMAH.akiWh)} % kapasitas)
+                </td>
+                <td className="py-2 font-semibold">
+                  ± {Math.round((RUMAH.akiKeluarHarianKwh * 1000) / SKALA)} Wh/hari bila beban diskalakan 1 : {SKALA} (±{" "}
+                  {Math.round((RUMAH.akiKeluarHarianKwh * 1000 * 100) / SKALA / PURWARUPA.akiWh)} % kapasitas)
+                </td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4">Jendela load shifting (SoC 100 → {AMBANG_SOC.lepasSimulasi} %, simulasi)</td>
+                <td className="py-2 pr-4 font-semibold">± {fmt((RUMAH.akiWh * (100 - AMBANG_SOC.lepasSimulasi)) / 100 / 1000, 1)} kWh</td>
+                <td className="py-2 font-semibold">± {Math.round((PURWARUPA.akiWh * (100 - AMBANG_SOC.lepasSimulasi)) / 100)} Wh</td>
+              </tr>
+              <tr>
+                <td className="py-2 pr-4">Batas aman aki (bukan pemakaian rutin)</td>
+                <td className="py-2 pr-4 font-semibold">diatur BMS/inverter rumah</td>
+                <td className="py-2 font-semibold">semua kanal OFF bila SoC &lt; {AMBANG_SOC.proteksi} % atau V ≤ 11,9 V (proteksi firmware)</td>
               </tr>
               <tr>
                 <td className="py-2 pr-4">Batas daya (daya tersambung / inverter)</td>
@@ -155,7 +176,10 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
           </table>
         </div>
         <p className="mt-3 text-sm text-slate-500">
-          Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian ={" "}
+          Skala daya dan energi dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}); baterai memakai kapasitas asli masing-masing
+          (rasio 1 : {Math.round(RUMAH.akiWh / PURWARUPA.akiWh)}), jadi persentase SoC-lah yang sebanding, bukan Wh. Beban otomatis hanya bekerja di jendela
+          100 → {AMBANG_SOC.lepasSimulasi} % (simulasi; firmware alat 100 → {AMBANG_SOC.lepasFirmware} %); batas {AMBANG_SOC.proteksi} % adalah pengaman terakhir,
+          bukan kapasitas yang dipakai sehari-hari. Konsumsi harian ={" "}
           {sim.kurvaHari ? "beban rumah pada contoh hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`}.
         </p>
       </Card>

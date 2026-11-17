@@ -14,8 +14,14 @@ import { jamDesimalWIB, sekarang } from "./jam";
 export const SKALA = 99;
 // Batas bawaan 5,5 kW: CH1+CH2 (50 W) aman, ketiga kanal (60 W) lebih → demo langsung terlihat; 5 kW (50,5 W) terlalu mepet derau PZEM
 // Konsumsi bawaan 21,6 kWh/hari = rata-rata beban rumah terukur data Dess (299 hari lengkap, Agu 2025–Agu 2026), SPEC 7.37
-export const RUMAH = { panelWp: 4950, bebanHarianKwh: 21.6, batasW: 5500 };
+/**
+ * SPEC 7.83: akiWh = LFP 48 V 5 × 100 Ah (C-251 A2); akiKeluarHarianKwh = rata-rata energi keluar aki rumah per hari dari
+ * coulomb counting data Dess (Σ V·I saat membuang, 298 hari Sep 2025–Agu 2026, `data/beban-aki-bulanan.csv`).
+ */
+export const RUMAH = { panelWp: 4950, bebanHarianKwh: 21.6, batasW: 5500, akiWh: 24000, akiKeluarHarianKwh: 10.85 };
 export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
+/** Ambang SoC (SPEC 7.83): jendela load shifting simulasi 100 → 90 %, firmware alat 100 → 98 %, proteksi alat < 50 %. */
+export const AMBANG_SOC = { lepasSimulasi: 90, lepasFirmware: 98, proteksi: 50 };
 
 /**
  * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.37) = rata-rata `load_w` per jam (W) beban rumah terukur inverter

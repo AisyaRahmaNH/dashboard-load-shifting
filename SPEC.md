@@ -1779,6 +1779,20 @@ angka; banner proteksi hanya bila benar-benar aktif; jelaskan perhitungan keteba
   k = 0,04 + 0,85·x, n = 267; ERA5 r = −0,61). Dua grafik baru, 4 referensi baru (A33–A36 sebelum penomoran ulang).
 - `tsc` & build lulus.
 
+### 7.83 Grafik Simulasi Cara Kerja Alat dikembalikan ke 7.72; kartu skala memakai baterai asli (17 Nov 2026)
+
+Aisya: "kembalikan grafik simulasi seperti semula, ini hanya simulasi" dan apakah aman kartu skala menulis aki "± 50 % terpakai".
+- `demoFirmware.ts` & `GrafikHarianDess.tsx` dikembalikan ke versi sebelum 7.80 (`git checkout ed749e9^`): tambah bertahap
+  saat PENUH; SoC < 98 % lepas LED lalu pemanas (sisakan pompa); pompa lepas saat SoC < 90 %. Kalimat "sama seperti batas
+  SoC di alat" diganti "aturan simulasi untuk demo, bukan hasil ukur alat". Firmware alat (7.78) tetap: semua kanal AUTO
+  dilepas satu per satu begitu SoC < 98 % atau V < 12,7 V; proteksi semua kanal di SoC < 50 % / V ≤ 11,9 V.
+- Kartu "Skala rumah ↔ purwarupa": baris aki lama ("setara ±32 kWh (±16 kWh terpakai)" = 324 Wh × 99, dan "±50 % terpakai")
+  menyesatkan, diganti: kapasitas nominal asli (rumah 24 kWh LFP 48 V 5×100 Ah vs 324 Wh, skala baterai 1 : 74), energi keluar
+  aki per hari dari coulomb counting Dess (10,85 kWh/hari = ±45 % kapasitas; diskalakan 1:99 = ±110 Wh = ±34 % aki purwarupa),
+  jendela load shifting 100 → 90 % (2,4 kWh vs 32 Wh), dan batas aman (proteksi 50 % / 11,9 V, bukan pemakaian rutin).
+  Konstanta `RUMAH.akiWh`, `RUMAH.akiKeluarHarianKwh`, `AMBANG_SOC` di `simulasiBeban.ts`.
+- Laporan 4.3.5.7 disesuaikan dengan aturan simulasi + CEK selisih dengan firmware. `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2114,3 +2128,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Panduan screenshot: bagian G, bukti pengganti Serial Monitor (EMQX Clients, MQTTX Web subscribe `lsh/a02-demo/#`, Firebase) |
 | 17 Nov 2026 | Claude | Draf C-501 Aisya: tambahan impor PLN dihapus (tidak bisa diukur alat), payback S5 18,8 th, referensi [A…], RAB sesuai PDF (7.81) |
 | 17 Nov 2026 | Claude | ESP32 palsu disembunyikan (badge, teks); `?skenario=` dihapus; laporan: matriks kualitatif, Simulasi Beban + perhitungan indeks awan (7.82) |
+| 17 Nov 2026 | Claude | Simulasi Cara Kerja Alat kembali ke aturan 7.72 (lepas mulai 98 %, pompa sampai 90 %); kartu skala pakai aki asli 24 kWh & coulomb counting (7.83) |
