@@ -189,6 +189,36 @@ layar_teks("F1", "Serial Monitor setelah 24 jam", [
     "[SOC] SoC 88.4 % (23.87 dari 27.0 Ah efektif)",
     "Catat: jam mulai, jam selesai, jumlah catatan riwayat di Firebase hari itu (ideal 1.440)",
 ], lebar=820, sorot=(0,))
+# ---- alternatif tanpa Serial Monitor (EMQX Console, MQTTX Web, Firebase) ----
+tabel_gambar("G1_emqx", "EMQX Console > deployment lsh-a02 > Monitoring > Clients",
+             ["Client ID", "Username", "Status", "IP", "Terhubung sejak"],
+             [["esp32-a02-1a2b3c", "esp32-a02", "Connected", "182.x.x.x", "2026-11-20 09:02"],
+              ["dashboard-xxxx", "dashboard-a02", "Connected", "36.x.x.x", "2026-11-20 09:05"]],
+             [190, 140, 110, 110, 170])
+layar_teks("G2_mqttx_online", "MQTTX Web, subscribe lsh/a02-demo/# (akun dashboard-a02)", [
+    "Topic: lsh/a02-demo/online                     QoS 1  Retain",
+    "  1",
+    "Topic: lsh/a02-demo/telemetri                  QoS 0      (muncul tiap ±2 detik)",
+    '  {"v":13.52,"i":0.84,"p":11.4,"soc":99.1,"ac_w":31.6,"limit":true,...}',
+    "Topic: lsh/a02-demo/telemetri                  QoS 0",
+    '  {"v":13.51,"i":0.82,"p":11.1,"soc":99.1,"ac_w":31.4,"limit":true,...}',
+], lebar=880, sorot=(1, 2))
+layar_teks("G4_mqttx_proteksi", "MQTTX Web saat uji proteksi", [
+    "Topic: lsh/a02-demo/status                     QoS 1  Retain",
+    '  {"ch1":{"mode":"MANUAL","on":false,"want":true},"ch2":{"mode":"AUTO","on":false},',
+    '   "ch3":{"mode":"AUTO","on":false},"proteksi":true}',
+    "",
+    "-> \"proteksi\":true      = pengganti [PROTEKSI] AKTIF   (D1)",
+    "-> \"want\":true, \"on\":false = perintah MANUAL ON ditahan (D2)",
+], lebar=880, sorot=(1, 2))
+layar_teks("G3_firebase", "Firebase Console > rumah > rumah1 > telemetri > tanggal hari ini (muat ulang tiap menit)", [
+    "telemetri",
+    "  2026-11-20",
+    "    1795145520   {...}",
+    "    1795145580   {...}",
+    "    1795145640   {...}      <- catatan baru tiap 60 detik",
+    "    1795145700   {...}",
+], lebar=880, sorot=(4,))
 tabel_gambar("C6_excel", "CSV log kejadian dibuka di Excel", ["Waktu", "Kanal", "Kejadian", "Sumber"],
              [["20/11/2026 10:15:02", "CH1 Pompa", "MANUAL ON", "Pengguna (Aisya)"],
               ["20/11/2026 10:17:40", "CH1 Pompa", "Kembali ke AUTO", "Pengguna (Aisya)"],
@@ -198,8 +228,8 @@ tabel_gambar("C6_excel", "CSV log kejadian dibuka di Excel", ["Waktu", "Kanal", 
 G = lambda *n: [f"contoh/{x}.png" for x in n]
 DAFTAR = [
     ("A. Persiapan alat (sekali, setelah firmware baru di-upload)", [
-        ("A1_serial_boot.png", "Serial Monitor setelah upload, tunggu ±1 menit", "Baris MQTT Subscribed dan [FB] Login OK", G("A1"), "5.1.10 fitur 18"),
-        ("A2_serial_riwayat.png", "Tunggu 2-3 menit", "[FB] Riwayat tersimpan. tiap menit, tanpa HTTP 401/403", G("A2"), "5.1.10 fitur 18"),
+        ("A1_serial_boot.png", "Serial Monitor setelah upload, tunggu ±1 menit (tidak bisa? pakai G1/G2)", "Baris MQTT Subscribed dan [FB] Login OK", G("A1"), "5.1.10 fitur 18"),
+        ("A2_serial_riwayat.png", "Tunggu 2-3 menit (tidak bisa? pakai G3)", "[FB] Riwayat tersimpan. tiap menit, tanpa HTTP 401/403", G("A2"), "5.1.10 fitur 18"),
         ("A3_firebase_kunci_baru.png", "Firebase Console > Realtime Database > Data > rumah > rumah1 > telemetri > tanggal hari ini > buka 1 catatan", "Kunci ac_w, ac_kwh, ac_n, on1-on3, proteksi", G("A3"), "4.3.5.3, 5.1.10 fitur 18"),
     ]),
     ("B. Tampilan tiap halaman (alat ONLINE, siang, aki mengisi)", [
@@ -228,8 +258,8 @@ DAFTAR = [
     ("D. Uji proteksi tegangan rendah (fitur 6 & 12, uji K6)", [
         ("(persiapan, tidak perlu disimpan)", "MQTTX Web: kirim {\"protV\":12.6} ke lsh/a02-demo/config", "Lihat ilustrasi", G("D_mqttx"), "-"),
         ("D1_proteksi_aktif.png", "CH1 MANUAL ON dulu, lalu kirim protV 12.6, tunggu ±12 s", "Banner merah, semua relai OFF", G("D1"), "fitur 6"),
-        ("D1_serial.png", "Serial Monitor saat itu", "[PROTEKSI] AKTIF", G("D1_serial"), "fitur 6"),
-        ("D2_manual_ditahan.png", "Selama proteksi, CH2 MANUAL ON", "CH2 tetap RELAI OFF + Serial 'ditahan'", G("D2", "D2_serial"), "fitur 12"),
+        ("D1_serial.png", "Serial Monitor saat itu (tidak bisa? pakai G4)", "[PROTEKSI] AKTIF", G("D1_serial"), "fitur 6"),
+        ("D2_manual_ditahan.png", "Selama proteksi, CH2 MANUAL ON", "CH2 tetap RELAI OFF + Serial 'ditahan' (atau G4)", G("D2", "D2_serial"), "fitur 12"),
         ("D3_proteksi_selesai.png", "Kirim protV 11.9, tunggu ±1 menit", "Banner hilang + [PROTEKSI] SELESAI", G("D3"), "fitur 6"),
     ]),
     ("E. Uji before-after (5.1.11). Hari 1 semua MANUAL OFF, hari 2 semua AUTO", [
@@ -239,6 +269,12 @@ DAFTAR = [
         ("E4_energi_teralihkan.png", "Riwayat Data > 7 hari", "Energi Teralihkan per Hari (Wh)", G("E4"), "5.1.11"),
         ("E5_ringkasan_hari_aktif.png", "Sore hari 2 > Beranda", "Ringkasan Hari Ini berisi Wh dan Rp", G("E5"), "5.1.11"),
         ("telemetri-<tanggal>.json  x2", "Firebase Console > telemetri > tanggal > titik tiga > Export JSON (hari 1 dan hari 2)", "Lihat contoh file di folder data-uji/contoh", [], "5.1.11 (tabel & grafik)"),
+    ]),
+    ("G. Alternatif bila Serial Monitor tidak bisa dilihat dari laptopmu (pengganti A1, A2, D1_serial, D2 Serial)", [
+        ("G1_emqx_client.png", "EMQX Console > deployment lsh-a02 > Monitoring > Clients (lewati bila menu ini tidak ada)", "Client ID esp32-a02-... berstatus Connected", G("G1_emqx"), "pengganti A1"),
+        ("G2_mqttx_online.png", "MQTTX Web > New Connection (wss, port 8084, path /mqtt, akun dashboard-a02) > Subscribe lsh/a02-demo/#. JANGAN mengirim pesan ke telemetri/status", "online = 1 dan telemetri muncul tiap ±2 detik", G("G2_mqttx_online"), "pengganti A1"),
+        ("G3_firebase_bertambah.png", "Firebase Console > telemetri > tanggal hari ini, muat ulang tiap menit", "Jumlah catatan bertambah 1 tiap menit", G("G3_firebase"), "pengganti A2"),
+        ("G4_mqttx_proteksi.png", "MQTTX Web tetap tersambung selama uji proteksi (bagian D)", "status: proteksi true; kanal yang ditekan MANUAL ON: want true, on false", G("G4_mqttx_proteksi"), "pengganti D1_serial dan Serial D2"),
     ]),
     ("F. Tambahan untuk anggota lain (opsional)", [
         ("F1_serial_24jam.png", "Serial Monitor setelah ≥ 24 jam", "Tidak ada boot ulang", G("F1"), "5.1.9 (Zhafran)"),

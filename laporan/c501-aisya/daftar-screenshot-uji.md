@@ -31,8 +31,8 @@ lalu bilang ke Claude "screenshot uji sudah ada". Claude akan memasukkannya ke d
 
 | ☐ | Nama file | Kapan / cara | Yang harus terlihat | Dipakai di |
 |---|---|---|---|---|
-| ☐ | `A1_serial_boot.png` | Setelah upload firmware, buka Serial Monitor, tunggu ±1 menit | Baris `[WiFi]`, `[MQTT] Subscribed…`, `[FB] Login OK. Rumah: rumah1`, `[SOC] …` | Bukti firmware 14 Nov berjalan (5.1.10 fitur 18) |
-| ☐ | `A2_serial_riwayat.png` | Tunggu 2–3 menit | Baris `[FB] Riwayat tersimpan.` muncul tiap menit, **tanpa** `Gagal menyimpan riwayat (HTTP 401/403)` | 5.1.10 fitur 18 |
+| ☐ | `A1_serial_boot.png` | Setelah upload firmware, buka Serial Monitor, tunggu ±1 menit (Serial tidak bisa dibuka? pakai **G1/G2**) | Baris `[WiFi]`, `[MQTT] Subscribed…`, `[FB] Login OK. Rumah: rumah1`, `[SOC] …` | Bukti firmware 14 Nov berjalan (5.1.10 fitur 18) |
+| ☐ | `A2_serial_riwayat.png` | Tunggu 2–3 menit (atau **G3**) | Baris `[FB] Riwayat tersimpan.` muncul tiap menit, **tanpa** `Gagal menyimpan riwayat (HTTP 401/403)` | 5.1.10 fitur 18 |
 | ☐ | `A3_firebase_kunci_baru.png` | Firebase Console → Realtime Database → Data → `rumah` → `rumah1` → `telemetri` → tanggal hari ini → buka 1 catatan | Kunci `ac_w`, `ac_kwh`, `ac_n`, `on1`, `on2`, `on3`, `proteksi` ada | 4.3.5.3 & 5.1.10 fitur 18 |
 
 ---
@@ -86,7 +86,7 @@ Dashboard tidak lagi mengirim pengaturan ke ESP32, jadi ambang proteksi dinaikka
 | ☐ | Nama file | Langkah | Yang harus terlihat |
 |---|---|---|---|
 | ☐ | `D1_proteksi_aktif.png` | CH1 MANUAL ON dulu, lalu kirim `{"protV":12.6}`; tunggu ±12 detik | Beranda: **banner merah proteksi**; semua relai OFF |
-| ☐ | `D1_serial.png` | Serial Monitor pada saat yang sama | Baris `[PROTEKSI] AKTIF: V … -> semua kanal OFF` |
+| ☐ | `D1_serial.png` | Serial Monitor pada saat yang sama (atau **G4**) | Baris `[PROTEKSI] AKTIF: V … -> semua kanal OFF` |
 | ☐ | `D2_manual_ditahan.png` | Selama proteksi aktif, tekan **MANUAL ON** di CH2 | Kartu CH2 tetap **RELAI OFF**; Serial menulis `(ditahan: proteksi tegangan rendah aktif)` |
 | ☐ | `D3_proteksi_selesai.png` | Kirim `{"protV":11.9}`, tunggu ±1 menit (V harus ≥ 12,4 V dan SoC ≥ 55 %) | Banner hilang; Serial `[PROTEKSI] SELESAI`; kanal MANUAL yang diminta menyala lagi |
 
@@ -114,6 +114,26 @@ di **`laporan/c501-aisya/data-uji/`** (contoh `telemetri-2026-11-20.json`). File
 
 ---
 
+## G. Alternatif bila Serial Monitor tidak bisa dilihat dari laptopmu
+
+Serial Monitor hanya terbaca di laptop yang tercolok USB ke ESP32. Dari laptopmu sendiri, pakai bukti pengganti ini.
+Contoh gambarnya ada di `Panduan_Screenshot_Uji.html` bagian G.
+
+| ☐ | Nama file | Menggantikan | Cara | Yang harus terlihat |
+|---|---|---|---|---|
+| ☐ | `G1_emqx_client.png` | A1 | EMQX Console → deployment `lsh-a02` → **Monitoring → Clients** (lewati bila menu ini tidak ada di paketmu) | Client ID `esp32-a02-…` berstatus **Connected** |
+| ☐ | `G2_mqttx_online.png` | A1 | MQTTX Web → New Connection: `wss://` + alamat broker, port `8084`, path `/mqtt`, akun **`dashboard-a02`** → Connect → Subscribe **`lsh/a02-demo/#`** | Topik `online` berisi `1`; topik `telemetri` muncul tiap ±2 detik |
+| ☐ | `G3_firebase_bertambah.png` | A2 | Firebase Console → `rumah → rumah1 → telemetri → tanggal hari ini`, muat ulang halaman tiap menit | Jumlah catatan bertambah 1 tiap menit |
+| ☐ | `G4_mqttx_proteksi.png` | D1_serial, Serial di D2 | MQTTX Web tetap tersambung selama uji proteksi (bagian D) | Topik `status` berisi `"proteksi":true`; kanal yang ditekan MANUAL ON berisi `"want":true, "on":false` |
+
+**Hati-hati di MQTTX Web:**
+- Hanya **mendengarkan**. **Jangan** mengirim pesan ke topik `telemetri` atau `status` selama ESP32 asli menyala, karena data
+  palsu akan tercampur di dashboard. Pesan yang boleh dikirim hanya `{"protV":12.6}` / `{"protV":11.9}` ke `lsh/a02-demo/config` (bagian D).
+- Saat screenshot, kolom password jangan terlihat; potret daftar pesannya saja.
+- Selesai, klik **Disconnect** supaya kuota gratis EMQX tidak terpakai.
+
+---
+
 ## F. Tambahan untuk anggota lain (opsional, bila sekalian)
 
 | ☐ | Nama file | Untuk | Yang harus terlihat |
@@ -133,4 +153,5 @@ di **`laporan/c501-aisya/data-uji/`** (contoh `telemetri-2026-11-20.json`). File
 | D Proteksi | 4 | – |
 | E Before-after | 5 + 2 file JSON | – |
 | F Anggota lain | – | 2 |
-| **Total** | **29 screenshot + 2 file JSON** | 4 |
+| G Alternatif Serial | – (pengganti A1, A2, D1_serial) | 4 |
+| **Total** | **29 screenshot + 2 file JSON** | 4 + G bila perlu |

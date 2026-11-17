@@ -2079,3 +2079,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Dashboard: ambang lepas 90 → 98 % di Status Logika & Simulasi Cara Kerja Alat, ikut firmware 7.78 (7.80) |
 | 17 Nov 2026 | Claude | Daftar 29 screenshot + 2 file JSON untuk uji ESP32 asli: `laporan/c501-aisya/daftar-screenshot-uji.md` (protV uji K6 lewat MQTTX ke topik config) |
 | 17 Nov 2026 | Claude | Panduan screenshot bergambar (`laporan/c501-aisya/Panduan_Screenshot_Uji.html`, contoh saat offline + ilustrasi) dan 2 contoh JSON `data-uji/contoh/`; Simulasi Beban tetap (dipakai demo sidang di ruang tertutup) |
+| 17 Nov 2026 | Claude | Panduan screenshot: bagian G, bukti pengganti Serial Monitor (EMQX Clients, MQTTX Web subscribe `lsh/a02-demo/#`, Firebase) |
