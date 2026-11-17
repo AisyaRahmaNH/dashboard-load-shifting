@@ -1817,6 +1817,14 @@ Aisya: buat .docx dengan data ESP32 palsu dan screenshot penting (sementara kare
 - Tetap kosong: Riwayat Data (simulator tidak menulis Firebase), log kejadian, proteksi, kolom uji ulang Tabel 5.1, tabel
   before-after alat. Simulator memakai INA226 #2 (sumber PV) yang tidak ada di alat; disebut di keterangan gambar.
 
+### 7.86 Navigasi atas: halaman aktif berupa pil biru cerah (17 Nov 2026)
+
+Aisya: "halaman aktif berwarna lebih cerah tetapi tetap kontras dengan tulisannya"; dropdown tetap hanya muncul saat mouse
+diarahkan (perilaku lama dipertahankan).
+- `NavAtas.tsx` `kelasLabel`: menu aktif = `my-3 rounded-md bg-brand font-bold text-white shadow-sm` (biru #1976D2 + putih,
+  kontras ±4,6 : 1); menu lain tetap garis bawah transparan + hover biru. `tsc` & build lulus.
+- Laporan 4.4.2: aki ketiga milik pribadi anggota (pinjaman), dicatat terpisah; bila dihitung ±Rp3,15 juta.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2158,3 +2166,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Draf C-501 Aisya versi SEMENTARA (`VERSI=simulasi`): screenshot & tabel dari ESP32 palsu, berlabel jelas (7.85) |
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya: Tabel 5.1 diisi bukti log kejadian Firebase (1.882 kejadian 28 Okt–7 Nov; 23 AUTO OFF firmware saat expo 6–7 Nov), sel "–" Tabel Rules diisi, alasan pemanas sebelum LED |
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya: draf biasa ikut memakai screenshot simulator (berlabel); Tabel 5.3 & Gambar 5.1 diisi simulasi hari contoh 29 Agu dengan logika dashboard = firmware (PV terbuang 32,3 → 2,6 Wh, pompa 13.15–15.35); `before_after_simulasi.json`; build `VERSI=asli` = tanpa data simulator |
+| 17 Nov 2026 | Claude | Navigasi atas: halaman aktif pil biru cerah bertulisan putih; laporan RAB: aki ketiga pribadi (7.86) |

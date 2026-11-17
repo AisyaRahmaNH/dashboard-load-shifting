@@ -274,8 +274,11 @@ export function NavAtas({ page, onNavigate, sys }: { page: PageKey; onNavigate: 
       pergi(it.page, it.id);
     };
     const kelasLabel = cx(
-      "flex h-full items-center gap-1.5 border-b-2 px-3 font-semibold xl:px-4 whitespace-nowrap transition",
-      aktif ? "border-brand text-brand" : "border-transparent hover:text-brand group-focus-within:text-brand",
+      "flex items-center gap-1.5 px-3 font-semibold xl:px-4 whitespace-nowrap transition",
+      // SPEC 7.86: halaman aktif = pil biru cerah (#1976D2) bertulisan putih tebal, kontras ±4,6 : 1 (WCAG AA)
+      aktif
+        ? "my-3 rounded-md bg-brand font-bold text-white shadow-sm"
+        : "h-full border-b-2 border-transparent hover:text-brand group-focus-within:text-brand",
     );
     if (!m.anak)
       return (
