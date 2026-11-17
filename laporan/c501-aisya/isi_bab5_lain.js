@@ -1,6 +1,8 @@
 // BAB 5 (5.1.10, 5.1.11 bagian Aisya, 5.2.6), Catatan Revisi, Lampiran F, dan Referensi
 module.exports.bab5 = function (h) {
-  const { p, judul, tabel, keterangan, butir, bernomor, gambarKosong } = h;
+  const { p, judul, tabel, keterangan, butir, bernomor, gambarKosong, gambar } = h;
+  const SIM = process.env.VERSI !== "asli";
+  const G = __dirname + "/gambar/";
   const OK = "Berhasil";
   return [
     judul(1, "BAB 5 PENGUJIAN DAN PEMBAHASAN"),
@@ -48,7 +50,7 @@ module.exports.bab5 = function (h) {
 
     judul(3, "5.1.11 Pengujian Before-After (bagian Aisya: data riwayat dan grafik)"),
     ...keterangan("KETERANGAN", ["Subbab 5.1.11 disatukan Ivan (PIC Bab 5). Ivan: uji alat fisik (hari EMS mati vs aktif). Zhafran: skenario & simulasi. Aisya: ekspor riwayat Firebase, grafik, dan tabel hasil. Bagian di bawah ini adalah porsi Aisya."]),
-    p("**Sumber data.** Selama dua hari uji (satu hari EMS mati, satu hari EMS aktif dengan cuaca mirip), ESP32 menulis satu catatan riwayat per menit ke Realtime Database. [[m:Protokol C-251 (7 hari baseline + 7 hari operasi) dipersingkat menjadi 1 + 1 hari karena waktu. Semua indikator di bawah diukur langsung oleh sensor purwarupa (INA226 dan PZEM-004T); tidak ada angka dari simulasi.]] Data diekspor dari konsol Firebase (Export JSON per tanggal) lalu diolah dengan skrip ekspor_riwayat.py {ref:fb-readme}."),
+    p("**Sumber data.** Selama dua hari uji (satu hari EMS mati, satu hari EMS aktif dengan cuaca mirip), ESP32 menulis satu catatan riwayat per menit ke Realtime Database. [[m:Protokol C-251 (7 hari baseline + 7 hari operasi) dipersingkat menjadi 1 + 1 hari karena waktu. Pada uji alat, semua indikator diukur langsung oleh sensor purwarupa (INA226 dan PZEM-004T).]] Data diekspor dari konsol Firebase (Export JSON per tanggal) lalu diolah dengan skrip ekspor_riwayat.py {ref:fb-readme}."),
     p("**Pengolahan.** Skrip mengubah JSON menjadi CSV per menit dan menghitung:"),
     ...butir([
       "energi AC total dari ac_w (Σ ac_w × 1 menit) dan dari selisih register ac_kwh sebagai pembanding;",
@@ -56,23 +58,30 @@ module.exports.bab5 = function (h) {
       "energi tiap kanal dipisah AUTO dan MANUAL; energi kanal AUTO pada menit berstatus limit = taksiran **energi surplus terserap**;",
       "durasi aki tertahan di tegangan _float_ (limit = true) tanpa beban sebagai ukuran surplus yang terbuang pada hari EMS mati.",
     ]),
-    ...tabel("before-after", "[[m:Hasil before-after purwarupa (indikator C-501)]]",
-      ["Indikator", "Hari EMS mati", "Hari EMS aktif", "Keterangan"],
-      [["[[m:Energi masuk ke aki sebelum status penuh (Wh, INA226)]]", "[[isi:]]", "[[isi:]]", "[[m:Penanda cuaca mirip: selisih ≤ 10 % agar pasangan hari sah]]"],
+    ...(SIM ? [
+      p("[[m:Karena uji dua hari dengan alat belum dilakukan, Tabel 5.3 sementara diisi hasil simulasi satu hari contoh (29 Agustus 2026): PV dan beban rumah terukur inverter diskalakan 1 : 99 ke purwarupa 50 Wp, lalu dijalankan dua kali dengan aturan firmware yang sama, yaitu tanpa EMS (semua beban mati) dan dengan EMS. Cuaca kedua kasus identik, sehingga perbedaannya murni akibat EMS.]] [[cek:data simulasi, bukan hasil ukur alat; ganti dengan hasil uji 2 hari ESP32 asli]]"),
+    ] : []),
+    ...tabel("before-after", SIM ? "[[m:Hasil before-after purwarupa (simulasi hari contoh 29 Agustus 2026)]]" : "[[m:Hasil before-after purwarupa (indikator C-501)]]",
+      ["Indikator", SIM ? "EMS mati" : "Hari EMS mati", SIM ? "EMS aktif" : "Hari EMS aktif", "Keterangan"],
+      SIM ? [
+        ["[[m:Energi masuk ke aki sebelum status penuh (Wh)]]", "96,8", "96,8", "Sama karena cuaca sama"],
+        ["Durasi aki tertahan di float tanpa beban (menit)", "315", "0", "Ukuran surplus terbuang"],
+        ["[[m:PV terbuang karena SCC membatasi (Wh)]]", "32,3", "2,6", "[[m:Berkurang 92 %]]"],
+        ["Energi surplus terserap beban AUTO (Wh)", "0", "29,7", "Selisih PV terbuang kedua kasus"],
+        ["[[m:Energi beban AUTO setelah status penuh lepas (Wh)]]", "–", "50,0", "[[m:Sebagian dari PV, sisanya dari aki: SoC turun 100 → 89,9 % (±32,7 Wh)]]"],
+        ["Jumlah pindah relai", "0", "6", "pompa ON 13.15, pemanas ON 13.25, LED ON 13.35, LED OFF 13.40, pemanas OFF 13.45, pompa OFF 15.35"],
+      ] : [["[[m:Energi masuk ke aki sebelum status penuh (Wh, INA226)]]", "[[isi:]]", "[[isi:]]", "[[m:Penanda cuaca mirip: selisih ≤ 10 % agar pasangan hari sah]]"],
        ["Durasi aki tertahan di float tanpa beban (menit)", "[[isi:]]", "[[isi:]]", "Ukuran surplus terbuang"],
        ["Energi surplus terserap beban AUTO (Wh)", "0", "[[isi:]]", "AUTO saat limit"],
        ["[[m:Energi beban AUTO dari aki setelah status penuh lepas (Wh)]]", "–", "[[isi:]]", "[[m:Seberapa banyak aki ikut terkuras setelah surplus hilang (INA226)]]"],
        ["Jumlah pindah relai", "0", "[[isi:]]", "Dari log kejadian"]],
-      [3.2, 1.5, 1.5, 2.4]),
-    ...(process.env.VERSI === "simulasi" ? [
-      p("[[cek:SEMENTARA, hapus setelah uji alat:]] Sebelum uji alat, perilaku logika dibandingkan dengan simulator perangkat lunak yang memakai cuaca asli data inverter rumah 1–5 Juli 2026 yang diskalakan ke panel 50 Wp, SoC awal 80 %, pukul 08.30–16.00. Simulator memakai aturan kendali versi Oktober 2026 (jendela 07.30–15.45, waktu tunggu 600 s), sehingga angkanya hanya gambaran arah, bukan hasil ukur alat ({tbl:hasil-simulator})."),
-      ...tabel("hasil-simulator", "[[cek:SEMENTARA]] Hasil simulator: tanpa kendali vs dengan kendali (rata-rata 5 hari)",
-        ["Besaran (per hari)", "Tanpa kendali", "Dengan kendali (simulator)"],
-        [["Energi surya terbuang (Wh)", "145", "21"], ["Energi dipakai beban AUTO (Wh)", "0", "99"], ["Energi diambil dari aki (Wh)", "0,0", "18,5"],
-         ["Relai nyala/mati otomatis (kali)", "0", "11,2"], ["SoC aki pukul 16.00 (%)", "100", "100"]],
-        [3.6, 2.0, 2.6], { kanan: [1, 2] }),
-    ] : []),
-    ...gambarKosong("before-after", "grafik dua panel (hari EMS mati dan aktif): tegangan aki, status limit, dan daya AC per menit dari CSV ekspor", "Perbandingan hari EMS mati dan hari EMS aktif pada purwarupa"),
+      [3.0, 1.2, 1.2, 3.2]),
+    ...(SIM ? [
+      p("[[m:Tanpa EMS, aki tertahan penuh 5,2 jam dan 32,3 Wh PV terbuang. Dengan EMS, pompa menyala pukul 13.15 begitu aki penuh, disusul pemanas dan LED; setelah SoC turun di bawah 98 % LED dan pemanas dilepas, sedangkan pompa dipertahankan sampai SoC < 90 % pukul 15.35. PV terbuang turun menjadi 2,6 Wh (92 % lebih kecil). Harga yang dibayar adalah aki turun ke ±89,9 % sebelum sore, masih jauh di atas batas proteksi 50 %.]]"),
+      ...gambar("before-after", G + "as_before_after_sim.png", "[[m:Perbandingan EMS mati dan EMS aktif pada hari contoh 29 Agustus 2026 (simulasi skala purwarupa)]] [[cek:data simulasi; ganti dengan grafik uji alat]]", 15.5),
+    ] : [
+      ...gambarKosong("before-after", "grafik dua panel (hari EMS mati dan aktif): tegangan aki, status limit, dan daya AC per menit dari CSV ekspor", "Perbandingan hari EMS mati dan hari EMS aktif pada purwarupa"),
+    ]),
 
     judul(3, "5.2.6 Penambahan Dashboard Berbasis Firebase dan Simulasi Beban"),
     p("{tbl:improvement-dashboard} merangkum perubahan subsistem penyimpanan dan pemantauan dari rancangan C-251."),

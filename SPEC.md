@@ -2157,3 +2157,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya 4.3.5.7: alasan pompa prioritas 1 (5 butir + tabel arus aki 1,1 A vs 7,6 A); `npm run esp32-palsu` harus dari folder dashboard-load-shifting |
 | 17 Nov 2026 | Claude | Draf C-501 Aisya versi SEMENTARA (`VERSI=simulasi`): screenshot & tabel dari ESP32 palsu, berlabel jelas (7.85) |
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya: Tabel 5.1 diisi bukti log kejadian Firebase (1.882 kejadian 28 Okt–7 Nov; 23 AUTO OFF firmware saat expo 6–7 Nov), sel "–" Tabel Rules diisi, alasan pemanas sebelum LED |
+| 17 Nov 2026 | Claude | Laporan C-501 Aisya: draf biasa ikut memakai screenshot simulator (berlabel); Tabel 5.3 & Gambar 5.1 diisi simulasi hari contoh 29 Agu dengan logika dashboard = firmware (PV terbuang 32,3 → 2,6 Wh, pompa 13.15–15.35); `before_after_simulasi.json`; build `VERSI=asli` = tanpa data simulator |

@@ -1,9 +1,9 @@
 // BAB 4: 4.3.5 Implementasi Dashboard Web dan 4.4 RAB (Aisya)
 module.exports = function (h) {
   // Versi sementara (VERSI=simulasi): tangkapan layar dari simulator perangkat lunak, diberi label jelas
-  const SIM = process.env.VERSI === "simulasi";
+  const SIM = process.env.VERSI !== "asli";
   const fsx = require("fs");
-  const LBL = "[[cek:SEMENTARA: data simulator perangkat lunak, bukan ESP32 asli; ganti setelah uji alat]]";
+  const LBL = "[[cek:data simulator perangkat lunak saat ESP32 asli belum tersambung; ganti setelah uji alat]]";
   const pilih = (asli, sim) => (SIM && fsx.existsSync(sim[0]) ? [sim[0], sim[1] + " " + LBL] : asli);
   const { p, pTanpaInden, judul, tabel, gambar, keterangan, butir, bernomor, persamaan } = h;
   const G = __dirname + "/gambar/";
