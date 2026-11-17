@@ -1719,7 +1719,7 @@ saat expo/uji di lokasi Ivan dipakai hotspot Ivan).
 
 Aisya: buat bagian Aisya di .docx beserta gambar dan referensi (link sumber asli), acuan C-251, format draf LaTeX Ivan &
 `SINKRONISASI_TIM.md`; perubahan dari C-251 diberi warna merah. Hasil di `laporan/c501-aisya/` (README di sana).
-- `C501_A-02_Aisya_Draf.docx` (38 halaman, 13 gambar, 19 tabel, 32 referensi): Catatan Revisi V.0, 1.5–1.5.5, 2.9.3–2.9.4,
+- `C501_A-02_Aisya_Draf.docx` (40 halaman, 16 gambar, 19 tabel, 32 referensi): Catatan Revisi V.0, 1.5–1.5.5, 2.9.3–2.9.4,
   3.4, 4.3.5.1–4.3.5.8, 4.4, 5.1.10, 5.1.11 (porsi Aisya), 5.2.6, Lampiran F. Format mengikuti draf Zhafran (TNR 12, A4,
   kotak KETERANGAN); merah = berubah dari C-251; stabilo kuning `[ISI]`/`[CEK]` = belum ada / perlu disepakati.
 - Ekonomi dihitung ulang (`hitung_ekonomi.py`) dengan basis log tim: kurtailmen 62 kWh/tahun (Rp89.571/tahun), serapan
@@ -1728,8 +1728,10 @@ Aisya: buat bagian Aisya di .docx beserta gambar dan referensi (link sumber asli
   menunggu keputusan tim.
 - RAB realisasi dari `rab boong fix.pdf`: DTETI Rp2.000.000 + lainnya Rp994.562 = Rp2.994.562 (rencana C-251 Rp2.686.000).
   Hanya 2 aki 9 Ah tercatat (alat memakai 3): perlu dicek ke nota.
-- Belum ada: tangkapan layar versi akhir (Beranda, Riwayat Data, Kontrol Beban, Pengaturan) karena butuh login; kolom uji
-  ulang 5.1.10 dan data before-after menunggu firmware 7.78 di-flash.
+- Tangkapan layar versi akhir (Beranda, Riwayat Data, Kontrol Beban, Pengaturan) diambil 17 Nov 2026 di panel browser
+  (login Aisya, 1280×860, dipotret 4 potong lalu dijahit): alat sedang offline dan riwayat Firebase masih kosong, jadi
+  perlu diambil ulang setelah uji ulang. **Temuan:** kartu Status Logika di Pengaturan masih menulis ambang 90 %,
+  belum disamakan dengan firmware 7.78 (98 %). Kolom uji ulang 5.1.10 dan data before-after menunggu firmware 7.78 di-flash.
 - Pustaka `docx` (npm) dipasang di luar repo; folder punya `package.json` sendiri (`"type": "commonjs"`).
 
 ## 8. Keputusan penting
@@ -2060,3 +2062,4 @@ akhir menggantikan `logo-a02*`.
 | 16 Nov 2026 | Claude | Capstone Expo selesai; mulai tahap laporan C501/C601 & PPT sidang. Tambah `docs/daftar-software.md` (bagian 10) |
 | 17 Nov 2026 | Claude | Firmware diganti versi tim dari Ivan (ambang 98 %, proteksi tegangan rendah, riwayat AC); akun tetap di rahasia.h (7.78) |
 | 17 Nov 2026 | Claude | Draf laporan C-501 bagian Aisya (.docx + skrip hitung ekonomi & gambar) di `laporan/c501-aisya/` (7.79) |
+| 17 Nov 2026 | Claude | Draf C-501 Aisya: 4 tangkapan layar dashboard versi akhir dimasukkan; temuan ambang 90 % di kartu Status Logika (7.79) |

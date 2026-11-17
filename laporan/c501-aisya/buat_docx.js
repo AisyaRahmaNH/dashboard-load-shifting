@@ -36,7 +36,7 @@ function sampul() {
        ["2.9.3", "Firebase Authentication dan Realtime Database", "Baru", "Draf lengkap", "Cek batas paket Spark"],
        ["2.9.4", "Aplikasi web dashboard dan hosting Vercel", "Baru", "Draf lengkap", "–"],
        ["3.4–3.4.4", "Metode penyimpanan data dan dashboard", "Perbarui", "Draf lengkap", "Samakan skor matriks dengan 3.6 (Zhafran)"],
-       ["4.3.5.1–4.3.5.8", "Implementasi dashboard web", "Wajib / Baru", "Draf lengkap", "Tangkapan layar versi akhir (4 gambar)"],
+       ["4.3.5.1–4.3.5.8", "Implementasi dashboard web", "Wajib / Baru", "Draf lengkap", "Tangkapan ulang saat alat online; samakan ambang 90 %→98 % di Pengaturan"],
        ["4.4.1–4.4.2", "RAB rencana dan realisasi", "Wajib", "Draf lengkap", "Cocokkan dengan nota; aki ketiga"],
        ["5.1.10", "Pengujian fungsionalitas dashboard", "Wajib", "Tabel uji siap", "Kolom uji ulang setelah firmware 14 Nov di-flash"],
        ["5.1.11", "Before-after (data riwayat dan grafik)", "Wajib", "Prosedur dan tabel siap", "Ekspor data 2 hari uji; grafik"],

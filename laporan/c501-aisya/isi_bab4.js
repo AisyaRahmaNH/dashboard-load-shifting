@@ -1,6 +1,6 @@
 // BAB 4: 4.3.5 Implementasi Dashboard Web dan 4.4 RAB (Aisya)
 module.exports = function (h) {
-  const { p, pTanpaInden, judul, tabel, gambar, gambarKosong, keterangan, butir, bernomor } = h;
+  const { p, pTanpaInden, judul, tabel, gambar, keterangan, butir, bernomor } = h;
   const G = __dirname + "/gambar/";
   const rp = (x) => x.toLocaleString("id-ID");
   // RAB rencana C-251 Tabel 9.1
@@ -152,19 +152,20 @@ module.exports = function (h) {
     ]),
     p("[[m:Keadaan khusus ditampilkan secara mencolok: banner merah saat proteksi tegangan rendah aktif (dikirim firmware sejak 14 November 2026; sebelumnya firmware selalu mengirim proteksi = false), lapisan \"Alat terputus\" saat pesan online dari ESP32 bernilai 0 (LWT), dan kerangka pemuatan saat data belum tiba.]]"),
     ...gambar("beranda-expo", G + "as_beranda_expo.jpg", "Tampilan Beranda saat persiapan Capstone Expo (30 Oktober 2026, sebelum navigasi atas dirombak)", 15),
-    ...gambarKosong("beranda", "tangkapan layar Beranda versi terbaru (navigasi atas), ambil setelah login di lsh-a02.vercel.app", "Tampilan Beranda dashboard versi akhir"),
+    p("{gbr:beranda} memperlihatkan Beranda versi akhir dengan navigasi atas. Tangkapan diambil saat purwarupa tidak tersambung ke internet, sehingga kartu bacaan dan alur energi tertutup lapisan \"Alat terputus\" yang menampilkan data terakhir yang diterima, contoh keadaan khusus yang dijelaskan di atas."),
+    ...gambar("beranda", G + "as_beranda.png", "[[m:Tampilan Beranda versi akhir dengan navigasi atas, saat alat tidak tersambung (17 November 2026)]] [[isi:tambahkan tangkapan saat alat online setelah uji ulang]]", 15.5),
 
     judul(4, "4.3.5.5 Halaman Riwayat Data dan Rumah Studi Kasus"),
     p("Halaman Riwayat Data menampilkan data purwarupa untuk tanggal yang dipilih: grafik tegangan dan arus aki, diagram nyala tiap kanal, energi teralihkan per hari, dan log kejadian AUTO/MANUAL. Lama menyala tiap beban dihitung sampai detik dari log kejadian. Log kejadian dan data sensor dapat diunduh sebagai CSV untuk pengolahan di Excel. Grafik riwayat hanya memakai data alat asli; data simulator diberi tanda terpisah."),
     p("[[m:Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa.]] Menu ini menampilkan identitas rumah, rata-rata beban dan aki per bulan dan per jam dari data DESS 12 bulan, serta kartu Cuaca Setahun yang membandingkan indeks langit data inverter dengan NASA POWER dan Open-Meteo (ERA5)."),
-    ...gambarKosong("riwayat", "tangkapan layar halaman Riwayat Data (grafik V-I, diagram kanal, log kejadian)", "Tampilan halaman Riwayat Data"),
+    ...gambar("riwayat", G + "as_riwayat.png", "Tampilan halaman Riwayat Data (17 November 2026). [[m:Grafik masih kosong karena firmware sebelum 14 November 2026 belum menulis riwayat ke Firebase (kunci Firebase di firmware kosong)]] [[isi:ganti dengan tangkapan berisi data hari uji ulang]]", 15.5),
 
     judul(4, "4.3.5.6 Halaman Pengaturan dan Kendali Manual"),
     p("Kendali manual dijanjikan pada C-251 Subbab 8.5.1. Halaman **Kontrol Beban** menyediakan tiga tombol untuk setiap kanal (CH1 pompa, CH2 pemanas, CH3 LED): AUTO, MANUAL ON, dan MANUAL OFF. Saat tombol ditekan, _dashboard_ mengirim perintah ke topik cmd/ch1–ch3, menunggu status balasan dari ESP32, lalu mencatat kejadian MANUAL ON, MANUAL OFF, atau Kembali ke AUTO beserta uid pengirim di Realtime Database. Status yang ditampilkan adalah status relai aktual dari ESP32, bukan sekadar tombol yang terakhir ditekan."),
     p("[[m:C-251 menjanjikan bahwa pemutusan saat SoC rendah tetap berlaku pada moda manual. Pemeriksaan firmware 14 November 2026 menemukan janji ini belum terpenuhi; firmware kini mematikan semua kanal, termasuk MANUAL, bila tegangan aki ≤ 11,9 V atau SoC < 50 % selama 6 detik, dan menahan perintah MANUAL ON selama proteksi aktif.]] Untuk kanal yang ditahan, status menyertakan want (perintah terakhir pengguna) yang berbeda dari on (relai aktual), sehingga pengguna mengerti mengapa tombol tidak menyalakan beban."),
     p("[[m:Halaman **Pengaturan** dirombak pada 5 November 2026 karena logika kendali sepenuhnya dipindah ke firmware.]] Isinya: urutan prioritas kanal (hanya ditampilkan, milik firmware), tarif listrik untuk perhitungan rupiah, status logika SoC empat langkah sesuai firmware, serta rumus dan perhitungan SoC. Parameter kendali yang dulu dapat diubah dari _dashboard_ (ambang, jendela waktu) dihapus agar tidak ada dua sumber kebenaran. [[cek:protV di firmware masih dapat diatur lewat pesan config retained; pastikan dashboard tidak lagi mengirimnya]]"),
-    ...gambarKosong("kontrol", "tangkapan layar halaman Kontrol Beban (tiga kanal dengan tombol AUTO/MANUAL)", "Tampilan halaman Kontrol Beban"),
-    ...gambarKosong("pengaturan", "tangkapan layar halaman Pengaturan (prioritas, tarif, status logika SoC)", "Tampilan halaman Pengaturan"),
+    ...gambar("kontrol", G + "as_kontrol.png", "Tampilan halaman Kontrol Beban: tiga kanal dengan tombol AUTO, MANUAL ON, dan MANUAL OFF (alat sedang tidak tersambung, 17 November 2026)", 15.5),
+    ...gambar("pengaturan", G + "as_pengaturan.png", "Tampilan halaman Pengaturan: prioritas kanal, tarif listrik, dan status logika SoC (17 November 2026) [[cek:kartu Status Logika masih menulis ambang 90 %; sesuaikan dengan firmware 98 % sebelum tangkapan final]]", 15.5),
 
     judul(4, "4.3.5.7 Simulator (ESP32 Palsu dan Profil Langit)"),
     p("[[m:Simulator dibuat agar _dashboard_ dapat dikembangkan dan diuji sebelum alat selesai dirakit, sekaligus untuk demonstrasi saat cuaca tidak mendukung. Simulator tidak ada di C-251.]] Ada dua bagian:"),
