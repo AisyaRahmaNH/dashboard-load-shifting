@@ -11,7 +11,7 @@ const LAMP = {
 
 /**
  * Status Aki (dulu halaman "Status Aki dan Prioritas Beban", digabung ke Pengaturan 5 Nov 2026, SPEC 7.63).
- * Konstanta firmware (firmware/lsh_a02/lsh_a02.ino versi 4 Nov 2026, SPEC 7.52) yang ikut tampil di aturan & rumus.
+ * Konstanta firmware (firmware/lsh_a02/lsh_a02.ino versi tim 14 Nov 2026, SPEC 7.78) yang ikut tampil di aturan & rumus.
  * Hanya floatV, waitSec, dan prioritas yang bisa diubah dari dashboard; sisanya tetap di firmware.
  */
 const KAPASITAS_AH = 27;
@@ -24,13 +24,14 @@ const ARUS_EKOR_A = 0.02 * KAPASITAS_AH; // 0,54 A
 const MENIT_SINKRON = 3;
 const MAKS_SOC_HITUNG = 99.5;
 const BATAS_PENUH_SOC = 98;
-const BATAS_LEPAS_SOC = 90;
+const BATAS_LEPAS_SOC = 98; // SPEC 7.78/7.80: firmware 14 Nov 2026, 90 -> 98 % (sama dengan batas status PENUH)
+const BATAS_PROTEKSI_SOC = 50; // proteksi tegangan rendah semua kanal (firmware 14 Nov 2026)
 const TEGANGAN_AMAN = 12.7; // cadangan proteksi firmware (SPEC 7.59: tetap 12,7 V, keputusan Aisya)
 const DT_DETIK = 2.13; // INA226 dirata-rata 256 × 4,156 ms × 2
 
 /**
  * Langkah keputusan yang sedang berlaku. Firmware mengirim `limit` = syarat tambah beban (aki PENUH & V ≥ float − 0,1)
- * dan `kuras` = syarat lepas beban (SoC < 90 % atau V < 12,7 V), jadi dashboard tidak menebak sendiri.
+ * dan `kuras` = syarat lepas beban (SoC < 98 % atau V < 12,7 V), jadi dashboard tidak menebak sendiri.
  */
 function langkahFirmware(t: Telemetry, online: boolean): 1 | 2 | 3 | 4 {
   if (!online) return 4;
@@ -47,7 +48,7 @@ export function StatusLogika({ sys }: { sys: SystemState }) {
   const adaSoc = t.soc !== undefined && Number.isFinite(t.soc);
   const vPenuh = settings.floatV - 0.1;
   const steps = [
-    // SPEC 7.52: aturan firmware versi 4 Nov 2026 (jalankanLoadShifting)
+    // SPEC 7.80: aturan firmware versi tim 14 Nov 2026 (jalankanLoadShifting)
     {
       n: 1,
       title: "Aki PENUH & tegangan tertahan",
@@ -99,7 +100,9 @@ export function StatusLogika({ sys }: { sys: SystemState }) {
           ))}
         </div>
         <p className="mt-3 text-xs text-slate-500">
-          Semua keputusan dibuat firmware ESP32: urutan prioritas, tegangan float, waktu tunggu, ambang SoC 90 %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah.
+          Semua keputusan dibuat firmware ESP32: urutan prioritas, tegangan float, waktu tunggu, ambang SoC {BATAS_LEPAS_SOC} %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah.
+          Proteksi tegangan rendah berlaku untuk semua kanal termasuk MANUAL: bila V ≤ {fmt(settings.protV, 1)} V atau SoC &lt; {BATAS_PROTEKSI_SOC} % selama 6 s, semua
+          kanal dimatikan (banner merah di atas).
           Tegangan untuk keputusan memakai filter EMA (α 0,3) firmware; yang tampil di dashboard tegangan mentah.
           Dashboard hanya menampilkan, kecuali Kontrol Beban (MANUAL) dan simulasi dari riwayat data.
           Proteksi beban lebih ada di Tentang → Simulasi Beban.

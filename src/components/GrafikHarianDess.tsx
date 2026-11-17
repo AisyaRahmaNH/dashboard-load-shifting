@@ -113,7 +113,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
   useEffect(() => () => tutupDemo(), []);
 
   // SPEC 7.70/7.71: simulasi penuh, tidak membaca pengaturan alat; aturan normal firmware dengan nilai bawaan
-  // (urutan Pompa → Pemanas → LED, float 13,6 V, waktu tunggu 60 s), lepas hanya SoC < 90 %
+  // (urutan Pompa → Pemanas → LED, float 13,6 V, waktu tunggu 60 s), lepas hanya SoC < 98 % (SPEC 7.80)
   const urut = CHANNEL_IDS;
   const opsi = useMemo(() => ({ prioritas: [...CHANNEL_IDS], floatV: FLOAT_V_SIM, waitSec: WAIT_SEC_SIM, bertahap: true, jarakTambahMenit: JARAK_TAMBAH_SIM }), []);
 
@@ -182,7 +182,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
         <b className="text-ink">Contoh satu hari (simulasi)</b> PLTS atap rumah 4,95 kWp, tiap 5 menit, <b>dibagi {SKALA}</b> ke purwarupa 50 Wp. Aki purwarupa 12 V {FW.kapasitasAh} Ah <b>mengikuti aki rumah</b> (daya aki ÷ {SKALA}, rumus SoC firmware): saat aki rumah penuh, PV
         dipangkas inverter dan energinya terbuang. Simulasi penuh (tidak membaca alat): beban (
         {urut.map((k) => `${CHANNEL_META[k].short} ${CHANNEL_META[k].watt} W`).join(" → ")}) dinyalakan <b>bertahap</b> tiap {JARAK_TAMBAH_SIM} menit selama aki PENUH (SoC ≥ {FW.batasPenuhSoc} %): beban 1, lalu 1 + 2, lalu 1 + 2 + 3. Begitu SoC &lt;{" "}
-        {FW.batasPenuhSoc} %, beban dilepas mulai prioritas terendah sampai tersisa beban 1, dan beban 1 dilepas saat <b>SoC &lt; {FW.batasLepasSoc} %</b>. Jam simulasi berjalan
+        {FW.batasLepasSoc} % (aki tidak PENUH lagi), beban <b>dilepas satu per satu</b> mulai prioritas terendah, sama seperti firmware. Jam simulasi berjalan
         00.00 → 23.55, tidak mengikuti jam asli.
       </p>
 

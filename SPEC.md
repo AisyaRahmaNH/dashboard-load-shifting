@@ -1734,6 +1734,17 @@ Aisya: buat bagian Aisya di .docx beserta gambar dan referensi (link sumber asli
   belum disamakan dengan firmware 7.78 (98 %). Kolom uji ulang 5.1.10 dan data before-after menunggu firmware 7.78 di-flash.
 - Pustaka `docx` (npm) dipasang di luar repo; folder punya `package.json` sendiri (`"type": "commonjs"`).
 
+### 7.80 Dashboard: ambang lepas 90 → 98 % mengikuti firmware tim (17 Nov 2026)
+
+Aisya: "Ya, samakan" (ambang 90 % di dashboard dengan firmware 7.78).
+- `StatusAki.tsx` (kartu Status Logika di Pengaturan): `BATAS_LEPAS_SOC` 90 → 98; teks langkah 2–3, lampu, dan catatan
+  bawah ikut; catatan bawah kini menyebut proteksi tegangan rendah semua kanal (V ≤ protV atau SoC < 50 % selama 6 s).
+- `demoFirmware.ts` + `GrafikHarianDess.tsx` (Simulasi Cara Kerja Alat): `FW.batasLepasSoc` 90 → 98, sehingga begitu
+  SoC < 98 % beban dilepas satu per satu mulai prioritas terendah (keputusan 7.59/7.70/7.72 "lepas di 90 %" diganti).
+  Cabang "90–98 % sisakan beban 1" tidak terpakai lagi; teks penjelasan grafik disesuaikan.
+- Banner MODE UJI di `App.tsx` masih menulis 90 %: dibiarkan karena firmware Ivan tidak lagi punya mode uji.
+- `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2063,3 +2074,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Firmware diganti versi tim dari Ivan (ambang 98 %, proteksi tegangan rendah, riwayat AC); akun tetap di rahasia.h (7.78) |
 | 17 Nov 2026 | Claude | Draf laporan C-501 bagian Aisya (.docx + skrip hitung ekonomi & gambar) di `laporan/c501-aisya/` (7.79) |
 | 17 Nov 2026 | Claude | Draf C-501 Aisya: 4 tangkapan layar dashboard versi akhir dimasukkan; temuan ambang 90 % di kartu Status Logika (7.79) |
+| 17 Nov 2026 | Claude | Dashboard: ambang lepas 90 → 98 % di Status Logika & Simulasi Cara Kerja Alat, ikut firmware 7.78 (7.80) |
