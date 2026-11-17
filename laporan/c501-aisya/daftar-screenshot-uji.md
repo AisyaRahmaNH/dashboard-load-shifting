@@ -1,6 +1,10 @@
 # Daftar screenshot untuk uji dengan ESP32 asli
 
-Untuk laporan C-501 bagian Aisya (draf `C501_A-02_Aisya_Draf.docx`). Setiap baris menyebut **kapan diambil**, **apa yang
+Untuk laporan C-501 bagian Aisya (draf `C501_A-02_Aisya_Draf.docx`).
+
+> **Contoh bergambar:** buka **`Panduan_Screenshot_Uji.html`** (klik dua kali, terbuka di Chrome). Setiap baris di bawah
+> punya contoh screenshot saat alat offline dengan **kotak merah** di bagian yang harus terlihat. Contoh file data JSON ada
+> di `data-uji/contoh/`. Setiap baris menyebut **kapan diambil**, **apa yang
 harus terlihat**, dan **dipakai di mana**. Centang ☐ → ☑ setelah selesai.
 
 Simpan semua gambar di folder **`laporan/c501-aisya/gambar/uji/`** dengan nama file persis seperti kolom "Nama file",
@@ -115,7 +119,7 @@ di **`laporan/c501-aisya/data-uji/`** (contoh `telemetri-2026-11-20.json`). File
 | ☐ | Nama file | Untuk | Yang harus terlihat |
 |---|---|---|---|
 | ☐ | `F1_serial_24jam.png` | Uji uptime (Zhafran, 5.1.9) | Serial Monitor setelah ≥ 24 jam: tidak ada baris boot ulang; Firebase hari itu berisi ±1.440 catatan |
-| ☐ | `F2_pzem015_vs_dashboard.png` | Uji akurasi INA226 (Ivan, 5.1.1) | Foto layar PZEM-015 di pintu box **berdampingan** dengan kartu Pengukuran Listrik DC di dashboard pada jam yang sama |
+| ☐ | `F2_pzem015_vs_dashboard.png` | Uji akurasi INA226 (Ivan, 5.1.1) | Foto layar PZEM-015 (dari depan pintu box) **dan** screenshot kartu **Pengukuran Listrik → Sisi DC · Aki 12 V** di Beranda (gulir ke bawah, kotak kiri berisi Tegangan, Arus, Daya) pada menit yang sama. Gabungkan berdampingan, atau simpan dua file `F2_a_pzem015.jpg` dan `F2_b_dashboard.png` |
 
 ---
 
