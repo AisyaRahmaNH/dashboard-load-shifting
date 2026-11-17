@@ -1719,7 +1719,7 @@ saat expo/uji di lokasi Ivan dipakai hotspot Ivan).
 
 Aisya: buat bagian Aisya di .docx beserta gambar dan referensi (link sumber asli), acuan C-251, format draf LaTeX Ivan &
 `SINKRONISASI_TIM.md`; perubahan dari C-251 diberi warna merah. Hasil di `laporan/c501-aisya/` (README di sana).
-- `C501_A-02_Aisya_Draf.docx` (40 halaman, 16 gambar, 19 tabel, 32 referensi): Catatan Revisi V.0, 1.5–1.5.5, 2.9.3–2.9.4,
+- `C501_A-02_Aisya_Draf.docx` (40 halaman, 13 gambar, 19 tabel, 32 referensi): Catatan Revisi V.0, 1.5–1.5.5, 2.9.3–2.9.4,
   3.4, 4.3.5.1–4.3.5.8, 4.4, 5.1.10, 5.1.11 (porsi Aisya), 5.2.6, Lampiran F. Format mengikuti draf Zhafran (TNR 12, A4,
   kotak KETERANGAN); merah = berubah dari C-251; stabilo kuning `[ISI]`/`[CEK]` = belum ada / perlu disepakati.
 - Ekonomi dihitung ulang (`hitung_ekonomi.py`) dengan basis log tim: kurtailmen 62 kWh/tahun (Rp89.571/tahun), serapan
