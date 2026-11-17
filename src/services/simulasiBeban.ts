@@ -20,8 +20,11 @@ export const SKALA = 99;
  */
 export const RUMAH = { panelWp: 4950, bebanHarianKwh: 21.6, batasW: 5500, akiWh: 24000, akiKeluarHarianKwh: 10.85 };
 export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
-/** Ambang SoC (SPEC 7.83): jendela load shifting simulasi 100 → 90 %, firmware alat 100 → 98 %, proteksi alat < 50 %. */
-export const AMBANG_SOC = { lepasSimulasi: 90, lepasFirmware: 98, proteksi: 50 };
+/**
+ * Ambang SoC (SPEC 7.83/7.84), sama untuk simulasi dan firmware alat sejak 17 Nov 2026: lepas bertahap mulai SoC < 98 %
+ * (kanal prioritas 1 disisakan), semua kanal AUTO lepas di SoC < 90 %, proteksi semua kanal di SoC < 50 %.
+ */
+export const AMBANG_SOC = { lepasSimulasi: 90, lepasFirmware: 90, mulaiLepas: 98, proteksi: 50 };
 
 /**
  * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.37) = rata-rata `load_w` per jam (W) beban rumah terukur inverter

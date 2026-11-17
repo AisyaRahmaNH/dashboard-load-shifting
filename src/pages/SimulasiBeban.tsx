@@ -153,7 +153,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
                 </td>
               </tr>
               <tr>
-                <td className="py-2 pr-4">Jendela load shifting (SoC 100 → {AMBANG_SOC.lepasSimulasi} %, simulasi)</td>
+                <td className="py-2 pr-4">Jendela load shifting (SoC 100 → {AMBANG_SOC.lepasSimulasi} %)</td>
                 <td className="py-2 pr-4 font-semibold">± {fmt((RUMAH.akiWh * (100 - AMBANG_SOC.lepasSimulasi)) / 100 / 1000, 1)} kWh</td>
                 <td className="py-2 font-semibold">± {Math.round((PURWARUPA.akiWh * (100 - AMBANG_SOC.lepasSimulasi)) / 100)} Wh</td>
               </tr>
@@ -178,7 +178,8 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         <p className="mt-3 text-sm text-slate-500">
           Skala daya dan energi dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}); baterai memakai kapasitas asli masing-masing
           (rasio 1 : {Math.round(RUMAH.akiWh / PURWARUPA.akiWh)}), jadi persentase SoC-lah yang sebanding, bukan Wh. Beban otomatis hanya bekerja di jendela
-          100 → {AMBANG_SOC.lepasSimulasi} % (simulasi; firmware alat 100 → {AMBANG_SOC.lepasFirmware} %); batas {AMBANG_SOC.proteksi} % adalah pengaman terakhir,
+          100 → {AMBANG_SOC.lepasSimulasi} % (sama di simulasi dan firmware alat: lepas bertahap mulai {AMBANG_SOC.mulaiLepas} %, pompa disisakan sampai
+          {AMBANG_SOC.lepasSimulasi} %); batas {AMBANG_SOC.proteksi} % adalah pengaman terakhir,
           bukan kapasitas yang dipakai sehari-hari. Konsumsi harian ={" "}
           {sim.kurvaHari ? "beban rumah pada contoh hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`}.
         </p>

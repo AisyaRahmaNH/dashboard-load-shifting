@@ -359,7 +359,7 @@ export function GrafikHarianDess({ sys }: { sys: SystemState }) {
             indeks awan) saat aki rumah penuh dan PV-nya dibatasi inverter. Aki purwarupa = daya aki rumah ÷ {SKALA}, dikurangi beban relai yang tidak tertutup PV terbuang; SoC
             (coulomb counting) = Ah tersisa ÷ {FW.kapasitasAh} Ah, mengisi × {fmt(FW.efisiensiCas, 2)}, membuang dikoreksi Peukert {fmt(FW.peukert, 2)}. PENUH saat aki rumah penuh
             (tegangan float tertahan); setelah dikuras relai, PENUH lagi hanya bila kekurangannya sudah terisi. Beban dilepas bertahap mulai SoC &lt; {FW.batasPenuhSoc} %, beban terakhir (pompa) saat
-            SoC &lt; {FW.batasLepasSoc} %; ini aturan simulasi untuk demo, bukan hasil ukur alat. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00 dihitung mundur dari saat aki rumah pertama kali penuh (SoC 100 %).
+            SoC &lt; {FW.batasLepasSoc} %; aturan ini sama dengan firmware alat sejak 17 Nov 2026, tetapi grafik ini simulasi, bukan hasil ukur alat. Arsir hijau = aki purwarupa PENUH. SoC pukul 00.00 dihitung mundur dari saat aki rumah pertama kali penuh (SoC 100 %).
           </p>
         </>
       )}

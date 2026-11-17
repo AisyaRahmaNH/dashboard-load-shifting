@@ -1793,6 +1793,19 @@ Aisya: "kembalikan grafik simulasi seperti semula, ini hanya simulasi" dan apaka
   Konstanta `RUMAH.akiWh`, `RUMAH.akiKeluarHarianKwh`, `AMBANG_SOC` di `simulasiBeban.ts`.
 - Laporan 4.3.5.7 disesuaikan dengan aturan simulasi + CEK selisih dengan firmware. `tsc` & build lulus.
 
+### 7.84 Firmware: lepas bertahap mulai 98 %, pompa disisakan, semua AUTO lepas < 90 % (17 Nov 2026)
+
+Aisya: "Ya, terapkan" (logika: SoC < 98 % kanal AUTO dilepas satu per satu, semua load shifting otomatis mati < 90 %).
+- `lsh_a02.ino`: konstanta `BATAS_MATI_SOC = 90.0`, fungsi `socSangatRendah()`; blok "1. lepas" di `jalankanLoadShifting()`
+  kini memakai `bolehLepas = socSangatRendah() || V < TEGANGAN_AMAN || jumlahAutoOn() > 1` → di 90–98 % kanal AUTO terakhir
+  (prioritas 1, Pompa) disisakan; < 90 % atau V < 12,7 V semua lepas. Log Serial & komentar kepala file diperbarui.
+  `kuras` (telemetri) tetap `kondisiLepas()` (SoC < 98 % atau V < 12,7 V). **Belum dikompilasi dari sisi Claude**: perlu
+  Verify/Upload di Arduino IDE. Ini mengubah firmware Ivan 14 Nov: kabari Ivan & Zhafran.
+- Dashboard: kartu Status Logika (`BATAS_MATI_SOC`), kartu skala (`AMBANG_SOC`: aturan simulasi = firmware), catatan
+  grafik Simulasi Cara Kerja Alat. Laporan: 1.5.4/1.5.5, 4.3.5.7, Catatan Revisi; CEK bahwa simulasi replay (angka 60,6 kWh)
+  masih memakai aturan 98 % lama.
+- `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2129,3 +2142,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Draf C-501 Aisya: tambahan impor PLN dihapus (tidak bisa diukur alat), payback S5 18,8 th, referensi [A…], RAB sesuai PDF (7.81) |
 | 17 Nov 2026 | Claude | ESP32 palsu disembunyikan (badge, teks); `?skenario=` dihapus; laporan: matriks kualitatif, Simulasi Beban + perhitungan indeks awan (7.82) |
 | 17 Nov 2026 | Claude | Simulasi Cara Kerja Alat kembali ke aturan 7.72 (lepas mulai 98 %, pompa sampai 90 %); kartu skala pakai aki asli 24 kWh & coulomb counting (7.83) |
+| 17 Nov 2026 | Claude | Firmware: lepas bertahap < 98 % (pompa disisakan), semua AUTO lepas < 90 %; dashboard & laporan disesuaikan (7.84) |

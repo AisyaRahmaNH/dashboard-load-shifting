@@ -32,8 +32,11 @@
  *     menahan tegangan = ada surplus PV) bertahan waitSec (bawaan 60 s), nyalakan
  *     1 kanal AUTO berikutnya sesuai prioritas (bawaan: Pompa -> Pemanas -> LED).
  *     Lalu tunggu waitSec lagi.
- *  3. Jika SoC < BATAS_LEPAS_SOC (98 %) ATAU V terfilter < TEGANGAN_AMAN bertahan
- *     3 sampel (6 detik), lepas kanal AUTO prioritas TERENDAH yang menyala.
+ *  3. Jika SoC < BATAS_LEPAS_SOC (98 %) bertahan 3 sampel (6 detik), lepas kanal AUTO
+ *     prioritas TERENDAH yang menyala, satu per satu, tetapi kanal AUTO terakhir
+ *     (prioritas 1, bawaan Pompa) DISISAKAN. Jika SoC < BATAS_MATI_SOC (90 %) ATAU
+ *     V terfilter < TEGANGAN_AMAN, kanal terakhir itu juga dilepas sampai SEMUA kanal
+ *     AUTO mati (17 Nov 2026, permintaan Aisya; sama dengan Simulasi Beban dashboard).
  *     Karena EMA (konstanta waktu ±5,6 s) dan rata-rata INA226 (±2,1 s),
  *     pelepasan terjadi ±10-12 s setelah tegangan mentah turun di bawah ambang.
  *  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
@@ -196,6 +199,8 @@ const float BATAS_PENUH_SOC      = 98.0;   // status PENUH bertahan selama SoC >
 const float BATAS_LEPAS_SOC      = 98.0;   // SoC < ini -> lepas beban AUTO (14 Nov 2026: 90 -> 98, sama dengan
                                             // BATAS_PENUH_SOC, beban AUTO hanya jalan selama aki penuh;
                                             // simulasi data DESS: tambahan impor PLN 47 -> 10 kWh/th, serapan surplus tetap)
+                                            // 17 Nov 2026: di 90-98 % kanal prioritas 1 (pompa) disisakan
+const float BATAS_MATI_SOC       = 90.0;   // SoC < ini -> SEMUA kanal AUTO dilepas (termasuk pompa), 17 Nov 2026
 
 // Taksiran awal dari OCV (hanya bila SoC belum punya acuan sama sekali)
 const float ARUS_ISTIRAHAT_A       = 0.03 * KAPASITAS_AH;   // 0,81 A (masih mencakup idle inverter)
@@ -450,6 +455,7 @@ void  aturSoC(float persen) { sisaAh = (double)persen / 100.0 * KAPASITAS_AH; }
 
 // Kondisi yang dipakai logika beban, telemetri, dan riwayat
 bool socRendah()     { return socValid && socSekarang() < BATAS_LEPAS_SOC; }
+bool socSangatRendah() { return socValid && socSekarang() < BATAS_MATI_SOC; }   // < 90 %: semua AUTO lepas
 bool kondisiTambah() { return statusPenuh && vKeputusan() >= teganganPenuh(); }   // penuh + ada surplus PV
 bool kondisiLepas()  { return vKeputusan() < TEGANGAN_AMAN || socRendah(); }
 
@@ -738,11 +744,17 @@ void jalankanLoadShifting(bool sampelBaru) {
   int  terakhir = kanalTerakhirOn();
   int  berikut  = kanalBerikutnya();
 
-  // 1. SoC rendah / tegangan turun -> lepas kanal AUTO prioritas terendah yang sedang ON
-  if (terakhir >= 0 && hitungRendah >= SAMPEL_TURUN) {
-    if (socRendah()) {
-      Serial.printf("[AUTO] SoC %.1f %% < %.0f %% -> lepas %s. Penambahan beban ditunda %lu menit.\n",
-                    socSekarang(), BATAS_LEPAS_SOC, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+  // 1. Lepas kanal AUTO prioritas terendah yang sedang ON (17 Nov 2026):
+  //    - 90 % <= SoC < 98 %         : satu per satu, kanal AUTO terakhir (prioritas 1, Pompa) DISISAKAN
+  //    - SoC < 90 % atau V < 12,7 V : satu per satu sampai SEMUA kanal AUTO mati
+  bool bolehLepas = socSangatRendah() || vKeputusan() < TEGANGAN_AMAN || jumlahAutoOn() > 1;
+  if (terakhir >= 0 && hitungRendah >= SAMPEL_TURUN && bolehLepas) {
+    if (socSangatRendah()) {
+      Serial.printf("[AUTO] SoC %.1f %% < %.0f %% -> lepas %s (semua kanal AUTO dimatikan). Penambahan beban ditunda %lu menit.\n",
+                    socSekarang(), BATAS_MATI_SOC, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+    } else if (socRendah()) {
+      Serial.printf("[AUTO] SoC %.1f %% < %.0f %% -> lepas %s (kanal prioritas 1 disisakan sampai SoC < %.0f %%). Penambahan beban ditunda %lu menit.\n",
+                    socSekarang(), BATAS_LEPAS_SOC, NAMA_KANAL[terakhir], BATAS_MATI_SOC, JEDA_SETELAH_LEPAS / 60000UL);
     } else {
       Serial.printf("[AUTO] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
                     vKeputusan(), TEGANGAN_AMAN, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
@@ -1407,8 +1419,8 @@ void setup() {
   mqtt.setSocketTimeout(10);
 
   Serial.printf("[AUTO] Beban ON bertahap bila aki PENUH (sinkron) & V >= %.2f V selama %lu s, "
-                "dilepas bila SoC < %.0f %% atau V < %.2f V selama %d s\n",
-                teganganPenuh(), waitSec, BATAS_LEPAS_SOC, TEGANGAN_AMAN, SAMPEL_TURUN * 2);
+                "dilepas satu per satu bila SoC < %.0f %% (prioritas 1 disisakan), semua AUTO lepas bila SoC < %.0f %% atau V < %.2f V, masing-masing bertahan %d s\n",
+                teganganPenuh(), waitSec, BATAS_LEPAS_SOC, BATAS_MATI_SOC, TEGANGAN_AMAN, SAMPEL_TURUN * 2);
 }
 
 void loop() {

@@ -84,7 +84,7 @@ module.exports.revisi = function (h) {
         "– Kuantifikasi masalah: 936 kWh/tahun dikoreksi menjadi ±62 kWh/tahun (rentang 62–85) dari 12 bulan data aktual; \"Battery Capacity (%)\" DESS adalah peta tegangan.\n" +
         "– Ekonomi: payback 10,8 bulan, NPV, dan IRR C-251 dihitung ulang dengan basis baru (payback S5 18,8 tahun, NPV negatif); manfaat dianalisis ulang di Bab 6.\n" +
         "– Deteksi surplus dari kondisi aki (INA226, tegangan float), bukan daya PZEM-004T.\n" +
-        "– Parameter kendali: jendela waktu dan ambang daya dihapus; lepas pada SoC < 98 % atau V < 12,7 V; siklus 2 s dengan EMA; kunci 10 menit setelah pelepasan.\n" +
+        "– Parameter kendali: jendela waktu dan ambang daya dihapus; lepas bertahap mulai SoC < 98 % dengan pompa disisakan, semua beban AUTO lepas pada SoC < 90 % atau V < 12,7 V; siklus 2 s dengan EMA; kunci 10 menit setelah pelepasan.\n" +
         "– Proteksi tegangan rendah untuk semua kanal termasuk manual. [[cek:hasil uji]]\n" +
         "– Urutan prioritas pompa → pemanas → EV (LED), dapat diubah dari dashboard.\n" +
         "– Perangkat keras: SCC PWM 30 A, aki 3 × 9 Ah, inverter 300 W, INA226 + shunt, PCB sendiri, LED 10 W mewakili EV, tanpa halogen, pengaman fuse tanpa MCB.\n" +
