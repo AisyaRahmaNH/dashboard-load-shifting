@@ -132,6 +132,102 @@
   "bersih": 69571,
   "payback": 107.80291901557247
  },
+ "S5_juli": {
+  "pdf": {
+   "porsi": 0.27,
+   "e_bulan": 16.740000000000002,
+   "e_tahun": 200.88000000000002,
+   "npv": 687456,
+   "serap": 196.34400000000002,
+   "bruto": 283658,
+   "bersih": 252019,
+   "payback": 4.166348456843337
+  },
+  "interp": {
+   "porsi": 0.33141004730060347,
+   "e_bulan": 20.547422932637414,
+   "e_tahun": 246.56907519164895,
+   "npv": 1132246,
+   "serap": 241.0013863969988,
+   "bruto": 348175,
+   "bersih": 316536,
+   "payback": 3.3171606175447477
+  }
+ },
+ "bulanan": {
+  "2025-09": {
+   "hari_lengkap": 1,
+   "hari_penuh": 3,
+   "jam_penuh": 0.582,
+   "porsi": 6.116457347904093e-05
+  },
+  "2025-10": {
+   "hari_lengkap": 26,
+   "hari_penuh": 3,
+   "jam_penuh": 3.986,
+   "porsi": 0.03279440548034578
+  },
+  "2025-11": {
+   "hari_lengkap": 25,
+   "hari_penuh": 0,
+   "jam_penuh": 0.0,
+   "porsi": 0.0
+  },
+  "2025-12": {
+   "hari_lengkap": 31,
+   "hari_penuh": 1,
+   "jam_penuh": 1.666,
+   "porsi": 0.006442668406458979
+  },
+  "2026-01": {
+   "hari_lengkap": 28,
+   "hari_penuh": 7,
+   "jam_penuh": 15.218,
+   "porsi": 0.11488745718479855
+  },
+  "2026-02": {
+   "hari_lengkap": 25,
+   "hari_penuh": 2,
+   "jam_penuh": 5.801,
+   "porsi": 0.04728021529929864
+  },
+  "2026-03": {
+   "hari_lengkap": 30,
+   "hari_penuh": 5,
+   "jam_penuh": 11.849,
+   "porsi": 0.13310430598597292
+  },
+  "2026-04": {
+   "hari_lengkap": 27,
+   "hari_penuh": 4,
+   "jam_penuh": 7.225,
+   "porsi": 0.06930965584733323
+  },
+  "2026-05": {
+   "hari_lengkap": 22,
+   "hari_penuh": 1,
+   "jam_penuh": 0.669,
+   "porsi": 0.0012130973740009786
+  },
+  "2026-06": {
+   "hari_lengkap": 24,
+   "hari_penuh": 4,
+   "jam_penuh": 10.277,
+   "porsi": 0.09655847333224596
+  },
+  "2026-07": {
+   "hari_lengkap": 28,
+   "hari_penuh": 13,
+   "jam_penuh": 29.041,
+   "porsi": 0.33141004730060347
+  },
+  "2026-08": {
+   "hari_lengkap": 31,
+   "hari_penuh": 6,
+   "jam_penuh": 17.36,
+   "porsi": 0.1669385092154624
+  }
+ },
  "serap_pompa": 16.0,
  "c_siklus": 416.6666666666667
 }

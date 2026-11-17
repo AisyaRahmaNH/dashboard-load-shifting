@@ -129,7 +129,7 @@ fig.savefig(OUT + "as_alternatif_payback.png", dpi=200, bbox_inches="tight"); pl
 
 # ---------- 5. Sensitivitas S5 terhadap angka kurtailmen ----------
 fig, ax = plt.subplots(figsize=(8, 3.8))
-ek = list(range(40, 201, 5))
+ek = list(range(40, 256, 5))
 pb = []
 for e in ek:
     serap = 60.6 / 62 * e
@@ -140,8 +140,12 @@ for e in (62, 85, 180):
     p = E["S5_sens"][str(e)]["payback"]
     ax.scatter([e], [p], color=NAVY, zorder=3)
     ax.annotate(f"{e} kWh → {p:.1f} th".replace(".", ","), (e, p), textcoords="offset points", xytext=(8, 6), fontsize=8.5)
+J = E["S5_juli"]["pdf"]
+ax.scatter([J["e_tahun"]], [J["payback"]], color="#C2410C", marker="D", zorder=3)
+ax.annotate(f"hipotetis: tiap bulan seperti Juli 2026\n{J['e_tahun']:.0f} kWh → {J['payback']:.1f} th".replace(".", ","), (J["e_tahun"], J["payback"]),
+            textcoords="data", xytext=(205, 16), ha="center", fontsize=8.5, color="#C2410C", arrowprops=dict(arrowstyle="-", color="#C2410C", lw=0.8))
 ax.axhline(8, color=MERAH, ls="--", lw=1.2)
-ax.text(196, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
+ax.text(252, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
 ax.set_xlabel("Energi terkurtailmen rumah studi kasus (kWh/tahun)")
 ax.set_ylabel("Payback S5 (tahun)")
 ax.set_ylim(0, 35)

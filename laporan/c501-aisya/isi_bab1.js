@@ -7,6 +7,9 @@ module.exports = function (h) {
   const G = __dirname + "/gambar/";
   const { p, judul, tabel, persamaan, gambar, keterangan, butir, bernomor } = h;
   const npv = E.S5_npv;
+  const J = E.S5_juli.pdf, J2 = E.S5_juli.interp;
+  const NB = { "01": "Januari", "02": "Februari", "03": "Maret", "04": "April", "05": "Mei", "06": "Juni", "07": "Juli", "08": "Agustus", "09": "September", "10": "Oktober", "11": "November", "12": "Desember" };
+  const pr = (x) => (x * 100).toFixed(0) + " %";
   return [
     judul(1, "BAB 1 PENGANTAR"),
     ...keterangan("BAGIAN ANGGOTA LAIN", ["1.1–1.4 ditulis Zhafran, Ivan, dan Heikmal; 1.5.6–1.5.7 ditulis Heikmal. Draf ini hanya memuat 1.5–1.5.5 (Aisya). Angka kurtailmen mengikuti Subbab 1.1.2 (Zhafran)."]),
@@ -112,10 +115,24 @@ module.exports = function (h) {
         const s = E.S5_sens[k];
         return [["Angka utama", "Batas atas rentang sensitivitas", "Batas atas metode selubung"][i], k,
           s.serap.toFixed(1).replace(".", ","), s.bersih.toLocaleString("id-ID"), th(s.payback) + " th"];
-      }),
+      }).concat([["[[m:Hipotetis: setiap bulan seperti Juli 2026 (bukan angka tahunan)]]", `[[m:${Math.round(J.e_tahun)}]]`,
+        `[[m:${J.serap.toFixed(1).replace(".", ",")}]]`, `[[m:${J.bersih.toLocaleString("id-ID")}]]`, `[[m:${th(J.payback)} th]]`]]),
       [2.6, 1.5, 1.8, 1.8, 1.2], { kanan: [1, 2, 3, 4] }),
     ...gambar("sensitivitas", G + "as_sensitivitas_s5.png", "[[m:Payback S5 sebagai fungsi energi terkurtailmen rumah studi kasus]]", 13),
     p(`[[m:Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (8 tahun), manfaat bersih minimum adalah 1.050.000 ÷ 8 = Rp131.250/tahun, setara kurtailmen ±${E.S5_kritis["8"]} kWh/tahun. Agar memenuhi kriteria ekonomi C-251 (payback ≤ 2 tahun), kurtailmen harus ±${E.S5_kritis["2"]} kWh/tahun, yaitu ±${(E.S5_kritis["2"] / 62).toFixed(1).replace(".", ",")} kali angka utama.]]`),
+    judul(4, "[[m:Langkah 3b – Skenario bulan puncak (hipotetis)]]"),
+    p("[[m:Kurtailmen tidak tersebar rata sepanjang tahun. {tbl:bulanan} merangkum jumlah hari dan jam aki penuh per bulan dari data DESS beserta porsi tiap bulan terhadap kurtailmen setahun (metode indeks awan terinterpolasi, Subbab 4.3.5.7).]] {ref:analisis-dess}"),
+    ...tabel("bulanan", "[[m:Hari aki penuh dan porsi kurtailmen per bulan, rumah studi kasus (data DESS September 2025–Agustus 2026)]]",
+      ["Bulan", "Hari data lengkap", "Hari aki penuh", "Jam aki penuh", "Porsi kurtailmen setahun"],
+      Object.entries(E.bulanan).map(([b, v]) => {
+        const nama = NB[b.slice(5)] + " " + b.slice(0, 4);
+        const tebal = b === "2026-07" ? (x) => "**" + x + "**" : (x) => x;
+        return [tebal(nama), String(v.hari_lengkap), tebal(String(v.hari_penuh)), tebal(th(v.jam_penuh)), tebal(pr(v.porsi))];
+      }),
+      [2.4, 1.5, 1.4, 1.4, 1.9], { kanan: [1, 2, 3, 4] }),
+    p("[[m:September 2025 hampir tidak memiliki data siang (hanya 1 hari lengkap), sehingga angkanya tidak mewakili bulan itu. Hari aki penuh dihitung dari semua hari yang memiliki data siang.]]"),
+    p(`[[m:Juli 2026 adalah bulan dengan aki paling sering penuh: ${E.bulanan["2026-07"].hari_penuh} hari dan ${th(E.bulanan["2026-07"].jam_penuh)} jam, menyumbang ${pr(J.porsi)} kurtailmen setahun menurut analisis data DESS (${pr(J2.porsi)} menurut metode indeks awan). Dengan basis angka utama 62 kWh/tahun, kurtailmen Juli ±${th(J.e_bulan)} kWh. Bila **setiap bulan** sama dengan Juli, kurtailmen menjadi ±${Math.round(J.e_tahun)} kWh/tahun, surplus terserap ${J.serap.toFixed(1).replace(".", ",")} kWh/tahun, manfaat bersih ${rp(J.bersih)}/tahun, payback ${th(J.payback)} tahun, dan NPV₈ ${rp(J.npv)}. Dengan porsi ${pr(J2.porsi)}, manfaat bersih menjadi ${rp(J2.bersih)}/tahun dan payback ${th(J2.payback)} tahun.]]`),
+    p("[[m:Skenario ini **bukan** perkiraan tahunan rumah studi kasus dan tidak menggantikan angka utama 62 kWh/tahun. Juli 2026 juga bulan yang tidak biasa: 99 % sampelnya tanpa tegangan PLN (anomali A6 pada analisis data DESS), sehingga seluruh beban malam ditanggung aki dan PV. Skenario dipakai untuk menunjukkan kondisi yang membuat S5 layak, yaitu rumah yang hampir setiap bulan mengalami aki penuh seperti Juli: rasio produksi PV terhadap beban lebih besar, atau sistem PLTS _off-grid_ yang tidak dapat membuang surplus ke jaringan.]] [[cek:sepakati dengan tim apakah skenario bulan puncak dimuat di Bab 6 (Heikmal) dengan label yang sama]]"),
     judul(4, "Langkah 4 – Kedudukan alternatif S5 setelah koreksi angka"),
     p("[[m:Hasil di atas tidak membatalkan pilihan S5, tetapi mengubah alasannya]] {ref:log}:"),
     ...bernomor([
@@ -124,6 +141,6 @@ module.exports = function (h) {
       "[[m:**Pemanfaatan produktif.** Surplus diubah menjadi kerja yang bernilai (air terpompa, air hangat), bukan sekadar dihemat dalam rupiah.]]",
       "[[m:**Relevansi sistem dengan surplus lebih besar.** Sistem PLTS _off-grid_ seperti PLTS komunal desa tidak dapat membuang kelebihan ke jaringan, sehingga kurtailmen lebih besar dan setiap kWh lebih mahal. Pada kurtailmen ≥ ±115 kWh/tahun, S5 sudah kembali modal dalam umurnya.]] [[isi:angka kurtailmen atau biaya energi PLTS off-grid dari sumber terpercaya, dibahas di Bab 6 (Heikmal)]]",
     ]),
-    p("[[m:Dampak ekonomi tersebut diuraikan lebih lanjut pada Bab 6.]] Angka pada subbab ini, yaitu 62 kWh/tahun, Rp89.571/tahun, payback 18,8 tahun, dan NPV negatif, harus sama di Intisari, Bab 6, dan Bab 7 sesuai aturan konsistensi tim."),
+    p("[[m:Dampak ekonomi tersebut diuraikan lebih lanjut pada Bab 6.]] Angka pada subbab ini, yaitu 62 kWh/tahun, Rp89.571/tahun, payback 18,8 tahun, dan NPV negatif, [[m:bukan angka skenario bulan puncak,]] harus sama di Intisari, Bab 6, dan Bab 7 sesuai aturan konsistensi tim."),
   ];
 };

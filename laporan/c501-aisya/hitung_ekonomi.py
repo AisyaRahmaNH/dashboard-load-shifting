@@ -85,6 +85,27 @@ s6_b = E_KURTAIL * TARIF
 hasil["S6"] = dict(inv=s6_inv, op=s6_op, e=E_KURTAIL, manfaat=rp(s6_b), bersih=rp(s6_b - s6_op),
                    payback=s6_inv / (s6_b - s6_op))
 
+# Skenario hipotetis "setiap bulan seperti Juli 2026" (bulan dengan aki paling sering penuh, kurtailmen_bulanan.py).
+# BUKAN angka tahunan: hanya batas atas berlabel untuk menunjukkan kapan S5 layak. Angka utama tetap E_KURTAIL.
+import csv, os
+_b = {r["bulan"]: r for r in csv.DictReader(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kurtailmen_bulanan.csv")))}
+_12 = [b for b in _b if "2025-09" <= b <= "2026-08"]
+PORSI_JULI_PDF = 0.27      # analisis-data-dess.pdf: Juli 2026 = 27 % kurtailmen setahun (metode batas atas)
+PORSI_JULI_INTERP = float(_b["2026-07"]["kwh_interp"]) / sum(float(_b[b]["kwh_interp"]) for b in _12)
+def npv8(A):
+    v = -s5_inv
+    for t in range(1, 9):
+        v += A * (1 + g) ** t * (1 - d) ** t / (1 + r) ** t
+    return rp(v)
+hasil["S5_juli"] = {}
+for nama, porsi in (("pdf", PORSI_JULI_PDF), ("interp", PORSI_JULI_INTERP)):
+    e_bulan = porsi * E_KURTAIL
+    s = s5(e_bulan * 12)
+    hasil["S5_juli"][nama] = dict(porsi=porsi, e_bulan=e_bulan, e_tahun=e_bulan * 12, npv=npv8(s["bersih"]), **s)
+hasil["bulanan"] = {b: dict(hari_lengkap=int(float(_b[b]["hari_lengkap"])), hari_penuh=int(float(_b[b]["hari_penuh"])),
+                            jam_penuh=float(_b[b]["jam_penuh"]), porsi=float(_b[b]["kwh_interp"]) / sum(float(_b[x]["kwh_interp"]) for x in _12))
+                    for b in _12}
+
 hasil["serap_pompa"] = SERAP_POMPA
 hasil["c_siklus"] = C_SIKLUS
 

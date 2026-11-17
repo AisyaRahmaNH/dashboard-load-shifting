@@ -1825,6 +1825,19 @@ diarahkan (perilaku lama dipertahankan).
   kontras ±4,6 : 1); menu lain tetap garis bawah transparan + hover biru. `tsc` & build lulus.
 - Laporan 4.4.2: aki ketiga milik pribadi anggota (pinjaman), dicatat terpisah; bila dihitung ±Rp3,15 juta.
 
+### 7.87 Laporan 1.5.5: skenario bulan puncak berlabel "hipotetis" (17 Nov 2026)
+
+Aisya ingin ROI terlihat lebih besar dengan mengulang bulan paling boros sebagai angka setahun. Claude menolak menyajikannya
+sebagai angka tahunan; yang dibuat adalah skenario **berlabel hipotetis**, angka utama tetap 62 kWh/tahun.
+- `laporan/c501-aisya/kurtailmen_bulanan.py` → `kurtailmen_bulanan.csv`: hari/jam aki penuh dan kurtailmen per bulan dari
+  `data-dess/dess-bersih.csv` (metode = `data/profil_langit.py`; batas atas P90 dan indeks awan terinterpolasi).
+- **Juli 2026 = bulan puncak**: 13 hari aki penuh, 29,0 jam, porsi 27 % (analisis-data-dess.pdf) s.d. 33 % (indeks awan).
+- `hitung_ekonomi.py` → `S5_juli`, `bulanan`. Setiap bulan seperti Juli (porsi 27 %): ±201 kWh/th, serap 196 kWh,
+  manfaat bersih Rp252.019/th, payback 4,2 th, NPV₈ Rp687.456 (porsi 33 %: Rp316.536/th, 3,3 th).
+- `isi_bab1.js`: baris baru Tabel sensitivitas, "Langkah 3b" + Tabel hari aki penuh per bulan + paragraf peringatan
+  (bukan angka tahunan; Juli 99 % sampel tanpa PLN, anomali A6). `buat_gambar.py`: titik hipotetis di grafik sensitivitas.
+- Perlu disepakati tim: apakah skenario ini juga dimuat di Bab 6 (Heikmal) dengan label yang sama.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2167,3 +2180,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya: Tabel 5.1 diisi bukti log kejadian Firebase (1.882 kejadian 28 Okt–7 Nov; 23 AUTO OFF firmware saat expo 6–7 Nov), sel "–" Tabel Rules diisi, alasan pemanas sebelum LED |
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya: draf biasa ikut memakai screenshot simulator (berlabel); Tabel 5.3 & Gambar 5.1 diisi simulasi hari contoh 29 Agu dengan logika dashboard = firmware (PV terbuang 32,3 → 2,6 Wh, pompa 13.15–15.35); `before_after_simulasi.json`; build `VERSI=asli` = tanpa data simulator |
 | 17 Nov 2026 | Claude | Navigasi atas: halaman aktif pil biru cerah bertulisan putih; laporan RAB: aki ketiga pribadi (7.86) |
+| 17 Nov 2026 | Claude | Laporan 1.5.5: skenario hipotetis "setiap bulan seperti Juli 2026" (bulan puncak: 13 hari aki penuh) → ±201 kWh/th, Rp252 rb/th, payback 4,2 th; angka utama tetap 62 kWh/th (7.87) |
