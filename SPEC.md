@@ -2077,3 +2077,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Draf laporan C-501 bagian Aisya (.docx + skrip hitung ekonomi & gambar) di `laporan/c501-aisya/` (7.79) |
 | 17 Nov 2026 | Claude | Draf C-501 Aisya: 4 tangkapan layar dashboard versi akhir dimasukkan; temuan ambang 90 % di kartu Status Logika (7.79) |
 | 17 Nov 2026 | Claude | Dashboard: ambang lepas 90 → 98 % di Status Logika & Simulasi Cara Kerja Alat, ikut firmware 7.78 (7.80) |
+| 17 Nov 2026 | Claude | Daftar 29 screenshot + 2 file JSON untuk uji ESP32 asli: `laporan/c501-aisya/daftar-screenshot-uji.md` (protV uji K6 lewat MQTTX ke topik config) |
