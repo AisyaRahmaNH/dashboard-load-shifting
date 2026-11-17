@@ -102,7 +102,7 @@ export function StatusLogika({ sys }: { sys: SystemState }) {
         <p className="mt-3 text-xs text-slate-500">
           Semua keputusan dibuat firmware ESP32: urutan prioritas, tegangan float, waktu tunggu, ambang SoC {BATAS_LEPAS_SOC} %, 12,7 V, dan kapasitas {KAPASITAS_AH} Ah.
           Proteksi tegangan rendah berlaku untuk semua kanal termasuk MANUAL: bila V ≤ {fmt(settings.protV, 1)} V atau SoC &lt; {BATAS_PROTEKSI_SOC} % selama 6 s, semua
-          kanal dimatikan (banner merah di atas).
+          kanal dimatikan dan banner merah muncul di atas; banner hilang sendiri saat proteksi selesai.
           Tegangan untuk keputusan memakai filter EMA (α 0,3) firmware; yang tampil di dashboard tegangan mentah.
           Dashboard hanya menampilkan, kecuali Kontrol Beban (MANUAL) dan simulasi dari riwayat data.
           Proteksi beban lebih ada di Tentang → Simulasi Beban.

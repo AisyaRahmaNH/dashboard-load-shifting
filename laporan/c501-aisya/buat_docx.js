@@ -41,7 +41,7 @@ function sampul() {
        ["4.4.1–4.4.2", "RAB rencana dan realisasi", "Wajib", "Draf lengkap", "Lampirkan nota tiap baris"],
        ["5.1.10", "Pengujian fungsionalitas dashboard", "Wajib", "Tabel uji siap", "Kolom uji ulang setelah firmware 14 Nov di-flash"],
        ["5.1.11", "Before-after (data riwayat dan grafik)", "Wajib", "Prosedur dan tabel siap", "Ekspor data 2 hari uji; grafik"],
-       ["5.2.6", "Penambahan dashboard Firebase dan simulator", "Baru", "Draf lengkap", "–"],
+       ["5.2.6", "Penambahan dashboard Firebase dan Simulasi Beban", "Baru", "Draf lengkap", "–"],
        ["Lampiran F", "Nota pembelian", "Opsional", "Kerangka", "Foto nota"]],
       [1.4, 2.6, 1.4, 1.6, 2.6]),
   ];

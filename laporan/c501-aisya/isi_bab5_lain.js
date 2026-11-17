@@ -29,7 +29,7 @@ module.exports.bab5 = function (h) {
         ["16", "Rules: nilai pengaturan salah", "admin (REST)", "Ditolak HTTP 401; data tidak berubah", "Berhasil, 6 kasus (19 Okt)", "[[isi:]]"],
         ["17", "Rules: tamu menulis pengaturan", "tamu (REST)", "Ditolak", "[[isi:]]", "[[isi:]]"],
         ["18", "[[m:Riwayat menerima kunci baru ac_w, on1–on3]]", "perangkat", "[[m:Serial menulis \"[FB] Riwayat tersimpan.\"; kunci tampil di konsol]]", "–", "[[isi:uji K6 langkah 3]]"],
-        ["19", "Simulasi Beban & lencana SIMULASI", "admin, anggota", "Urutan nyala-lepas tampil; lencana muncul saat ESP32 palsu jalan", "Berhasil (19 Okt, 5 Nov)", "[[isi:]]"],
+        ["19", "Simulasi Beban (demo sidang)", "admin, anggota", "Urutan nyala-lepas tampil; relai purwarupa ikut bila diizinkan", "Berhasil (5 Nov)", "[[isi:]]"],
         ["20", "Menu Rumah 4,95 kWp", "Semua", "Grafik beban/aki dan cuaca setahun tampil", "Berhasil (5 Nov)", "[[isi:]]"],
         ["21", "Tampilan responsif & mode gelap", "Semua", "Tidak ada isi meluber di 1366 × 768, 1536 × 730, ponsel; kontras ≥ 4,5 : 1 {ref:wcag}", "Berhasil (19 & 28 Okt)", "[[isi:ponsel]]"],
         ["22", "Deploy Vercel", "–", "Push ke main → situs diperbarui; build gagal tidak menimpa", "Berhasil (sejak Okt)", "[[isi:]]"],
@@ -57,7 +57,7 @@ module.exports.bab5 = function (h) {
       [3.2, 1.5, 1.5, 2.4]),
     ...gambarKosong("before-after", "grafik dua panel (hari EMS mati dan aktif): tegangan aki, status limit, dan daya AC per menit dari CSV ekspor", "Perbandingan hari EMS mati dan hari EMS aktif pada purwarupa"),
 
-    judul(3, "5.2.6 Penambahan Dashboard Berbasis Firebase dan Simulator"),
+    judul(3, "5.2.6 Penambahan Dashboard Berbasis Firebase dan Simulasi Beban"),
     p("{tbl:improvement-dashboard} merangkum perubahan subsistem penyimpanan dan pemantauan dari rancangan C-251."),
     ...tabel("improvement-dashboard", "[[m:Perubahan subsistem penyimpanan dan dashboard dari C-251]]",
       ["Rancangan awal C-251", "Masalah", "Solusi C-501"],
@@ -66,7 +66,7 @@ module.exports.bab5 = function (h) {
        ["Broker HiveMQ (paket gratis)", "Paket HiveMQ Serverless gratis dihentikan saat pengembangan", "[[m:EMQX Cloud Serverless, TLS 8883 dan WSS 8084 (Subbab 5.2.4)]]"],
        ["Panel kendali relai manual tanpa batas", "Kanal MANUAL tidak diputus saat aki rendah", "[[m:Firmware memutus semua kanal saat proteksi; _dashboard_ menampilkan banner dan status want/on]]"],
        ["Parameter kendali dapat diubah dari _dashboard_", "Dua sumber kebenaran (dashboard dan firmware) menimbulkan nilai berbeda", "[[m:Logika dan konstanta hanya di firmware; Pengaturan menampilkan status logika dan tarif]]"],
-       ["Validasi \"digital twin\" (6.3)", "Belum ada alat saat _dashboard_ dikembangkan; istilah tidak tepat", "[[m:ESP32 palsu + profil langit dari data DESS untuk menguji dashboard tanpa alat]]"],
+       ["Demo dengan lampu halogen sebagai pengganti matahari (6.4)", "Halogen tidak dipakai; sidang di ruang tertutup sehingga aki tidak bisa penuh", "[[m:Halaman Simulasi Beban memutar satu hari data inverter rumah terukur dan dapat menggerakkan relai asli]]"],
        ["Energi per kanal dicatat terpisah (8.5.1)", "Riwayat tidak menyimpan daya AC; satu PZEM mengukur total", "[[m:Riwayat ditambah ac_w, ac_kwh, ac_n, on1–on3; energi per kanal dihitung dengan skrip]]"]],
       [2.8, 2.8, 3.0]),
   ];
@@ -88,7 +88,7 @@ module.exports.revisi = function (h) {
         "– Proteksi tegangan rendah untuk semua kanal termasuk manual. [[cek:hasil uji]]\n" +
         "– Urutan prioritas pompa → pemanas → EV (LED), dapat diubah dari dashboard.\n" +
         "– Perangkat keras: SCC PWM 30 A, aki 3 × 9 Ah, inverter 300 W, INA226 + shunt, PCB sendiri, LED 10 W mewakili EV, tanpa halogen, pengaman fuse tanpa MCB.\n" +
-        "– Perangkat lunak: MQTT TLS (EMQX Cloud), riwayat dan log kejadian di Firebase, dashboard web berperan di Vercel, simulator ESP32 palsu; riwayat memuat daya AC dan porsi nyala tiap kanal.\n" +
+        "– Perangkat lunak: MQTT TLS (EMQX Cloud), riwayat dan log kejadian di Firebase, dashboard web berperan di Vercel, halaman Simulasi Beban untuk demo; riwayat memuat daya AC dan porsi nyala tiap kanal.\n" +
         "– RAB: realisasi Rp2.994.562 (rencana Rp2.686.000), di bawah plafon Rp3.000.000.\n" +
         "– Spesifikasi: target SCR +20 % diganti energi surplus terserap beban AUTO dan energi yang diambil dari aki (diukur purwarupa); tambah akurasi DC; indikator tagihan, intervensi manual, kepuasan penghuni ke saran.\n" +
         "– Validasi skala rumah: \"digital twin\" dilaksanakan sebagai simulasi replay data aktual.\n" +
@@ -113,6 +113,10 @@ module.exports.lampiran = function (h) {
 };
 
 module.exports.referensi = [
+  ["analisis-dess", "Kelompok Capstone A-02, \"Analisis data DESS-monitor 1 tahun (1 Agustus 2025–31 Agustus 2026) dan profil langit,\" laporan internal dan skrip data/profil_langit.py, Yogyakarta, Okt. 2026."],
+  ["engerer", "N. A. Engerer dan F. P. Mills, \"KPV: A clear-sky index for photovoltaics,\" _Solar Energy_, vol. 105, pp. 679–693, 2014, doi: 10.1016/j.solener.2014.04.019. [[cek:verifikasi DOI]]", "https://doi.org/10.1016/j.solener.2014.04.019"],
+  ["nasa-power", "NASA Langley Research Center, \"NASA POWER: Prediction of Worldwide Energy Resources,\" data harian CERES SYN1deg.", "https://power.larc.nasa.gov/"],
+  ["open-meteo", "Open-Meteo, \"Historical Weather API (reanalisis ERA5),\" open-meteo.com.", "https://open-meteo.com/en/docs/historical-weather-api"],
   ["c251", "Kelompok Capstone A-02, \"Rancang Bangun Sistem _Load Shifting_ Otomatis Berbasis IoT untuk Mitigasi _Excess Energy_ pada PLTS Hybrida Skala Rumah Tangga,\" Dokumen C-251, Departemen Teknik Elektro dan Teknologi Informasi, Universitas Gadjah Mada, Yogyakarta, 2026."],
   ["log", "Kelompok Capstone A-02, \"Log perubahan C-251 ke C-501,\" dokumen internal, Yogyakarta, 14 Nov. 2026."],
   ["tarif-pln", "Bisnis.com, \"Jaga daya beli masyarakat, cek daftar lengkap tarif listrik PLN Juni 2026,\" 31 Mei 2026. [[cek:ganti dengan pengumuman resmi PLN/Kementerian ESDM bila tersedia]]", "https://ekonomi.bisnis.com/read/20260531/44/1977385/jaga-daya-beli-masyarakat-cek-daftar-lengkap-tarif-listrik-pln-juni-2026"],

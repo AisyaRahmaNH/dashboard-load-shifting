@@ -60,15 +60,16 @@ module.exports = function (h) {
 
     judul(3, "1.5.3 Matriks Kelebihan dan Kekurangan per Parameter Ukur"),
     p("{tbl:matriks} menilai keenam alternatif pada empat parameter ukur yang sama dengan C-251. [[m:Kolom ekonomi diperbarui; kolom efektivitas teknis kini memakai hasil simulasi _replay_ alih-alih estimasi kapasitas serap.]]"),
-    ...tabel("matriks", "Matriks alternatif solusi menurut parameter ukur",
+    ...tabel("matriks", "Matriks alternatif solusi menurut parameter ukur (penilaian kualitatif)",
       ["Alternatif", "Efektivitas teknis", "Ekonomi", "Sosial / kepraktisan", "Keselamatan"],
       [
-        ["S1 Baterai", "Tinggi: dapat menyimpan seluruh kurtailmen", "[[m:Buruk: payback 134 th > umur 10 th]]", "Baik: tanpa perubahan perilaku", "Baik: tanpa sirkuit AC baru"],
-        ["S2 Kurangi PV", "Sedang: puncak turun, produksi ikut turun", "[[m:Buruk: rugi 41× nilai masalah]]", "Netral", "Baik"],
-        ["S3 Ekspor", "Tinggi bila legal", "Nol: tidak diperhitungkan dalam tagihan", "Baik", "Perlu izin dan proteksi _anti-islanding_"],
-        ["S4 Timer", "Rendah: buta cuaca dan kondisi aki", "[[m:Negatif: biaya degradasi > manfaat]]", "Buruk: perlu setel ulang manual", "Sedang: tanpa proteksi"],
-        ["S5 IoT", `[[m:Tinggi: 97,7 % kurtailmen terserap (simulasi)]]`, `[[m:Kurang dari sisi tarif: ${th(E.S5.payback)} th; layak bila kurtailmen ≥ ±${E.S5_kritis["8"]} kWh/th]]`, "Perlu sosialisasi; ada kendali manual dan notifikasi", "[[m:Proteksi tegangan rendah semua kanal; fuse; PUIL 2011]]"],
-        ["S6 Diverter", "Sedang: satu beban saja", "[[m:Buruk: 107,8 th]]", "Sangat baik: _plug and play_", "Baik: bersertifikat"],
+        ["S1 Baterai", "Baik: dapat menyimpan seluruh kurtailmen", "[[m:Buruk/mahal: modal tidak kembali dalam umur pakai]]", "Baik: tanpa perubahan perilaku", "Baik: tanpa sirkuit AC baru"],
+        ["S2 Kurangi PV", "Sedang: puncak turun, produksi ikut turun", "[[m:Buruk: kerugian jauh lebih besar daripada masalah]]", "Sedang", "Baik"],
+        ["S3 Ekspor", "Baik bila legal", "Buruk: tidak diperhitungkan dalam tagihan", "Baik", "Sedang: perlu izin dan proteksi _anti-islanding_"],
+        ["S4 Timer", "Buruk: buta cuaca dan kondisi aki", "[[m:Buruk: biaya pemburukan aki lebih besar daripada manfaat]]", "Buruk: perlu setel ulang manual", "Sedang: tanpa proteksi"],
+        ["S5 IoT", "[[m:Baik: hampir seluruh surplus terserap (simulasi)]]", "[[m:Sedang: murah, tetapi dari sisi tarif belum kembali modal pada kurtailmen kecil]]", "Baik: ada kendali manual dan pemantauan", "[[m:Baik: proteksi tegangan rendah semua kanal; fuse; PUIL 2011]]"],
+        ["S6 Diverter", "Sedang: satu beban saja", "[[m:Buruk/mahal]]", "Baik: _plug and play_", "Baik: bersertifikat"],
+        ["**Kesimpulan**", "", "", "", "**S5 paling dipilih**"],
       ], [1.4, 2.4, 2.2, 2.1, 2.0]),
     p("S5 tetap menjadi alternatif terbaik secara teknis dan merupakan satu-satunya yang dapat dikembangkan untuk beban jamak serta dipantau dari jarak jauh. [[m:Namun keunggulannya tidak lagi bersandar pada penghematan tagihan; alasannya dirinci pada Subbab 1.5.5.]]"),
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { mulaiData, sendCommand, setScenario, useSystem, type Command } from "./services/dataService";
+import { mulaiData, sendCommand, useSystem, type Command } from "./services/dataService";
 import { HALAMAN_BERHEADER, NavAtas, type Navigasi, type PageKey } from "./components/NavAtas";
 import { Header } from "./components/Header";
 import { ProtectionBanner } from "./components/ProtectionBanner";
@@ -78,10 +78,8 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   useEffect(() => aturParameter(sys.settings, sys.priority), [sys.settings, sys.priority]);
   const tampil = replay.mode === "request" ? sysReplay(sys, replay) : sys;
 
-  useEffect(() => {
-    const k = new URLSearchParams(location.search).get("skenario");
-    if (k === "proteksi" || k === "offline") setScenario(k);
-  }, []);
+  // SPEC 7.82: parameter URL ?skenario=proteksi (memaksa banner proteksi di mode demo) dihapus; banner hanya muncul
+  // bila firmware mengirim "proteksi":true dan alat online.
 
   // Perintah langsung dikirim, termasuk MANUAL ON pemanas (peringatan konfirmasi dihapus atas permintaan tim, SPEC 7.18)
   const request = (c: Command) => {

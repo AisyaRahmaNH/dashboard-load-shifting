@@ -171,3 +171,51 @@ ax.legend(frameon=False)
 fig.savefig(OUT + "as_rab.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 print("selesai")
+
+# ---------- 8. Indeks awan: validasi satelit dan contoh hari (data rumah DESS, bukan uji alat) ----------
+import numpy as np, pandas as pd
+DATA = "../../data/"
+d = pd.read_csv(DATA + "pembanding-harian.csv")
+L = d[d.lengkap == True][["k_harian", "nasa_rasio_cerah"]].dropna()
+r = np.corrcoef(L.k_harian, L.nasa_rasio_cerah)[0, 1]
+b, a = np.polyfit(L.nasa_rasio_cerah, L.k_harian, 1)
+fig, ax = plt.subplots(figsize=(6.5, 4.4))
+ax.scatter(L.nasa_rasio_cerah, L.k_harian, s=14, alpha=0.6, color=BIRU, edgecolor="none")
+xs = np.linspace(L.nasa_rasio_cerah.min(), L.nasa_rasio_cerah.max(), 50)
+ax.plot(xs, a + b * xs, color=MERAH, lw=2)
+ax.text(0.03, 0.95, f"n = {len(L)} hari lengkap\nr = {r:.2f}\nk = {a:.2f} + {b:.2f}·x".replace(".", ","), transform=ax.transAxes,
+        va="top", fontsize=9.5, bbox=dict(fc="white", ec="#CBD5E1"))
+ax.set_xlabel("Rasio langit cerah satelit NASA POWER (CERES), x")
+ax.set_ylabel("Indeks langit harian dari data inverter, k")
+fig.savefig(OUT + "as_indeks_awan_validasi.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+
+TGL = "2026-08-29"
+hd = pd.read_csv(DATA + "dess-demo-5menit.csv").iloc[0]
+num = lambda s: np.array([float(x) if x else np.nan for x in str(s).split(";")])
+pv = pd.Series(num(hd.pv)).interpolate(limit_area="inside").to_numpy()
+v = pd.Series(num(hd.v) / 100).interpolate(limit_area="inside").to_numpy()
+prof = pd.read_csv(DATA + "profil-langit-bulanan.csv")
+prof = prof[prof.bulan == TGL[:7]]
+pot_slot = np.full(96, np.nan)
+for _, row in prof.iterrows():
+    hh, mm = map(int, row.jam.split(":")); pot_slot[(hh * 60 + mm) // 15] = row.potensi_w_per_kwp * 4.95
+ik = pd.read_csv(DATA + "indeks-langit-15menit.csv"); ik = ik[ik.tanggal == TGL]
+k_slot = np.full(96, np.nan)
+for _, row in ik.iterrows():
+    hh, mm = map(int, row.jam.split(":")); k_slot[(hh * 60 + mm) // 15] = row.k
+siang = np.where(np.isfinite(pot_slot))[0]
+ada = [s for s in siang if np.isfinite(k_slot[s])]
+k_isi = k_slot.copy()
+k_isi[siang] = np.interp(siang, ada, k_slot[ada])      # slot aki penuh diisi interpolasi linear
+t5 = np.arange(288) * 5 / 60
+tengah = (np.arange(96) * 15 + 7.5) / 60
+pot5 = np.interp(t5, tengah[siang], (np.nan_to_num(pot_slot) * k_isi)[siang], left=0, right=0)
+penuh = v >= 52.3
+fig, ax = plt.subplots(figsize=(9, 3.9))
+ax.plot(t5, pot5 / 1000, color=ORANYE, lw=1.6, ls="--", label="Potensi PV = langit cerah × k")
+ax.plot(t5, pv / 1000, color=BIRU, lw=1.6, label="PV terukur inverter")
+ax.fill_between(t5, pv / 1000, pot5 / 1000, where=penuh & (pot5 > pv), color=MERAH, alpha=0.25, label="PV terpotong saat aki penuh")
+ax.set_xlim(5, 19); ax.set_xticks(range(6, 19, 2)); ax.set_xticklabels([f"{h:02d}.00" for h in range(6, 19, 2)])
+ax.set_ylabel("Daya (kW, rumah 4,95 kWp)"); ax.legend(frameon=False, fontsize=8.5, loc="upper left")
+fig.savefig(OUT + "as_indeks_awan_contoh.png", dpi=200, bbox_inches="tight"); plt.close(fig)
+print("indeks awan:", round(r, 3), round(a, 3), round(b, 3), len(L))

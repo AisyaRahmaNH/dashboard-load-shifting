@@ -1763,6 +1763,22 @@ bisa diuji atau tidak sempat diuji alatku" (sidang < 1 bulan). Purwarupa tidak b
 - Akses DESS Monitor yang ditawarkan Aisya tidak dipakai Claude (tidak boleh login memakai kata sandi akun orang lain);
   kredensial tidak dicatat di repo.
 
+### 7.82 ESP32 palsu disembunyikan dari dashboard & laporan; banner proteksi; matriks kualitatif (17 Nov 2026)
+
+Aisya: "penguji hanya mau melihat alat ESP32 asli dan penerapan modulnya di beban rumah user asli"; matriks keputusan tanpa
+angka; banner proteksi hanya bila benar-benar aktif; jelaskan perhitungan ketebalan awan.
+- Dashboard: badge "SIMULASI · ×…" di Header tidak dirender lagi (kode `BadgeSimulasi` dibiarkan); teks "Data uji & simulasi
+  disembunyikan (Pengaturan …)" di grafik Beranda & Riwayat diganti "Hanya data ESP32 alat asli". Fallback simulasi DESS di
+  mode History sudah mati sejak `useTampilkanUji` = false (riwayat kosong = grafik kosong). `tools/esp32-palsu.mjs` tetap
+  ada di repo tetapi tidak disebut di laporan. Halaman **Simulasi Beban tetap** (demo sidang di ruang tertutup).
+- Banner proteksi: sudah hanya tampil bila `status.proteksi === true` dari firmware **dan** alat online. Parameter URL
+  `?skenario=proteksi` (memaksa banner di mode demo) dihapus dari `App.tsx`. Catatan kartu Status Logika diperjelas.
+- Laporan: 3.4.4 dan 1.5.3 memakai penilaian kualitatif (Buruk/Sedang/Baik, Murah/Mahal, Paling dipilih); skor & bobot
+  dihapus. 4.3.5.7 diganti "Simulasi Beban untuk Demo Sidang" + perhitungan indeks langit cerah (P90 per bulan per slot
+  15 menit, k = P_PV/P_cerah, slot aki penuh diisi interpolasi linear, kategori 0,5/0,8; validasi NASA POWER r = 0,82,
+  k = 0,04 + 0,85·x, n = 267; ERA5 r = −0,61). Dua grafik baru, 4 referensi baru (A33–A36 sebelum penomoran ulang).
+- `tsc` & build lulus.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2097,3 +2113,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Panduan screenshot bergambar (`laporan/c501-aisya/Panduan_Screenshot_Uji.html`, contoh saat offline + ilustrasi) dan 2 contoh JSON `data-uji/contoh/`; Simulasi Beban tetap (dipakai demo sidang di ruang tertutup) |
 | 17 Nov 2026 | Claude | Panduan screenshot: bagian G, bukti pengganti Serial Monitor (EMQX Clients, MQTTX Web subscribe `lsh/a02-demo/#`, Firebase) |
 | 17 Nov 2026 | Claude | Draf C-501 Aisya: tambahan impor PLN dihapus (tidak bisa diukur alat), payback S5 18,8 th, referensi [A…], RAB sesuai PDF (7.81) |
+| 17 Nov 2026 | Claude | ESP32 palsu disembunyikan (badge, teks); `?skenario=` dihapus; laporan: matriks kualitatif, Simulasi Beban + perhitungan indeks awan (7.82) |

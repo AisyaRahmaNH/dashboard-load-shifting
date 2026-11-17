@@ -1,6 +1,6 @@
 // BAB 4: 4.3.5 Implementasi Dashboard Web dan 4.4 RAB (Aisya)
 module.exports = function (h) {
-  const { p, pTanpaInden, judul, tabel, gambar, keterangan, butir, bernomor } = h;
+  const { p, pTanpaInden, judul, tabel, gambar, keterangan, butir, bernomor, persamaan } = h;
   const G = __dirname + "/gambar/";
   const rp = (x) => x.toLocaleString("id-ID");
   // RAB rencana C-251 Tabel 9.1
@@ -77,7 +77,7 @@ module.exports = function (h) {
     judul(1, "BAB 4 DETAIL IMPLEMENTASI"),
     ...keterangan("BAGIAN ANGGOTA LAIN", ["4.1–4.2 dan 4.3.1 ditulis Heikmal; 4.3.2 ditulis Ivan; 4.3.3–4.3.4 ditulis Zhafran. Draf ini memuat 4.3.5 dan 4.4 (Aisya). Aisya juga PIC Bab 4 (merapikan gaya dan penomoran saat digabung)."]),
     judul(3, "4.3.5 Implementasi Dashboard Web"),
-    p("_Dashboard_ JDSS EMS adalah aplikasi web untuk memantau purwarupa, melihat riwayat, mengendalikan kanal beban secara manual, dan menampilkan data rumah studi kasus. Aplikasi dapat dibuka di lsh-a02.vercel.app dari laptop maupun ponsel. [[m:C-251 Subbab 4.8 dan 8.3 merancang _dashboard_ yang hanya berlangganan broker melalui MQTT-over-WebSocket (lapisan presentasi), tanpa akun pengguna dan dengan riwayat disimpan di SPIFFS ESP32. Implementasi C-501 menambahkan akun berperan, penyimpanan riwayat di Firebase, mode historis, dan simulator.]]"),
+    p("_Dashboard_ JDSS EMS adalah aplikasi web untuk memantau purwarupa, melihat riwayat, mengendalikan kanal beban secara manual, dan menampilkan data rumah studi kasus. Aplikasi dapat dibuka di lsh-a02.vercel.app dari laptop maupun ponsel. [[m:C-251 Subbab 4.8 dan 8.3 merancang _dashboard_ yang hanya berlangganan broker melalui MQTT-over-WebSocket (lapisan presentasi), tanpa akun pengguna dan dengan riwayat disimpan di SPIFFS ESP32. Implementasi C-501 menambahkan akun berperan, penyimpanan riwayat di Firebase, mode historis, dan halaman Simulasi Beban untuk demo.]]"),
 
     judul(4, "4.3.5.1 Arsitektur Frontend dan Backend"),
     p("Arsitektur perangkat lunak ditunjukkan pada {gbr:arsitektur}. Logika kendali tetap berjalan di ESP32, sehingga purwarupa bekerja penuh walaupun internet atau _dashboard_ tidak tersedia. _Dashboard_ menerima data melalui dua jalur:"),
@@ -95,9 +95,9 @@ module.exports = function (h) {
        ["Data langsung", "MQTT.js 5 → EMQX Cloud (WSS)", "Telemetri 2 s, status kanal, perintah"],
        ["Akun & riwayat", "Firebase JS SDK 13 (Auth + Realtime Database)", "Login, peran, riwayat per menit, kejadian, pengaturan"],
        ["Hosting", "Vercel (Hobby)", "Build dan deploy otomatis dari GitHub"],
-       ["Data rumah", "CSV hasil olah data DESS (Python)", "Grafik rumah studi kasus dan profil cuaca simulator"]],
+       ["Data rumah", "CSV hasil olah data DESS (Python)", "Grafik rumah studi kasus dan profil cuaca untuk Simulasi Beban"]],
       [1.6, 3.2, 3.8]),
-    p("Kode disusun per tanggung jawab: folder pages berisi halaman (Beranda, Kontrol Beban, Riwayat Data, Simulasi Beban, Pengaturan, Rumah, dan Login), components berisi kartu dan grafik, services berisi pengambilan data (MQTT, Firebase, CSV) dan perhitungan, serta lib berisi inisialisasi Firebase. Semua sumber data dikumpulkan di services dengan bentuk data yang sama dengan payload MQTT, sehingga komponen tampilan tidak perlu tahu apakah data berasal dari alat asli, riwayat, atau simulator."),
+    p("Kode disusun per tanggung jawab: folder pages berisi halaman (Beranda, Kontrol Beban, Riwayat Data, Simulasi Beban, Pengaturan, Rumah, dan Login), components berisi kartu dan grafik, services berisi pengambilan data (MQTT, Firebase, CSV) dan perhitungan, serta lib berisi inisialisasi Firebase. Semua sumber data dikumpulkan di services dengan bentuk data yang sama dengan payload MQTT, sehingga komponen tampilan tidak perlu tahu apakah data berasal dari pesan MQTT langsung atau riwayat Firebase."),
     p("[[m:Header Beranda menyediakan pilihan waktu **Langsung** dan **History**.]] Pada mode Langsung, grafik menampilkan hari ini menurut jam alat. Pada mode History, pengguna memilih tanggal (mulai 1 Agustus 2025) dan grafik menampilkan riwayat alat pada tanggal itu, sedangkan kartu status dan tombol kendali tetap menunjukkan kondisi alat saat ini. Sumber data selalu ditulis pada keterangan grafik."),
 
     judul(4, "4.3.5.2 Autentikasi dan Hak Akses per Peran"),
@@ -156,7 +156,7 @@ module.exports = function (h) {
     ...gambar("beranda", G + "as_beranda.png", "[[m:Tampilan Beranda versi akhir dengan navigasi atas, saat alat tidak tersambung (17 November 2026)]] [[isi:tambahkan tangkapan saat alat online setelah uji ulang]]", 15.5),
 
     judul(4, "4.3.5.5 Halaman Riwayat Data dan Rumah Studi Kasus"),
-    p("Halaman Riwayat Data menampilkan data purwarupa untuk tanggal yang dipilih: grafik tegangan dan arus aki, diagram nyala tiap kanal, energi teralihkan per hari, dan log kejadian AUTO/MANUAL. Lama menyala tiap beban dihitung sampai detik dari log kejadian. Log kejadian dan data sensor dapat diunduh sebagai CSV untuk pengolahan di Excel. Grafik riwayat hanya memakai data alat asli; data simulator diberi tanda terpisah."),
+    p("Halaman Riwayat Data menampilkan data purwarupa untuk tanggal yang dipilih: grafik tegangan dan arus aki, diagram nyala tiap kanal, energi teralihkan per hari, dan log kejadian AUTO/MANUAL. Lama menyala tiap beban dihitung sampai detik dari log kejadian. Log kejadian dan data sensor dapat diunduh sebagai CSV untuk pengolahan di Excel. Grafik riwayat hanya memakai data ESP32 alat asli."),
     p("[[m:Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa.]] Menu ini menampilkan identitas rumah, rata-rata beban dan aki per bulan dan per jam dari data DESS 12 bulan, serta kartu Cuaca Setahun yang membandingkan indeks langit data inverter dengan NASA POWER dan Open-Meteo (ERA5)."),
     ...gambar("riwayat", G + "as_riwayat.png", "Tampilan halaman Riwayat Data (17 November 2026). [[m:Grafik masih kosong karena firmware sebelum 14 November 2026 belum menulis riwayat ke Firebase (kunci Firebase di firmware kosong)]] [[isi:ganti dengan tangkapan berisi data hari uji ulang]]", 15.5),
 
@@ -167,14 +167,23 @@ module.exports = function (h) {
     ...gambar("kontrol", G + "as_kontrol.png", "Tampilan halaman Kontrol Beban: tiga kanal dengan tombol AUTO, MANUAL ON, dan MANUAL OFF (alat sedang tidak tersambung, 17 November 2026)", 15.5),
     ...gambar("pengaturan", G + "as_pengaturan.png", "Tampilan halaman Pengaturan: prioritas kanal, tarif listrik, dan status logika SoC [[m:dengan ambang lepas 98 % sesuai firmware 14 November 2026]] (17 November 2026)", 15.5),
 
-    judul(4, "4.3.5.7 Simulator (ESP32 Palsu dan Profil Langit)"),
-    p("[[m:Simulator dibuat agar _dashboard_ dapat dikembangkan dan diuji sebelum alat selesai dirakit, sekaligus untuk demonstrasi saat cuaca tidak mendukung. Simulator tidak ada di C-251.]] Ada dua bagian:"),
-    ...butir([
-      "**ESP32 palsu** (tools/esp32-palsu.mjs) adalah program Node.js yang meniru firmware: mengirim telemetri, status, dan pesan online ke broker dengan payload yang sama persis, serta menjawab perintah kanal. Daya panel dihitung dari **profil langit**, yaitu potensi daya per kWp tiap 15 menit per bulan (persentil-90 data DESS) dikalikan indeks awan hari tertentu, dengan elevasi matahari dari algoritma NOAA/NREL SPA untuk Yogyakarta. Jam simulasi dapat dipercepat, dan secara bawaan simulator tidak menulis ke Firebase supaya riwayat alat asli tidak tercampur.",
-      "**Simulasi Beban** adalah halaman _dashboard_ yang menjalankan logika firmware pada satu hari contoh dari data DESS dalam skala purwarupa, lalu menampilkan urutan nyala-lepas beban dan SoC. Bila diizinkan, relai purwarupa dapat ikut digerakkan lewat MQTT untuk demonstrasi.",
+    judul(4, "4.3.5.7 Simulasi Beban untuk Demo Sidang"),
+    p("[[m:Sidang dan pameran dilakukan di ruang tertutup tanpa sinar matahari, sehingga aki purwarupa tidak dapat mencapai status penuh dan mode otomatis tidak dapat diperlihatkan secara langsung. Halaman Simulasi Beban dibuat untuk keperluan ini dan tidak ada di C-251.]] Halaman ini memutar **satu hari data inverter rumah studi kasus yang terukur** (tiap 5 menit, 29 Agustus 2026), diskalakan 1 : 99 ke purwarupa 50 Wp, lalu menjalankan aturan firmware yang sama (tambah beban bertahap saat aki penuh, lepas saat SoC < 98 %). Bila diizinkan, relai purwarupa ikut digerakkan lewat MQTT sehingga penguji dapat melihat beban asli menyala dan mati sesuai simulasi. Grafik simulasi selalu diberi label \"simulasi\" dan tidak dipakai sebagai hasil uji pada Bab 5."),
+    p("Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara **potensi PV** dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari profil langit cerah dan indeks awan berikut {ref:analisis-dess}."),
+    judul(4, "Perhitungan indeks awan (ketebalan awan)"),
+    p("Indeks awan yang dipakai adalah **indeks langit cerah** (_clear-sky index_), yaitu perbandingan daya PV terukur terhadap daya PV pada langit cerah di jam dan bulan yang sama {ref:engerer}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut."),
+    ...bernomor([
+      "**Bersihkan data.** Data inverter 1 Agustus 2025–31 Agustus 2026 (±97 ribu sampel, ±5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh (tegangan aki ≥ 52,3 V dan PV > 0) dibuang dari perhitungan langit cerah karena dayanya sedang dipotong inverter.",
+      "**Profil langit cerah per bulan.** Untuk setiap bulan b dan slot s, daya langit cerah P_cerah(b, s) adalah **persentil ke-90** daya PV semua hari pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan; dihitung per bulan karena tinggi matahari berubah sepanjang tahun.",
+      "**Indeks per slot.** k(t) = P_PV(t) ÷ P_cerah(b, s), dibatasi 0–1,5 dan hanya dihitung saat siang (P_cerah ≥ 20 W/kWp) dan aki tidak penuh. Nilai k ≈ 1 berarti cerah, k < 0,5 berarti berawan tebal. Hasilnya dirata-rata per slot 15 menit per hari.",
+      "**Slot saat aki penuh.** Pada slot yang dipotong inverter, k diisi dengan **interpolasi linear** dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = P_cerah(b, s) × k.",
+      "**Indeks harian.** k_hari = Σ P_PV·Δt ÷ Σ P_cerah·Δt (hanya sampel tak terpotong). Kategori: cerah k_hari ≥ 0,8; berawan 0,5–0,8; mendung < 0,5.",
     ]),
-    p("Agar tidak tercampur, ESP32 palsu memakai awalan topik lain (lsh/a02-palsu) setelah alat asli terpasang, dan _dashboard_ menampilkan lencana SIMULASI dengan jam simulasi selama pesan simulasi masih diterima. [[m:Istilah \"digital twin\" pada C-251 tidak dipakai; validasi skala rumah dilakukan dengan simulasi _replay_ data aktual (Subbab 1.5.4).]]"),
-
+    persamaan("indeks-awan", "k(t) = P_PV(t) ÷ P_cerah(b, s);   P_potensi(t) = P_cerah(b, s) × k_isi(t)"),
+    p("Dari 299 hari data lengkap diperoleh 78 hari cerah, 172 hari berawan, dan 49 hari mendung. Pola musimnya masuk akal: rata-rata k bulan Juni–Agustus 0,79–0,83 (kemarau), sedangkan November–Februari 0,57–0,62 (musim hujan). {gbr:indeks-contoh} memperlihatkan hasilnya pada hari yang dipakai Simulasi Beban: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul ±13.15."),
+    ...gambar("indeks-contoh", G + "as_indeks_awan_contoh.png", "Potensi PV hasil profil langit cerah × indeks awan dibandingkan PV terukur inverter rumah, 29 Agustus 2026 (data rumah, bukan uji alat)", 15),
+    p("Indeks ini divalidasi terhadap data satelit yang independen dari inverter. Regresi linear dan korelasi Pearson **hanya dipakai untuk validasi**, bukan untuk menghitung k. Terhadap rasio langit cerah NASA POWER (CERES) {ref:nasa-power}, korelasinya r = 0,82 dengan garis k = 0,04 + 0,85·x pada 267 hari ({gbr:indeks-validasi}); terhadap tutupan awan siang ERA5 dari Open-Meteo {ref:open-meteo}, korelasinya r = −0,61 (semakin banyak awan, semakin kecil k). Kedua hasil menunjukkan k benar-benar mengikuti kondisi awan, sehingga potensi PV yang dipakai simulasi dapat dipertanggungjawabkan."),
+    ...gambar("indeks-validasi", G + "as_indeks_awan_validasi.png", "Validasi indeks langit harian terhadap rasio langit cerah satelit NASA POWER (299 hari lengkap, 267 hari dengan data satelit)", 11),
     judul(4, "4.3.5.8 Deployment di Vercel"),
     p("Proyek Vercel lsh-a02 diimpor dari repositori GitHub cabang main dengan preset Vite (perintah build npm run build, keluaran dist). Lima variabel VITE_FB_* diisi di pengaturan Environment Variables, dan domain lsh-a02.vercel.app ditambahkan ke daftar _authorized domains_ Firebase Authentication agar login diizinkan. Setiap _push_ ke main membangun versi baru; bila _build_ gagal, situs tetap memakai versi terakhir yang berhasil. Berkas robots.txt melarang mesin pencari mengindeks situs. Seluruh layanan memakai paket gratis, sesuai rencana C-251 Subbab 9.2 (broker dan _hosting_ Rp0)."),
 
