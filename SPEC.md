@@ -1700,6 +1700,21 @@ ESP32 bergeser karena lama tidak sinkron PENUH (butuh V ≥ 13,5 V & |I| ≤ 0,5
   `uji on` (tambah bila V ≥ 12,5 V & SoC ≥ 90 %, tiap 10 s).
 - Belum dikompilasi dari sisi Claude (arduino-cli gagal menjalankan `cc1plus.exe`); perlu Verify/Upload di Arduino IDE.
 
+### 7.78 Firmware diganti versi tim dari Ivan (17 Nov 2026)
+
+Aisya: "update .ino untuk firmware di github" dengan `firmware_a02.ino` dari Ivan (versi 14 Nov 2026, sudah dikompilasi Ivan,
+belum diuji di alat). Isi `firmware/lsh_a02/lsh_a02.ino` sekarang sama dengan file Ivan, kecuali blok AKUN & JARINGAN yang
+dipindah ke `rahasia.h` (tidak ikut GitHub). Isi `rahasia.h` lokal sama dengan file Ivan kecuali WiFi (lokal tetap WiFi Aisya;
+saat expo/uji di lokasi Ivan dipakai hotspot Ivan).
+- Perubahan utama dari Ivan: ambang lepas AUTO 90 → 98 %; proteksi tegangan rendah semua kanal termasuk MANUAL
+  (V ≤ protV bawaan 11,9 V atau SoC < 50 % selama 6 s; pulih V ≥ protV + 0,5 V dan SoC ≥ 55 % selama 60 s; status
+  `proteksi` dikirim sungguhan); riwayat Firebase tiap menit ditambah `ac_w`, `ac_kwh`, `ac_n`, `on1`–`on3`;
+  relai CH1 pompa GPIO33, CH2 pemanas GPIO26, CH3 LED GPIO25.
+- Aturan Realtime Database: `telemetri` tidak memvalidasi per kunci, jadi kunci baru diterima tanpa mengubah
+  `database.rules.json`.
+- Koreksi SoC dari tegangan istirahat (7.77) **tidak ada** di versi Ivan; versi 7.77 tetap ada di riwayat git.
+- Belum dikompilasi dari sisi Claude; perlu Verify/Upload di Arduino IDE (cabut F4 saat upload USB).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2026,3 +2041,4 @@ akhir menggantikan `logo-a02*`.
 | 6 Nov 2026 | Claude | Lama menyala tiap beban sampai detik dari Log Kejadian (j/m/d) di Ringkasan & Riwayat Data; catatan SPEC menyusul (7.75) |
 | 6 Nov 2026 | Claude | Firmware: koreksi SoC dari tegangan istirahat (diam 30 menit, selisih ≥ 15 %); penjelasan SoC 65 % & AUTO tidak menyala (7.77) |
 | 16 Nov 2026 | Claude | Capstone Expo selesai; mulai tahap laporan C501/C601 & PPT sidang. Tambah `docs/daftar-software.md` (bagian 10) |
+| 17 Nov 2026 | Claude | Firmware diganti versi tim dari Ivan (ambang 98 %, proteksi tegangan rendah, riwayat AC); akun tetap di rahasia.h (7.78) |
