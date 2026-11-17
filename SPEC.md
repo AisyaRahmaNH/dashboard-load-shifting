@@ -1743,7 +1743,9 @@ Aisya: "Ya, samakan" (ambang 90 % di dashboard dengan firmware 7.78).
   SoC < 98 % beban dilepas satu per satu mulai prioritas terendah (keputusan 7.59/7.70/7.72 "lepas di 90 %" diganti).
   Cabang "90–98 % sisakan beban 1" tidak terpakai lagi; teks penjelasan grafik disesuaikan.
 - Banner MODE UJI di `App.tsx` masih menulis 90 %: dibiarkan karena firmware Ivan tidak lagi punya mode uji.
-- `tsc` & build lulus.
+- `tsc` & build lulus; dicek di lsh-a02.vercel.app setelah deploy (Status Logika menulis 98 % dan proteksi). Gambar
+  Pengaturan di draf C-501 (7.79) dipotret ulang. Catatan: langkah 1 menulis "bertahan 600 s" dari `tunggu_detik`
+  Firebase, sedangkan bawaan firmware 60 s (nilai aktual alat ada di NVS); perlu dicek saat uji ulang.
 
 ## 8. Keputusan penting
 
