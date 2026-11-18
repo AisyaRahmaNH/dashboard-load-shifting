@@ -1952,6 +1952,9 @@ Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungann
   `protSebab` ("V"/"SOC"), `protV`, `pulihV`, `pulihSoc`, `soc`. Dipasang ulang dari repo: akun di `rahasia.h`, aturan pompa
   90–98 % (`BATAS_MATI_SOC`), mode uji lewat `cmd/uji` + flag `uji` di status/telemetri/riwayat, ts milidetik.
   Belum dikompilasi di laptop Aisya (library ArduinoJson tidak terpasang); kompilasi di laptop Ivan.
+- `firmware_a02 (3).ino` (Ivan, 18 Nov): file (2) + seluruh langkah `firmware/TAMBAHAN_UNTUK_IVAN.md` (ts milidetik, pompa
+  90–98 %, flag `uji` telemetri/riwayat, teks proteksi). Logika = repo; beda hanya akun inline (repo: `rahasia.h`), `cmd/uji`
+  MQTT, dan flag `uji` di status. Sudah di-upload Ivan ke ESP32. `rahasia.h` lokal Aisya = akun di file Ivan (Wi-Fi hotspot Ivan).
 - Dashboard: `Status.protInfo` dari status firmware; `ProtectionBanner` memakai penyebab & syarat pulih dari firmware
   (cadangan: hitung sendiri dengan PULIH_DV 0,3) dan menulis batas putus MANUAL 11,5 V.
 - `buat_before_after.py satu_hari.csv --bagi HH:MM`: satu hari dibagi sesi EMS mati / EMS aktif (pengganti uji 2 hari).
@@ -2316,3 +2319,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | CSV riwayat + kolom limit/kuras; skrip before-after purwarupa tanpa cuaca; laporan C-501 Aisya: basis Juli Metode B × 12 = 434 kWh/th, RAB per bagian, Lampiran F website, Tabel 5.1 berhasil (7.94) |
 | 18 Nov 2026 | Claude | Firmware Ivan 18 Nov malam digabung (putus keras MANUAL 11,5 V, pulih +0,3 V, protSebab) + banner membaca info proteksi firmware; before-after satu hari dua sesi; laporan: Tabel 1.6 Juli, RAB 2 tabel per sumber dana (7.95) |
 | 18 Nov 2026 | Claude | Keputusan tim: before-after di rumah studi kasus, bukan purwarupa; Tabel 5.3 & gambarnya dikosongkan di laporan Aisya (7.95) |
+| 18 Nov 2026 | Claude | Firmware Ivan (3) = repo (panduan tambahan sudah diterapkan); rahasia.h lokal disamakan (7.95) |
