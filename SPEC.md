@@ -1893,6 +1893,17 @@ firmware repo (7.88–7.89: proteksi hanya kanal AUTO, mode uji MQTT), laporan, 
 versi expo tidak tepat (MANUAL sebenarnya tetap bisa). Versi sebelum dikembalikan masih ada di riwayat git (commit `a56166b`) dan
 perubahan yang belum di-push disimpan di `C:\capstone\cadangan\dashboard-src-belum-dipush-18nov.patch` (di luar repo).
 
+### 7.91 Banner proteksi versi expo menulis penyebab sebenarnya (18 Nov 2026)
+
+Aisya: banner "Tegangan aki 12,31 V ≤ ambang proteksi 11,9 V" salah. Penyebab: banner versi expo selalu menulis "tegangan ≤
+ambang" setiap kali `proteksi` = true, padahal firmware mengaktifkan proteksi bila V ≤ protV **atau SoC < 50 %**, dan baru
+selesai bila V ≥ protV + 0,5 V **dan** SoC ≥ 55 % selama 60 s. Firmware benar; teks dashboard yang keliru. Perbaikan kecil di
+atas tampilan expo (7.90), tampilan lain tidak berubah:
+- `ProtectionBanner` menerima `soc` dan `ditahan`; menulis penyebab (tegangan ≤ protV / SoC < 50 % / belum memenuhi syarat
+  pulih) dan syarat pulihnya. Judul: "semua kanal dimatikan, perintah manual sementara ditahan" bila ada kanal MANUAL yang
+  diminta ON tetapi relainya OFF (firmware Ivan); selain itu "kanal otomatis dihentikan" (firmware repo 7.89).
+- `jelaskan` (notifikasi perubahan relai): kanal MANUAL dianggap dimatikan proteksi hanya bila `want` masih true.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2239,3 +2250,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Firmware Ivan 18 Nov dibandingkan; repo firmware: + aturan pompa 7.84, MQTT `cmd/uji`, bendera `uji`; dashboard menu Mode Alat (Fast-forward, Simulasi AUTO firmware, Aktual), riwayat pakai `on1..on3` (5.1, 5.2, 7.88) |
 | 18 Nov 2026 | Claude | Proteksi tegangan rendah hanya kanal AUTO, MANUAL tetap bisa (firmware repo + banner proteksi menulis penyebab sebenarnya) (7.89) |
 | 18 Nov 2026 | Claude | Tampilan dashboard (`src/`) dikembalikan ke versi expo, commit 0982b9d (7.90) |
+| 18 Nov 2026 | Claude | Banner proteksi (versi expo) menulis penyebab sebenarnya: tegangan atau SoC, plus syarat pulih (7.91) |

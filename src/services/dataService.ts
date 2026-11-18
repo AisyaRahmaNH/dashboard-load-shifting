@@ -461,7 +461,10 @@ export function tandaiPerintah(ch: ChannelId, alasan: string) {
 function jelaskan(id: ChannelId, a: ChannelState, b: ChannelState, s: Status, sebelum: Status, now: number): Perubahan {
   const dasar = { ts: now, langsung: true };
   if (a.mode === "MANUAL" && b.mode === "AUTO") return { ...dasar, jenis: "Kembali ke AUTO", oleh: "Pengguna" };
-  if (s.proteksi && !b.on) return { ...dasar, jenis: b.mode === "AUTO" ? "AUTO OFF" : "MANUAL OFF", oleh: "Proteksi", alasan: "tegangan aki di bawah batas proteksi" };
+  // SPEC 7.91: kanal MANUAL hanya dianggap dimatikan proteksi bila pengguna masih meminta ON (want); firmware repo 18 Nov
+  // tidak menyentuh kanal MANUAL, jadi MANUAL OFF di sana adalah pilihan pengguna
+  if (s.proteksi && !b.on && (b.mode === "AUTO" || b.want === true))
+    return { ...dasar, jenis: b.mode === "AUTO" ? "AUTO OFF" : "MANUAL OFF", oleh: "Proteksi", alasan: "aki di bawah batas proteksi (tegangan atau SoC)" };
   if (b.mode === "MANUAL") {
     const jenis = (b.want ?? b.on) ? "MANUAL ON" : "MANUAL OFF";
     if (sebelum.proteksi && !s.proteksi) return { ...dasar, jenis, oleh: "Proteksi", alasan: "proteksi selesai, kembali ke pilihan pengguna" };
