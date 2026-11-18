@@ -2321,3 +2321,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Keputusan tim: before-after di rumah studi kasus, bukan purwarupa; Tabel 5.3 & gambarnya dikosongkan di laporan Aisya (7.95) |
 | 18 Nov 2026 | Claude | Firmware Ivan (3) = repo (panduan tambahan sudah diterapkan); rahasia.h lokal disamakan (7.95) |
 | 18 Nov 2026 | Claude | Cek silang draf Zhafran/Ivan terbaru; catatan [CEK] usang di draf Aisya dirapikan. Temuan: kartu Latensi (79 pesan) masih ts per detik → ESP32 kemungkinan belum menjalankan firmware_a02 (3) (7.95) |
+| 18 Nov 2026 | Claude | Laporan Aisya: [CEK] paket/harga diverifikasi dari internet (Firebase Spark, ThingSpeak 3 jt pesan/th & 15 s, Pasal 13 Permen ESDM 2/2024, tarif TW IV 2026 tetap, DOI & nama penulis referensi, harga PZEM-017 & kontaktor 25 A untuk modul rumah, ukuran catatan riwayat ±240 B) dan warna kuningnya dihapus |
