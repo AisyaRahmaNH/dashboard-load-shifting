@@ -1915,6 +1915,19 @@ diubah. Dashboard (di atas tampilan expo 7.90) sekarang membacanya:
   `on1..on3` tetap 1 menit penuh. `ac_w` sudah dipakai energi dialihkan sejak 7.74.
 - Unduhan CSV data rentang: kolom baru `ac_w_rata` dan `ch1_detik_nyala`..`ch3_detik_nyala` (porsi × 60).
 
+### 7.93 Kartu Latensi Data di Beranda + ts milidetik di firmware (18 Nov 2026)
+
+Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungannya juga secara singkat di bawahnya".
+- `services/latensi.ts`: tiap telemetri MQTT dari ESP32 asli (bukan palsu) → L = t_terima − ts, dengan t_terima = `sekarang()`
+  (jam dashboard dikoreksi `.info/serverTimeOffset` Firebase) dan ts = waktu baca sensor dari ESP32 (NTP). Simpan 100 pesan
+  terakhir: rata-rata, P95, min, maks; selisih > ±60 s dibuang (jam ESP32 belum sinkron). Deteksi ts per detik (semua ts
+  kelipatan 1000 ms) → catatan "L bisa lebih besar 0–1 s". Reset saat transport MQTT tersambung/putus.
+- Beranda: kartu ke-4 **Latensi Data** (ikon Timer, id `sensor-latensi`, anak menu Beranda → Latensi Data): angka rata-rata
+  (s), terakhir, P95, status target ≤ 2 s (spesifikasi no. 4), dan rumus singkat di bawahnya. Grid kartu 2/4 kolom.
+- Firmware repo: `epochMs()` memakai `gettimeofday()` → ts teliti milidetik (dulu `time(nullptr) × 1000`, per detik). Perlu
+  upload ulang; sebelum itu kartu menampilkan catatan ketelitian per detik.
+- Untuk uji 5.1.8 (Zhafran): catat angka rata-rata & P95 setelah ≥ 100 pesan (±3–4 menit telemetri 2 s), tangkap kartu ini.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2264,3 +2277,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Banner proteksi (versi expo) menulis penyebab sebenarnya: tegangan atau SoC, plus syarat pulih (7.91) |
 | 18 Nov 2026 | Claude | Dashboard membaca lama nyala per kanal (`on1..on3`) & rata-rata daya AC dari riwayat Firebase; kolom CSV baru (7.92) |
 | 18 Nov 2026 | Claude | Laporan C-501 Aisya: 12 tangkapan layar dashboard saat terhubung ESP32 asli + Firebase Console (`laporan/c501-aisya/gambar/uji/`) masuk Bab 4.3.5 dan Lampiran G baru; EMQX belum (belum login). Temuan: pembacaan PZEM pertama setelah inverter menyala bisa berupa lonjakan palsu ±3,5×10⁸ W di grafik realtime |
+| 18 Nov 2026 | Claude | Kartu Latensi Data di Beranda (rata-rata/P95 100 pesan, rumus L = t_terima − ts); firmware ts milidetik (7.93) |

@@ -1,4 +1,4 @@
-import { BatteryMedium, Plug, Sun, Zap } from "lucide-react";
+import { BatteryMedium, Plug, Sun, Timer, Zap } from "lucide-react";
 import { arahArus, dayaBeban, fmt, socAki, sumberTerukur, teganganValid, teksDaya, type SystemState } from "../services/dataService";
 import { StatCard } from "../components/StatCard";
 import { EnergyFlow } from "../components/EnergyFlow";
@@ -7,6 +7,7 @@ import { PengukuranListrik } from "../components/PengukuranListrik";
 import { PengisianAki } from "../components/PengisianAki";
 import { RingkasanHari } from "../components/RingkasanHari";
 import { cx } from "../components/ui";
+import { N_LATENSI, useLatensi } from "../services/latensi";
 
 export function Beranda({ sys }: { sys: SystemState }) {
   const { telemetry: t, status: s } = sys;
@@ -19,12 +20,14 @@ export function Beranda({ sys }: { sys: SystemState }) {
   const arah = arahArus(t.i);
   const beban = dayaBeban(t, s); // SPEC 7.19: beban dari PZEM-004T
   const sumberW = sumberTerukur(t); // SPEC 7.29: hanya bila INA226 #2 terpasang
+  const lat = useLatensi(); // SPEC 7.93: latensi ESP32 → dashboard
+  const detik = (ms: number | null) => (ms === null ? "—" : fmt(ms / 1000, 2));
 
   return (
     <div className="flex flex-col gap-4">
       {/* SPEC 7.28/7.29: kartu sumber hanya tampil bila daya sumber TERUKUR INA226 #2 (tanpa sensor = tanpa taksiran) */}
       {/* id = jangkar anak menu Beranda (SPEC 7.62) */}
-      <div id="bacaan-sensor" className={cx("grid scroll-mt-28 grid-cols-1 gap-4", sumberW === null ? "sm:grid-cols-3" : "sm:grid-cols-2 xl:grid-cols-4")}>
+      <div id="bacaan-sensor" className={cx("grid scroll-mt-28 grid-cols-1 gap-4", sumberW === null ? "sm:grid-cols-2 xl:grid-cols-4" : "sm:grid-cols-2 xl:grid-cols-5")}>
         {sumberW !== null && (
           <StatCard
             loading={loading}
@@ -106,6 +109,31 @@ export function Beranda({ sys }: { sys: SystemState }) {
               {chOn} dari 3 kanal menyala
               <span className="text-xs">{beban.sumber === "pzem" ? ` · PZEM-004T (dari aki ≈ ${fmt(t.load_w, 0)} W)` : " · PZEM-004T belum terbaca"}</span>
             </>
+          }
+        />
+        {/* SPEC 7.93: latensi sensor → dashboard (spesifikasi no. 4), rumus ringkas di bawah angka */}
+        <StatCard
+          loading={loading}
+          offline={offline}
+          id="sensor-latensi"
+          tone={lat.rataMs === null ? "brand" : lat.rataMs <= 2000 ? "ok" : "warn"}
+          icon={<Timer />}
+          title="Latensi Data"
+          value={detik(lat.rataMs)}
+          unit={lat.rataMs === null ? "" : "s"}
+          sub={
+            <span className="text-xs">
+              {lat.n ? `rata-rata ${lat.n} pesan · terakhir ${detik(lat.terakhirMs)} s · P95 ${detik(lat.p95Ms)} s` : "menunggu telemetri MQTT dari ESP32"}
+              {lat.rataMs !== null && (lat.rataMs <= 2000 ? " · memenuhi target ≤ 2 s" : " · melebihi target 2 s")}
+            </span>
+          }
+          footer={
+            <p className="text-[0.7rem] leading-snug text-slate-500">
+              <b className="text-ink">L = t<sub>terima</sub> − ts</b>: t<sub>terima</sub> = jam dashboard saat pesan MQTT tiba (dikoreksi jam server Firebase), ts = waktu baca
+              sensor dari ESP32 (NTP). Rata-rata & P95 dari {N_LATENSI} pesan terakhir.
+              {lat.perDetik && " ts firmware masih per detik, jadi L bisa lebih besar 0–1 s dari sebenarnya."}
+              {lat.dibuang > 0 && ` ${lat.dibuang} pesan dibuang (selisih jam > 60 s).`}
+            </p>
           }
         />
       </div>

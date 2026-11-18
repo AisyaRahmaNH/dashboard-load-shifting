@@ -56,6 +56,7 @@ const MENU: MenuUtama[] = [
         b("Baterai (SoC)", "beranda", "sensor-baterai"),
         b("Arus Aki", "beranda", "sensor-arus"),
         b("Beban Saat Ini", "beranda", "sensor-beban"),
+        b("Latensi Data", "beranda", "sensor-latensi"),
       ]),
       b("Alur Energi", "beranda", "alur-energi"),
       b("Ringkasan Hari Ini", "beranda", "ringkasan"),

@@ -125,6 +125,7 @@
 #include <Preferences.h>
 #include <Wire.h>
 #include <time.h>
+#include <sys/time.h>
 #include <PubSubClient.h>
 #include <ArduinoJson.h>
 #include <PZEM004Tv30.h>
@@ -352,7 +353,12 @@ unsigned long lastSensor = 0, lastRiwayat = 0, lastMqttTry = 0;
 // ============================================================
 
 bool waktuValid() { return time(nullptr) > 1700000000; }   // sudah lewat tahun 2023
-long long epochMs() { return (long long)time(nullptr) * 1000LL; }
+// ms Unix teliti sampai milidetik (18 Nov 2026, untuk uji latensi 5.1.8; dulu time(nullptr) x 1000 = per detik)
+long long epochMs() {
+  struct timeval tv;
+  gettimeofday(&tv, nullptr);
+  return (long long)tv.tv_sec * 1000LL + tv.tv_usec / 1000;
+}
 
 void tanggalWIB(char* out, size_t n) {
   time_t t = time(nullptr);

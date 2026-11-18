@@ -5,6 +5,7 @@
 import mqtt, { type MqttClient } from "mqtt";
 import { get, limitToLast, onValue, orderByKey, push, query, ref, serverTimestamp, update, type Database } from "firebase/database";
 import { dataPalsu } from "./dataUji";
+import { catatLatensi, resetLatensi } from "./latensi";
 import {
   CHANNEL_IDS,
   CHANNEL_META,
@@ -113,6 +114,8 @@ export class MqttTransport implements Transport {
           const t = JSON.parse(isi);
           if (typeof t.v !== "number" || typeof t.i !== "number") return;
           this.terakhir = Date.now();
+          // SPEC 7.93: latensi sensor → dashboard, hanya ESP32 asli
+          if (t.palsu !== true) catatLatensi(keMs(t.ts));
           const p = typeof t.p === "number" ? t.p : t.v * t.i;
           h.onTelemetry(
             lengkapi(
@@ -150,10 +153,12 @@ export class MqttTransport implements Transport {
       lapor();
     });
     const id = setInterval(lapor, 5000);
+    resetLatensi();
     return () => {
       clearInterval(id);
       c.end(true);
       this.c = null;
+      resetLatensi();
     };
   }
 
