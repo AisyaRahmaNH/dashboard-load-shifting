@@ -106,7 +106,7 @@
  *
  *  Struktur folder: lsh_a02/lsh_a02.ino (nama folder = nama file).
  *  Akun WiFi/MQTT/Firebase ada di rahasia.h di folder yang sama (tidak ikut GitHub).
- *  Sumber: firmware_a02 (2).ino dari Ivan (18 Nov 2026 malam: putus keras MANUAL 11,5 V, cek bacaan
+ *  Sumber: firmware_a02 (3).ino dari Ivan (18 Nov 2026 malam, sudah memuat TAMBAHAN_UNTUK_IVAN.md: putus keras MANUAL 11,5 V, cek bacaan
  *  9-16,5 V, pulih +0,3 V, penyebab proteksi di status), blok akun dipindah ke rahasia.h; ditambah
  *  aturan pompa 90-98 % (17 Nov), mode uji lewat MQTT cmd/uji, dan ts milidetik (18 Nov).
  *

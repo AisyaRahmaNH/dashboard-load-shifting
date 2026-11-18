@@ -1,5 +1,8 @@
 # Tambahan untuk `firmware_a02 (2).ino` (Ivan, 18 Nov 2026 malam)
 
+> **Status: SUDAH DITERAPKAN** di `firmware_a02 (3).ino` (langkah 1–4, termasuk yang opsional). Isi logikanya sama dengan
+> `firmware/lsh_a02/lsh_a02.ino`; repo hanya menambah `rahasia.h`, perintah `cmd/uji` dari MQTT, dan flag `uji` di status.
+
 File Ivan sudah benar untuk proteksi (putus keras MANUAL 11,5 V, pulih +0,3 V, `protSebab`). Yang **belum ada**:
 
 1. **Waktu milidetik** untuk kartu Latensi Data (uji latensi 5.1.8). Sekarang ts hanya per detik.
