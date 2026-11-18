@@ -36,7 +36,7 @@
  *     prioritas TERENDAH yang menyala, satu per satu, tetapi kanal AUTO terakhir
  *     (prioritas 1, bawaan Pompa) DISISAKAN. Jika SoC < BATAS_MATI_SOC (90 %) ATAU
  *     V terfilter < TEGANGAN_AMAN, kanal terakhir itu juga dilepas sampai SEMUA kanal
- *     AUTO mati (17 Nov 2026, permintaan Aisya; sama dengan Simulasi Beban dashboard).
+ *     AUTO mati (17 Nov 2026, permintaan Aisya; sama dengan dashboard).
  *     Karena EMA (konstanta waktu ±5,6 s) dan rata-rata INA226 (±2,1 s),
  *     pelepasan terjadi ±10-12 s setelah tegangan mentah turun di bawah ambang.
  *  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
@@ -74,10 +74,27 @@
  *    dilepas satu per satu lewat aturan tegangan rendah (bukan fail-safe).
  *  - Histeresis sinkron penuh: mulai <= 0,54 A, batal bila > 0,70 A.
  *
+ *  MODE UJI (dari firmware expo simulasi_a02, dipertahankan 18 Nov 2026; hanya untuk
+ *  menguji logika AUTO saat aki belum penuh / tanpa matahari):
+ *  - "uji on"  : syarat tambah beban = V >= V_UJI_TAMBAH, syarat lepas = V < V_UJI_LEPAS.
+ *                SoC / status PENUH / floatV TIDAK dipakai dan TIDAK diubah.
+ *                Waktu tunggu antarbeban = WAIT_UJI_SEC (10 s).
+ *  - "uji off" : kembali ke logika normal; semua kanal AUTO dimatikan.
+ *  - Mode uji hanya di RAM (hilang saat restart). Proteksi tegangan rendah (butir 8)
+ *    TETAP berlaku selama mode uji.
+ *  - Selama mode uji, "limit"/"kuras" di telemetri & riwayat mengikuti mode uji,
+ *    bukan kondisi aki sebenarnya: data mode uji jangan dipakai sebagai bukti surplus.
+ *
+ *  - Dashboard juga bisa menyalakan/mematikan mode uji lewat MQTT <prefix>/cmd/uji
+ *    {"on":true|false} (tidak retained, 18 Nov 2026). Selama mode uji telemetri, status, dan
+ *    riwayat Firebase membawa "uji":true.
+ *
  *  Perintah Serial Monitor (115200, akhiran "Newline"):
  *  - soc        : tampilkan detail SoC
  *  - soc 85     : set SoC manual 0-100 (100 = dianggap sinkron penuh)
  *  - soc reset  : hapus SoC tersimpan, taksir ulang dari OCV / sinkron penuh
+ *  - uji on     : nyalakan mode uji
+ *  - uji off    : matikan mode uji
  *
  *  Library (Library Manager Arduino IDE):
  *  - PubSubClient by Nick O'Leary
@@ -88,14 +105,16 @@
  *
  *  Struktur folder: lsh_a02/lsh_a02.ino (nama folder = nama file).
  *  Akun WiFi/MQTT/Firebase ada di rahasia.h di folder yang sama (tidak ikut GitHub).
- *  Sumber: firmware_a02.ino dari Ivan (14 Nov 2026), blok akun dipindah ke rahasia.h.
+ *  Sumber: firmware_a02.ino dari Ivan (18 Nov 2026), blok akun dipindah ke rahasia.h;
+ *  ditambah aturan pompa 90-98 % (17 Nov) dan mode uji lewat MQTT cmd/uji (18 Nov).
  *
  *  Wiring (PCB baseboard, SPEC bagian 3):
  *  - INA226 lewat header H5: SDA GPIO21, SCL GPIO22, 3,3 V, GND
  *    Shunt eksternal 50 A / 75 mV di kabel negatif aki (R100 modul dilepas)
  *  - PZEM-004T: TX PZEM -> GPIO16, RX PZEM <- GPIO17, VCC 3,3 V (H2 pin 1)
- *  - Relay (sesuai RELAY_PINS di bawah): CH1 Pompa GPIO33, CH2 Pemanas GPIO26,
- *           CH3 LED GPIO25, CH4 GPIO27 dijaga OFF.
+ *  - Relay (sesuai RELAY_PINS di bawah): CH1 Pompa GPIO33, CH2 Pemanas GPIO25,
+ *           CH3 LED GPIO26, CH4 GPIO27 dijaga OFF. (18 Nov 2026: CH2/CH3 mengikuti
+ *           firmware expo simulasi_a02, yaitu {33, 25, 26}.)
  *           Catatan: dokumen PCB awal menulis IN1 GPIO26, IN2 GPIO25, IN3 GPIO33,
  *           IN4 GPIO32. Bila CH4 memang tersambung ke GPIO32, ubah RELAY_IN4_PIN.
  *  - Cabut fuse F4 saat upload lewat USB
@@ -129,7 +148,7 @@
 
 // ---------- Kanal relay (aktif LOW, terminal NO) ----------
 const int   JUMLAH_KANAL     = 3;
-const int   RELAY_PINS[3]    = {33, 26, 25};          // CH1 Pompa, CH2 Pemanas, CH3 LED
+const int   RELAY_PINS[3]    = {33, 25, 26};          // CH1 Pompa, CH2 Pemanas, CH3 LED (sama dgn firmware expo)
 const int   RELAY_IN4_PIN    = 27;                    // CH4 tidak dipakai, dijaga OFF
 const bool  RELAY_ACTIVE_LOW = true;
 const char* ID_KANAL[3]      = {"ch1", "ch2", "ch3"}; // nama kanal di dashboard
@@ -157,6 +176,11 @@ const float TEGANGAN_AMAN   = 12.7;   // V, < ini = cadangan proteksi -> lepas b
 const int   SAMPEL_TURUN    = 3;      // 3 x 2 s = 6 detik stabil sebelum lepas 1 beban
 const unsigned long WAIT_SEC_BAWAAN    = 60;                      // = SAMPEL_NAIK 30 di kode lama
 const unsigned long JEDA_SETELAH_LEPAS = 10UL * 60UL * 1000UL;   // 10 menit
+
+// ---------- Mode uji (perintah serial "uji on" / "uji off") ----------
+const float V_UJI_TAMBAH         = 12.5;   // mode uji: beban boleh dinyalakan bila V >= ini
+const float V_UJI_LEPAS          = 12.2;   // mode uji: beban dilepas bila V < ini
+const unsigned long WAIT_UJI_SEC = 10;     // mode uji: waktu tunggu antarbeban (detik)
 
 // ---------- Proteksi tegangan rendah (semua kanal, termasuk MANUAL) ----------
 // Batas DoD 50 % VRLA (C-251 2.3.1) dijaga terutama oleh syarat SoC < 50 %.
@@ -291,6 +315,8 @@ float acV = 0, acW = 0, acKwh = 0, acPf = 0;
 int  hitungTinggi = 0;    // sampel berturut-turut kondisi tambah beban terpenuhi
 int  hitungRendah = 0;    // sampel berturut-turut kondisi lepas beban terpenuhi
 bool pernahLepas  = false;
+bool modeUji      = false;   // hanya di RAM
+void aturModeUji(bool on, const char* sumber);
 unsigned long lastLepas = 0;
 
 // MQTT
@@ -456,8 +482,14 @@ void  aturSoC(float persen) { sisaAh = (double)persen / 100.0 * KAPASITAS_AH; }
 // Kondisi yang dipakai logika beban, telemetri, dan riwayat
 bool socRendah()     { return socValid && socSekarang() < BATAS_LEPAS_SOC; }
 bool socSangatRendah() { return socValid && socSekarang() < BATAS_MATI_SOC; }   // < 90 %: semua AUTO lepas
-bool kondisiTambah() { return statusPenuh && vKeputusan() >= teganganPenuh(); }   // penuh + ada surplus PV
-bool kondisiLepas()  { return vKeputusan() < TEGANGAN_AMAN || socRendah(); }
+bool kondisiTambah() {                     // penuh + ada surplus PV (mode uji: ambang tegangan)
+  if (modeUji) return vKeputusan() >= V_UJI_TAMBAH;
+  return statusPenuh && vKeputusan() >= teganganPenuh();
+}
+bool kondisiLepas() {
+  if (modeUji) return vKeputusan() < V_UJI_LEPAS;
+  return vKeputusan() < TEGANGAN_AMAN || socRendah();
+}
 
 // Interpolasi linier tabel OCV -> SoC (%)
 float socDariOcv(float v) {
@@ -642,7 +674,8 @@ void cetakDetailSoC() {
 // ============================================================
 
 int sampelNaik() {   // waitSec dalam jumlah sampel 2 detik
-  int n = (int)((waitSec * 1000UL) / INTERVAL_SENSOR);
+  unsigned long w = modeUji ? WAIT_UJI_SEC : waitSec;
+  int n = (int)((w * 1000UL) / INTERVAL_SENSOR);
   return n < 1 ? 1 : n;
 }
 
@@ -694,7 +727,7 @@ void jalankanProteksi() {
       // kanal AUTO dicatat sebagai kejadian AUTO OFF; kanal MANUAL tetap menyimpan 'want'
       if (kanal[k].on) setKanal(k, false, kanal[k].otomatis);
     }
-    pernahLepas = true;          // penambahan AUTO dikunci 10 menit setelah pulih juga
+    pernahLepas = true;          // kunci juga dipasang saat aktif
     lastLepas   = millis();
   } else {
     hitungPulih = kondisiPulih() ? hitungPulih + 1 : 0;
@@ -702,6 +735,8 @@ void jalankanProteksi() {
     proteksiAktif = false;
     hitungPulih   = 0;
     statusBerubah = true;
+    pernahLepas   = true;        // kunci penambahan AUTO 10 menit dihitung sejak PULIH
+    lastLepas     = millis();    // (sebelumnya sejak aktif; dikoreksi 18 Nov 2026)
     Serial.printf("[PROTEKSI] SELESAI: V %.2f V >= %.2f V, SoC %.1f %% -> kanal MANUAL yang diminta ON dinyalakan lagi.\n",
                   vKeputusan(), protV + PROT_PULIH_DV, socValid ? socSekarang() : -1.0);
     for (int k = 0; k < JUMLAH_KANAL; k++) {
@@ -747,9 +782,13 @@ void jalankanLoadShifting(bool sampelBaru) {
   // 1. Lepas kanal AUTO prioritas terendah yang sedang ON (17 Nov 2026):
   //    - 90 % <= SoC < 98 %         : satu per satu, kanal AUTO terakhir (prioritas 1, Pompa) DISISAKAN
   //    - SoC < 90 % atau V < 12,7 V : satu per satu sampai SEMUA kanal AUTO mati
-  bool bolehLepas = socSangatRendah() || vKeputusan() < TEGANGAN_AMAN || jumlahAutoOn() > 1;
+  //    - mode uji (V < 12,2 V)      : satu per satu sampai semua mati (aturan mode uji tidak berubah)
+  bool bolehLepas = modeUji || socSangatRendah() || vKeputusan() < TEGANGAN_AMAN || jumlahAutoOn() > 1;
   if (terakhir >= 0 && hitungRendah >= SAMPEL_TURUN && bolehLepas) {
-    if (socSangatRendah()) {
+    if (modeUji) {
+      Serial.printf("[AUTO][UJI] Tegangan %.2f V < %.2f V -> lepas %s. Penambahan beban ditunda %lu menit.\n",
+                    vKeputusan(), V_UJI_LEPAS, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
+    } else if (socSangatRendah()) {
       Serial.printf("[AUTO] SoC %.1f %% < %.0f %% -> lepas %s (semua kanal AUTO dimatikan). Penambahan beban ditunda %lu menit.\n",
                     socSekarang(), BATAS_MATI_SOC, NAMA_KANAL[terakhir], JEDA_SETELAH_LEPAS / 60000UL);
     } else if (socRendah()) {
@@ -767,8 +806,13 @@ void jalankanLoadShifting(bool sampelBaru) {
   }
   // 2. Aki PENUH (sinkron) & SCC masih menahan tegangan stabil -> nyalakan kanal AUTO berikutnya
   else if (berikut >= 0 && hitungTinggi >= sampelNaik() && !masaJeda) {
-    Serial.printf("[AUTO] Aki PENUH (SoC %.1f %%, %.2f V >= %.2f V) stabil %lu s -> nyalakan %s\n",
-                  socSekarang(), vKeputusan(), teganganPenuh(), waitSec, NAMA_KANAL[berikut]);
+    if (modeUji) {
+      Serial.printf("[AUTO][UJI] Tegangan %.2f V >= %.2f V stabil %lu s -> nyalakan %s\n",
+                    vKeputusan(), V_UJI_TAMBAH, WAIT_UJI_SEC, NAMA_KANAL[berikut]);
+    } else {
+      Serial.printf("[AUTO] Aki PENUH (SoC %.1f %%, %.2f V >= %.2f V) stabil %lu s -> nyalakan %s\n",
+                    socSekarang(), vKeputusan(), teganganPenuh(), waitSec, NAMA_KANAL[berikut]);
+    }
     setKanal(berikut, true, true);
     hitungTinggi = 0;
   }
@@ -789,7 +833,7 @@ void buatStatus(char* buf, size_t n) {
     }
     len += snprintf(buf + len, n - len, "}");
   }
-  snprintf(buf + len, n - len, ",\"proteksi\":%s}", proteksiAktif ? "true" : "false");
+  snprintf(buf + len, n - len, ",\"proteksi\":%s,\"uji\":%s}", proteksiAktif ? "true" : "false", modeUji ? "true" : "false");
 }
 
 // Kirim status (retained) bila ada perubahan, atau paksa saat (re)connect
@@ -833,6 +877,7 @@ void publishTelemetri() {
       ",\"ac_v\":%.1f,\"ac_w\":%.1f,\"ac_kwh\":%.3f,\"ac_pf\":%.2f,\"load_w\":%.1f,\"pv_w\":%.1f",
       acV, acW, acKwh, acPf, loadW, pvW);
   }
+  if (modeUji) len += snprintf(buf + len, sizeof(buf) - len, ",\"uji\":true");   // dashboard: banner & menu mode uji
   snprintf(buf + len, sizeof(buf) - len, "}");
 
   mqtt.publish(topikTelemetri.c_str(), buf, false);
@@ -924,7 +969,14 @@ void onMqttMessage(char* topic, byte* payload, unsigned int length) {
     return;
   }
   if (t.startsWith(topikCmdAwal)) {
-    int k = indeksKanal(t.substring(topikCmdAwal.length()).c_str());
+    String nama = t.substring(topikCmdAwal.length());
+    if (nama == "uji") {   // dashboard: Mode Alat -> Simulasi AUTO firmware (tidak retained)
+      JsonDocument doc;
+      if (!deserializeJson(doc, payload, length) && doc["on"].is<bool>()) aturModeUji(doc["on"].as<bool>(), "dashboard");
+      else Serial.println("[CMD] cmd/uji harus {\"on\":true} atau {\"on\":false}, diabaikan.");
+      return;
+    }
+    int k = indeksKanal(nama.c_str());
     if (k >= 0) terimaPerintah(k, payload, length);
   }
   // status dikirim dari loop(), bukan dari sini (buffer PubSubClient dipakai bersama)
@@ -1145,6 +1197,10 @@ void tulisRiwayat() {
     kanal[0].on ? "true" : "false", kanal[1].on ? "true" : "false", kanal[2].on ? "true" : "false",
     kanal[0].otomatis ? "AUTO" : "MANUAL", kanal[1].otomatis ? "AUTO" : "MANUAL",
     kanal[2].otomatis ? "AUTO" : "MANUAL", socStr, acStr);
+  if (modeUji) {   // tandai menit mode uji: bukan bukti surplus PLTS (18 Nov 2026)
+    size_t panjang = strlen(isi);
+    if (panjang > 0 && panjang + 12 < sizeof(isi)) snprintf(isi + panjang - 1, sizeof(isi) - panjang + 1, ",\"uji\":true}");
+  }
 
   char tanggal[12];
   tanggalWIB(tanggal, sizeof(tanggal));
@@ -1295,12 +1351,34 @@ void tampilkanStatus() {
   for (int k = 0; k < JUMLAH_KANAL; k++) {
     Serial.printf("%s=%s ", ID_KANAL[k], kanal[k].on ? "ON" : "off");
   }
+  if (modeUji) Serial.print("| MODE UJI ");
+  if (proteksiAktif) Serial.print("| PROTEKSI AKTIF");
   Serial.println();
 }
 
 // ============================================================
 // PERINTAH SERIAL MONITOR
 // ============================================================
+
+// Mode uji on/off dari Serial ("uji on"/"uji off") atau dashboard (MQTT cmd/uji {"on":true}), 18 Nov 2026
+void aturModeUji(bool on, const char* sumber) {
+  if (on == modeUji) return;
+  modeUji       = on;
+  hitungTinggi  = 0;
+  hitungRendah  = 0;
+  statusBerubah = true;
+  if (on) {
+    pernahLepas = false;   // mode uji tidak menunggu kunci 10 menit dari logika normal
+    Serial.printf("[UJI] (%s) Mode uji ON: tambah beban bila V >= %.2f V selama %lu s, lepas bila V < %.2f V. "
+                  "SoC/floatV tidak diubah. Proteksi tegangan rendah tetap aktif. Ketik 'uji off' untuk keluar.\n",
+                  sumber, V_UJI_TAMBAH, WAIT_UJI_SEC, V_UJI_LEPAS);
+  } else {
+    for (int k = 0; k < JUMLAH_KANAL; k++) {
+      if (kanal[k].otomatis) setKanal(k, false, true);
+    }
+    Serial.printf("[UJI] (%s) Mode uji OFF: logika normal, semua kanal AUTO dimatikan.\n", sumber);
+  }
+}
 
 void bacaPerintahSerial() {
   if (!Serial.available()) return;
@@ -1319,6 +1397,10 @@ void bacaPerintahSerial() {
     pref.remove("soc");
     pref.end();
     Serial.println("[SOC] SoC dihapus. Menunggu taksiran OCV (istirahat 30 menit) atau sinkron penuh.");
+  } else if (s == "uji on") {
+    aturModeUji(true, "Serial");
+  } else if (s == "uji off") {
+    aturModeUji(false, "Serial");
   } else if (s.startsWith("soc ")) {
     String angka = s.substring(4);
     angka.trim();
@@ -1334,7 +1416,7 @@ void bacaPerintahSerial() {
     simpanSoC(true);
     Serial.printf("[SOC] SoC diset manual: %.1f %%%s\n", socSekarang(), statusPenuh ? " (status PENUH)" : "");
   } else {
-    Serial.println("[SERIAL] Perintah: soc | soc <0-100> | soc reset");
+    Serial.println("[SERIAL] Perintah: soc | soc <0-100> | soc reset | uji on | uji off");
   }
 }
 
@@ -1360,7 +1442,7 @@ void setup() {
   muatSoC();
   Serial.printf("[SOC] Kapasitas %.1f Ah, Peukert %.2f, efisiensi cas %.2f, deadband %.2f A\n",
                 KAPASITAS_AH, PEUKERT_K, EFISIENSI_CAS, ARUS_DEADBAND_A);
-  Serial.println("[SOC] Perintah Serial: soc | soc <0-100> | soc reset");
+  Serial.println("[SOC] Perintah Serial: soc | soc <0-100> | soc reset | uji on | uji off");
 
   // INA226
   Wire.begin(SDA_PIN, SCL_PIN);

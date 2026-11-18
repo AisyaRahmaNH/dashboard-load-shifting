@@ -106,7 +106,7 @@ export function StatusLogika({ sys }: { sys: SystemState }) {
           kanal dimatikan dan banner merah muncul di atas; banner hilang sendiri saat proteksi selesai.
           Tegangan untuk keputusan memakai filter EMA (α 0,3) firmware; yang tampil di dashboard tegangan mentah.
           Dashboard hanya menampilkan, kecuali Kontrol Beban (MANUAL) dan simulasi dari riwayat data.
-          Proteksi beban lebih ada di Tentang → Simulasi Beban.
+          Proteksi beban lebih ada di Mode Alat → Fast-forward; mode uji (tanpa PLTS) ada di Mode Alat → Simulasi AUTO firmware.
         </p>
       </Card>
   );

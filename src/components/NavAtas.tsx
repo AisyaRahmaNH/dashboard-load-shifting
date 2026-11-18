@@ -8,14 +8,14 @@
  * Layar sentuh: ketuk label/bagian yang punya anak hanya membuka daftarnya. HP: tombol Menu → panel navy layar penuh.
  */
 import { useEffect, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE } from "react";
-import { ChevronDown, ChevronRight, FlaskConical, History, Home, House, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, X } from "lucide-react";
+import { Activity, ChevronDown, ChevronRight, FastForward, FlaskConical, History, Home, House, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, X } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, fmtUmur, type SystemState } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
 import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
 
-export type PageKey = "beranda" | "manual" | "simulasi" | "riwayat" | "pengaturan" | "rumah";
+export type PageKey = "beranda" | "manual" | "simulasi" | "modeuji" | "aktual" | "riwayat" | "pengaturan" | "rumah";
 /** Halaman yang memakai header lengkap (Langsung/History, badge simulasi); halaman lain tanpa header (SPEC 6.1). */
 export const HALAMAN_BERHEADER: PageKey[] = ["beranda"];
 
@@ -83,14 +83,20 @@ const MENU: MenuUtama[] = [
     ],
   },
   {
-    // SPEC 7.66: Simulasi Beban jadi menu sendiri; menu Tentang dihapus
-    kunci: "simulasi",
-    label: "Simulasi Beban",
+    // SPEC 7.88: menu Simulasi Beban (7.66) menjadi Mode Alat dengan tiga mode; tiap mode punya aturan tegangan sendiri
+    kunci: "mode",
+    label: "Mode Alat",
     page: "simulasi",
     ikon: FlaskConical,
     anak: [
-      b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"),
-      b("Skala Rumah ↔ Purwarupa", "simulasi", "skala"),
+      {
+        label: "Fast-forward (sensor asli)",
+        page: "simulasi",
+        ikon: FastForward,
+        anak: [b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"), b("Skala Rumah ↔ Purwarupa", "simulasi", "skala")],
+      },
+      { label: "Simulasi AUTO firmware (tanpa PLTS)", page: "modeuji", ikon: FlaskConical },
+      { label: "Aktual", page: "aktual", ikon: Activity },
     ],
   },
   {

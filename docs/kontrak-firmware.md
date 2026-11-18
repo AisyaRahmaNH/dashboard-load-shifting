@@ -87,6 +87,7 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `…/config` | web → ESP32 | saat admin menyimpan Pengaturan/prioritas (retained: diterima juga saat ESP32 baru tersambung) | dashboard mengirim `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}`; **firmware 4 Nov 2026 (SPEC 7.52) hanya memakai `floatV`, `waitSec`, `priority`** → simpan di **NVS**; kolom lain diabaikan | **ya** / 1 |
 | `…/status` | ESP32 → web | saat tersambung **dan** setiap ada perubahan | lihat di bawah | **ya** / 1 |
 | `…/cmd/ch1` `…/cmd/ch2` `…/cmd/ch3` | web → ESP32 | saat pengguna menekan tombol | `{"mode":"MANUAL","on":true}` / `{"mode":"MANUAL","on":false}` / `{"mode":"AUTO"}` | tidak / 1 |
+| `…/cmd/uji` | web → ESP32 | saat pengguna menekan Nyalakan/Matikan mode uji (Mode Alat → Simulasi AUTO firmware, SPEC 7.88) | `{"on":true}` / `{"on":false}`, sama dengan Serial `uji on` / `uji off` | tidak / 1 |
 | `…/online` | ESP32 → web | `1` saat tersambung; `0` lewat LWT saat putus | teks `1` / `0` | **ya** / 1 |
 
 ### Isi `telemetri`
@@ -101,7 +102,7 @@ Prefix: **`lsh/a02-demo`** (simpan sebagai konstanta / `MQTT_PREFIX` supaya muda
 | `pv_w` | taksiran daya panel: `p + load_w + P_idle` (P_idle = daya diam inverter, ukur saat instalasi; ±4 W). Batas bawah saat SCC membatasi |
 | `limit` | (firmware 4 Nov 2026) syarat **tambah beban**: aki berstatus PENUH (sinkron) **dan** `v ≥ floatV − 0,1` |
 | `kuras` | (firmware 4 Nov 2026) syarat **lepas beban**: SoC < 90 % **atau** tegangan terfilter EMA < 12,7 V (SPEC 7.59/7.67); `v` di telemetri tetap mentah |
-| `uji` | (opsional, SPEC 7.67) `true` selama mode uji aktif (perintah Serial `uji on`, hanya di RAM): `limit` = V terfilter ≥ 12,5 V & SoC ≥ 90 %, `kuras` = V terfilter < 12,2 V atau SoC < 90 % (SPEC 7.70), waktu tunggu 10 s; dashboard menampilkan peringatan kuning |
+| `uji` | (opsional, SPEC 7.88) `true` selama mode uji aktif (Serial `uji on` atau MQTT `cmd/uji`, hanya di RAM): `limit` = V terfilter ≥ 12,5 V, `kuras` = V terfilter < 12,2 V, waktu tunggu 10 s; SoC & status PENUH tidak dipakai, proteksi tegangan rendah tetap aktif. Dashboard menampilkan peringatan kuning dan halaman Simulasi AUTO firmware |
 | `ts` | waktu **milidetik Unix** (UTC) dari NTP, mis. `time(nullptr) * 1000LL` |
 | `soc` | SoC aki % dari **coulomb counting** arus INA226 (firmware 4 Nov 2026, SPEC 7.52): mengisi × 0,90, membuang dikoreksi Peukert k = 1,15 bila \|I\| > 1,35 A, deadband 0,05 A, kapasitas tetap 27 Ah; sinkron PENUH (V ≥ float − 0,1 dan \|I\| ≤ 0,54 A selama 3 menit) → 100 %; simpan di NVS. Tidak dikirim bila SoC belum punya acuan |
 

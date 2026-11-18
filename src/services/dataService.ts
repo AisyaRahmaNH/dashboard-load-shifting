@@ -70,7 +70,8 @@ export interface Telemetry {
   dasar?: "soc" | "tegangan";
   /** dikirim ESP32 palsu (SPEC 7.14); dipakai Riwayat Data untuk menyembunyikan data uji */
   palsu?: boolean;
-  /** firmware dikompilasi dengan MODE_UJI = 1 (SPEC 7.65): syarat menyala memakai SoC acuan, bukan aki PENUH */
+  /** firmware sedang MODE UJI (SPEC 7.88: perintah Serial `uji on` atau MQTT cmd/uji): tambah beban bila V ≥ 12,5 V,
+   *  lepas bila V < 12,2 V; SoC & status PENUH tidak dipakai. limit/kuras ikut mode uji. */
   uji?: boolean;
 }
 export interface ChannelState {
@@ -157,6 +158,8 @@ export interface Transport {
   setScenario?(s: Scenario): void;
   /** Samakan SoC ESP32 dengan layar PZEM-015 (MQTT `cmd/soc`, tidak retained; SPEC 7.27). */
   kirimSoc?(persen: number, selesai?: (galat?: Error) => void): void;
+  /** Mode uji firmware on/off (MQTT `cmd/uji` {"on":bool}, tidak retained; SPEC 7.88). Hanya transport MQTT. */
+  kirimModeUji?(on: boolean, selesai?: (galat?: Error) => void): void;
 }
 
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
@@ -794,6 +797,16 @@ export function samakanSoc(persen: number): Promise<string | null> {
   return new Promise((selesai) => {
     if (!transport?.kirimSoc) return selesai("Tidak tersambung ke broker MQTT (tamu/Firebase tidak bisa mengirim).");
     transport.kirimSoc(persen, (galat) => selesai(galat ? `Gagal mengirim: ${galat.message}` : null));
+  });
+}
+/**
+ * Nyalakan / matikan MODE UJI firmware dari dashboard (SPEC 7.88): sama dengan perintah Serial `uji on` / `uji off`.
+ * Butuh firmware repo 18 Nov 2026 (menangani topik cmd/uji). Mengembalikan pesan galat, atau null bila terkirim.
+ */
+export function aturModeUji(on: boolean): Promise<string | null> {
+  return new Promise((selesai) => {
+    if (!transport?.kirimModeUji) return selesai("Tidak tersambung ke broker MQTT (tamu/Firebase tidak bisa mengirim).");
+    transport.kirimModeUji(on, (galat) => selesai(galat ? `Gagal mengirim: ${galat.message}` : null));
   });
 }
 /** Skenario khusus hanya ada di Mode DEMO. */

@@ -149,6 +149,7 @@ Data Excel Dess Monitor → bersihkan_dess.py → CSV di repo → simulator dash
 | `lsh/a02-demo/telemetri` | ESP32 → web, **tiap 2 s** | `{"v":13.21,"i":1.20,"p":15.9,"pv_w":51.0,"load_w":35.0,"ac_v":221.0,"ac_w":31.5,"ac_kwh":1.234,"ac_pf":0.97,"limit":false,"kuras":false,"ts":1760870400000}` (`ts` = milidetik Unix). `ac_*` dari PZEM-004T; `load_w` = `ac_w` ÷ 0,9 (efisiensi inverter); `pv_w` = `p` + `load_w` + P_idle inverter (taksiran, batas bawah saat `limit`). Kolom `pv_w`, `load_w`, `ac_*` boleh tidak ada (dashboard menaksir sendiri). **`v_ok:false`** (7.30) bila tegangan bus < 5 V (VBS INA226 tidak tersambung). **Sejak 3 Nov 2026 (7.27):** `soc` (% SoC coulomb counting INA226), `soc_kal` (bool, pernah dikalibrasi 100%), `ah_keluar` (Ah bersih keluar sejak penuh); boleh tidak ada (dashboard menaksir dari tegangan). **Sejak 3 Nov 2026 (7.29):** bila INA226 #2 (0x41) terpasang: `pv_v`, `pv_i`, `pv_w` **terukur** + `"pv_ukur":true`; tanpa sensor `pv_w` tetap taksiran (tanpa `pv_ukur`) dan dashboard tidak menampilkannya | tidak / 0 |
 | `lsh/a02-demo/status` | ESP32 → web, saat berubah | `{"ch1":{"mode":"AUTO","on":false},"ch2":{"mode":"MANUAL","on":false,"want":true},"ch3":{...},"proteksi":false}` (`on` = relai aktual; `want` hanya untuk MANUAL = perintah terakhir pengguna, bisa beda dengan `on` saat proteksi) | **ya** / 1 |
 | `lsh/a02-demo/cmd/ch1` (ch2, ch3) | web → ESP32 | `{"mode":"MANUAL","on":true}` atau `{"mode":"AUTO"}` | tidak / 1 |
+| `lsh/a02-demo/cmd/uji` | web → ESP32, saat pengguna menekan **Nyalakan / Matikan mode uji** (Mode Alat → Simulasi AUTO firmware, sejak 18 Nov 2026, 7.88) | `{"on":true}` / `{"on":false}` = sama dengan perintah Serial `uji on` / `uji off`. Tidak retained, supaya mode uji tetap hilang saat ESP32 restart. Selama mode uji, `telemetri` membawa `"uji":true`, `status` membawa `"uji":true|false` | tidak / 1 |
 | `lsh/a02-demo/cmd/soc` | web → ESP32, saat admin menekan **Samakan SoC** (Pengaturan, sejak 3 Nov 2026) | `{"soc":79}` = SoC di layar PZEM-015; ESP32 menyetel hitungan coulomb counting ke nilai ini (`soc_kal` = true, simpan NVS). ESP32 palsu ikut | tidak / 1 |
 | `lsh/a02-demo/config` | web → ESP32 — **tidak dikirim lagi sejak 5 Nov 2026 (7.64)**: logika kendali sepenuhnya di firmware; pesan retained lama (bila ada) & nilai NVS tetap dipakai firmware. Dulu: saat admin Simpan (pengaturan atau prioritas) | `{"floatV":13.6,"kurasA":0.5,"protV":11.9,"waitSec":60,"windowStart":"07:30","windowEnd":"15:45","priority":["ch1","ch2","ch3"],"kapasitasAh":27,"socNyala":95,"socLepas":80}` (`kapasitasAh` sejak 3 Nov 2026, 5–60 Ah; `socNyala` 50–100 % & `socLepas` 10 % sampai `socNyala` − 5 sejak 4 Nov 2026, 7.41). ESP32 menyimpan di NVS; nilai yang sama juga disimpan dashboard di Firebase `pengaturan` | **ya** / 1 |
 | `lsh/a02-demo/online` | ESP32 → web | `"1"` saat tersambung; LWT `"0"` saat putus | **ya** / 1 |
@@ -182,7 +183,9 @@ rumah/rumah1/
   rahasia/mqtt: {url, username, password, prefix}     ← hanya admin/anggota yang bisa baca
   pengaturan: {float_v, ambang_kuras_a, v_proteksi, tunggu_detik, jam_mulai, jam_selesai,
                tarif_rp_kwh, prioritas, mode_demo, kapasitas_ah?, sumber_isi?, soc_nyala?, soc_lepas?}   ← 2 kolom terakhir sejak 3 Nov 2026
-  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, ac_w?, ac_v?, ac_kwh?, ac_pf?, palsu?}
+  telemetri/<YYYY-MM-DD>/<detik-unix>: {v, i, p, limit, kuras, proteksi, ch1..ch3, m1..m3, soc?, pv_w?, pv_ukur?, ac_w?, ac_v?, ac_kwh?, ac_pf?, on1..on3?, ac_n?, uji?, palsu?}
+  (on1..on3 = porsi waktu ON tiap kanal dalam menit itu 0–1, ac_n = jumlah sampel PZEM valid; firmware 14 Nov 2026.
+   Dashboard memakai on1..on3 untuk lama menyala sejak 18 Nov 2026. uji: true = menit itu firmware mode uji, 7.88)
   (ac_w di riwayat ditulis lagi oleh firmware sejak 7.74 = rata-rata 1 menit; dipakai energi dialihkan)
   (ac_*: sejak 3 Nov 2026, 7.33: ac_w rata-rata 60 s, ac_v/ac_kwh/ac_pf nilai terakhir; hanya bila PZEM-004T terbaca)
   (pv_w + pv_ukur: true = rata-rata daya sumber INA226 #2, hanya bila sensor terpasang, 7.29)
@@ -1838,6 +1841,30 @@ sebagai angka tahunan; yang dibuat adalah skenario **berlabel hipotetis**, angka
   (bukan angka tahunan; Juli 99 % sampel tanpa PLN, anomali A6). `buat_gambar.py`: titik hipotetis di grafik sensitivitas.
 - Perlu disepakati tim: apakah skenario ini juga dimuat di Bab 6 (Heikmal) dengan label yang sama.
 
+### 7.88 Firmware 18 Nov 2026 dan menu Mode Alat (Fast-forward · Simulasi AUTO firmware · Aktual) (18 Nov 2026)
+
+Aisya mengirim `firmware_a02 (1).ino` (Ivan, 18 Nov 2026). Dibanding `firmware_a02.ino` 17 Nov: **mode uji** dari firmware expo
+dipasang lagi (`uji on`/`uji off`, V ≥ 12,5 V tambah tiap 10 s, V < 12,2 V lepas, proteksi tetap aktif); **pin relai** kembali
+ke firmware expo `{33, 25, 26}` (CH2 Pemanas GPIO25, CH3 LED GPIO26); kunci 10 menit setelah proteksi kini dihitung sejak
+**pulih**. Yang sudah ada sejak 14 Nov dan dipertahankan: proteksi tegangan rendah (V ≤ protV 11,9 V atau SoC < 50 %, semua
+kanal termasuk MANUAL), riwayat Firebase `on1..on3`, `ac_w`, `ac_kwh`, `ac_n`. **Belum ada di file Ivan:** aturan 17 Nov (7.84)
+pompa disisakan di 90–98 % — file Ivan kembali melepas semua kanal AUTO saat SoC < 98 %.
+- `firmware/lsh_a02/lsh_a02.ino` = file Ivan 18 Nov + akun ke `rahasia.h` + aturan 7.84 (pompa disisakan 90–98 %, semua lepas
+  < 90 % atau < 12,7 V; mode uji tetap melepas sampai habis) + **MQTT `cmd/uji` `{"on":bool}`** (fungsi `aturModeUji`, dipakai
+  Serial juga) + bendera `"uji"` di telemetri, status, dan riwayat Firebase. Belum dikompilasi di laptop Aisya (library Arduino
+  tidak ada): Ivan perlu Verify/Upload.
+- Dashboard: menu **Simulasi Beban** → **Mode Alat** dengan tiga mode, masing-masing dengan skala tegangan & tabel aturan sendiri
+  (`components/ModeAlat.tsx`: `AmbangTegangan`, `KartuAturan`, `RelaiRingkas`):
+  1. **Fast-forward (sensor asli)** = halaman `simulasi` lama (grafik cara kerja alat + relai nyata + proteksi beban lebih),
+     ditambah kartu aturan: keputusan dari SoC simulasi, lepas bertahap mulai 98 %, pompa sampai 90 %.
+  2. **Simulasi AUTO firmware (tanpa PLTS)** = halaman baru `modeuji` (`pages/ModeUji.tsx`): tombol Nyalakan/Matikan mode uji
+     (`aturModeUji` → MQTT `cmd/uji`), menunggu konfirmasi `uji` di telemetri (15 s tanpa jawaban → saran Serial `uji on`),
+     skala 11,9 / 12,2 / 12,5 V, langkah demo, aturan mode uji, relai.
+  3. **Aktual** = halaman baru `aktual` (`pages/ModeAktual.tsx`): skala 11,9 / 12,7 / 13,5 V, Status Logika (SoC), aturan normal.
+- Banner MODE UJI di halaman lain diperbarui (tanpa syarat SoC 90 % lama) dan punya tombol ke halaman mode uji.
+- Riwayat: `on1..on3` dibaca (`Baris.porsiOn`) sehingga lama menyala menghitung menit yang hanya sebagian menyala; `uji` disimpan.
+- Pin relai repo sekarang `{33, 25, 26}`; bila kabel ternyata mengikuti `{33, 26, 25}`, tukar di firmware (uji: MANUAL ON Pemanas saja).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2181,3 +2208,4 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya: draf biasa ikut memakai screenshot simulator (berlabel); Tabel 5.3 & Gambar 5.1 diisi simulasi hari contoh 29 Agu dengan logika dashboard = firmware (PV terbuang 32,3 → 2,6 Wh, pompa 13.15–15.35); `before_after_simulasi.json`; build `VERSI=asli` = tanpa data simulator |
 | 17 Nov 2026 | Claude | Navigasi atas: halaman aktif pil biru cerah bertulisan putih; laporan RAB: aki ketiga pribadi (7.86) |
 | 17 Nov 2026 | Claude | Laporan 1.5.5: skenario hipotetis "setiap bulan seperti Juli 2026" (bulan puncak: 13 hari aki penuh) → ±201 kWh/th, Rp252 rb/th, payback 4,2 th; angka utama tetap 62 kWh/th (7.87) |
+| 18 Nov 2026 | Claude | Firmware Ivan 18 Nov dibandingkan; repo firmware: + aturan pompa 7.84, MQTT `cmd/uji`, bendera `uji`; dashboard menu Mode Alat (Fast-forward, Simulasi AUTO firmware, Aktual), riwayat pakai `on1..on3` (5.1, 5.2, 7.88) |

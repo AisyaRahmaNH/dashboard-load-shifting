@@ -171,6 +171,12 @@ export class MqttTransport implements Transport {
     this.c.publish(this.T("cmd/soc"), JSON.stringify({ soc: Math.round(persen) }), { qos: 1 }, (e) => selesai?.(e ?? undefined));
   }
 
+  /** SPEC 7.88: mode uji firmware (tidak retained, supaya hilang saat ESP32 restart seperti perintah Serial) */
+  kirimModeUji(on: boolean, selesai?: (galat?: Error) => void) {
+    if (!this.c?.connected) return selesai?.(new Error("belum tersambung ke broker"));
+    this.c.publish(this.T("cmd/uji"), JSON.stringify({ on }), { qos: 1 }, (e) => selesai?.(e ?? undefined));
+  }
+
 }
 
 /* ------------------------- Firebase (tamu, lihat saja) ------------------------- */
@@ -193,6 +199,12 @@ export interface BarisRiwayat {
   pv_ukur?: boolean;
   /** daya AC PZEM-004T rata-rata 1 menit (W), SPEC 7.33/7.74 */
   ac_w?: number;
+  /** porsi waktu ON tiap kanal dalam menit itu (0–1), firmware 14 Nov 2026 (SPEC 7.88) */
+  on1?: number;
+  on2?: number;
+  on3?: number;
+  /** firmware sedang mode uji pada menit itu (SPEC 7.88): bukan bukti surplus */
+  uji?: boolean;
   palsu?: boolean;
 }
 
