@@ -124,28 +124,26 @@ ax.text(3.42, 10, "umur\npakai", color=MERAH, fontsize=8, va="center")
 ax.set_yscale("log"); ax.set_ylim(1, 400)
 ax.set_xticks(range(4)); ax.set_xticklabels(nama)
 ax.set_ylabel("Waktu pengembalian modal (tahun, skala log)")
-ax.set_title("Basis kurtailmen 62 kWh/tahun (±Rp89.571/tahun)", fontsize=10)
+ax.set_title(f"Basis kurtailmen Juli 2026 × 12 = {E['e_kurtail']:.0f} kWh/tahun (±Rp{E['nilai_kurtail']:,}/tahun)".replace(",", "."), fontsize=10)
 fig.savefig(OUT + "as_alternatif_payback.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 # ---------- 5. Sensitivitas S5 terhadap angka kurtailmen ----------
 fig, ax = plt.subplots(figsize=(8, 3.8))
-ek = list(range(40, 256, 5))
+ek = list(range(40, 461, 5))
 pb = []
 for e in ek:
     serap = 60.6 / 62 * e
     bersih = serap * E["tarif"] - E["S5"]["op"]
     pb.append(1_050_000 / bersih if bersih > 0 else float("nan"))
 ax.plot(ek, pb, color=BIRU, lw=2)
-for e in (62, 85, 180):
-    p = E["S5_sens"][str(e)]["payback"]
-    ax.scatter([e], [p], color=NAVY, zorder=3)
-    ax.annotate(f"{e} kWh → {p:.1f} th".replace(".", ","), (e, p), textcoords="offset points", xytext=(8, 6), fontsize=8.5)
-J = E["S5_juli"]["pdf"]
-ax.scatter([J["e_tahun"]], [J["payback"]], color="#C2410C", marker="D", zorder=3)
-ax.annotate(f"hipotetis: tiap bulan seperti Juli 2026\n{J['e_tahun']:.0f} kWh → {J['payback']:.1f} th".replace(".", ","), (J["e_tahun"], J["payback"]),
-            textcoords="data", xytext=(205, 16), ha="center", fontsize=8.5, color="#C2410C", arrowprops=dict(arrowstyle="-", color="#C2410C", lw=0.8))
+for k, label, warna_t in (("62", "data 12 bulan", NAVY), ("180", "batas atas selubung", NAVY), ("B", "Juli × 12, Metode B (dasar)", "#C2410C")):
+    v = E["S5_sens"][k]
+    e = v["serap"] / (60.6 / 62)
+    ax.scatter([e], [v["payback"]], color=warna_t, zorder=3, marker="D" if k == "B" else "o")
+    ax.annotate(f"{label}: {e:.0f} kWh → {v['payback']:.1f} th".replace(".", ","), (e, v["payback"]), textcoords="offset points",
+                xytext=(8, 10) if k != "B" else (-190, 62), fontsize=8.5, color=warna_t)
 ax.axhline(8, color=MERAH, ls="--", lw=1.2)
-ax.text(252, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
+ax.text(455, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
 ax.set_xlabel("Energi terkurtailmen rumah studi kasus (kWh/tahun)")
 ax.set_ylabel("Payback S5 (tahun)")
 ax.set_ylim(0, 35)

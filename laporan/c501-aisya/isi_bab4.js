@@ -61,25 +61,71 @@ module.exports = function (h) {
     if (r.length === 2) return ["", `**${r[0]}**`, "", `**${rp(r[1])}**`];
     return [r[0], r[1], r[2], rp(r[3])];
   });
-  const dteti = [
-    ["ESP32 DevKitC V4 ESP32-WROOM", 1, 80000], ["Modul relai 4 kanal", 1, 25000], ["Sensor arus dan tegangan AC PZEM-004T", 1, 140000],
-    ["[[m:Sensor arus dua arah INA226 I²C]]", 1, 28326], ["[[m:PCB 6 × 10 cm Spectra]]", 1, 182000], ["Stop kontak arde", 3, 9000],
-    ["Steker arde Visalux", 4, 8500], ["Panel surya 50 Wp monokristalin", 1, 308800],
-    ["[[m:VOZ Power Inverter 300 W DC 12 V ke AC 220 V modified sine wave]]", 1, 451850], ["[[m:Aki 12 V 9 Ah Baole]]", 1, 150985],
-    ["[[m:Mitsuyama Solar Charge Controller 30 A (PWM)]]", 1, 80500], ["[[m:Peacefair PZEM-015 50 A tampilan LCD]]", 1, 193000],
-    ["[[m:Box panel indoor PD 40 × 30 × 18 (plat besi)]]", 1, 169340], ["Pompa air", 1, 65999], ["[[m:Lampu LED Valescom 10 W]]", 1, 20000],
-    ["Fitting lampu gantung beserta kabel 5 m", 1, 20000], ["Konektor MC4", 1, 12000], ["[[m:Sekring gepeng (besar)]]", 3, 1000],
-    ["[[m:Sekring kaca 5 × 20 mm 1 A 250 V]]", 2, 1000], ["Terminal blok PCB KF301 2 pin", 1, 600], ["Skun O 1,25-4", 4, 500],
-    ["Baut 4 × 20", 12, 200], ["Mur M4", 12, 100],
+  // Realisasi per bagian sistem (pola ZEPHIRUS 4.4.2): [barang, jumlah, harga satuan, dana]. Dana: D = DTETI, L = lainnya,
+  // P = pinjaman/milik anggota (Rp0). Baris [[cek:]] = komponen terpasang yang belum punya catatan pembelian.
+  const realisasi = [
+    ["A. Infrastruktur PLTS miniatur"],
+    ["Panel surya 50 Wp monokristalin", 1, 308800, "D"],
+    ["[[m:VOZ Power Inverter 300 W DC 12 V ke AC 220 V modified sine wave]]", 1, 451850, "D"],
+    ["[[m:Aki 12 V 9 Ah Baole]]", 1, 150985, "D"],
+    ["[[m:Aki 12 V 9 Ah Baole]]", 1, 157530, "L"],
+    ["[[m:Aki 12 V 9 Ah (milik anggota, dipinjamkan)]]", 1, 0, "P"],
+    ["[[m:Mitsuyama Solar Charge Controller 30 A (PWM)]]", 1, 80500, "D"],
+    ["[[m:Charger aki 12 V]]", 1, 59999, "L"],
+    ["Konektor MC4", 1, 12000, "D"],
+    ["B. Kendali dan instrumentasi"],
+    ["ESP32 DevKitC V4 ESP32-WROOM", 1, 80000, "D"],
+    ["Modul relai 4 kanal", 1, 25000, "D"],
+    ["Sensor arus dan tegangan AC PZEM-004T (dengan CT)", 1, 140000, "D"],
+    ["[[m:Sensor arus dua arah INA226 I²C]]", 1, 28326, "D"],
+    ["[[m:Peacefair PZEM-015 50 A tampilan LCD (termasuk shunt 50 A/75 mV)]]", 1, 193000, "D"],
+    ["[[m:PCB 6 × 10 cm Spectra]]", 1, 182000, "D"],
+    ["Terminal blok PCB KF301 2 pin", 1, 600, "D"],
+    ["[[cek:komponen PCB: regulator LM7805 & LM1117, kapasitor, header; isi harga bila dibeli terpisah dari PCB]]", 1, 0, "P"],
+    ["C. Mekanik, pengkabelan, dan pengaman"],
+    ["[[m:Box panel indoor PD 40 × 30 × 18 (plat besi)]]", 1, 169340, "D"],
+    ["[[m:Las dudukan panel surya]]", 1, 300000, "L"],
+    ["Kabel NYAF 1 × 4 mm² (m)", 8, 20000, "L"],
+    ["Kabel NYAF 1 × 6 mm² (m)", 2, 28000, "L"],
+    ["Terminal blok besar 2 × 6 beserta pelindung", 4, 12000, "L"],
+    ["Stop kontak arde", 3, 9000, "D"],
+    ["Steker arde Visalux", 4, 8500, "D"],
+    ["[[m:Sekring gepeng (besar)]]", 3, 1000, "D"],
+    ["[[m:Sekring kaca 5 × 20 mm 1 A 250 V]]", 2, 1000, "D"],
+    ["Skun O 1,25-4", 4, 500, "D"],
+    ["Baut 4 × 20", 12, 200, "D"],
+    ["Mur M4", 12, 100, "D"],
+    ["[[cek:rumah sekring (fuse holder) F1–F6; isi harga atau tulis milik lab]]", 1, 0, "P"],
+    ["D. Beban akuarium"],
+    ["Pompa air akuarium", 1, 65999, "D"],
+    ["[[m:Pemanas air akuarium stainless steel 25 W]]", 1, 73033, "L"],
+    ["[[m:Lampu LED Valescom 10 W]]", 1, 20000, "D"],
+    ["Fitting lampu gantung beserta kabel 5 m", 1, 20000, "D"],
+    ["[[cek:akuarium dan air; isi harga atau tulis milik anggota]]", 1, 0, "P"],
+    ["E. Perangkat lunak dan operasional"],
+    ["[[m:Broker MQTT EMQX Cloud Serverless (kuota gratis bulanan)]]", 1, 0, "P"],
+    ["[[m:Firebase Authentication & Realtime Database (paket Spark gratis)]]", 1, 0, "P"],
+    ["[[m:Hosting dashboard Vercel (paket Hobby gratis)]]", 1, 0, "P"],
+    ["[[m:Internet pengujian (hotspot pribadi)]]", 1, 0, "P"],
+    ["F. Capstone Expo dan dokumentasi"],
+    ["Cetak banner UV", 1, 140000, "L"],
   ];
-  const lain = [
-    ["[[m:Las dudukan panel surya]]", "1", 300000, 300000], ["Kabel NYAF 1 × 4 mm²", "8 m", 20000, 160000], ["[[m:Aki 12 V 9 Ah Baole]]", "1", 157530, 157530],
-    ["Cetak banner UV", "1", 140000, 140000], ["[[m:Pemanas air akuarium stainless steel 25 W]]", "1", 73033, 73033], ["[[m:Charger aki 12 V]]", "1", 59999, 59999],
-    ["Kabel NYAF 1 × 6 mm²", "2 m", 28000, 56000], ["Terminal blok besar 2 × 6 beserta pelindung", "4", 12000, 48000],
-  ];
-  const totDteti = dteti.reduce((a, r) => a + r[1] * r[2], 0);
-  const totLain = lain.reduce((a, r) => a + r[3], 0);
-  if (totDteti !== 2000000 || totLain !== 994562) throw new Error("total RAB tidak cocok");
+  const item = realisasi.filter((r) => r.length > 1);
+  const totDteti = item.filter((r) => r[3] === "D").reduce((a, r) => a + r[1] * r[2], 0);
+  const totLain = item.filter((r) => r[3] === "L").reduce((a, r) => a + r[1] * r[2], 0);
+  if (totDteti !== 2000000 || totLain !== 994562) throw new Error("total RAB tidak cocok: " + totDteti + " / " + totLain);
+  let noR = 0;
+  const barisRealisasi = realisasi.map((r) =>
+    r.length === 1 ? ["", `**${r[0]}**`, "", "", ""] : [String(++noR), r[0], String(r[1]), `Rp${rp(r[2])}`, `Rp${rp(r[1] * r[2])}`]);
+  // Rencana C-251 dalam format yang sama (harga satuan = total ÷ jumlah)
+  let noP = 0;
+  const barisRencanaZ = rencana.filter((r) => !(r.length === 2 && /^(Subtotal|Sisa)/.test(r[0]))).map((r) => {
+    if (r.length === 1) return ["", `**${r[0]}**`, "", "", ""];
+    if (r.length === 2) return ["", `**${r[0]}**`, "", "", `**Rp${rp(r[1])}**`];
+    const n = parseFloat(String(r[2]).replace(",", ".")) || 1;
+    noP++;
+    return [r[0], r[1], r[2], `Rp${rp(Math.round(r[3] / n))}`, `Rp${rp(r[3])}`];
+  });
 
   return [
     judul(1, "BAB 4 DETAIL IMPLEMENTASI"),
@@ -136,7 +182,7 @@ module.exports = function (h) {
       [["v, i, p", "Tegangan (V), arus (A, positif = mengisi), daya aki (W), rata-rata 1 menit (INA226)"],
        ["soc", "SoC aki (%) hasil _Coulomb counting_ saat ditulis"],
        ["limit, kuras", "Aki penuh dan tegangan ditahan SCC (ada surplus); syarat lepas beban terpenuhi"],
-       ["[[m:proteksi]]", "[[m:Proteksi tegangan rendah aktif (semua kanal dimatikan)]]"],
+       ["[[m:proteksi]]", "[[m:Proteksi tegangan rendah aktif (kanal AUTO dilepas; kanal MANUAL tetap mengikuti pengguna)]]"],
        ["ch1–ch3, m1–m3", "Status relai dan mode AUTO/MANUAL tiap kanal saat ditulis"],
        ["[[m:on1–on3]]", "[[m:Porsi waktu ON tiap kanal dalam menit itu (0–1)]]"],
        ["[[m:ac_w, ac_kwh, ac_n]]", "[[m:Rata-rata daya AC 1 menit, register energi PZEM-004T, jumlah sampel PZEM valid (idealnya 30)]]"]],
@@ -163,7 +209,6 @@ module.exports = function (h) {
       "grafik daya aki dan konsumsi dengan tab _Realtime_ 30 menit (telemetri ESP32) dan Hari ini 24 jam (riwayat Firebase).",
     ]),
     p("[[m:Keadaan khusus ditampilkan secara mencolok: banner merah saat proteksi tegangan rendah aktif (dikirim firmware sejak 14 November 2026; sebelumnya firmware selalu mengirim proteksi = false), lapisan \"Alat terputus\" saat pesan online dari ESP32 bernilai 0 (LWT), dan kerangka pemuatan saat data belum tiba.]]"),
-    ...gambar("beranda-expo", G + "as_beranda_expo.jpg", "Tampilan Beranda saat persiapan Capstone Expo (30 Oktober 2026, sebelum navigasi atas dirombak)", 15),
     p("[[m:{gbr:beranda} dan {gbr:beranda-bawah} memperlihatkan Beranda saat terhubung ke ESP32 asli pada 18 November 2026 pukul 14.09 WIB. Aki tidak sedang diisi panel (ruang tertutup), sehingga arus aki negatif dan kartu Pengisian Aki menunjukkan \"Mengosongkan\". PZEM-004T membaca 230 V; dua lonjakan daya pada grafik pukul 14.02–14.03 berasal dari uji MANUAL beban.]]"),
     ...gambar("beranda", ...nyata("B1_beranda_atas.png", "[[m:Tampilan Beranda saat terhubung ke ESP32 asli: kartu SoC, arus aki, beban, alur energi, ringkasan hari ini, dan pengisian aki (18 November 2026)]]", pilih([G + "as_beranda.png", "[[m:Tampilan Beranda versi akhir dengan navigasi atas, saat alat tidak tersambung (17 November 2026)]] [[isi:tambahkan tangkapan saat alat online setelah uji ulang]]"], [G + "sim/as_beranda.png", "Tampilan Beranda saat menerima data langsung: aki penuh, SCC membatasi, dan pompa menyala sebagai beban AUTO pertama (kartu Panel Surya memakai sensor kedua yang hanya ada di simulator)"]), 15.5), 15.5),
 
@@ -173,11 +218,10 @@ module.exports = function (h) {
     p("Halaman Riwayat Data menampilkan data purwarupa untuk tanggal yang dipilih: grafik tegangan dan arus aki, diagram nyala tiap kanal, energi teralihkan per hari, dan log kejadian AUTO/MANUAL. Lama menyala tiap beban dihitung sampai detik dari log kejadian. Log kejadian dan data sensor dapat diunduh sebagai CSV untuk pengolahan di Excel. Grafik riwayat hanya memakai data ESP32 alat asli."),
     p("[[m:Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa.]] Menu ini menampilkan identitas rumah, rata-rata beban dan aki per bulan dan per jam dari data DESS 12 bulan, serta kartu Cuaca Setahun yang membandingkan indeks langit data inverter dengan NASA POWER dan Open-Meteo (ERA5)."),
     ...gambar("riwayat", ...nyata("B4_riwayat_berisi.png", "[[m:Halaman Riwayat Data, rentang Hari ini (18 November 2026): grafik tegangan dan arus aki dari riwayat Firebase per menit, diagram nyala kanal, energi teralihkan, dan rincian per hari]]", [G + "as_riwayat.png", "Tampilan halaman Riwayat Data (17 November 2026). [[isi:ganti dengan tangkapan berisi data hari uji ulang]]"]), 15.5),
-    ...(fsx.existsSync(U + "B6_rumah.png") ? gambar("rumah", U + "B6_rumah.png", "[[m:Menu Rumah 4,95 kWp: rata-rata beban dan aki rumah studi kasus dari data DESS 12 bulan serta kartu Cuaca Setahun (indeks langit inverter dibandingkan satelit NASA POWER, r = 0,82)]]", 15.5) : []),
 
     judul(4, "4.3.5.6 Halaman Pengaturan dan Kendali Manual"),
     p("Kendali manual dijanjikan pada C-251 Subbab 8.5.1. Halaman **Kontrol Beban** menyediakan tiga tombol untuk setiap kanal (CH1 pompa, CH2 pemanas, CH3 LED): AUTO, MANUAL ON, dan MANUAL OFF. Saat tombol ditekan, _dashboard_ mengirim perintah ke topik cmd/ch1–ch3, menunggu status balasan dari ESP32, lalu mencatat kejadian MANUAL ON, MANUAL OFF, atau Kembali ke AUTO beserta uid pengirim di Realtime Database. Status yang ditampilkan adalah status relai aktual dari ESP32, bukan sekadar tombol yang terakhir ditekan."),
-    p("[[m:C-251 menjanjikan bahwa pemutusan saat SoC rendah tetap berlaku pada moda manual. Pemeriksaan firmware 14 November 2026 menemukan janji ini belum terpenuhi; firmware kini mematikan semua kanal, termasuk MANUAL, bila tegangan aki ≤ 11,9 V atau SoC < 50 % selama 6 detik, dan menahan perintah MANUAL ON selama proteksi aktif.]] Untuk kanal yang ditahan, status menyertakan want (perintah terakhir pengguna) yang berbeda dari on (relai aktual), sehingga pengguna mengerti mengapa tombol tidak menyalakan beban."),
+    p("[[m:C-251 menjanjikan pemutusan saat SoC rendah juga pada moda manual. Setelah diuji, keputusan ini diubah pada 18 November 2026: proteksi (tegangan aki ≤ 11,9 V atau SoC < 50 % selama 6 detik) hanya melepas kanal AUTO, sedangkan kanal MANUAL tetap dijalankan karena pengguna sengaja menyalakannya (misalnya pompa akuarium yang harus tetap hidup). Risiko aki terkuras pada moda manual ditanggung pengguna, dan _dashboard_ menampilkan banner merah berisi penyebab proteksi (tegangan atau SoC) agar pengguna dapat mematikan beban sendiri. Pemulihan otomatis terjadi bila tegangan ≥ 12,4 V dan SoC ≥ 55 % selama 60 detik.]]"),
     p("[[m:Halaman **Pengaturan** dirombak pada 5 November 2026 karena logika kendali sepenuhnya dipindah ke firmware.]] Isinya: urutan prioritas kanal (hanya ditampilkan, milik firmware), tarif listrik untuk perhitungan rupiah, status logika SoC empat langkah sesuai firmware, serta rumus dan perhitungan SoC. Parameter kendali yang dulu dapat diubah dari _dashboard_ (ambang, jendela waktu) dihapus agar tidak ada dua sumber kebenaran. [[cek:protV di firmware masih dapat diatur lewat pesan config retained; pastikan dashboard tidak lagi mengirimnya]]"),
     ...gambar("kontrol", ...nyata("B3_kontrol_online.png", "[[m:Halaman Kontrol Beban saat terhubung ke ESP32 asli: tiga kanal dalam mode AUTO, status relai dari balasan ESP32, lama menyala hari ini, dan waktu perubahan terakhir (18 November 2026)]]", pilih([G + "as_kontrol.png", "Tampilan halaman Kontrol Beban: tiga kanal dengan tombol AUTO, MANUAL ON, dan MANUAL OFF (alat sedang tidak tersambung, 17 November 2026)"], [G + "sim/as_kontrol.png", "Tampilan halaman Kontrol Beban saat alat tersambung: CH1 pompa menyala dalam mode AUTO"])), 15.5),
     ...gambar("pengaturan", ...nyata("B5_pengaturan_status.png", "[[m:Kartu Status Logika (SoC) di halaman Pengaturan saat terhubung ke ESP32 asli: langkah 3 aktif karena tegangan aki turun ke 11,69 V ketika beban MANUAL menyala (18 November 2026)]]", pilih([G + "as_pengaturan.png", "Tampilan halaman Pengaturan: prioritas kanal, tarif listrik, dan status logika SoC [[m:dengan ambang lepas bertahap 98 % dan 90 %]] (17 November 2026)"], [G + "sim/as_pengaturan.png", "Kartu Status Logika (SoC) di halaman Pengaturan saat langkah 1 aktif (aki penuh dan tegangan tertahan)"])), 15.5),
@@ -221,22 +265,17 @@ module.exports = function (h) {
     judul(2, "4.4 Rancangan Anggaran Biaya (RAB)"),
     p("[[m:Template C-501 tidak memuat bab RAB; subbab ini ditambahkan mengikuti laporan referensi (ZEPHIRUS 4.4) dan sekaligus menjadi bukti spesifikasi biaya ≤ Rp3.000.000 (spesifikasi no. 10 C-251).]] Plafon anggaran tetap Rp3.000.000."),
     judul(3, "4.4.1 Rencana Estimasi RAB"),
-    p("{tbl:rab-rencana} menyalin Tabel 9.1 C-251. Baris berwarna merah adalah komponen yang pada akhirnya diganti atau tidak dibeli."),
-    ...tabel("rab-rencana", "Rencana anggaran biaya pada C-251",
-      ["No", "Komponen", "Jumlah", "Total (Rp)"], barisRencana, [0.7, 5, 1.3, 1.6],
-      { kanan: [3], barisTebal: (b) => /^\*\*(Subtotal|TOTAL|Sisa)/.test(b[1]) }),
+    p("Berikut adalah RAB yang sebelumnya telah dibuat pada dokumen C-251 (Tabel 9.1 C-251). Baris berwarna merah adalah komponen yang pada akhirnya diganti atau tidak dibeli."),
+    ...tabel("rab-rencana", "Rencana estimasi RAB pada C-251",
+      ["No", "Barang", "Jumlah", "Harga Satuan", "Total Harga"], barisRencanaZ, [0.6, 4.4, 1.1, 1.5, 1.6],
+      { kanan: [3, 4], barisTebal: (b) => /^\*\*(TOTAL)/.test(b[1]) }),
     judul(3, "4.4.2 Realisasi RAB"),
-    p("Realisasi dibagi menurut sumber dana: dana DTETI FT UGM yang diajukan sebagai _reimbursement_ ({tbl:rab-dteti}) dan dana lainnya ({tbl:rab-lain}). [[cek:lampirkan nota tiap baris di Lampiran F]]"),
-    ...tabel("rab-dteti", "Realisasi biaya dari dana DTETI FT UGM",
-      ["No", "Komponen", "Qty", "Satuan (Rp)", "Total (Rp)"],
-      [...dteti.map((r, i) => [String(i + 1), r[0], String(r[1]), rp(r[2]), rp(r[1] * r[2])]), ["", "**Total**", "", "", `**${rp(totDteti)}**`]],
-      [0.6, 4.6, 0.7, 1.4, 1.4], { kanan: [2, 3, 4] }),
-    ...tabel("rab-lain", "Realisasi biaya dari dana lainnya",
-      ["No", "Komponen", "Qty", "Satuan (Rp)", "Total (Rp)"],
-      [...lain.map((r, i) => [String(i + 1), r[0], r[1], rp(r[2]), rp(r[3])]), ["", "**Total**", "", "", `**${rp(totLain)}**`]],
-      [0.6, 4.6, 0.7, 1.4, 1.4], { kanan: [2, 3, 4] }),
-    p(`Total realisasi adalah Rp${rp(totDteti)} + Rp${rp(totLain)} = **Rp${rp(totDteti + totLain)}**, [[m:atau Rp${rp(totDteti + totLain - 2686000)} (11,5 %) di atas rencana C-251, tetapi masih Rp${rp(3000000 - totDteti - totLain)} di bawah plafon]]. Perbandingan per kelompok ditunjukkan pada {gbr:rab}.`),
-    p("Purwarupa memakai tiga aki 12 V 9 Ah, sedangkan realisasi mencatat dua. Aki ketiga adalah milik pribadi salah satu anggota yang dipinjamkan untuk proyek, sehingga tidak dibebankan ke anggaran dan dicatat terpisah sebagai pinjaman anggota. Bila aki itu ikut dihitung dengan harga yang sama (±Rp151 ribu), nilai total komponen menjadi ±Rp3,15 juta, sedikit di atas plafon Rp3.000.000."),
+    p("[[m:Bagian ini berisi realisasi RAB yang direncanakan pada C-251, dikelompokkan menurut bagian sistem yang sama.]] Barang pinjaman, milik anggota, dan layanan berbayar dengan kuota gratis dicantumkan dengan harga Rp0 supaya seluruh komponen yang terpasang pada purwarupa tercatat."),
+    ...tabel("rab-realisasi", "[[m:Realisasi RAB purwarupa JDSS EMS]]",
+      ["No", "Barang", "Jumlah", "Harga Satuan", "Total Harga"],
+      [...barisRealisasi, ["", "**TOTAL**", "", "", `**Rp${rp(totDteti + totLain)}**`]],
+      [0.6, 4.4, 0.8, 1.5, 1.6], { kanan: [2, 3, 4] }),
+    p(`Total realisasi **Rp${rp(totDteti + totLain)}** terdiri atas dana DTETI FT UGM Rp${rp(totDteti)} (diajukan sebagai _reimbursement_) dan dana lainnya Rp${rp(totLain)}, [[m:atau Rp${rp(totDteti + totLain - 2686000)} (11,5 %) di atas rencana C-251, tetapi masih Rp${rp(3000000 - totDteti - totLain)} di bawah plafon Rp3.000.000]]. Aki ketiga adalah milik pribadi anggota yang dipinjamkan; bila ikut dihitung dengan harga yang sama (±Rp151 ribu), nilai komponen menjadi ±Rp3,15 juta, sedikit di atas plafon. Perbandingan per kelompok ditunjukkan pada {gbr:rab}.`),
     ...gambar("rab", G + "as_rab.png", "[[m:Rencana C-251 dan realisasi C-501 per kelompok biaya]]", 15),
     p("Selisih terbesar dan alasannya dirangkum pada {tbl:rab-selisih}."),
     ...tabel("rab-selisih", "[[m:Penyebab selisih rencana dan realisasi]]",

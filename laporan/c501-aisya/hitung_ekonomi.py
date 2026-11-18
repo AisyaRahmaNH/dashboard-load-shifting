@@ -7,14 +7,23 @@ supaya dipakai skrip pembuat gambar dan dokumen.
 import json
 
 TARIF = 1444.70            # Rp/kWh, R-1/TR 1.300 VA (C-251 A8)
-E_KURTAIL = 62.0           # kWh/tahun, angka utama C-501 (log B1) [masih menunggu kesepakatan tim]
+# 18 Nov 2026 (keputusan tim): basis = data DESS satu bulan penuh Juli 2026 (bulan kurtailmen terbesar) x 12.
+# Sumber: 'Data Bulan Juli 2026.xlsx' sheet Energi Terbuang Juli: metode A 28,53, B 36,19 kWh.
+# Dasar = Metode B (profil hari referensi 8 Juli 2026), sama dengan Subbab 1.1.2 Zhafran (keputusan 18 Nov 2026).
+E_JULI_A, E_JULI_B = 28.53418775607465, 36.189624040419005
+E_JULI = E_JULI_B                    # kWh, Juli 2026 Metode B
+PRODUKSI_JULI = 659.269              # kWh produksi PV aktual Juli (inverter)
+HARI_PENUH_JULI = 13
+E_KURTAIL = E_JULI * 12              # ±434 kWh/tahun (proyeksi: pola Juli berulang tiap bulan)
+E_AKTUAL_12BLN = 62.0                # kWh/tahun dari data 12 bulan (log B1), dipakai di sensitivitas
 E_KURTAIL_RENTANG = (62.0, 85.0)
 E_BATAS_ATAS = 180.0       # kWh/tahun, batas atas metode selubung (log B4)
 PRODUKSI_PV = 21.3 * 365   # kWh/tahun (log B1: 21,3 kWh/hari)
 
 # Hasil simulasi replay ambang 98 % (log Lampiran 1). Hanya surplus terserap yang dipakai: tambahan impor PLN
 # tidak bisa diukur purwarupa, jadi tidak dimasukkan (keputusan Aisya 17 Nov 2026).
-SERAP_98 = 60.6            # kWh/tahun surplus terserap (3 beban C-251)
+SERAP_98 = 60.6            # kWh/tahun surplus terserap (3 beban C-251) pada data 12 bulan
+RASIO_SERAP = SERAP_98 / 62.0   # 97,7 %
 SERAP_POMPA = 16.0         # kWh/tahun bila hanya pompa (log B9)
 
 PARASIT_W = 2.5            # W, konsumsi modul kendali (C-251 Pers. 1.20)
@@ -28,7 +37,7 @@ def rp(x):
     return round(x)
 
 
-hasil = {"tarif": TARIF, "e_kurtail": E_KURTAIL, "nilai_kurtail": rp(E_KURTAIL * TARIF)}
+hasil = {"tarif": TARIF, "e_kurtail": E_KURTAIL, "e_aktual": E_AKTUAL_12BLN, "nilai_kurtail": rp(E_KURTAIL * TARIF)}
 
 # S1 tambah baterai 4,8 kWh: paling banyak menyimpan seluruh kurtailmen
 s1_inv = 12_000_000
@@ -57,15 +66,17 @@ hasil["S4"] = dict(inv=s4_inv, op=rp(s4_degradasi), e=E_KURTAIL, manfaat=rp(s4_b
 # S5 load shifting IoT (terpilih)
 s5_inv = 1_050_000
 def s5(e_kurtail):
-    serap = SERAP_98 / E_KURTAIL * e_kurtail
+    serap = RASIO_SERAP * e_kurtail
     bruto = serap * TARIF
     bersih = bruto - O_S5
     return dict(serap=serap, bruto=rp(bruto), bersih=rp(bersih),
                 payback=(s5_inv / bersih) if bersih > 0 else None)
 hasil["S5"] = dict(inv=s5_inv, op=rp(O_S5), e_parasit=E_PARASIT, **s5(E_KURTAIL))
-hasil["S5_sens"] = {str(int(e)): s5(e) for e in (62, 85, 180)}
+hasil["S5_sens"] = {k: s5(e) for k, e in (("62", 62), ("180", 180), ("A", E_JULI_A * 12), ("B", E_KURTAIL))}
+hasil["juli"] = dict(e=E_JULI, a=E_JULI_A, b=E_JULI_B, produksi=PRODUKSI_JULI, hari=HARI_PENUH_JULI, e_tahun=E_KURTAIL,
+                     scr_awal=PRODUKSI_JULI / (PRODUKSI_JULI + E_JULI), scr_akhir=(PRODUKSI_JULI + RASIO_SERAP * E_JULI) / (PRODUKSI_JULI + E_JULI))
 # batas kritis: kurtailmen minimum agar payback <= 8 tahun (umur modul) dan <= 2 tahun (kriteria C-251)
-hasil["S5_kritis"] = {str(n): round(((s5_inv / n + O_S5) / TARIF) / (SERAP_98 / E_KURTAIL)) for n in (8, 2)}
+hasil["S5_kritis"] = {str(n): round(((s5_inv / n + O_S5) / TARIF) / RASIO_SERAP) for n in (8, 2)}
 
 # NPV 8 tahun S5 (asumsi C-251: r 6 %, eskalasi tarif 3 %, degradasi PV 0,5 %)
 r, g, d = 0.06, 0.03, 0.005
@@ -77,7 +88,14 @@ for t in range(1, 9):
     pv = ct / (1 + r) ** t
     npv += pv
     rows.append((t, rp(ct), round(1 / (1 + r) ** t, 4), rp(pv), rp(npv)))
-hasil["S5_npv"] = dict(npv=rp(npv), rows=rows)
+# IRR 8 tahun (bisection)
+def _npv(rate):
+    return -s5_inv + sum(A * (1 + g) ** t * (1 - d) ** t / (1 + rate) ** t for t in range(1, 9))
+lo, hi = -0.99, 10.0
+for _ in range(200):
+    mid = (lo + hi) / 2
+    lo, hi = (mid, hi) if _npv(mid) > 0 else (lo, mid)
+hasil["S5_npv"] = dict(npv=rp(npv), rows=rows, irr=(lo + hi) / 2, bc=(npv + s5_inv) / s5_inv)
 
 # S6 diverter komersial: satu beban resistif, paling banyak seluruh kurtailmen
 s6_inv, s6_op = 7_500_000, 20_000
@@ -99,7 +117,7 @@ def npv8(A):
     return rp(v)
 hasil["S5_juli"] = {}
 for nama, porsi in (("pdf", PORSI_JULI_PDF), ("interp", PORSI_JULI_INTERP)):
-    e_bulan = porsi * E_KURTAIL
+    e_bulan = porsi * E_AKTUAL_12BLN
     s = s5(e_bulan * 12)
     hasil["S5_juli"][nama] = dict(porsi=porsi, e_bulan=e_bulan, e_tahun=e_bulan * 12, npv=npv8(s["bersih"]), **s)
 hasil["bulanan"] = {b: dict(hari_lengkap=int(float(_b[b]["hari_lengkap"])), hari_penuh=int(float(_b[b]["hari_penuh"])),

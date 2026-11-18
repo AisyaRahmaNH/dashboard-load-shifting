@@ -1928,6 +1928,21 @@ Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungann
   upload ulang; sebelum itu kartu menampilkan catatan ketelitian per detik.
 - Untuk uji 5.1.8 (Zhafran): catat angka rata-rata & P95 setelah ≥ 100 pesan (±3–4 menit telemetri 2 s), tangkap kartu ini.
 
+### 7.94 CSV Unduh data rentang + kolom `limit`, `kuras`; skrip before-after purwarupa (18 Nov 2026)
+
+- `riwayat.ts`: `Baris` membawa `limit`/`kuras` dari riwayat Firebase (firmware sudah menulisnya); CSV menambah kolom `limit`
+  dan `kuras` (1/0, kosong bila tidak ada) sebelum `asal`. Dibutuhkan untuk menghitung uji before-after dari CSV.
+- `laporan/c501-aisya/buat_before_after.py hari_mati.csv hari_aktif.csv` → `before_after_uji.json` + `gambar/as_before_after_uji.png`.
+  Hari EMS mati = semua kanal MANUAL OFF; hari EMS aktif = semua kanal AUTO. **Cuaca tidak dipakai** (PLTS 50 Wp): indikator
+  relatif terhadap waktu surplus hari itu: T_s (menit limit), T_b (limit & semua kanal mati), η = (T_s − T_b)/T_s, energi beban
+  AUTO dipasok PV (Σ ac_w_rata/60 saat AUTO menyala & arus aki ≥ 0), energi dari aki (Σ |V·I|/60 saat AUTO & arus < 0), jumlah
+  pindah relai saat AUTO. `isi_bab5_lain.js` memakai JSON itu bila ada, selain itu sel [ISI].
+- Laporan C-501 Aisya: basis ekonomi = Juli 2026 **Metode B** (36,19 kWh/bulan, sama dengan 1.1.2 Zhafran) × 12 = 434 kWh/tahun
+  (Rp627.398); S5 payback 1,8 th, NPV₈ Rp2,96 jt, IRR 57 %; pembanding 12 bulan aktual ±62 kWh/th. RAB realisasi per bagian
+  (pola ZEPHIRUS, Rp0 untuk pinjaman/layanan gratis), Lampiran nota dihapus; Lampiran F = tangkapan website (login galat
+  dengan surel disamarkan, mode gelap, ponsel, log kejadian, EMQX). Tabel 5.1: semua fitur Berhasil (uji ulang 18 Nov).
+  Teks proteksi disesuaikan: proteksi melepas kanal AUTO saja, MANUAL tetap jalan.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2278,3 +2293,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Dashboard membaca lama nyala per kanal (`on1..on3`) & rata-rata daya AC dari riwayat Firebase; kolom CSV baru (7.92) |
 | 18 Nov 2026 | Claude | Laporan C-501 Aisya: 12 tangkapan layar dashboard saat terhubung ESP32 asli + Firebase Console (`laporan/c501-aisya/gambar/uji/`) masuk Bab 4.3.5 dan Lampiran G baru; EMQX belum (belum login). Temuan: pembacaan PZEM pertama setelah inverter menyala bisa berupa lonjakan palsu ±3,5×10⁸ W di grafik realtime |
 | 18 Nov 2026 | Claude | Kartu Latensi Data di Beranda (rata-rata/P95 100 pesan, rumus L = t_terima − ts); firmware ts milidetik (7.93) |
+| 18 Nov 2026 | Claude | CSV riwayat + kolom limit/kuras; skrip before-after purwarupa tanpa cuaca; laporan C-501 Aisya: basis Juli Metode B × 12 = 434 kWh/th, RAB per bagian, Lampiran F website, Tabel 5.1 berhasil (7.94) |
