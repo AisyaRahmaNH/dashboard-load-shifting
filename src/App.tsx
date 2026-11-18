@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { mulaiData, sendCommand, useSystem, type Command } from "./services/dataService";
+import { mulaiData, sendCommand, setScenario, useSystem, type Command } from "./services/dataService";
 import { HALAMAN_BERHEADER, NavAtas, type Navigasi, type PageKey } from "./components/NavAtas";
 import { Header } from "./components/Header";
 import { ProtectionBanner } from "./components/ProtectionBanner";
@@ -14,8 +14,6 @@ import { RumahUser } from "./pages/RumahUser";
 import { UnduhHari } from "./components/UnduhHari";
 import { Pengaturan } from "./pages/Pengaturan";
 import { SimulasiBeban } from "./pages/SimulasiBeban";
-import { ModeUji } from "./pages/ModeUji";
-import { ModeAktual } from "./pages/ModeAktual";
 import { hentikanSimulasi, useSimulasiBeban } from "./services/simulasiBeban";
 import Login from "./pages/Login";
 import SesiProvider, { useAkses, useRumah, type Sesi } from "./services/sesi";
@@ -45,7 +43,7 @@ function Gerbang() {
 function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   const sys = useSystem();
   const { bisaKontrol } = useAkses();
-  const [page, setPage] = useState<PageKey>(() => (location.hash === "#otomatis" ? "pengaturan" : (["manual", "simulasi", "modeuji", "aktual", "riwayat", "pengaturan", "rumah"].find((k) => location.hash === `#${k}`) as PageKey)) ?? "beranda");
+  const [page, setPage] = useState<PageKey>(() => (location.hash === "#otomatis" ? "pengaturan" : (["manual", "simulasi", "riwayat", "pengaturan", "rumah"].find((k) => location.hash === `#${k}`) as PageKey)) ?? "beranda");
   const waktu = usePilihanWaktu();
   const tsHistoris = Date.parse(`${waktu.tanggal}T12:00:00+07:00`);
   const hariIni = tanggalWIB(sekarang());
@@ -80,8 +78,10 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
   useEffect(() => aturParameter(sys.settings, sys.priority), [sys.settings, sys.priority]);
   const tampil = replay.mode === "request" ? sysReplay(sys, replay) : sys;
 
-  // SPEC 7.82: parameter URL ?skenario=proteksi (memaksa banner proteksi di mode demo) dihapus; banner hanya muncul
-  // bila firmware mengirim "proteksi":true dan alat online.
+  useEffect(() => {
+    const k = new URLSearchParams(location.search).get("skenario");
+    if (k === "proteksi" || k === "offline") setScenario(k);
+  }, []);
 
   // Perintah langsung dikirim, termasuk MANUAL ON pemanas (peringatan konfirmasi dihapus atas permintaan tim, SPEC 7.18)
   const request = (c: Command) => {
@@ -99,17 +99,15 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
             {/* Header (Langsung/History, badge simulasi) hanya di halaman yang memerlukannya (SPEC 6.1) */}
             {pakaiHeader && <Header simulasi={sys.simulasi} />}
             {pakaiHeader && replay.mode === "request" && <ReplayBar r={replay} />}
-            {/* SPEC 7.65/7.88: firmware MODE UJI — peringatan di halaman lain supaya tidak dikira operasi normal */}
-            {sys.online && sys.telemetry.uji && page !== "modeuji" && (
-              <div role="status" className="flex flex-wrap items-start gap-3 rounded-2xl border-l-4 border-warn bg-warn/12 px-4 py-3 font-semibold text-[#92400e]">
+            {/* SPEC 7.65: firmware MODE_UJI — peringatan di semua halaman supaya tidak dikira operasi normal */}
+            {sys.online && sys.telemetry.uji && (
+              <div role="status" className="flex items-start gap-3 rounded-2xl border-l-4 border-warn bg-warn/12 px-4 py-3 font-semibold text-[#92400e]">
                 <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" />
                 <p className="flex-1">
-                  ESP32 sedang <b>MODE UJI</b>: beban AUTO dinyalakan bila tegangan ≥ 12,5 V (tiap 10 s) dan dilepas bila &lt; 12,2 V; SoC dan status
-                  PENUH tidak dipakai, proteksi tegangan rendah tetap aktif. Lampu status logika mengikuti mode uji.
+                  ESP32 sedang <b>MODE UJI</b> (perintah Serial <code>uji on</code>): beban AUTO dinyalakan bila tegangan ≥ 12,5 V (tiap 10 s)
+                  selama SoC ≥ 90 %, dan dilepas bila &lt; 12,2 V atau SoC &lt; 90 %; status PENUH tidak dipakai. Lampu status logika mengikuti mode uji. Ketik <code>uji off</code>{" "}
+                  di Serial Monitor (atau restart ESP32) untuk kembali normal.
                 </p>
-                <button className="rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-[#92400e] shadow-card hover:bg-slate-50" onClick={() => pindah("modeuji")}>
-                  Buka Simulasi AUTO firmware
-                </button>
               </div>
             )}
             {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} />}
@@ -129,7 +127,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
                 <FlaskConical className="h-5 w-5 shrink-0" />
                 <p className="flex-1">Simulasi Beban aktif: relai dikendalikan simulasi dan proteksi beban lebih, CSTC dijeda.</p>
                 <button className="rounded-xl bg-white px-3 py-1.5 text-sm font-bold text-[#92400e] shadow-card hover:bg-slate-50" onClick={() => pindah("simulasi")}>
-                  Buka Fast-forward
+                  Buka Simulasi Beban
                 </button>
               </div>
             )}
@@ -175,8 +173,6 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
               {page === "beranda" && <Beranda sys={tampil} />}
               {page === "manual" && <KontrolManual sys={sys} />}
               {page === "simulasi" && <SimulasiBeban sys={sys} />}
-              {page === "modeuji" && <ModeUji sys={sys} />}
-              {page === "aktual" && <ModeAktual sys={sys} />}
               {page === "riwayat" && <RiwayatData sys={sys} onNavigate={pindah} />}
               {page === "rumah" && <RumahUser />}
               {page === "pengaturan" && <Pengaturan sys={sys} />}

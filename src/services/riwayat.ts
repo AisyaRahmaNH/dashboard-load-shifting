@@ -36,10 +36,6 @@ export interface Baris {
   asal?: "firebase" | "browser";
   /** daya AC terukur PZEM-004T rata-rata menit itu (W); tidak ada = PZEM tidak terbaca (SPEC 7.74) */
   acW?: number;
-  /** porsi waktu ON tiap kanal dalam menit itu (0–1) dari firmware 14 Nov 2026 (on1..on3, SPEC 7.88) */
-  porsiOn?: Record<ChannelId, number>;
-  /** menit ini ESP32 sedang mode uji (SPEC 7.88) */
-  uji?: boolean;
 }
 
 function keBaris(detik: string, b: BarisRiwayat): Baris {
@@ -58,10 +54,6 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     soc: telemetri.soc,
     asal: "firebase",
     acW: typeof b.ac_w === "number" && Number.isFinite(b.ac_w) ? b.ac_w : undefined,
-    porsiOn: [b.on1, b.on2, b.on3].every((x) => typeof x === "number" && Number.isFinite(x))
-      ? { ch1: Math.min(1, Math.max(0, b.on1!)), ch2: Math.min(1, Math.max(0, b.on2!)), ch3: Math.min(1, Math.max(0, b.on3!)) }
-      : undefined,
-    uji: b.uji === true ? true : undefined,
   };
 }
 
@@ -432,19 +424,16 @@ const JEDA_SEGMEN = 3 * MENIT;
 function detikMenyala(baris: Baris[], k: ChannelId, log: LogEvent[] | undefined, kini: number) {
   const kode = CHANNEL_META[k].code;
   const ev = (log ?? []).filter((l) => l.channel === kode).sort((a, b) => a.ts - b.ts);
-  // n = menit menyala; firmware 14 Nov 2026 mengirim porsi ON per menit (on1..on3), jadi menit yang hanya sebagian
-  // menyala dihitung sebagian (SPEC 7.88). Baris lama tanpa porsi tetap dihitung 1 menit penuh.
-  const porsi = (b: Baris) => b.porsiOn?.[k] ?? 1;
   const segmen: { a: Baris; z: Baris; n: number }[] = [];
   let cur: { a: Baris; z: Baris; n: number } | null = null;
   for (const b of baris) {
-    if (b.on[k] || (b.porsiOn?.[k] ?? 0) > 0) {
+    if (b.on[k]) {
       if (cur && b.ts - cur.z.ts <= JEDA_SEGMEN) {
         cur.z = b;
-        cur.n += porsi(b);
+        cur.n++;
       } else {
         if (cur) segmen.push(cur);
-        cur = { a: b, z: b, n: porsi(b) };
+        cur = { a: b, z: b, n: 1 };
       }
     } else if (cur) {
       segmen.push(cur);

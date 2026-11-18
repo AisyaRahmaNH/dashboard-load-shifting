@@ -1865,6 +1865,34 @@ pompa disisakan di 90–98 % — file Ivan kembali melepas semua kanal AUTO saat
 - Riwayat: `on1..on3` dibaca (`Baris.porsiOn`) sehingga lama menyala menghitung menit yang hanya sebagian menyala; `uji` disimpan.
 - Pin relai repo sekarang `{33, 25, 26}`; bila kabel ternyata mengikuti `{33, 26, 25}`, tukar di firmware (uji: MANUAL ON Pemanas saja).
 
+### 7.89 Proteksi tegangan rendah hanya untuk kanal AUTO; MANUAL tetap bisa dinyalakan (18 Nov 2026)
+
+Aisya: kanal MANUAL harus tetap bisa dinyalakan walau aki di bawah batas; hanya mode otomatis yang dihentikan. Pemicu: alat
+tidak bisa menyalakan beban sama sekali, banner menulis "Tegangan aki 12,33 V ≤ ambang proteksi 11,9 V" (keliru: proteksi
+aktif karena SoC coulomb counting < 50 %, atau belum pulih karena syarat pulih V ≥ 12,4 V dan SoC ≥ 55 % belum terpenuhi).
+- Firmware repo `jalankanProteksi`: saat aktif hanya kanal AUTO yang dimatikan (kejadian AUTO OFF); saat pulih tidak ada lagi
+  "kanal MANUAL dinyalakan lagi". `terimaPerintah`: MANUAL ON/OFF selalu dijalankan (dulu ditahan selama proteksi).
+  Logika tambah beban AUTO tetap berhenti selama proteksi. Risiko aki terkuras lewat MANUAL ditanggung pengguna (batas
+  terakhir LVD inverter ±10,5 V). Ambang tidak berubah: protV 11,9 V (bawaan; NVS/config 10,8–12,6 V), SoC < 50 %, pulih
+  protV + 0,5 V & SoC ≥ 55 % selama 60 s.
+- Dashboard: `ProtectionBanner` menulis penyebab sebenarnya (tegangan ≤ protV / SoC < 50 % / belum memenuhi syarat pulih) dan
+  "kanal AUTO dihentikan, kanal MANUAL tetap bisa dinyalakan"; notifikasi perubahan relai hanya menyalahkan proteksi untuk
+  kanal AUTO; teks aturan di Mode Alat, Status Logika, dan tabel skala disesuaikan.
+- Daftar batas tegangan firmware (repo, 18 Nov 2026): tambah beban aktual V ≥ floatV − 0,1 = 13,5 V (floatV bawaan 13,6 V,
+  bisa dari NVS); sinkron penuh 13,5 V & |I| ≤ 0,54 A 3 menit; lepas AUTO V < 12,7 V; mode uji tambah ≥ 12,5 V, lepas < 12,2 V;
+  proteksi ≤ 11,9 V; pulih ≥ 12,4 V; taksiran OCV hanya di bawah 13,0 V (tabel 11,36–12,73 V = 0–100 %); lonjakan > 2,0 V dibuang.
+
+### 7.90 Tampilan dashboard dikembalikan ke versi expo 6–7 Nov 2026 (18 Nov 2026)
+
+Aisya: "kembalikan tampilan dashboard seperti hari expo (6-7 november)". Seluruh `src/` dikembalikan ke commit **`0982b9d`**
+(6 Nov 2026 08.00, versi yang tayang selama expo; tidak ada commit lain sampai 16 Nov). Akibatnya perubahan dashboard 7.78–7.89
+**tidak berlaku lagi di tampilan**: menu kembali **Simulasi Beban** (Mode Alat, halaman Simulasi AUTO firmware & Aktual dihapus),
+halaman aktif kembali garis bawah, ambang & teks kembali versi expo, badge ESP32 palsu & teks "data uji" seperti expo, banner
+proteksi kembali "semua kanal dimatikan, manual ditimpa", riwayat tidak membaca `on1..on3`. Tidak ikut dikembalikan:
+firmware repo (7.88–7.89: proteksi hanya kanal AUTO, mode uji MQTT), laporan, SPEC. Catatan: dengan firmware repo, banner proteksi
+versi expo tidak tepat (MANUAL sebenarnya tetap bisa). Versi sebelum dikembalikan masih ada di riwayat git (commit `a56166b`) dan
+perubahan yang belum di-push disimpan di `C:\capstone\cadangan\dashboard-src-belum-dipush-18nov.patch` (di luar repo).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2209,3 +2237,5 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Navigasi atas: halaman aktif pil biru cerah bertulisan putih; laporan RAB: aki ketiga pribadi (7.86) |
 | 17 Nov 2026 | Claude | Laporan 1.5.5: skenario hipotetis "setiap bulan seperti Juli 2026" (bulan puncak: 13 hari aki penuh) → ±201 kWh/th, Rp252 rb/th, payback 4,2 th; angka utama tetap 62 kWh/th (7.87) |
 | 18 Nov 2026 | Claude | Firmware Ivan 18 Nov dibandingkan; repo firmware: + aturan pompa 7.84, MQTT `cmd/uji`, bendera `uji`; dashboard menu Mode Alat (Fast-forward, Simulasi AUTO firmware, Aktual), riwayat pakai `on1..on3` (5.1, 5.2, 7.88) |
+| 18 Nov 2026 | Claude | Proteksi tegangan rendah hanya kanal AUTO, MANUAL tetap bisa (firmware repo + banner proteksi menulis penyebab sebenarnya) (7.89) |
+| 18 Nov 2026 | Claude | Tampilan dashboard (`src/`) dikembalikan ke versi expo, commit 0982b9d (7.90) |

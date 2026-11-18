@@ -8,14 +8,14 @@
  * Layar sentuh: ketuk label/bagian yang punya anak hanya membuka daftarnya. HP: tombol Menu → panel navy layar penuh.
  */
 import { useEffect, useRef, useState, type KeyboardEvent as KE, type PointerEvent as PE } from "react";
-import { Activity, ChevronDown, ChevronRight, FastForward, FlaskConical, History, Home, House, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, X } from "lucide-react";
+import { ChevronDown, ChevronRight, FlaskConical, History, Home, House, LogOut, Menu, Moon, Settings, SlidersHorizontal, Sun, X } from "lucide-react";
 import { CHANNEL_IDS, CHANNEL_META, fmtUmur, type SystemState } from "../services/dataService";
 import { useJam } from "../services/jam";
 import { LABEL_PERAN, keluar, useRumah } from "../services/sesi";
 import { gantiTema, useTema } from "../services/tema";
 import { cx } from "./ui";
 
-export type PageKey = "beranda" | "manual" | "simulasi" | "modeuji" | "aktual" | "riwayat" | "pengaturan" | "rumah";
+export type PageKey = "beranda" | "manual" | "simulasi" | "riwayat" | "pengaturan" | "rumah";
 /** Halaman yang memakai header lengkap (Langsung/History, badge simulasi); halaman lain tanpa header (SPEC 6.1). */
 export const HALAMAN_BERHEADER: PageKey[] = ["beranda"];
 
@@ -83,20 +83,14 @@ const MENU: MenuUtama[] = [
     ],
   },
   {
-    // SPEC 7.88: menu Simulasi Beban (7.66) menjadi Mode Alat dengan tiga mode; tiap mode punya aturan tegangan sendiri
-    kunci: "mode",
-    label: "Mode Alat",
+    // SPEC 7.66: Simulasi Beban jadi menu sendiri; menu Tentang dihapus
+    kunci: "simulasi",
+    label: "Simulasi Beban",
     page: "simulasi",
     ikon: FlaskConical,
     anak: [
-      {
-        label: "Fast-forward (sensor asli)",
-        page: "simulasi",
-        ikon: FastForward,
-        anak: [b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"), b("Skala Rumah ↔ Purwarupa", "simulasi", "skala")],
-      },
-      { label: "Simulasi AUTO firmware (tanpa PLTS)", page: "modeuji", ikon: FlaskConical },
-      { label: "Aktual", page: "aktual", ikon: Activity },
+      b("Simulasi Cara Kerja Alat", "simulasi", "cara-kerja-alat"),
+      b("Skala Rumah ↔ Purwarupa", "simulasi", "skala"),
     ],
   },
   {
@@ -280,11 +274,8 @@ export function NavAtas({ page, onNavigate, sys }: { page: PageKey; onNavigate: 
       pergi(it.page, it.id);
     };
     const kelasLabel = cx(
-      "flex items-center gap-1.5 px-3 font-semibold xl:px-4 whitespace-nowrap transition",
-      // SPEC 7.86: halaman aktif = pil biru cerah (#1976D2) bertulisan putih tebal, kontras ±4,6 : 1 (WCAG AA)
-      aktif
-        ? "my-3 rounded-md bg-brand font-bold text-white shadow-sm"
-        : "h-full border-b-2 border-transparent hover:text-brand group-focus-within:text-brand",
+      "flex h-full items-center gap-1.5 border-b-2 px-3 font-semibold xl:px-4 whitespace-nowrap transition",
+      aktif ? "border-brand text-brand" : "border-transparent hover:text-brand group-focus-within:text-brand",
     );
     if (!m.anak)
       return (

@@ -42,17 +42,15 @@
  *  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
  *  5. Jika data INA226 hilang > 10 s, semua kanal AUTO dimatikan.
  *  6. Kanal yang dibuat MANUAL dari dashboard tidak diubah logika tambah/lepas
- *     di atas, KECUALI oleh proteksi tegangan rendah (butir 8).
+ *     di atas, termasuk oleh proteksi tegangan rendah (butir 8, sejak 18 Nov 2026).
  *  7. Logika tetap berjalan walau WiFi / MQTT / Firebase terputus.
- *  8. Proteksi tegangan rendah (ditambahkan 14 Nov 2026), berlaku untuk SEMUA
- *     kanal termasuk MANUAL: bila V terfilter <= protV (bawaan 11,9 V, bisa
- *     diatur dari dashboard) ATAU SoC < 50 % bertahan 3 sampel (6 s), semua
- *     kanal dimatikan dan perintah MANUAL ON ditahan. Pulih bila V >= protV +
- *     0,5 V dan SoC >= 55 % bertahan 30 sampel (60 s); kanal MANUAL yang
- *     diminta ON dinyalakan lagi. Alasan: kanal MANUAL sebelumnya baru putus
- *     oleh LVD inverter (±10,5 V), terlalu dalam untuk VRLA (DoD maks 50 %).
- *     Bila data INA226 hilang, proteksi tidak bisa menilai; kanal MANUAL
- *     dibiarkan (keterbatasan, lihat log perubahan I4).
+ *  8. Proteksi tegangan rendah (ditambahkan 14 Nov 2026; sejak 18 Nov 2026 HANYA
+ *     kanal AUTO, permintaan Aisya): bila V terfilter <= protV (bawaan 11,9 V)
+ *     ATAU SoC < 50 % bertahan 3 sampel (6 s), semua kanal AUTO dimatikan dan
+ *     logika tambah beban dihentikan. Kanal MANUAL TIDAK disentuh: tetap bisa
+ *     dinyalakan/dimatikan dari dashboard (risiko aki terkuras ditanggung
+ *     pengguna; batas terakhir = LVD inverter ±10,5 V). Pulih bila V >= protV +
+ *     0,5 V dan SoC >= 55 % bertahan 30 sampel (60 s).
  *
  *  Yang bisa diubah dari dashboard (halaman Pengaturan -> MQTT config,
  *  disimpan di NVS supaya tetap dipakai setelah restart):
@@ -720,12 +718,12 @@ void jalankanProteksi() {
     hitungProteksi = 0;
     hitungPulih    = 0;
     statusBerubah  = true;
-    Serial.printf("[PROTEKSI] AKTIF: V %.2f V (ambang %.2f V), SoC %.1f %% (ambang %.0f %%) -> semua kanal OFF, "
-                  "perintah MANUAL ON ditahan.\n",
+    Serial.printf("[PROTEKSI] AKTIF: V %.2f V (ambang %.2f V), SoC %.1f %% (ambang %.0f %%) -> semua kanal AUTO OFF; "
+                  "kanal MANUAL tetap bisa dipakai.\n",
                   vKeputusan(), protV, socValid ? socSekarang() : -1.0, BATAS_PROTEKSI_SOC);
     for (int k = 0; k < JUMLAH_KANAL; k++) {
-      // kanal AUTO dicatat sebagai kejadian AUTO OFF; kanal MANUAL tetap menyimpan 'want'
-      if (kanal[k].on) setKanal(k, false, kanal[k].otomatis);
+      // 18 Nov 2026 (Aisya): hanya kanal AUTO (dicatat sebagai kejadian AUTO OFF); kanal MANUAL dibiarkan
+      if (kanal[k].otomatis && kanal[k].on) setKanal(k, false, true);
     }
     pernahLepas = true;          // kunci juga dipasang saat aktif
     lastLepas   = millis();
@@ -737,11 +735,8 @@ void jalankanProteksi() {
     statusBerubah = true;
     pernahLepas   = true;        // kunci penambahan AUTO 10 menit dihitung sejak PULIH
     lastLepas     = millis();    // (sebelumnya sejak aktif; dikoreksi 18 Nov 2026)
-    Serial.printf("[PROTEKSI] SELESAI: V %.2f V >= %.2f V, SoC %.1f %% -> kanal MANUAL yang diminta ON dinyalakan lagi.\n",
+    Serial.printf("[PROTEKSI] SELESAI: V %.2f V >= %.2f V, SoC %.1f %% -> logika AUTO berjalan lagi.\n",
                   vKeputusan(), protV + PROT_PULIH_DV, socValid ? socSekarang() : -1.0);
-    for (int k = 0; k < JUMLAH_KANAL; k++) {
-      if (!kanal[k].otomatis && kanal[k].want) setKanal(k, true, false);
-    }
   }
 }
 
@@ -906,10 +901,10 @@ void terimaPerintah(int k, const byte* data, unsigned int len) {
     bool on = doc["on"];
     kanal[k].otomatis = false;
     kanal[k].want     = on;
-    setKanal(k, on && !proteksiAktif, false);   // saat proteksi aktif, ON ditahan sampai pulih
+    setKanal(k, on, false);   // 18 Nov 2026: MANUAL tetap dijalankan walau proteksi aktif (proteksi hanya kanal AUTO)
     statusBerubah = true;
     Serial.printf("[CMD] %s (%s) -> MANUAL %s%s\n", ID_KANAL[k], NAMA_KANAL[k], on ? "ON" : "OFF",
-                  (on && proteksiAktif) ? " (ditahan: proteksi tegangan rendah aktif)" : "");
+                  (on && proteksiAktif) ? " (proteksi aktif: hanya kanal AUTO yang dihentikan)" : "");
   } else {
     Serial.printf("[CMD] Perintah %s tidak dikenal, diabaikan.\n", ID_KANAL[k]);
   }

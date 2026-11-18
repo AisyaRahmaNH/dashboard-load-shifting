@@ -74,7 +74,7 @@ export function Header({ simulasi }: { simulasi: InfoSimulasi | null }) {
         <h1 className="mt-1 text-3xl leading-none font-extrabold sm:text-4xl">Load Shifter PLTS 50 Wp</h1>
       </div>
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        {/* SPEC 7.82: badge simulasi disembunyikan; penguji hanya melihat data ESP32 asli */}
+        <BadgeSimulasi simulasi={simulasi} now={now} />
         <PilihanWaktu />
         <div className="leading-tight sm:border-l sm:border-slate-300 sm:pl-5 sm:text-right">
           <p className="text-lg font-bold tabular-nums">

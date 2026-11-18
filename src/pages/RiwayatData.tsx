@@ -189,7 +189,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
               ? `Riwayat alat ${nHari("alat")} hari + SIMULASI purwarupa 50 Wp dari cuaca asli Dess ${nHari("dess")} hari (tanggal tanpa riwayat alat). Log kejadian hanya dari alat.`
               : (uji
                   ? "Dari riwayat Firebase (satu baris per menit, waktu WIB), termasuk data uji ESP32 palsu. Bagian grafik yang kosong = alat mati."
-                  : "Hanya data ESP32 alat asli (riwayat Firebase, satu baris per menit, WIB). Bagian kosong = alat mati.") +
+                  : "Hanya data alat asli (riwayat Firebase, satu baris per menit, WIB). Data uji & simulasi disembunyikan; bisa ditampilkan di Pengaturan. Bagian kosong = alat mati.") +
                 (nBrowser
                   ? ` ${nBrowser} menit diisi salinan data langsung ESP32 di browser ini${nFirebase ? "" : " (riwayat Firebase dari alat belum ada: unggah ulang firmware dengan kunci Firebase)"}.`
                   : "")
