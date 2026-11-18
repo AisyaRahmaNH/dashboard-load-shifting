@@ -38,6 +38,9 @@ export interface Baris {
   acW?: number;
   /** lama nyala tiap kanal dalam menit itu (porsi 0–1 dari firmware on1..on3, SPEC 7.92); tidak ada = firmware lama */
   porsiOn?: Record<ChannelId, number>;
+  /** status aki dari firmware menit itu: limit = penuh dan SCC menahan (surplus), kuras = aki ikut dikuras beban (SPEC 7.94) */
+  limit?: boolean;
+  kuras?: boolean;
 }
 
 function keBaris(detik: string, b: BarisRiwayat): Baris {
@@ -59,6 +62,8 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     porsiOn: [b.on1, b.on2, b.on3].every((x) => typeof x === "number" && Number.isFinite(x))
       ? { ch1: Math.min(1, Math.max(0, b.on1!)), ch2: Math.min(1, Math.max(0, b.on2!)), ch3: Math.min(1, Math.max(0, b.on3!)) }
       : undefined,
+    limit: typeof b.limit === "boolean" ? b.limit : undefined,
+    kuras: typeof b.kuras === "boolean" ? b.kuras : undefined,
   };
 }
 
@@ -301,8 +306,8 @@ const angka = (x: number | undefined, d: number) => (x === undefined || !Number.
  * ikut. Pemisah koma, desimal titik. `beban_w` = PZEM-004T bila firmware mengirim, selain itu taksiran rating kanal.
  */
 export function csvBaris(baris: Baris[]): string {
-  // SPEC 7.92: + ac_w_rata (rata-rata daya AC PZEM 1 menit) dan chN_detik_nyala (lama nyala kanal dalam menit itu, dari on1..on3)
-  const kepala = ["waktu_wib", "ts_ms", "aki_v", "aki_a", "aki_w", "tegangan_terbaca", "soc_pct", "sumber_w_terukur", "beban_w", "ac_w_rata", "ch1", "ch1_mode", "ch1_detik_nyala", "ch2", "ch2_mode", "ch2_detik_nyala", "ch3", "ch3_mode", "ch3_detik_nyala", "asal", "data_uji"];
+  // SPEC 7.94: + limit, kuras (status aki dari firmware, untuk uji before-after). SPEC 7.92: + ac_w_rata (rata-rata daya AC PZEM 1 menit) dan chN_detik_nyala (lama nyala kanal dalam menit itu, dari on1..on3)
+  const kepala = ["waktu_wib", "ts_ms", "aki_v", "aki_a", "aki_w", "tegangan_terbaca", "soc_pct", "sumber_w_terukur", "beban_w", "ac_w_rata", "ch1", "ch1_mode", "ch1_detik_nyala", "ch2", "ch2_mode", "ch2_detik_nyala", "ch3", "ch3_mode", "ch3_detik_nyala", "limit", "kuras", "asal", "data_uji"];
   const isi = [...baris]
     .sort((a, b) => a.ts - b.ts)
     .map((b) => {
@@ -311,6 +316,7 @@ export function csvBaris(baris: Baris[]): string {
         fmtWaktuWIB.format(b.ts), b.ts, ok ? angka(b.v, 2) : "", angka(b.i, 3), ok ? angka(b.v * b.i, 2) : "", ok ? 1 : 0, angka(b.soc, 1),
         b.pvUkur ? angka(b.pv_w, 1) : "", angka(b.load_w, 1), angka(b.acW, 1),
         ...CHANNEL_IDS.flatMap((k) => [b.on[k] ? 1 : 0, b.auto[k] ? "AUTO" : "MANUAL", b.porsiOn ? Math.round(b.porsiOn[k] * 60) : ""]),
+        b.limit === undefined ? "" : b.limit ? 1 : 0, b.kuras === undefined ? "" : b.kuras ? 1 : 0,
         b.asal ?? "firebase", b.palsu ? 1 : 0,
       ].join(",");
     });
