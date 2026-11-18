@@ -193,6 +193,12 @@ export interface BarisRiwayat {
   pv_ukur?: boolean;
   /** daya AC PZEM-004T rata-rata 1 menit (W), SPEC 7.33/7.74 */
   ac_w?: number;
+  /** porsi waktu ON tiap kanal dalam menit itu (0–1; 0,5 = 30 detik), firmware 14 Nov 2026 (SPEC 7.92) */
+  on1?: number;
+  on2?: number;
+  on3?: number;
+  /** jumlah sampel PZEM valid dalam menit itu (±30 bila PZEM terbaca terus) */
+  ac_n?: number;
   palsu?: boolean;
 }
 

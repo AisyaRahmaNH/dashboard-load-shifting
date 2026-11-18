@@ -36,6 +36,8 @@ export interface Baris {
   asal?: "firebase" | "browser";
   /** daya AC terukur PZEM-004T rata-rata menit itu (W); tidak ada = PZEM tidak terbaca (SPEC 7.74) */
   acW?: number;
+  /** lama nyala tiap kanal dalam menit itu (porsi 0–1 dari firmware on1..on3, SPEC 7.92); tidak ada = firmware lama */
+  porsiOn?: Record<ChannelId, number>;
 }
 
 function keBaris(detik: string, b: BarisRiwayat): Baris {
@@ -54,6 +56,9 @@ function keBaris(detik: string, b: BarisRiwayat): Baris {
     soc: telemetri.soc,
     asal: "firebase",
     acW: typeof b.ac_w === "number" && Number.isFinite(b.ac_w) ? b.ac_w : undefined,
+    porsiOn: [b.on1, b.on2, b.on3].every((x) => typeof x === "number" && Number.isFinite(x))
+      ? { ch1: Math.min(1, Math.max(0, b.on1!)), ch2: Math.min(1, Math.max(0, b.on2!)), ch3: Math.min(1, Math.max(0, b.on3!)) }
+      : undefined,
   };
 }
 
@@ -296,15 +301,16 @@ const angka = (x: number | undefined, d: number) => (x === undefined || !Number.
  * ikut. Pemisah koma, desimal titik. `beban_w` = PZEM-004T bila firmware mengirim, selain itu taksiran rating kanal.
  */
 export function csvBaris(baris: Baris[]): string {
-  const kepala = ["waktu_wib", "ts_ms", "aki_v", "aki_a", "aki_w", "tegangan_terbaca", "soc_pct", "sumber_w_terukur", "beban_w", "ch1", "ch1_mode", "ch2", "ch2_mode", "ch3", "ch3_mode", "asal", "data_uji"];
+  // SPEC 7.92: + ac_w_rata (rata-rata daya AC PZEM 1 menit) dan chN_detik_nyala (lama nyala kanal dalam menit itu, dari on1..on3)
+  const kepala = ["waktu_wib", "ts_ms", "aki_v", "aki_a", "aki_w", "tegangan_terbaca", "soc_pct", "sumber_w_terukur", "beban_w", "ac_w_rata", "ch1", "ch1_mode", "ch1_detik_nyala", "ch2", "ch2_mode", "ch2_detik_nyala", "ch3", "ch3_mode", "ch3_detik_nyala", "asal", "data_uji"];
   const isi = [...baris]
     .sort((a, b) => a.ts - b.ts)
     .map((b) => {
       const ok = b.vOk !== false;
       return [
         fmtWaktuWIB.format(b.ts), b.ts, ok ? angka(b.v, 2) : "", angka(b.i, 3), ok ? angka(b.v * b.i, 2) : "", ok ? 1 : 0, angka(b.soc, 1),
-        b.pvUkur ? angka(b.pv_w, 1) : "", angka(b.load_w, 1),
-        ...CHANNEL_IDS.flatMap((k) => [b.on[k] ? 1 : 0, b.auto[k] ? "AUTO" : "MANUAL"]),
+        b.pvUkur ? angka(b.pv_w, 1) : "", angka(b.load_w, 1), angka(b.acW, 1),
+        ...CHANNEL_IDS.flatMap((k) => [b.on[k] ? 1 : 0, b.auto[k] ? "AUTO" : "MANUAL", b.porsiOn ? Math.round(b.porsiOn[k] * 60) : ""]),
         b.asal ?? "firebase", b.palsu ? 1 : 0,
       ].join(",");
     });
@@ -424,16 +430,19 @@ const JEDA_SEGMEN = 3 * MENIT;
 function detikMenyala(baris: Baris[], k: ChannelId, log: LogEvent[] | undefined, kini: number) {
   const kode = CHANNEL_META[k].code;
   const ev = (log ?? []).filter((l) => l.channel === kode).sort((a, b) => a.ts - b.ts);
+  // n = menit menyala. Firmware 14 Nov 2026 mengirim lama nyala per menit (on1..on3), jadi menit yang hanya sebagian
+  // menyala dihitung sebagian (SPEC 7.92). Baris firmware lama tanpa on1..on3 tetap dihitung 1 menit penuh.
+  const porsi = (b: Baris) => b.porsiOn?.[k] ?? 1;
   const segmen: { a: Baris; z: Baris; n: number }[] = [];
   let cur: { a: Baris; z: Baris; n: number } | null = null;
   for (const b of baris) {
-    if (b.on[k]) {
+    if (b.on[k] || (b.porsiOn?.[k] ?? 0) > 0) {
       if (cur && b.ts - cur.z.ts <= JEDA_SEGMEN) {
         cur.z = b;
-        cur.n++;
+        cur.n += porsi(b);
       } else {
         if (cur) segmen.push(cur);
-        cur = { a: b, z: b, n: 1 };
+        cur = { a: b, z: b, n: porsi(b) };
       }
     } else if (cur) {
       segmen.push(cur);

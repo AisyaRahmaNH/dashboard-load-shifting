@@ -1904,6 +1904,17 @@ atas tampilan expo (7.90), tampilan lain tidak berubah:
   diminta ON tetapi relainya OFF (firmware Ivan); selain itu "kanal otomatis dihentikan" (firmware repo 7.89).
 - `jelaskan` (notifikasi perubahan relai): kanal MANUAL dianggap dimatikan proteksi hanya bila `want` masih true.
 
+### 7.92 Lama nyala per kanal & rata-rata daya AC dari riwayat Firebase dipakai dashboard (18 Nov 2026)
+
+Aisya: "data ke firebase tambahkan lama nyala per kanal dan rata-rata daya AC". Firmware (Ivan 14/18 Nov dan repo) **sudah**
+menulisnya ke `rumah/<r>/telemetri/<tanggal>/<detik>` tiap 60 s: `on1..on3` = porsi waktu ON tiap kanal dalam menit itu (0–1;
+0,5 = 30 detik), `ac_w` = rata-rata daya AC PZEM-004T 1 menit, `ac_kwh`, `ac_n` = jumlah sampel PZEM valid. Firmware tidak
+diubah. Dashboard (di atas tampilan expo 7.90) sekarang membacanya:
+- `riwayat.ts`: `Baris.porsiOn` dari `on1..on3`; lama menyala (Riwayat Data → Rincian per hari, kartu Ringkasan) menghitung
+  menit yang hanya sebagian menyala sesuai porsinya, termasuk menit relai mati di tengah menit. Baris firmware lama tanpa
+  `on1..on3` tetap 1 menit penuh. `ac_w` sudah dipakai energi dialihkan sejak 7.74.
+- Unduhan CSV data rentang: kolom baru `ac_w_rata` dan `ch1_detik_nyala`..`ch3_detik_nyala` (porsi × 60).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2251,3 +2262,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Proteksi tegangan rendah hanya kanal AUTO, MANUAL tetap bisa (firmware repo + banner proteksi menulis penyebab sebenarnya) (7.89) |
 | 18 Nov 2026 | Claude | Tampilan dashboard (`src/`) dikembalikan ke versi expo, commit 0982b9d (7.90) |
 | 18 Nov 2026 | Claude | Banner proteksi (versi expo) menulis penyebab sebenarnya: tegangan atau SoC, plus syarat pulih (7.91) |
+| 18 Nov 2026 | Claude | Dashboard membaca lama nyala per kanal (`on1..on3`) & rata-rata daya AC dari riwayat Firebase; kolom CSV baru (7.92) |
