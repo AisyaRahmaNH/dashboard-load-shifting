@@ -762,8 +762,7 @@ void jalankanProteksi() {
     hitungPulih    = 0;
     statusBerubah  = true;
     Serial.printf("[PROTEKSI] AKTIF: V %.2f V (ambang %.2f V), SoC %.1f %% (ambang %.0f %%) -> semua kanal AUTO OFF; "
-                  "kanal MANUAL tetap jalan (hanya diputus bila V <= 11,5 V selama 20 s).
-",
+                  "kanal MANUAL tetap jalan (hanya diputus bila V <= 11,5 V selama 20 s).\n",
                   vKeputusan(), protV, socValid ? socSekarang() : -1.0, BATAS_PROTEKSI_SOC);
     for (int k = 0; k < JUMLAH_KANAL; k++) {
       // kanal AUTO dicatat sebagai kejadian AUTO OFF; kanal MANUAL tetap menyimpan 'want'
