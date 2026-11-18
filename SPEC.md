@@ -2263,3 +2263,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Tampilan dashboard (`src/`) dikembalikan ke versi expo, commit 0982b9d (7.90) |
 | 18 Nov 2026 | Claude | Banner proteksi (versi expo) menulis penyebab sebenarnya: tegangan atau SoC, plus syarat pulih (7.91) |
 | 18 Nov 2026 | Claude | Dashboard membaca lama nyala per kanal (`on1..on3`) & rata-rata daya AC dari riwayat Firebase; kolom CSV baru (7.92) |
+| 18 Nov 2026 | Claude | Laporan C-501 Aisya: 12 tangkapan layar dashboard saat terhubung ESP32 asli + Firebase Console (`laporan/c501-aisya/gambar/uji/`) masuk Bab 4.3.5 dan Lampiran G baru; EMQX belum (belum login). Temuan: pembacaan PZEM pertama setelah inverter menyala bisa berupa lonjakan palsu ±3,5×10⁸ W di grafik realtime |

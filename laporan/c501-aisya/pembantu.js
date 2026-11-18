@@ -71,7 +71,7 @@ const p = (teks, opsi = {}) =>
 const pTanpaInden = (teks, opsi = {}) => p(teks, { ...opsi, indent: { firstLine: 0 } });
 
 function judul(level, teks) {
-  if (level === 1) babAktif = (teks.match(/^BAB (\d+)/) || [, babAktif])[1];
+  if (level === 1) babAktif = (teks.match(/^BAB (\d+)/) || teks.match(/^LAMPIRAN ([A-Z])/) || [, babAktif])[1];
   const lv = [null, HeadingLevel.HEADING_1, HeadingLevel.HEADING_2, HeadingLevel.HEADING_3, HeadingLevel.HEADING_4][level];
   return new Paragraph({ heading: lv, children: runs(teks), pageBreakBefore: level === 1 });
 }
