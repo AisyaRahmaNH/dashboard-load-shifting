@@ -133,6 +133,7 @@ module.exports.lampiran = function (h) {
     ["B5_pengaturan_penuh.png", "Halaman Pengaturan utuh (prioritas kanal, tarif, status logika SoC, rumus dan perhitungan SoC)", 14],
     ["C5_log_kejadian.png", "Log Kejadian di halaman Riwayat Data dengan tombol unduh CSV data rentang dan log kejadian", 15],
     ["C11_ponsel.png", "Tampilan Beranda di layar ponsel (lebar 375 px): navigasi menjadi tombol Menu", 6.5],
+    ["G1_emqx_client.png", "EMQX Cloud Console, deployment lsh-a02 → Monitor → Clients: ESP32 (esp32-a02-000000, akun esp32-a02) dan tiga sesi dashboard (akun dashboard-a02) berstatus Connected; alamat IP disamarkan", 15.5],
   ].filter(([f]) => fs.existsSync(U + f));
   return [
     judul(1, "LAMPIRAN F NOTA PEMBELIAN"),
@@ -145,7 +146,7 @@ module.exports.lampiran = function (h) {
        ["…", "", "", "[[isi:lanjutkan untuk semua baris realisasi]]", "", "", ""]],
       [0.5, 1.8, 1.1, 2.4, 1.2, 1.1, 1.2]),
     judul(1, "LAMPIRAN G TANGKAPAN LAYAR WEBSITE"),
-    p("[[m:Tangkapan layar berikut diambil dari https://lsh-a02.vercel.app saat terhubung ke ESP32 asli pada 18 November 2026 (akun admin, layar 1280 × 800 px). Gambar halaman yang sudah dibahas di Subbab 4.3.5 tidak diulang; lampiran ini memuat tampilan utuh dan tampilan lain yang mendukung Tabel 5.1.]] [[isi:tambahkan tangkapan EMQX Console (Clients, ESP32 Connected) setelah login EMQX; mode gelap; pesan galat login]]"),
+    p("[[m:Tangkapan layar berikut diambil dari https://lsh-a02.vercel.app saat terhubung ke ESP32 asli pada 18 November 2026 (akun admin, layar 1280 × 800 px). Gambar halaman yang sudah dibahas di Subbab 4.3.5 tidak diulang; lampiran ini memuat tampilan utuh dan tampilan lain yang mendukung Tabel 5.1.]] [[isi:tambahkan tangkapan mode gelap dan pesan galat login]]"),
     ...lampG.flatMap(([f, cap, lebar]) => gambar("lampg-" + f.split(".")[0], U + f, "[[m:" + cap + " (18 November 2026)]]", lebar)),
   ];
 };
