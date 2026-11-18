@@ -90,14 +90,14 @@ module.exports.revisi = function (h) {
         "– Ekonomi: payback 10,8 bulan, NPV, dan IRR C-251 dihitung ulang dengan basis baru (payback S5 18,8 tahun, NPV negatif); manfaat dianalisis ulang di Bab 6.\n" +
         "– Deteksi surplus dari kondisi aki (INA226, tegangan float), bukan daya PZEM-004T.\n" +
         "– Parameter kendali: jendela waktu dan ambang daya dihapus; lepas bertahap mulai SoC < 98 % dengan pompa disisakan, semua beban AUTO lepas pada SoC < 90 % atau V < 12,7 V; siklus 2 s dengan EMA; kunci 10 menit setelah pelepasan.\n" +
-        "– Proteksi tegangan rendah untuk semua kanal termasuk manual. [[cek:hasil uji]]\n" +
+        "– Proteksi tegangan rendah dua lapis: kanal AUTO dilepas bila tegangan ≤ 11,9 V atau SoC < 50 %; kanal MANUAL diputus keras bila ≤ 11,5 V selama 20 s.\n" +
         "– Urutan prioritas pompa → pemanas → EV (LED), dapat diubah dari dashboard.\n" +
         "– Perangkat keras: SCC PWM 30 A, aki 3 × 9 Ah, inverter 300 W, INA226 + shunt, PCB sendiri, LED 10 W mewakili EV, tanpa halogen, pengaman fuse tanpa MCB.\n" +
         "– Perangkat lunak: MQTT TLS (EMQX Cloud), riwayat dan log kejadian di Firebase, dashboard web berperan di Vercel, halaman Simulasi Beban untuk demo; riwayat memuat daya AC dan porsi nyala tiap kanal.\n" +
         "– RAB: realisasi Rp2.994.562 (rencana Rp2.686.000), di bawah plafon Rp3.000.000.\n" +
-        "– Spesifikasi: target SCR +20 % diganti energi surplus terserap beban AUTO dan energi yang diambil dari aki (diukur purwarupa); tambah akurasi DC; indikator tagihan, intervensi manual, kepuasan penghuni ke saran.\n" +
+        "– Spesifikasi: target SCR +20 % diganti energi surplus terserap beban AUTO dan energi yang diambil dari aki (diukur pada uji before-after di rumah studi kasus); tambah akurasi DC; indikator tagihan, intervensi manual, kepuasan penghuni ke saran.\n" +
         "– Validasi skala rumah: \"digital twin\" dilaksanakan sebagai simulasi replay data aktual.\n" +
-        "– Pengujian: Bab Simulasi Pendahuluan diganti hasil pengujian purwarupa dan subbab improvement. [[cek:lengkapi setelah uji ulang]]"]],
+        "– Pengujian: Bab Simulasi Pendahuluan diganti hasil pengujian purwarupa (uji fungsi 4 Nov 2026, uji ulang dashboard 18 Nov 2026), uji before-after di rumah studi kasus, dan subbab improvement."]],
       [1.2, 1.6, 6.0]),
   ];
 };
