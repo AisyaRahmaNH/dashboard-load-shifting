@@ -1943,6 +1943,23 @@ Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungann
   dengan surel disamarkan, mode gelap, ponsel, log kejadian, EMQX). Tabel 5.1: semua fitur Berhasil (uji ulang 18 Nov).
   Teks proteksi disesuaikan: proteksi melepas kanal AUTO saja, MANUAL tetap jalan.
 
+### 7.95 Firmware Ivan 18 Nov malam digabung + banner membaca penyebab proteksi dari firmware (18 Nov 2026)
+
+- `firmware/lsh_a02/lsh_a02.ino` = `firmware_a02 (2).ino` (Ivan, 18 Nov malam) + tambahan repo. Dari Ivan: proteksi butuh V
+  mentah **dan** terfilter ≤ protV (atau SoC < 50 %) 6 s; bacaan INA226 di luar 9–16,5 V dibuang (`sampelStabil`, ±10 s
+  stabil sebelum proteksi dinilai); pulih V ≥ protV + **0,3 V** (12,2 V) & SoC ≥ 55 % 60 s; proteksi hanya kanal AUTO;
+  **putus keras MANUAL** V ≤ 11,5 V selama 20 s (`jalankanPutusManual`, tanpa kunci); status saat proteksi membawa
+  `protSebab` ("V"/"SOC"), `protV`, `pulihV`, `pulihSoc`, `soc`. Dipasang ulang dari repo: akun di `rahasia.h`, aturan pompa
+  90–98 % (`BATAS_MATI_SOC`), mode uji lewat `cmd/uji` + flag `uji` di status/telemetri/riwayat, ts milidetik.
+  Belum dikompilasi di laptop Aisya (library ArduinoJson tidak terpasang); kompilasi di laptop Ivan.
+- Dashboard: `Status.protInfo` dari status firmware; `ProtectionBanner` memakai penyebab & syarat pulih dari firmware
+  (cadangan: hitung sendiri dengan PULIH_DV 0,3) dan menulis batas putus MANUAL 11,5 V.
+- `buat_before_after.py satu_hari.csv --bagi HH:MM`: satu hari dibagi sesi EMS mati / EMS aktif (pengganti uji 2 hari).
+- Laporan Aisya: Tabel 1.6 = ringkasan Juli 2026 saja; RAB realisasi = dua tabel per sumber dana (DTETI, lainnya) seperti
+  lampiran reimbursement, subbagian per bagian sistem, baris kuning dihapus; Tabel 4.5 + baris pompa+pemanas+LED (taksiran)
+  dan alasan tidak ada kombinasi lain (AUTO bertingkat menurut prioritas firmware); [CEK] protV diganti: dashboard tidak
+  mengirim topik config.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2294,3 +2311,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Laporan C-501 Aisya: 12 tangkapan layar dashboard saat terhubung ESP32 asli + Firebase Console (`laporan/c501-aisya/gambar/uji/`) masuk Bab 4.3.5 dan Lampiran G baru; EMQX belum (belum login). Temuan: pembacaan PZEM pertama setelah inverter menyala bisa berupa lonjakan palsu ±3,5×10⁸ W di grafik realtime |
 | 18 Nov 2026 | Claude | Kartu Latensi Data di Beranda (rata-rata/P95 100 pesan, rumus L = t_terima − ts); firmware ts milidetik (7.93) |
 | 18 Nov 2026 | Claude | CSV riwayat + kolom limit/kuras; skrip before-after purwarupa tanpa cuaca; laporan C-501 Aisya: basis Juli Metode B × 12 = 434 kWh/th, RAB per bagian, Lampiran F website, Tabel 5.1 berhasil (7.94) |
+| 18 Nov 2026 | Claude | Firmware Ivan 18 Nov malam digabung (putus keras MANUAL 11,5 V, pulih +0,3 V, protSebab) + banner membaca info proteksi firmware; before-after satu hari dua sesi; laporan: Tabel 1.6 Juli, RAB 2 tabel per sumber dana (7.95) |

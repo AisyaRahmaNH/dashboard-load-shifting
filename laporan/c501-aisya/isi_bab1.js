@@ -124,17 +124,21 @@ module.exports = function (h) {
     ...gambar("sensitivitas", G + "as_sensitivitas_s5.png", "[[m:Payback S5 sebagai fungsi energi terkurtailmen rumah studi kasus]]", 13),
     p(`[[m:Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (8 tahun), manfaat bersih minimum adalah 1.050.000 ÷ 8 = Rp131.250/tahun, setara kurtailmen ±${E.S5_kritis["8"]} kWh/tahun. Agar memenuhi kriteria ekonomi C-251 (payback ≤ 2 tahun), kurtailmen harus ±${E.S5_kritis["2"]} kWh/tahun, ${E.S5_kritis["2"] <= E.e_kurtail ? "di bawah" : "di atas"} basis Juli × 12 (${EK} kWh/tahun), sehingga basis ini ${E.S5_kritis["2"] <= E.e_kurtail ? "memenuhi" : "belum memenuhi"} kriteria C-251, tetapi data 12 bulan aktual tidak.]]`),
     judul(4, "[[m:Langkah 3b – Alasan memakai bulan Juli 2026]]"),
-    p("[[m:Kurtailmen tidak tersebar rata sepanjang tahun. {tbl:bulanan} merangkum jumlah hari dan jam aki penuh per bulan dari data DESS beserta porsi tiap bulan terhadap kurtailmen setahun (metode indeks awan terinterpolasi, Subbab 4.3.5.7).]] {ref:analisis-dess}"),
-    ...tabel("bulanan", "[[m:Hari aki penuh dan porsi kurtailmen per bulan, rumah studi kasus (data DESS September 2025–Agustus 2026)]]",
-      ["Bulan", "Hari data lengkap", "Hari aki penuh", "Jam aki penuh", "Porsi kurtailmen setahun"],
-      Object.entries(E.bulanan).map(([b, v]) => {
-        const nama = NB[b.slice(5)] + " " + b.slice(0, 4);
-        const tebal = b === "2026-07" ? (x) => "**" + x + "**" : (x) => x;
-        return [tebal(nama), String(v.hari_lengkap), tebal(String(v.hari_penuh)), tebal(th(v.jam_penuh)), tebal(pr(v.porsi))];
-      }),
-      [2.4, 1.5, 1.4, 1.4, 1.9], { kanan: [1, 2, 3, 4] }),
-    p("[[m:September 2025 hampir tidak memiliki data siang (hanya 1 hari lengkap), sehingga angkanya tidak mewakili bulan itu. Hari aki penuh dihitung dari semua hari yang memiliki data siang.]]"),
-    p(`[[m:Juli 2026 adalah bulan dengan aki paling sering penuh: ${E.bulanan["2026-07"].hari_penuh} hari dan ${th(E.bulanan["2026-07"].jam_penuh)} jam, menyumbang ±${pr(E.S5_juli.interp.porsi)} kurtailmen setahun. Bulan ini dipakai sebagai basis karena datanya lengkap (${E.bulanan["2026-07"].hari_lengkap} hari lengkap), mekanisme pemotongan PV terlihat paling jelas, dan sama dengan bulan data logger C-251. Energi terbuang Juli ditaksir dengan dua metode potensi PV (hari referensi cerah 8 Juli dan faktor skala produksi pagi): ${k1(JL.a)} dan ${k1(JL.b)} kWh, rata-rata ${k1(JL.e)} kWh.]]`),
+    p("[[m:Kurtailmen tidak tersebar rata sepanjang tahun. Dari data DESS 12 bulan, Juli 2026 adalah bulan dengan kurtailmen tertinggi, sehingga bulan ini dipakai sebagai basis. {tbl:bulanan} merangkum data rumah studi kasus pada bulan tersebut.]] {ref:analisis-dess}"),
+    ...tabel("bulanan", "[[m:Ringkasan kurtailmen rumah studi kasus pada bulan kurtailmen tertinggi, Juli 2026 (data DESS)]]",
+      ["Parameter", "Nilai", "Keterangan"],
+      [
+        ["Hari data lengkap", `${E.bulanan["2026-07"].hari_lengkap} dari 31 hari`, "Hari dengan data siang utuh"],
+        ["Hari aki penuh", `${E.bulanan["2026-07"].hari_penuh} hari`, "Tertinggi dalam 12 bulan data"],
+        ["Lama aki penuh", `${th(E.bulanan["2026-07"].jam_penuh)} jam`, "Jumlah seluruh hari aki penuh"],
+        ["Produksi PV terukur", `${k1(JL.produksi)} kWh`, "Inverter"],
+        ["Energi PV terbuang, Metode B (dasar)", `**${k1(JL.b)} kWh**`, "Profil hari referensi 8 Juli 2026 (Subbab 1.1.2)"],
+        ["Energi PV terbuang, Metode A (pembanding)", `${k1(JL.a)} kWh`, "Rata-rata jam tidak penuh"],
+        ["Porsi terhadap potensi PV", `${(100 * JL.e / (JL.produksi + JL.e)).toFixed(1).replace(".", ",")} %`, "E_terbuang ÷ (produksi + E_terbuang)"],
+        ["Nilai energi terbuang", `${rp(JL.e * 1444.7)}/bulan`, "Tarif Rp1.444,70/kWh"],
+        ["Proyeksi setahun (× 12)", `${EK} kWh/tahun`, "Basis alternatif S1–S6"],
+      ],
+      [4.4, 2.6, 4.6], { kanan: [1] }),
     p("[[m:Proyeksi × 12 menganggap setiap bulan seperti Juli, padahal pada data 12 bulan hanya Juli yang mencapai 13 hari aki penuh. Juli 2026 juga bulan yang tidak biasa: 99 % sampelnya tanpa tegangan PLN (anomali A6 pada analisis data DESS), sehingga seluruh beban malam ditanggung aki dan PV. Karena itu angka Juli × 12 dibaca sebagai potensi pada rumah dengan pola surplus seperti Juli, misalnya rumah dengan rasio PV terhadap beban lebih besar atau PLTS _off-grid_, dan angka 12 bulan tetap dilaporkan sebagai pembanding.]] [[cek:samakan penjelasan ini dengan Bab 6 (Heikmal)]]"),
     judul(4, "Langkah 4 – Kedudukan alternatif S5 setelah koreksi angka"),
     p("[[m:Hasil di atas tidak membatalkan pilihan S5, tetapi mengubah alasannya]] {ref:log}:"),

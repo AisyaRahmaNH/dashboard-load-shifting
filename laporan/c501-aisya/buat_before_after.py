@@ -2,7 +2,11 @@
 buat_before_after.py — Tabel 5.3 dan Gambar before-after purwarupa dari dua CSV "Unduh data rentang" (halaman Riwayat Data).
 
 Pakai:
-    python buat_before_after.py hari_ems_mati.csv hari_ems_aktif.csv
+    python buat_before_after.py hari_ems_mati.csv hari_ems_aktif.csv      (dua hari)
+    python buat_before_after.py satu_hari.csv --bagi 12:30                  (satu hari, dua sesi)
+
+Mode satu hari: sebelum jam --bagi = sesi EMS mati (semua kanal MANUAL OFF), mulai jam --bagi = sesi EMS aktif (semua
+kanal AUTO). Kedua sesi sebaiknya sama panjang dan sama-sama saat aki penuh, misalnya 11.30-12.30 dan 12.30-13.30.
 
 Hari EMS mati  : ketiga kanal MANUAL OFF sepanjang hari (beban tidak pernah dinyalakan otomatis).
 Hari EMS aktif : ketiga kanal AUTO sepanjang hari (firmware menyalakan/melepas beban sendiri).
@@ -34,6 +38,7 @@ import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
 
 DT = 1 / 60
+SESI = False   # True = satu hari dibagi dua sesi (--bagi)
 KANAL = ("ch1", "ch2", "ch3")
 
 
@@ -85,7 +90,7 @@ def indikator(b):
                 pindah += 1
     eta = (ts - tb) / ts * 100 if ts else None
     return {"ts": ts, "tb": tb, "eta": eta, "serap": serap, "aki": aki, "pindah": pindah,
-            "tanggal": b[0]["t"].strftime("%d/%m/%Y"), "menit": len(b)}
+            "tanggal": b[0]["t"].strftime("%d/%m/%Y") + (" " + b[0]["t"].strftime("%H.%M") + "–" + b[-1]["t"].strftime("%H.%M") if SESI else ""), "menit": len(b)}
 
 
 def f1(x):
@@ -93,12 +98,23 @@ def f1(x):
 
 
 def main():
-    if len(sys.argv) != 3:
+    global SESI
+    arg = sys.argv[1:]
+    if len(arg) == 3 and arg[1] == "--bagi":
+        SESI = True
+        jam, menit = (int(x) for x in arg[2].split(":"))
+        semua = baca(arg[0])
+        batas = lambda x: (x["t"].hour, x["t"].minute) < (jam, menit)
+        mati, aktif = [x for x in semua if batas(x)], [x for x in semua if not batas(x)]
+        if not mati or not aktif:
+            sys.exit("Salah satu sesi kosong; periksa jam --bagi.")
+    elif len(arg) == 2:
+        mati, aktif = baca(arg[0]), baca(arg[1])
+    else:
         sys.exit(__doc__)
-    mati, aktif = baca(sys.argv[1]), baca(sys.argv[2])
     A, B = indikator(mati), indikator(aktif)
     baris = [
-        ["Tanggal uji (jumlah menit data)", f"{A['tanggal']} ({A['menit']})", f"{B['tanggal']} ({B['menit']})", "Dari CSV Unduh data rentang"],
+        ["Tanggal/sesi uji (jumlah menit data)", f"{A['tanggal']} ({A['menit']})", f"{B['tanggal']} ({B['menit']})", "Dari CSV Unduh data rentang"],
         ["Waktu surplus T_s (menit)", str(A["ts"]), str(B["ts"]), "Menit limit = true"],
         ["Waktu surplus terbuang T_b (menit)", str(A["tb"]), str(B["tb"]), "Limit = true, semua kanal mati"],
         ["Porsi surplus dimanfaatkan η (%)", f1(A["eta"]), f1(B["eta"]), "(T_s − T_b) ÷ T_s"],
@@ -112,7 +128,7 @@ def main():
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9})
     fig, axs = plt.subplots(2, 1, figsize=(8.6, 6.0), sharey=True)
     ac_maks = max([x["ac"] or 0 for x in mati + aktif] + [5]) * 1.15
-    for ax, b, judul in ((axs[0], mati, f"Hari EMS mati ({A['tanggal']})"), (axs[1], aktif, f"Hari EMS aktif ({B['tanggal']})")):
+    for ax, b, judul in ((axs[0], mati, f"{'Sesi' if SESI else 'Hari'} EMS mati ({A['tanggal']})"), (axs[1], aktif, f"{'Sesi' if SESI else 'Hari'} EMS aktif ({B['tanggal']})")):
         t = [x["t"] for x in b]
         ax.plot(t, [x["v"] for x in b], color="#1976D2", lw=1.1, label="Tegangan aki (V)")
         ax.fill_between(t, 0, 1, where=[x["limit"] for x in b], transform=ax.get_xaxis_transform(),

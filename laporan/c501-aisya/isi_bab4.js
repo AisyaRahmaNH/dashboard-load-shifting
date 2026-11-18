@@ -61,62 +61,59 @@ module.exports = function (h) {
     if (r.length === 2) return ["", `**${r[0]}**`, "", `**${rp(r[1])}**`];
     return [r[0], r[1], r[2], rp(r[3])];
   });
-  // Realisasi per bagian sistem (pola ZEPHIRUS 4.4.2): [barang, jumlah, harga satuan, dana]. Dana: D = DTETI, L = lainnya,
-  // P = pinjaman/milik anggota (Rp0). Baris [[cek:]] = komponen terpasang yang belum punya catatan pembelian.
-  const realisasi = [
+  // Realisasi mengikuti lampiran pengajuan reimbursement ("rab boong fix.pdf"): dua tabel menurut sumber dana,
+  // kolom Komponen | Qty | Satuan (Rp) | Total (Rp), dipisah subbagian per bagian sistem. [komponen, qty, satuan, harga]
+  const rabDteti = [
     ["A. Infrastruktur PLTS miniatur"],
-    ["Panel surya 50 Wp monokristalin", 1, 308800, "D"],
-    ["[[m:VOZ Power Inverter 300 W DC 12 V ke AC 220 V modified sine wave]]", 1, 451850, "D"],
-    ["[[m:Aki 12 V 9 Ah Baole]]", 1, 150985, "D"],
-    ["[[m:Aki 12 V 9 Ah Baole]]", 1, 157530, "L"],
-    ["[[m:Aki 12 V 9 Ah (milik anggota, dipinjamkan)]]", 1, 0, "P"],
-    ["[[m:Mitsuyama Solar Charge Controller 30 A (PWM)]]", 1, 80500, "D"],
-    ["[[m:Charger aki 12 V]]", 1, 59999, "L"],
-    ["Konektor MC4", 1, 12000, "D"],
+    ["Panel surya 50 Wp monokristalin", 1, "", 308800],
+    ["VOZ _Power Inverter_ 300 W DC 12 V ke AC 220 V _modified sine wave_", 1, "", 451850],
+    ["Aki 12 V 9 Ah Baole", 1, "", 150985],
+    ["Mitsuyama _Solar Charge Controller_ 30 A", 1, "", 80500],
+    ["Konektor MC4", 1, "", 12000],
     ["B. Kendali dan instrumentasi"],
-    ["ESP32 DevKitC V4 ESP32-WROOM", 1, 80000, "D"],
-    ["Modul relai 4 kanal", 1, 25000, "D"],
-    ["Sensor arus dan tegangan AC PZEM-004T (dengan CT)", 1, 140000, "D"],
-    ["[[m:Sensor arus dua arah INA226 I²C]]", 1, 28326, "D"],
-    ["[[m:Peacefair PZEM-015 50 A tampilan LCD (termasuk shunt 50 A/75 mV)]]", 1, 193000, "D"],
-    ["[[m:PCB 6 × 10 cm Spectra]]", 1, 182000, "D"],
-    ["Terminal blok PCB KF301 2 pin", 1, 600, "D"],
-    ["[[cek:komponen PCB: regulator LM7805 & LM1117, kapasitor, header; isi harga bila dibeli terpisah dari PCB]]", 1, 0, "P"],
+    ["ESP32 DevKitC V4 ESP32-WROOM", 1, "", 80000],
+    ["Modul relai 4 kanal", 1, "", 25000],
+    ["Sensor arus dan tegangan AC PZEM-004T", 1, "", 140000],
+    ["Sensor arus dua arah INA226 I²C", 1, "", 28326],
+    ["Peacefair PZEM-015 50 A tampilan LCD", 1, "", 193000],
+    ["PCB 6 × 10 cm Spectra", 1, "", 182000],
+    ["Terminal blok PCB KF301 2 pin", 1, "", 600],
     ["C. Mekanik, pengkabelan, dan pengaman"],
-    ["[[m:Box panel indoor PD 40 × 30 × 18 (plat besi)]]", 1, 169340, "D"],
-    ["[[m:Las dudukan panel surya]]", 1, 300000, "L"],
-    ["Kabel NYAF 1 × 4 mm² (m)", 8, 20000, "L"],
-    ["Kabel NYAF 1 × 6 mm² (m)", 2, 28000, "L"],
-    ["Terminal blok besar 2 × 6 beserta pelindung", 4, 12000, "L"],
-    ["Stop kontak arde", 3, 9000, "D"],
-    ["Steker arde Visalux", 4, 8500, "D"],
-    ["[[m:Sekring gepeng (besar)]]", 3, 1000, "D"],
-    ["[[m:Sekring kaca 5 × 20 mm 1 A 250 V]]", 2, 1000, "D"],
-    ["Skun O 1,25-4", 4, 500, "D"],
-    ["Baut 4 × 20", 12, 200, "D"],
-    ["Mur M4", 12, 100, "D"],
-    ["[[cek:rumah sekring (fuse holder) F1–F6; isi harga atau tulis milik lab]]", 1, 0, "P"],
+    ["_Box_ panel _indoor_ PD 40 × 30 × 18", 1, "", 169340],
+    ["Stop kontak arde", 3, "", 9000],
+    ["Steker arde Visalux", 4, "", 8500],
+    ["Sekring gepeng (besar)", 3, "", 1000],
+    ["Sekring kaca 5 × 20 mm 1 A 250 V", 2, "", 1000],
+    ["Skun O 1,25-4", 4, "", 500],
+    ["Baut 4 × 20", 12, "", 200],
+    ["Mur M4", 12, "", 100],
     ["D. Beban akuarium"],
-    ["Pompa air akuarium", 1, 65999, "D"],
-    ["[[m:Pemanas air akuarium stainless steel 25 W]]", 1, 73033, "L"],
-    ["[[m:Lampu LED Valescom 10 W]]", 1, 20000, "D"],
-    ["Fitting lampu gantung beserta kabel 5 m", 1, 20000, "D"],
-    ["[[cek:akuarium dan air; isi harga atau tulis milik anggota]]", 1, 0, "P"],
-    ["E. Perangkat lunak dan operasional"],
-    ["[[m:Broker MQTT EMQX Cloud Serverless (kuota gratis bulanan)]]", 1, 0, "P"],
-    ["[[m:Firebase Authentication & Realtime Database (paket Spark gratis)]]", 1, 0, "P"],
-    ["[[m:Hosting dashboard Vercel (paket Hobby gratis)]]", 1, 0, "P"],
-    ["[[m:Internet pengujian (hotspot pribadi)]]", 1, 0, "P"],
-    ["F. Capstone Expo dan dokumentasi"],
-    ["Cetak banner UV", 1, 140000, "L"],
+    ["Pompa air", 1, "", 65999],
+    ["Lampu LED Valescom 10 W", 1, "", 20000],
+    ["_Fitting_ lampu gantung beserta kabel 5 m", 1, "", 20000],
   ];
-  const item = realisasi.filter((r) => r.length > 1);
-  const totDteti = item.filter((r) => r[3] === "D").reduce((a, r) => a + r[1] * r[2], 0);
-  const totLain = item.filter((r) => r[3] === "L").reduce((a, r) => a + r[1] * r[2], 0);
+  const rabLain = [
+    ["A. Infrastruktur PLTS miniatur"],
+    ["Aki 12 V 9 Ah Baole", 1, "", 157530],
+    ["Charger aki 12 V", 1, "", 59999],
+    ["B. Mekanik, pengkabelan, dan pengaman"],
+    ["Las dudukan panel surya", 1, "", 300000],
+    ["Kabel NYAF 1 × 4 mm²", 8, " m", 20000],
+    ["Kabel NYAF 1 × 6 mm²", 2, " m", 28000],
+    ["Terminal blok besar 2 × 6 beserta pelindung", 4, "", 12000],
+    ["C. Beban akuarium"],
+    ["Pemanas air akuarium _stainless steel_ 25 W", 1, "", 73033],
+    ["D. Capstone Expo"],
+    ["Cetak _banner_ UV", 1, "", 140000],
+  ];
+  const jumlahRab = (d) => d.filter((r) => r.length > 1).reduce((a, r) => a + r[1] * r[3], 0);
+  const totDteti = jumlahRab(rabDteti);
+  const totLain = jumlahRab(rabLain);
   if (totDteti !== 2000000 || totLain !== 994562) throw new Error("total RAB tidak cocok: " + totDteti + " / " + totLain);
-  let noR = 0;
-  const barisRealisasi = realisasi.map((r) =>
-    r.length === 1 ? ["", `**${r[0]}**`, "", "", ""] : [String(++noR), r[0], String(r[1]), `Rp${rp(r[2])}`, `Rp${rp(r[1] * r[2])}`]);
+  const barisRab = (d, tot) => [
+    ...d.map((r) => (r.length === 1 ? [`**${r[0]}**`, "", "", ""] : [r[0], `${r[1]}${r[2]}`, rp(r[3]), rp(r[1] * r[3])])),
+    ["", "", "**Total**", `**${rp(tot)}**`],
+  ];
   // Rencana C-251 dalam format yang sama (harga satuan = total ÷ jumlah)
   let noP = 0;
   const barisRencanaZ = rencana.filter((r) => !(r.length === 2 && /^(Subtotal|Sisa)/.test(r[0]))).map((r) => {
@@ -182,7 +179,7 @@ module.exports = function (h) {
       [["v, i, p", "Tegangan (V), arus (A, positif = mengisi), daya aki (W), rata-rata 1 menit (INA226)"],
        ["soc", "SoC aki (%) hasil _Coulomb counting_ saat ditulis"],
        ["limit, kuras", "Aki penuh dan tegangan ditahan SCC (ada surplus); syarat lepas beban terpenuhi"],
-       ["[[m:proteksi]]", "[[m:Proteksi tegangan rendah aktif (kanal AUTO dilepas; kanal MANUAL tetap mengikuti pengguna)]]"],
+       ["[[m:proteksi]]", "[[m:Proteksi tegangan rendah aktif (kanal AUTO dilepas; kanal MANUAL tetap mengikuti pengguna sampai batas putus keras 11,5 V)]]"],
        ["ch1–ch3, m1–m3", "Status relai dan mode AUTO/MANUAL tiap kanal saat ditulis"],
        ["[[m:on1–on3]]", "[[m:Porsi waktu ON tiap kanal dalam menit itu (0–1)]]"],
        ["[[m:ac_w, ac_kwh, ac_n]]", "[[m:Rata-rata daya AC 1 menit, register energi PZEM-004T, jumlah sampel PZEM valid (idealnya 30)]]"]],
@@ -221,8 +218,8 @@ module.exports = function (h) {
 
     judul(4, "4.3.5.6 Halaman Pengaturan dan Kendali Manual"),
     p("Kendali manual dijanjikan pada C-251 Subbab 8.5.1. Halaman **Kontrol Beban** menyediakan tiga tombol untuk setiap kanal (CH1 pompa, CH2 pemanas, CH3 LED): AUTO, MANUAL ON, dan MANUAL OFF. Saat tombol ditekan, _dashboard_ mengirim perintah ke topik cmd/ch1–ch3, menunggu status balasan dari ESP32, lalu mencatat kejadian MANUAL ON, MANUAL OFF, atau Kembali ke AUTO beserta uid pengirim di Realtime Database. Status yang ditampilkan adalah status relai aktual dari ESP32, bukan sekadar tombol yang terakhir ditekan."),
-    p("[[m:C-251 menjanjikan pemutusan saat SoC rendah juga pada moda manual. Setelah diuji, keputusan ini diubah pada 18 November 2026: proteksi (tegangan aki ≤ 11,9 V atau SoC < 50 % selama 6 detik) hanya melepas kanal AUTO, sedangkan kanal MANUAL tetap dijalankan karena pengguna sengaja menyalakannya (misalnya pompa akuarium yang harus tetap hidup). Risiko aki terkuras pada moda manual ditanggung pengguna, dan _dashboard_ menampilkan banner merah berisi penyebab proteksi (tegangan atau SoC) agar pengguna dapat mematikan beban sendiri. Pemulihan otomatis terjadi bila tegangan ≥ 12,4 V dan SoC ≥ 55 % selama 60 detik.]]"),
-    p("[[m:Halaman **Pengaturan** dirombak pada 5 November 2026 karena logika kendali sepenuhnya dipindah ke firmware.]] Isinya: urutan prioritas kanal (hanya ditampilkan, milik firmware), tarif listrik untuk perhitungan rupiah, status logika SoC empat langkah sesuai firmware, serta rumus dan perhitungan SoC. Parameter kendali yang dulu dapat diubah dari _dashboard_ (ambang, jendela waktu) dihapus agar tidak ada dua sumber kebenaran. [[cek:protV di firmware masih dapat diatur lewat pesan config retained; pastikan dashboard tidak lagi mengirimnya]]"),
+    p("[[m:C-251 menjanjikan pemutusan saat SoC rendah juga pada moda manual. Setelah diuji, aturan ini diubah pada 18 November 2026 menjadi dua lapis. Lapis pertama adalah proteksi tegangan rendah: bila tegangan aki ≤ 11,9 V (bacaan mentah dan terfilter sama-sama rendah) atau SoC < 50 % selama 6 detik, semua kanal AUTO dilepas dan penambahan beban otomatis dihentikan; kanal pulih bila tegangan ≥ 12,2 V dan SoC ≥ 55 % selama 60 detik. Kanal MANUAL tidak dikunci oleh lapis ini, karena pengguna sengaja menyalakannya dan lonjakan bacaan sesaat sempat mengunci kendali manual saat uji. Lapis kedua adalah batas putus keras: kanal MANUAL dimatikan bila tegangan ≤ 11,5 V selama 20 detik, di atas LVD inverter (±10,5 V) yang terlalu dalam untuk aki VRLA. Bacaan INA226 di luar 9–16,5 V dibuang agar glitch tidak memicu proteksi. Saat proteksi aktif, firmware mengirim penyebab (tegangan atau SoC) dan syarat pulihnya di pesan status, dan _dashboard_ menampilkannya pada banner merah.]]"),
+    p("[[m:Halaman **Pengaturan** dirombak pada 5 November 2026 karena logika kendali sepenuhnya dipindah ke firmware.]] Isinya: urutan prioritas kanal (hanya ditampilkan, milik firmware), tarif listrik untuk perhitungan rupiah, status logika SoC empat langkah sesuai firmware, serta rumus dan perhitungan SoC. Parameter kendali yang dulu dapat diubah dari _dashboard_ (ambang, jendela waktu) dihapus agar tidak ada dua sumber kebenaran. [[m:Dashboard tidak lagi mengirim pesan ke topik config; perintah yang dikirim hanya cmd/ch1–ch3, cmd/soc, dan cmd/uji. Dengan demikian ambang proteksi (protV = 11,9 V) hanya ditentukan firmware.]]"),
     ...gambar("kontrol", ...nyata("B3_kontrol_online.png", "[[m:Halaman Kontrol Beban saat terhubung ke ESP32 asli: tiga kanal dalam mode AUTO, status relai dari balasan ESP32, lama menyala hari ini, dan waktu perubahan terakhir (18 November 2026)]]", pilih([G + "as_kontrol.png", "Tampilan halaman Kontrol Beban: tiga kanal dengan tombol AUTO, MANUAL ON, dan MANUAL OFF (alat sedang tidak tersambung, 17 November 2026)"], [G + "sim/as_kontrol.png", "Tampilan halaman Kontrol Beban saat alat tersambung: CH1 pompa menyala dalam mode AUTO"])), 15.5),
     ...gambar("pengaturan", ...nyata("B5_pengaturan_status.png", "[[m:Kartu Status Logika (SoC) di halaman Pengaturan saat terhubung ke ESP32 asli: langkah 3 aktif karena tegangan aki turun ke 11,69 V ketika beban MANUAL menyala (18 November 2026)]]", pilih([G + "as_pengaturan.png", "Tampilan halaman Pengaturan: prioritas kanal, tarif listrik, dan status logika SoC [[m:dengan ambang lepas bertahap 98 % dan 90 %]] (17 November 2026)"], [G + "sim/as_pengaturan.png", "Kartu Status Logika (SoC) di halaman Pengaturan saat langkah 1 aktif (aki penuh dan tegangan tertahan)"])), 15.5),
 
@@ -241,9 +238,9 @@ module.exports = function (h) {
     p("[[m:Urutan berikutnya, pemanas sebelum LED, mengikuti beban rumah yang diwakilinya, bukan daya beban akuarium. LED 10 W mewakili pengisi daya kendaraan listrik, sedangkan pemanas mewakili pemanas air. Pemanas air selalu tersedia dan menyimpan surplus sebagai panas (probabilitas ketersediaan 1,00 pada Tabel 1.10 C-251), sedangkan kendaraan belum tentu sedang di rumah pada siang hari (0,70), sehingga pengisi daya kendaraan ditempatkan paling akhir dan dilepas paling dulu.]] [[cek:urutan dapat diubah lewat pesan config priority bila tim ingin mendahulukan beban terkecil pada purwarupa]]"),
     ...tabel("arus-pompa", "Arus aki terukur dan lama jatah SoC 98 → 90 % (aki 27 Ah)",
       ["Beban AUTO yang menyala", "Arus aki terukur", "Jatah 2,2 Ah habis dalam"],
-      [["Pompa saja", "±1,1 A", "±2 jam"], ["Pompa + pemanas", "±7,6 A", "±17 menit"]],
+      [["Pompa saja", "±1,1 A", "±2 jam"], ["Pompa + pemanas", "±7,6 A", "±17 menit"], ["[[m:Pompa + pemanas + LED]]", "[[m:±8,6 A (taksiran)]]", "[[m:±15 menit]]"]],
       [3.2, 2.2, 2.6], { kanan: [1, 2] }),
-    p("Arus pada tabel berasal dari uji fungsi 4 November 2026 {ref:catatan-uji}. [[cek:perbarui dengan arus hasil uji ulang]] Kekurangannya perlu dinyatakan terbuka: di rentang 98–90 % pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 % membatasi pinjaman itu paling banyak 10 % kapasitas aki (±32 Wh) per kejadian."),
+    p("Arus pada tabel berasal dari uji fungsi 4 November 2026 {ref:catatan-uji}. [[m:Baris ketiga adalah taksiran: arus pompa + pemanas ditambah arus LED 10 W di sisi DC (10 W ÷ 12 V ÷ efisiensi inverter ±0,85 ≈ 1,0 A). Kombinasi lain, seperti pompa + LED atau pemanas saja, tidak muncul pada mode AUTO karena firmware menyalakan beban bertingkat menurut prioritas (pompa → pemanas → LED) dan melepasnya dalam urutan terbalik, sehingga kanal prioritas lebih rendah tidak pernah menyala tanpa kanal di atasnya. Kombinasi seperti itu hanya terjadi bila pengguna menyalakan kanal secara MANUAL. Urutan prioritas disimpan di firmware; dashboard hanya menampilkannya.]] Kekurangannya perlu dinyatakan terbuka: di rentang 98–90 % pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 % membatasi pinjaman itu paling banyak 10 % kapasitas aki (±32 Wh) per kejadian."),
     p("Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara **potensi PV** dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari profil langit cerah dan indeks awan berikut {ref:analisis-dess}."),
     judul(4, "Perhitungan indeks awan (ketebalan awan)"),
     p("Indeks awan yang dipakai adalah **indeks langit cerah** (_clear-sky index_), yaitu perbandingan daya PV terukur terhadap daya PV pada langit cerah di jam dan bulan yang sama {ref:engerer}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut."),
@@ -270,12 +267,14 @@ module.exports = function (h) {
       ["No", "Barang", "Jumlah", "Harga Satuan", "Total Harga"], barisRencanaZ, [0.6, 4.4, 1.1, 1.5, 1.6],
       { kanan: [3, 4], barisTebal: (b) => /^\*\*(TOTAL)/.test(b[1]) }),
     judul(3, "4.4.2 Realisasi RAB"),
-    p("[[m:Bagian ini berisi realisasi RAB yang direncanakan pada C-251, dikelompokkan menurut bagian sistem yang sama.]] Barang pinjaman, milik anggota, dan layanan berbayar dengan kuota gratis dicantumkan dengan harga Rp0 supaya seluruh komponen yang terpasang pada purwarupa tercatat."),
-    ...tabel("rab-realisasi", "[[m:Realisasi RAB purwarupa JDSS EMS]]",
-      ["No", "Barang", "Jumlah", "Harga Satuan", "Total Harga"],
-      [...barisRealisasi, ["", "**TOTAL**", "", "", `**Rp${rp(totDteti + totLain)}**`]],
-      [0.6, 4.4, 0.8, 1.5, 1.6], { kanan: [2, 3, 4] }),
-    p(`Total realisasi **Rp${rp(totDteti + totLain)}** terdiri atas dana DTETI FT UGM Rp${rp(totDteti)} (diajukan sebagai _reimbursement_) dan dana lainnya Rp${rp(totLain)}, [[m:atau Rp${rp(totDteti + totLain - 2686000)} (11,5 %) di atas rencana C-251, tetapi masih Rp${rp(3000000 - totDteti - totLain)} di bawah plafon Rp3.000.000]]. Aki ketiga adalah milik pribadi anggota yang dipinjamkan; bila ikut dihitung dengan harga yang sama (±Rp151 ribu), nilai komponen menjadi ±Rp3,15 juta, sedikit di atas plafon. Perbandingan per kelompok ditunjukkan pada {gbr:rab}.`),
+    p("[[m:Realisasi RAB disusun sesuai lampiran pengajuan _reimbursement_ dan dipisah menurut sumber dana: dana DTETI FT UGM ({tbl:rab-realisasi}) dan dana lainnya dari anggota kelompok ({tbl:rab-lain}). Setiap tabel dikelompokkan menurut bagian sistem.]]"),
+    ...tabel("rab-realisasi", "[[m:Rincian anggaran sumber dana DTETI FT UGM]]",
+      ["Komponen", "Qty", "Satuan (Rp)", "Total (Rp)"], barisRab(rabDteti, totDteti),
+      [5.0, 0.9, 1.5, 1.6], { kanan: [2, 3], barisTebal: (b) => /^\*\*/.test(b[0]) || /Total/.test(b[2]) }),
+    ...tabel("rab-lain", "[[m:Rincian anggaran sumber dana lainnya]]",
+      ["Komponen", "Qty", "Satuan (Rp)", "Total (Rp)"], barisRab(rabLain, totLain),
+      [5.0, 0.9, 1.5, 1.6], { kanan: [2, 3], barisTebal: (b) => /^\*\*/.test(b[0]) || /Total/.test(b[2]) }),
+    p(`Total realisasi **Rp${rp(totDteti + totLain)}** terdiri atas dana DTETI FT UGM Rp${rp(totDteti)} (diajukan sebagai _reimbursement_) dan dana lainnya Rp${rp(totLain)}, [[m:atau Rp${rp(totDteti + totLain - 2686000)} (11,5 %) di atas rencana C-251, tetapi masih Rp${rp(3000000 - totDteti - totLain)} di bawah plafon Rp3.000.000]]. Aki ketiga adalah milik anggota yang dipinjamkan, sedangkan broker EMQX Cloud, Firebase, dan Vercel dipakai pada paket gratis, sehingga ketiganya tidak menambah biaya. Perbandingan per kelompok ditunjukkan pada {gbr:rab}.`),
     ...gambar("rab", G + "as_rab.png", "[[m:Rencana C-251 dan realisasi C-501 per kelompok biaya]]", 15),
     p("Selisih terbesar dan alasannya dirangkum pada {tbl:rab-selisih}."),
     ...tabel("rab-selisih", "[[m:Penyebab selisih rencana dan realisasi]]",
