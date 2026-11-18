@@ -110,7 +110,7 @@ function Dashboard({ sesi }: { sesi: Extract<Sesi, { status: "masuk" }> }) {
                 </p>
               </div>
             )}
-            {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} soc={sys.telemetry.soc} ditahan={CHANNEL_IDS.some((k) => sys.status[k].mode === "MANUAL" && sys.status[k].want === true && !sys.status[k].on)} />}
+            {sys.status.proteksi && sys.online && <ProtectionBanner v={sys.telemetry.v} protV={sys.settings.protV} soc={sys.telemetry.soc} info={sys.status.protInfo} ditahan={CHANNEL_IDS.some((k) => sys.status[k].mode === "MANUAL" && sys.status[k].want === true && !sys.status[k].on)} />}
             {/* SPEC 7.30: tegangan 0 V = VBS INA226 tidak tersambung; firmware mematikan semua kanal AUTO sampai terbaca */}
             {sys.online && sys.ready && replay.mode !== "request" && !teganganValid(sys.telemetry) && (
               <div role="alert" className="flex flex-wrap items-start gap-3 rounded-2xl bg-danger/10 px-4 py-3 font-semibold text-danger">

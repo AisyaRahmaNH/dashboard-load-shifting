@@ -83,6 +83,8 @@ export interface Status {
   ch2: ChannelState;
   ch3: ChannelState;
   proteksi: boolean;
+  /** dikirim firmware 18 Nov malam saat proteksi aktif (SPEC 7.95): penyebab dan syarat pulih, supaya dashboard tidak menebak */
+  protInfo?: { sebab: "V" | "SOC" | ""; protV?: number; pulihV?: number; pulihSoc?: number; soc?: number };
 }
 export type Command =
   | { channel: ChannelId; mode: "AUTO" }

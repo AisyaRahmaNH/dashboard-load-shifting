@@ -55,7 +55,7 @@ const keMs = (ts: unknown) => {
 };
 
 function bacaStatus(x: unknown): Status | null {
-  const o = x as Record<string, { mode?: string; on?: unknown; want?: unknown }> & { proteksi?: unknown };
+  const o = x as Record<string, { mode?: string; on?: unknown; want?: unknown }> & { proteksi?: unknown; protSebab?: unknown; protV?: unknown; pulihV?: unknown; pulihSoc?: unknown; soc?: unknown };
   if (!o || CHANNEL_IDS.some((k) => typeof o[k]?.on !== "boolean")) return null;
   const kanal = (k: ChannelId): ChannelState => {
     const on = o[k].on as boolean;
@@ -63,7 +63,12 @@ function bacaStatus(x: unknown): Status | null {
     // want dari firmware (SPEC 5.1); firmware lama tanpa want → anggap sama dengan relai
     return { mode: "MANUAL", on, want: typeof o[k].want === "boolean" ? o[k].want : on };
   };
-  return { ch1: kanal("ch1"), ch2: kanal("ch2"), ch3: kanal("ch3"), proteksi: o.proteksi === true };
+  const angka = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : undefined);
+  const protInfo: Status["protInfo"] =
+    o.proteksi === true && typeof o.protSebab === "string"
+      ? { sebab: o.protSebab === "V" || o.protSebab === "SOC" ? o.protSebab : "", protV: angka(o.protV), pulihV: angka(o.pulihV), pulihSoc: angka(o.pulihSoc), soc: angka(o.soc) }
+      : undefined;
+  return { ch1: kanal("ch1"), ch2: kanal("ch2"), ch3: kanal("ch3"), proteksi: o.proteksi === true, ...(protInfo ? { protInfo } : {}) };
 }
 
 /* ------------------------- MQTT (admin & anggota) ------------------------- */

@@ -42,15 +42,18 @@
  *  4. Setelah ada beban dilepas, penambahan beban ditunda 10 menit.
  *  5. Jika data INA226 hilang > 10 s, semua kanal AUTO dimatikan.
  *  6. Kanal yang dibuat MANUAL dari dashboard tidak diubah logika tambah/lepas
- *     di atas, termasuk oleh proteksi tegangan rendah (butir 8, sejak 18 Nov 2026).
+ *     di atas, KECUALI oleh proteksi tegangan rendah (butir 8).
  *  7. Logika tetap berjalan walau WiFi / MQTT / Firebase terputus.
- *  8. Proteksi tegangan rendah (ditambahkan 14 Nov 2026; sejak 18 Nov 2026 HANYA
- *     kanal AUTO, permintaan Aisya): bila V terfilter <= protV (bawaan 11,9 V)
- *     ATAU SoC < 50 % bertahan 3 sampel (6 s), semua kanal AUTO dimatikan dan
- *     logika tambah beban dihentikan. Kanal MANUAL TIDAK disentuh: tetap bisa
- *     dinyalakan/dimatikan dari dashboard (risiko aki terkuras ditanggung
- *     pengguna; batas terakhir = LVD inverter ±10,5 V). Pulih bila V >= protV +
- *     0,5 V dan SoC >= 55 % bertahan 30 sampel (60 s).
+ *  8. Proteksi tegangan rendah (ditambahkan 14 Nov 2026; diubah 18 Nov malam):
+ *     bila V mentah dan terfilter <= protV (bawaan 11,9 V) ATAU SoC < 50 %
+ *     bertahan 3 sampel (6 s), kanal AUTO dimatikan dan penambahan AUTO
+ *     ditahan. Pulih bila V >= protV + 0,3 V dan SoC >= 55 % selama 60 s.
+ *     Kanal MANUAL TIDAK dikunci proteksi ini (glitch sesaat sempat mengunci
+ *     kendali manual); kanal MANUAL hanya diputus batas keras V <= 11,5 V
+ *     selama 20 s (jalankanPutusManual), tanpa penguncian. Alasan batas keras:
+ *     LVD inverter (±10,5 V) terlalu dalam untuk VRLA (DoD maks 50 %).
+ *     Bila data INA226 hilang, proteksi tidak bisa menilai; kanal MANUAL
+ *     dibiarkan (keterbatasan, lihat log perubahan I4).
  *
  *  Yang bisa diubah dari dashboard (halaman Pengaturan -> MQTT config,
  *  disimpan di NVS supaya tetap dipakai setelah restart):
@@ -103,8 +106,9 @@
  *
  *  Struktur folder: lsh_a02/lsh_a02.ino (nama folder = nama file).
  *  Akun WiFi/MQTT/Firebase ada di rahasia.h di folder yang sama (tidak ikut GitHub).
- *  Sumber: firmware_a02.ino dari Ivan (18 Nov 2026), blok akun dipindah ke rahasia.h;
- *  ditambah aturan pompa 90-98 % (17 Nov) dan mode uji lewat MQTT cmd/uji (18 Nov).
+ *  Sumber: firmware_a02 (2).ino dari Ivan (18 Nov 2026 malam: putus keras MANUAL 11,5 V, cek bacaan
+ *  9-16,5 V, pulih +0,3 V, penyebab proteksi di status), blok akun dipindah ke rahasia.h; ditambah
+ *  aturan pompa 90-98 % (17 Nov), mode uji lewat MQTT cmd/uji, dan ts milidetik (18 Nov).
  *
  *  Wiring (PCB baseboard, SPEC bagian 3):
  *  - INA226 lewat header H5: SDA GPIO21, SCL GPIO22, 3,3 V, GND
@@ -191,7 +195,11 @@ const unsigned long WAIT_UJI_SEC = 10;     // mode uji: waktu tunggu antarbeban 
 const float PROT_V_BAWAAN      = 11.9;   // V
 const float PROT_V_MIN         = 10.8;   // V, batas bawah yang diterima dari dashboard
 const float PROT_V_MAKS        = 12.6;   // V, batas atas (di atas ini AUTO sudah lepas di 12,7 V)
-const float PROT_PULIH_DV      = 0.5;    // V, histeresis pemulihan (sama dengan simulator dashboard)
+const float PROT_PULIH_DV      = 0.3;    // V, histeresis pemulihan. 18 Nov: 0,5 -> 0,3 V; 12,4 V tak tercapai aki
+                                         // istirahat dengan beban diam inverter (±0,8 A) sehingga proteksi terkunci
+const float V_VALID_MIN        = 9.0;    // V, bacaan INA226 di luar 9–16,5 V dianggap tidak masuk akal
+const float V_VALID_MAKS       = 16.5;
+const int   SAMPEL_STABIL_PROT = 5;      // sampel valid berturut-turut sebelum proteksi boleh dinilai (±10 s)
 const float BATAS_PROTEKSI_SOC = 50.0;   // %, SoC < ini -> proteksi aktif
 const float BATAS_PULIH_SOC    = 55.0;   // %, SoC >= ini (dan tegangan pulih) -> proteksi selesai
 const int   SAMPEL_PULIH       = 30;     // 30 x 2 s = 60 s stabil sebelum pulih
@@ -285,6 +293,8 @@ int  hitungPulih    = 0;   // sampel berturut-turut kondisi pulih terpenuhi
 bool  inaSiap        = false;
 bool  adaDataBaterai = false;
 float bateraiV       = 0.0;   // mentah (telemetri, riwayat)
+int   sampelStabil   = 0;     // jumlah sampel valid sejak boot / init ulang INA226
+const char* protSebab = "";  // penyebab proteksi aktif: "V", "SOC", atau ""
 float bateraiA       = NAN;   // mentah (coulomb counting)
 float bateraiVf      = NAN;   // terfilter EMA, untuk keputusan
 float bateraiAf      = NAN;   // terfilter EMA, khusus syarat sinkron penuh
@@ -469,6 +479,7 @@ void filterArusSinkron() {
 }
 
 void resetFilter() {
+  sampelStabil = 0;
   bateraiVf = NAN;
   bateraiAf = NAN;
   tolakBerturut = 0;
@@ -709,27 +720,56 @@ int jumlahAutoOn() {
 
 // ---------- Proteksi tegangan rendah (semua kanal, termasuk MANUAL) ----------
 bool kondisiProteksi() {
-  return vKeputusan() <= protV || (socValid && socSekarang() < BATAS_PROTEKSI_SOC);
+  // pemicu tegangan butuh bacaan mentah DAN terfilter sama-sama rendah (satu nilai filter yang
+  // belum naik tidak bisa memicu sendirian)
+  return (bateraiV <= protV && vKeputusan() <= protV) || (socValid && socSekarang() < BATAS_PROTEKSI_SOC);
 }
 bool kondisiPulih() {
   return vKeputusan() >= protV + PROT_PULIH_DV && (!socValid || socSekarang() >= BATAS_PULIH_SOC);
 }
 
+// Batas putus keras untuk kanal MANUAL (18 Nov malam). Tidak mengunci: perintah MANUAL ON
+// berikutnya diterima lagi. Pemicu butuh bacaan mentah DAN terfilter <= 11,5 V selama 20 s,
+// sehingga glitch sesaat tidak memutus beban manual.
+const float V_PUTUS_MANUAL      = 11.5;   // V, di atas LVD inverter (±10,5 V)
+const int   SAMPEL_PUTUS_MANUAL = 10;     // 10 x 2 s = 20 s
+int hitungPutusManual = 0;
+void jalankanPutusManual() {
+  if (sampelStabil < SAMPEL_STABIL_PROT) { hitungPutusManual = 0; return; }
+  bool rendah = bateraiV <= V_PUTUS_MANUAL && vKeputusan() <= V_PUTUS_MANUAL;
+  hitungPutusManual = rendah ? hitungPutusManual + 1 : 0;
+  if (hitungPutusManual < SAMPEL_PUTUS_MANUAL) return;
+  hitungPutusManual = 0;
+  for (int k = 0; k < JUMLAH_KANAL; k++) {
+    if (!kanal[k].otomatis && kanal[k].on) {
+      kanal[k].want = false;
+      setKanal(k, false, false);
+      Serial.printf("[PUTUS MANUAL] %s dimatikan: V %.2f V <= %.1f V selama 20 s.\n",
+                    ID_KANAL[k], vKeputusan(), V_PUTUS_MANUAL);
+    }
+  }
+}
+
 // Dipanggil tiap sampel INA226 baru yang valid.
 void jalankanProteksi() {
   if (!proteksiAktif) {
+    if (sampelStabil < SAMPEL_STABIL_PROT) { hitungProteksi = 0; return; }   // data belum stabil (boot / init ulang)
     hitungProteksi = kondisiProteksi() ? hitungProteksi + 1 : 0;
     if (hitungProteksi < SAMPEL_TURUN) return;
     proteksiAktif  = true;
+    protSebab      = (bateraiV <= protV && vKeputusan() <= protV) ? "V" : "SOC";
     hitungProteksi = 0;
     hitungPulih    = 0;
     statusBerubah  = true;
     Serial.printf("[PROTEKSI] AKTIF: V %.2f V (ambang %.2f V), SoC %.1f %% (ambang %.0f %%) -> semua kanal AUTO OFF; "
-                  "kanal MANUAL tetap bisa dipakai.\n",
+                  "kanal MANUAL tetap jalan (hanya diputus bila V <= 11,5 V selama 20 s).
+",
                   vKeputusan(), protV, socValid ? socSekarang() : -1.0, BATAS_PROTEKSI_SOC);
     for (int k = 0; k < JUMLAH_KANAL; k++) {
-      // 18 Nov 2026 (Aisya): hanya kanal AUTO (dicatat sebagai kejadian AUTO OFF); kanal MANUAL dibiarkan
-      if (kanal[k].otomatis && kanal[k].on) setKanal(k, false, true);
+      // kanal AUTO dicatat sebagai kejadian AUTO OFF; kanal MANUAL tetap menyimpan 'want'
+      // 18 Nov (malam): proteksi hanya mematikan kanal AUTO. Kanal MANUAL dilindungi batas putus
+      // keras terpisah (jalankanPutusManual), agar glitch sesaat tidak mengunci kendali manual saat demo.
+      if (kanal[k].on && kanal[k].otomatis) setKanal(k, false, true);
     }
     pernahLepas = true;          // kunci juga dipasang saat aktif
     lastLepas   = millis();
@@ -737,12 +777,16 @@ void jalankanProteksi() {
     hitungPulih = kondisiPulih() ? hitungPulih + 1 : 0;
     if (hitungPulih < SAMPEL_PULIH) return;
     proteksiAktif = false;
+    protSebab     = "";
     hitungPulih   = 0;
     statusBerubah = true;
     pernahLepas   = true;        // kunci penambahan AUTO 10 menit dihitung sejak PULIH
     lastLepas     = millis();    // (sebelumnya sejak aktif; dikoreksi 18 Nov 2026)
-    Serial.printf("[PROTEKSI] SELESAI: V %.2f V >= %.2f V, SoC %.1f %% -> logika AUTO berjalan lagi.\n",
+    Serial.printf("[PROTEKSI] SELESAI: V %.2f V >= %.2f V, SoC %.1f %% -> kanal MANUAL yang diminta ON dinyalakan lagi.\n",
                   vKeputusan(), protV + PROT_PULIH_DV, socValid ? socSekarang() : -1.0);
+    for (int k = 0; k < JUMLAH_KANAL; k++) {
+      if (!kanal[k].otomatis && kanal[k].want) setKanal(k, true, false);
+    }
   }
 }
 
@@ -766,6 +810,7 @@ void jalankanLoadShifting(bool sampelBaru) {
   if (!sampelBaru) return;
 
   // Proteksi dinilai lebih dulu; selama aktif, logika tambah/lepas AUTO tidak dijalankan
+  jalankanPutusManual();
   jalankanProteksi();
   if (proteksiAktif) {
     hitungTinggi = 0;
@@ -834,14 +879,21 @@ void buatStatus(char* buf, size_t n) {
     }
     len += snprintf(buf + len, n - len, "}");
   }
-  snprintf(buf + len, n - len, ",\"proteksi\":%s,\"uji\":%s}", proteksiAktif ? "true" : "false", modeUji ? "true" : "false");
+  len += snprintf(buf + len, n - len, ",\"proteksi\":%s", proteksiAktif ? "true" : "false");
+  if (proteksiAktif) {
+    // penyebab + angka, agar dashboard tidak menebak (mis. "12,31 V <= 11,9 V" padahal pemicunya SoC)
+    len += snprintf(buf + len, n - len, ",\"protSebab\":\"%s\",\"protV\":%.2f,\"pulihV\":%.2f,\"pulihSoc\":%.0f",
+                    protSebab, protV, protV + PROT_PULIH_DV, BATAS_PULIH_SOC);
+    if (socValid) len += snprintf(buf + len, n - len, ",\"soc\":%.1f", socSekarang());
+  }
+  snprintf(buf + len, n - len, ",\"uji\":%s}", modeUji ? "true" : "false");
 }
 
 // Kirim status (retained) bila ada perubahan, atau paksa saat (re)connect
 void kirimStatus(bool paksa) {
   if (!mqtt.connected()) return;
   if (!paksa && !statusBerubah) return;
-  char buf[256];
+  char buf[400];
   buatStatus(buf, sizeof(buf));
   if (mqtt.publish(topikStatus.c_str(), buf, true)) statusBerubah = false;
 }
@@ -907,10 +959,10 @@ void terimaPerintah(int k, const byte* data, unsigned int len) {
     bool on = doc["on"];
     kanal[k].otomatis = false;
     kanal[k].want     = on;
-    setKanal(k, on, false);   // 18 Nov 2026: MANUAL tetap dijalankan walau proteksi aktif (proteksi hanya kanal AUTO)
+    setKanal(k, on, false);   // 18 Nov malam: MANUAL tidak ditahan proteksi (lihat jalankanPutusManual)
     statusBerubah = true;
     Serial.printf("[CMD] %s (%s) -> MANUAL %s%s\n", ID_KANAL[k], NAMA_KANAL[k], on ? "ON" : "OFF",
-                  (on && proteksiAktif) ? " (proteksi aktif: hanya kanal AUTO yang dihentikan)" : "");
+                  (on && proteksiAktif) ? " (proteksi AUTO aktif; kanal MANUAL tetap dijalankan)" : "");
   } else {
     Serial.printf("[CMD] Perintah %s tidak dikenal, diabaikan.\n", ID_KANAL[k]);
   }
@@ -1283,6 +1335,14 @@ bool bacaBaterai() {
     return false;
   }
 
+  // Cek masuk akal: bacaan di luar rentang aki 12 V (mis. 0 V saat INA226 baru menyala atau
+  // glitch catu) dibuang dan TIDAK masuk filter, supaya EMA tidak mulai dari nilai salah (temuan 18 Nov).
+  if (isnan(bus_V) || bus_V < V_VALID_MIN || bus_V > V_VALID_MAKS) {
+    Serial.printf("[INA226] Tegangan %.2f V di luar %.1f–%.1f V, dibuang.\n", bus_V, V_VALID_MIN, V_VALID_MAKS);
+    sampelStabil = 0;
+    return false;
+  }
+
   // Penolak lonjakan: sampel yang melompat jauh dari sampel sebelumnya dibuang,
   // maksimal TOLAK_BERTURUT_MAKS kali berturut-turut (setelah itu dianggap nyata).
   bool dataSegar = adaDataBaterai && (millis() - lastBattValid < BATT_DATA_TIMEOUT);
@@ -1305,6 +1365,7 @@ bool bacaBaterai() {
 
   adaDataBaterai = true;
   lastBattValid  = millis();
+  if (sampelStabil < 1000) sampelStabil++;
   return true;
 }
 
