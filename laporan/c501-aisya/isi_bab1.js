@@ -88,7 +88,7 @@ module.exports = function (h) {
     judul(4, "Koreksi indikator self-consumption ratio"),
     p(`C-251 menargetkan kenaikan SCR dari 58,1 % menjadi 95,5 % pada hari kurtailmen dan dari 86,2 % menjadi 98,5 % per tahun. [[m:Pada bulan puncak Juli 2026, kurtailmen ±${(100 * JL.e / (JL.produksi + JL.e)).toFixed(1).replace(".", ",")} % dari potensi PV, sehingga SCR naik dari ${(100 * JL.scr_awal).toFixed(1).replace(".", ",")} % menjadi ±${(100 * JL.scr_akhir).toFixed(1).replace(".", ",")} % dengan sistem]]:`),
     persamaan("scr", `[[m:SCR_sebelum = ${k1(JL.produksi)} ÷ (${k1(JL.produksi)} + ${k1(JL.e)}) = ${(100 * JL.scr_awal).toFixed(1).replace(".", ",")} %;  SCR_sesudah = (${k1(JL.produksi)} + 0,977 × ${k1(JL.e)}) ÷ ${k1(JL.produksi + JL.e)} = ${(100 * JL.scr_akhir).toFixed(1).replace(".", ",")} %]]`),
-    p("[[m:Kenaikan ±4,6 poin persen ini hanya terjadi pada bulan puncak dan sulit diukur purwarupa. Karena itu C-501 memakai indikator yang dapat diukur langsung oleh purwarupa, yaitu energi surplus yang diserap beban AUTO (Wh, PZEM-004T) dan energi yang diambil dari aki setelah status penuh lepas (Wh, INA226), lihat Subbab 5.1.11.]]"),
+    p("[[m:Kenaikan ±4,6 poin persen ini hanya terjadi pada bulan puncak dan tidak dapat diukur purwarupa 50 Wp di ruang uji. Karena itu uji before-after C-501 dilakukan dengan memasang JDSS EMS langsung pada beban rumah studi kasus dan membandingkan hari tanpa dan dengan JDSS EMS (Subbab 5.1.11).]]"),
 
     judul(3, "1.5.5 Rincian Perhitungan Waktu Pengembalian Modal"),
     p("[[m:Sesuai pembagian penulisan, subbab ini diringkas karena payback dengan angka baru tidak lagi menonjol.]] Langkah perhitungannya tetap dibuka agar setiap rupiah dapat ditelusuri dan agar terlihat pada kondisi apa S5 menjadi layak."),
@@ -144,7 +144,7 @@ module.exports = function (h) {
     p("[[m:Hasil di atas tidak membatalkan pilihan S5, tetapi mengubah alasannya]] {ref:log}:"),
     ...bernomor([
       "[[m:**Bukti konsep deteksi dan pengalihan.** Purwarupa membuktikan bahwa kondisi aki penuh dapat dideteksi tanpa mengukur daya PV dan bahwa beban dapat dialihkan otomatis. Kemampuan ini tidak dimiliki S1, S4, maupun S6.]]",
-      "[[m:**Menjaga aki.** Beban AUTO mulai dilepas begitu aki tidak penuh lagi (SoC < 98 %) dan hanya pompa yang dipertahankan sampai SoC < 90 %, sehingga beban AUTO paling banyak meminjam 10 % kapasitas aki per kejadian, berbeda dengan timer statis yang terus menarik energi aki. Perilaku ini dapat diamati langsung pada purwarupa (Subbab 5.1.11).]]",
+      "[[m:**Menjaga aki.** Beban AUTO mulai dilepas begitu aki tidak penuh lagi (SoC < 98 %) dan hanya pompa yang dipertahankan sampai SoC < 90 %, sehingga beban AUTO paling banyak meminjam 10 % kapasitas aki per kejadian, berbeda dengan timer statis yang terus menarik energi aki. Perilaku ini dapat diamati pada uji logika purwarupa (Subbab 5.1.6–5.1.7).]]",
       "[[m:**Pemanfaatan produktif.** Surplus diubah menjadi kerja yang bernilai (air terpompa, air hangat), bukan sekadar dihemat dalam rupiah.]]",
       "[[m:**Relevansi sistem dengan surplus lebih besar.** Sistem PLTS _off-grid_ seperti PLTS komunal desa tidak dapat membuang kelebihan ke jaringan, sehingga kurtailmen lebih besar dan setiap kWh lebih mahal. Pada kurtailmen ≥ ±115 kWh/tahun, S5 sudah kembali modal dalam umurnya.]] [[isi:angka kurtailmen atau biaya energi PLTS off-grid dari sumber terpercaya, dibahas di Bab 6 (Heikmal)]]",
     ]),

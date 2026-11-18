@@ -20,7 +20,7 @@ function sampul() {
     c("Bagian Aisya Rahma Noor Haqiqoh (PIC Bab 4 dan Lampiran)", { size: 26, bold: true }),
     c(`Draf ${TANGGAL} · dasar: C-251, Pembagian Penulisan (13 Nov), Log Perubahan dan SINKRONISASI_TIM (14 Nov), firmware_a02.ino (14 Nov), repositori dashboard`, { size: 22, after: 240 }),
     ...(process.env.VERSI === "simulasi" ? keterangan("VERSI SEMENTARA (karena tenggat pengumpulan)", [
-      "Beberapa tangkapan layar dashboard dan Tabel hasil simulator di 5.1.11 berasal dari simulator perangkat lunak yang meniru ESP32, BUKAN dari alat asli. Semuanya diberi tanda [CEK: SEMENTARA]. Hasil uji alat (Tabel 5.1, 5.2, before-after) sengaja dikosongkan dan diisi setelah pengujian dengan ESP32 asli; presentasi sidang memakai data asli.",
+      "Beberapa tangkapan layar dashboard berasal dari simulator perangkat lunak yang meniru ESP32, BUKAN dari alat asli. Semuanya diberi tanda [CEK: SEMENTARA]. Hasil uji alat (Tabel 5.1, 5.2, before-after) sengaja dikosongkan dan diisi setelah pengujian dengan ESP32 asli; presentasi sidang memakai data asli.",
     ]) : []),
     judul(2, "Cara membaca draf ini"),
     ...butir([
@@ -43,7 +43,7 @@ function sampul() {
        ["4.3.5.1–4.3.5.8", "Implementasi dashboard web", "Wajib / Baru", "Draf lengkap", "Tangkapan ulang saat alat online dan riwayat terisi"],
        ["4.4.1–4.4.2", "RAB rencana dan realisasi", "Wajib", "Draf lengkap (format ZEPHIRUS, per bagian)", "Lengkapi baris [CEK]: komponen terpasang tanpa catatan beli"],
        ["5.1.10", "Pengujian fungsionalitas dashboard", "Wajib", "Tabel uji siap", "Kolom uji ulang setelah firmware 14 Nov di-flash"],
-       ["5.1.11", "Before-after (data riwayat dan grafik)", "Wajib", "Prosedur dan tabel siap", "Ekspor data 2 hari uji; grafik"],
+       ["5.1.11", "Before-after (data riwayat dan grafik)", "Wajib", "Tabel dan gambar kosong (keputusan tim: uji di rumah studi kasus)", "Isi tabel dan grafik dari data pemasangan di rumah"],
        ["5.2.6", "Penambahan dashboard Firebase dan Simulasi Beban", "Baru", "Draf lengkap", "–"],
        ["Lampiran F", "Tangkapan layar website", "Pendukung 4.3.5 & 5.1.10", "Draf lengkap", "—"]],
       [1.4, 2.6, 1.4, 1.6, 2.6]),

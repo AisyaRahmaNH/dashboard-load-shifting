@@ -1959,6 +1959,9 @@ Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungann
   lampiran reimbursement, subbagian per bagian sistem, baris kuning dihapus; Tabel 4.5 + baris pompa+pemanas+LED (taksiran)
   dan alasan tidak ada kombinasi lain (AUTO bertingkat menurut prioritas firmware); [CEK] protV diganti: dashboard tidak
   mengirim topik config.
+- **Keputusan tim 18 Nov 2026:** uji before-after (Tabel 5.3) TIDAK memakai purwarupa (tidak bisa melihat surplus matahari
+  asli); JDSS EMS dipasang langsung di beban rumah studi kasus. Laporan Aisya: 5.1.11 berisi tabel 4 baris [ISI] dan
+  gambar kosong (kedua versi docx); `buat_before_after.py` tetap ada untuk data purwarupa bila kelak dibutuhkan.
 
 ## 8. Keputusan penting
 
@@ -2312,3 +2315,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Kartu Latensi Data di Beranda (rata-rata/P95 100 pesan, rumus L = t_terima − ts); firmware ts milidetik (7.93) |
 | 18 Nov 2026 | Claude | CSV riwayat + kolom limit/kuras; skrip before-after purwarupa tanpa cuaca; laporan C-501 Aisya: basis Juli Metode B × 12 = 434 kWh/th, RAB per bagian, Lampiran F website, Tabel 5.1 berhasil (7.94) |
 | 18 Nov 2026 | Claude | Firmware Ivan 18 Nov malam digabung (putus keras MANUAL 11,5 V, pulih +0,3 V, protSebab) + banner membaca info proteksi firmware; before-after satu hari dua sesi; laporan: Tabel 1.6 Juli, RAB 2 tabel per sumber dana (7.95) |
+| 18 Nov 2026 | Claude | Keputusan tim: before-after di rumah studi kasus, bukan purwarupa; Tabel 5.3 & gambarnya dikosongkan di laporan Aisya (7.95) |
