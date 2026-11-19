@@ -1,0 +1,106 @@
+\documentclass{DTETI_CP_C501}
+% ===================================================================
+% Laporan C-501 Kelompok A-02 -- gabungan draf Zhafran, Ivan, Aisya, Heikmal
+% Dibuat otomatis dari .docx (skrip gabung.py). Kompilasi: pdfLaTeX (Overleaf) atau Tectonic/XeLaTeX.
+% Main document = thesis/Main/main.tex
+% ===================================================================
+\usepackage{graphicx}
+\usepackage{setspace}
+\usepackage{subfigure}
+\usepackage{array}
+\usepackage{indentfirst}
+\usepackage{titlesec}
+\usepackage[utf8]{inputenc}
+\usepackage{multirow}
+\usepackage{multicol}
+\usepackage{caption}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{amssymb}
+\usepackage[shortlabels]{enumitem}
+\usepackage[section]{placeins}
+\usepackage{url}
+\bibliographystyle{plain}
+\usepackage[numbers,sort&compress]{natbib}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\captionsetup{font=small,labelsep=period,justification=centering}
+\captionsetup[longtable]{font=small,labelsep=period}
+\setlength{\LTpre}{6pt}\setlength{\LTpost}{6pt}
+\setlist{nosep,leftmargin=*,itemsep=2pt}
+\renewcommand{\topfraction}{0.9}\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
+\setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
+\urlstyle{same}
+% Tectonic/XeLaTeX: TeX Gyre Termes (setara Times) agar huruf sama dengan pdfLaTeX + mathptmx
+\usepackage{iftex}
+\ifXeTeX
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\fi
+\sloppy
+\emergencystretch=3em
+
+% Penanda: [ISI: ...] dan [CEK: ...] = data/keputusan yang belum ada (merah tebal)
+\providecommand{\isi}[1]{\textcolor{red}{\textbf{[ISI: #1]}}}
+\newcommand{\tanda}[1]{\textcolor{red}{\textbf{#1}}}
+% Sub-judul tanpa nomor di dalam subbab (Langkah 1, Penjelasan A, ...)
+\newcommand{\subjudul}[1]{\par\medskip\noindent{\bfseries #1}\par\nopagebreak\smallskip}
+% Lampiran
+\newcommand{\lampiran}[2]{%
+  \clearpage\chapter*{LAMPIRAN #1. #2}\suppressfloats[t]%
+  \addcontentsline{toc}{chapter}{LAMPIRAN #1\quad #2}%
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \renewcommand{\thefigure}{#1.\arabic{figure}}%
+  \renewcommand{\thetable}{#1.\arabic{table}}%
+  \renewcommand{\theequation}{#1.\arabic{equation}}}
+
+\begin{document}
+\input{Data_Capstone.tex}
+\maketitle
+
+% BAB 01
+\chapter{\uppercase{Pengantar}}
+\label{chap:Pengantar}
+\input{../Isi_Laporan/BAB_01.tex}
+
+% BAB 02
+\chapter{\uppercase{Dasar Teori Pendukung}}
+\label{chap:Dasar_Teori_Pendukung}
+\input{../Isi_Laporan/BAB_02.tex}
+
+% BAB 03
+\chapter{\uppercase{Analisis Studi Pustaka Kunci dan Pemilihan Metode}}
+\label{chap:Analisis_Studi_Pustaka_Kunci_Pemilihan_Metode}
+\input{../Isi_Laporan/BAB_03.tex}
+
+% BAB 04
+\chapter{\uppercase{Detail Implementasi}}
+\label{chap:Detail_Implementasi}
+\input{../Isi_Laporan/BAB_04.tex}
+
+% BAB 05
+\chapter{\uppercase{Pengujian dan Pembahasan}}
+\label{chap:Pengujian_Improvement_dan_Pembahasan}
+\input{../Isi_Laporan/BAB_05.tex}
+
+% BAB 06
+\chapter{\uppercase{Analisis Mengenai Pengaruh Solusi \textit{Engineering Design}}}
+\label{chap:Impact_Engineering}
+\input{../Isi_Laporan/BAB_06.tex}
+
+% BAB 07
+\chapter{\uppercase{Kesimpulan dan Saran}}
+\label{chap:Kesimpulan_Saran}
+\input{../Isi_Laporan/BAB_07.tex}
+
+% Referensi
+\begin{thebibliography}{999}
+\input{Referensi.tex}
+\end{thebibliography}
+
+% Lampiran
+\input{../Isi_Laporan/LAMPIRAN.tex}
+
+\end{document}

@@ -1,0 +1,258 @@
+\lampiran{A}{DAFTAR ASUMSI, NILAI, DAN SUMBER}
+
+Aturan tim: setiap angka masuk tabel ini lebih dulu, lalu bab lain mengutip kodenya. Kode \textbf{R} untuk rumah studi kasus, \textbf{P} untuk purwarupa, dan \textbf{D} untuk analisis dampak.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3400\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Daftar asumsi, nilai, dan sumber}\label{tab:h-A-1}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Besaran} & \textbf{Nilai} & \textbf{Sumber atau turunan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Besaran} & \textbf{Nilai} & \textbf{Sumber atau turunan} \\ \hline
+\endhead
+\multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Rumah studi kasus}} \\ \hline
+R1 & Kapasitas PV & 4,95 kWp (9 $\times$ 550 Wp) & Inventaris pengguna; C-251 A1 \\ \hline
+R2 & Kapasitas baterai & 24 kWh (5 $\times$ 48 V $\times$ 100 Ah) \textbf{\tanda{[CEK: LFP 15 sel?]}} & C-251 A2 \\ \hline
+R3 & Setelan \textit{bulk} dan \textit{float} inverter & 52,5 V & Data DESS; C-251 A10b \\ \hline
+R4 & Tarif listrik R-1/TR 1.300--2.200 VA & Rp1.444,70/kWh & \cite{h-H19} \textbf{[VERIFIKASI: tarif triwulan IV 2026]} \\ \hline
+R5 & Kurtailmen tahunan & $\leq$ $\pm$180 kWh ($\pm$0,49 kWh/hari; $\pm$2,3 \% produksi) & Batas atas metode selubung, data inverter Sep 2025--Agu 2026 \cite{h-H24}; keputusan tim 17 Nov. C-251: 936 kWh (gugur) \\ \hline
+R6 & Produksi PV tahunan & $\pm$7,7 MWh (21,3 kWh/hari) & Data inverter, 299 hari lengkap \\ \hline
+R7 & Hari kurtailmen & 33 hari ($\geq$ 30 menit) per tahun & \cite{h-H24} \\ \hline
+R8 & Surplus terserap per tahun & $\pm$175,9 kWh (97,7 \% $\times$ R5) & Rasio serapan simulasi \textit{replay} ambang 98 \% (= firmware 18 Nov); syarat V \textless{} 12,7 V tidak dimodelkan \\ \hline
+R9 & Investasi modul kendali rumah & Rp1.050.000 \textbf{\tanda{[CEK]}} & C-251 Tabel 1.8 \\ \hline
+R10 & Daya parasit modul & 2,5 W $\rightarrow$ 21,9 kWh/tahun $\rightarrow$ Rp31.639/tahun & C-251 A19--A20 \\ \hline
+R11 & Diskonto, eskalasi tarif, degradasi PV & 6 \%, 3 \%, 0,5 \% per tahun & C-251 A25b--d \\ \hline
+R12 & Harga modul baterai 4,8 kWh & Rp12.000.000 & Keterangan pemilik; C-251 A17 \\ \hline
+R13 & Manfaat bersih S5; \textit{payback}; NPV\textsubscript{8} & $\pm$Rp222.535/tahun; $\pm$4,7 tahun; $\pm$Rp484.189 & R8 $\times$ R4 $-$ R10; Subbab 6.1.2 \textbf{\tanda{[CEK: hitung\_ekonomi.py]}} \\ \hline
+R14 & Tambahan impor PLN akibat beban AUTO & $\pm$10,3 kWh/tahun (basis 62); $\pm$30 kWh/tahun bila diskalakan ke basis 180 (kasar) & Log Lampiran 1; Subbab 6.1.2 \textbf{\tanda{[CEK]}} \\ \hline
+\multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Purwarupa}} \\ \hline
+P1 & Panel surya & 50 Wp; V\textsubscript{mp} 18,24 V; I\textsubscript{mp} 2,75 A; I\textsubscript{sc} 2,87 A & Lembar data ST Solar SP050W-36-M \\ \hline
+P2 & Kapasitas aki & 3 $\times$ 12 V 9 Ah = 27 Ah ($\pm$324--346 Wh) & Firmware KAPASITAS\_AH \\ \hline
+P3 & Tegangan \textit{float}; ambang sinkron & 13,6 V; 13,5 V & Firmware floatV (atur dari \textit{dashboard}) \\ \hline
+P4 & Arus ekor sinkron & $\leq$ 0,54 A (2 \%C) selama 3 menit; batal \textgreater{} 0,70 A & Firmware \\ \hline
+P5 & Efisiensi cas; Peukert; \textit{deadband} & 0,90; k = 1,15 di atas 1,35 A; 0,05 A & Firmware \\ \hline
+P6 & Batas PENUH; ambang lepas & Status PENUH lepas \textless{} 98 \%; semua kanal AUTO lepas bila SoC \textless{} 98 \% atau V \textless{} 12,7 V (P7), satu kanal per 6 s & Firmware 18 Nov BATAS\_LEPAS\_SOC \\ \hline
+P7 & Tegangan aman & 12,7 V, 3 sampel (6 s) & Firmware TEGANGAN\_AMAN \\ \hline
+P8 & Proteksi semua kanal & V $\leq$ protV 11,9 V atau SoC \textless{} 50 \%; pulih V $\geq$ protV + 0,5 V dan SoC $\geq$ 55 \% selama 60 s & Firmware; log Lampiran 3 \\ \hline
+P9 & Siklus; waitSec; kunci; EMA & 2 s; 60 s; 10 menit; $\alpha$ 0,3 (V), 0,2 (I) & Firmware \\ \hline
+P10 & Tabel OCV & 12,10 V = 50 \%; 12,73 V = 100 \% & Firmware (Tabel~\ref{tab:h-4-4} Zhafran) \\ \hline
+P11 & Arus aki terukur & Pompa $\pm$1,1 A; pompa + pemanas $\pm$7,6 A & Uji 4 Nov \cite{h-H5} \\ \hline
+P12 & Resistansi sambungan aki & $\pm$90 m$\Omega$ & Uji 4 Nov \cite{h-H5} \\ \hline
+P13 & Sekring & F1 5 A; F3 15 A keramik; F4 2 A; F5 1 A; F2 dihapus & Keputusan 2 Nov; asumsi.md \\ \hline
+P14 & Arus PCB maksimum; disipasi LM7805 & $\pm$0,45 A; $\pm$4,2 W pada 14,4 V & asumsi.md C; Persamaan 4.1 \\ \hline
+P15 & Relai & 10 A/250 V AC; umur elektrik 10\textsuperscript{5} operasi; kumparan 71,4 mA & Lembar data SRD-05VDC-SL-C \cite{h-H22} \\ \hline
+P16 & Biaya realisasi purwarupa & Rp2.994.562 (tanpa aki ketiga, pinjaman anggota $\pm$Rp151 ribu) & Subbab 4.4.2 \\ \hline
+P17 & Pemetaan relai & CH1 pompa GPIO33, CH2 pemanas GPIO25, CH3 LED GPIO26, CH4 GPIO27 (OFF); aktif-LOW & Firmware 18 Nov RELAY\_PINS; dokumen PCB awal 26/25/33/32 \textbf{\tanda{[CEK]}} \\ \hline
+P18 & Mode uji (Serial) & Tambah V $\geq$ 12,5 V; lepas V \textless{} 12,2 V; tunggu 10 s; hanya di RAM & Firmware 18 Nov \\ \hline
+P19 & Arus catu PCB (perkiraan) & Relai OFF $\pm$0,15 A; 3 relai ON $\pm$0,36 A; puncak $\pm$0,48 A & Tabel~\ref{tab:h-4-5} \\ \hline
+\multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Analisis dampak}} \\ \hline
+D1 & Faktor emisi sistem Jamali & 0,87 tCO\textsubscript{2}/MWh (sementara) & \cite{h-H16} \textbf{[VERIFIKASI]} \\ \hline
+D2 & Biaya produksi PLTD 2023 & Rp8.748/kWh & IEEFA melalui \cite{h-H14} \\ \hline
+D3 & BPP wilayah non-interkoneksi & Rp2.500--3.000/kWh & \cite{h-H15} \\ \hline
+\end{longtable}
+\endgroup
+
+\lampiran{B}{DATA MENTAH PENGUJIAN}
+
+Setiap data mentah dilampirkan dengan judul, tanggal, alat ukur, versi firmware, dan nama pengukur. Data yang mendukung Bab 5 dirangkum pada Tabel~\ref{tab:h-B-1}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.0700\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2700\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2101\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Daftar data mentah pengujian}\label{tab:h-B-1}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Data} & \textbf{Sumber / berkas} & \textbf{Dipakai di} & \textbf{Status} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Data} & \textbf{Sumber / berkas} & \textbf{Dipakai di} & \textbf{Status} \\ \hline
+\endhead
+B1 & Log Serial uji fungsi MODE TES, 4 Nov 2026 & pengujian/catatan-uji-2026-11-04-mode-tes.md & 5.1.6--5.1.7 & Ada; \textbf{\tanda{[ISI: potongan log]}} \\ \hline
+B2 & Titik ukur INA226 dan PZEM-004T terhadap multimeter (sebelum expo) & X-Banner; catatan pengukuran & 5.1.1--5.1.2 & \textbf{\tanda{[ISI: tabel per titik]}} \\ \hline
+B3 & Jeda \textit{dashboard} $\rightarrow$ relai 0,09 s & \textbf{\tanda{[ISI: cara ukur dan jumlah ulangan]}} & 5.1.8 & \textbf{\tanda{[ISI]}} \\ \hline
+B4 & Log kejadian Firebase 28 Okt--7 Nov 2026 (1.882 kejadian) & Realtime Database kejadian; CSV & 5.1.10 & Ada \\ \hline
+B5 & Data inverter rumah 8 dan 14 Nov 2026 & Ekspor DESS & 5.1.11 & Ada; \textbf{\tanda{[ISI: lampirkan tabel 5 menit]}} \\ \hline
+B6 & Data inverter rumah Agu 2025--Agu 2026 & bukti-analisis/ & 1.1.2, 1.5 & Ada (berkas besar; cukup ringkasan) \\ \hline
+B7 & Riwayat Firebase uji ulang (ac\_w, on1--on3) & Ekspor via ekspor\_riwayat.py & 5.1.3, 5.1.9, 5.1.11 & Belum ada (tidak ada uji ulang, keputusan 16 Nov) \\ \hline
+B8 & Foto pengukuran dan alat & --- & Bab 5 & \textbf{\tanda{[ISI]}} \\ \hline
+\end{longtable}
+\endgroup
+
+\lampiran{C}{INSTRUMEN DAN HASIL WAWANCARA PENGGUNA}
+
+
+\subjudul{C.1 Instrumen wawancara Narasumber 1}
+
+Instrumen C-251 dipakai kembali. Pertanyaan dirumuskan terbuka dan tanpa angka agar tidak menggiring jawaban.
+
+\textbf{Bagian A, validasi permasalahan:}
+
+\begin{enumerate}
+\item Ketika baterai sudah penuh pada siang hari sementara panel masih berproduksi dan energinya tidak banyak terpakai, apakah hal tersebut disadari sebagai masalah, atau dianggap wajar?
+\item Seberapa sering kondisi tersebut terjadi, dan dalam pola seperti apa? Apakah sudah ada catatan atau pengukuran sendiri?
+\item Apakah energi yang terbuang terasa merugikan, atau tidak terlalu dipikirkan dibanding total investasi PLTS?
+\end{enumerate}
+\textbf{Bagian B, validasi solusi:}
+
+\begin{enumerate}
+\item Apabila tersedia alat kecil yang menyalakan atau mematikan perangkat secara otomatis ketika surplus terdeteksi, apakah alat itu dibutuhkan?
+\item Dibandingkan menambah kapasitas baterai, apakah alat kendali otomatis seperti ini sepadan dengan biaya yang bersedia dikeluarkan?
+\item Bila alat salah menyala atau mati akibat gangguan jaringan, seberapa besar masalahnya? Apakah diperlukan kendali manual sebagai cadangan?
+\item Perangkat mana yang paling masuk akal diotomasi, dan mana yang sebaiknya tetap manual?
+\end{enumerate}
+
+\subjudul{C.2 Wawancara Narasumber 2}
+
+\textbf{\tanda{[ISI: tanggal (Oktober 2026), bentuk wawancara, latar belakang narasumber (praktisi PLTS industri, identitas disamarkan), pertanyaan pokok, dan jawaban pokok]}}.
+
+
+\subjudul{C.3 Ringkasan hasil yang memengaruhi rancangan}
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.3996\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4695\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Butir wawancara yang mengubah keputusan rancangan}\label{tab:h-C-1}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{Temuan} & \textbf{Narasumber} & \textbf{Konsekuensi pada rancangan C-501} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{Temuan} & \textbf{Narasumber} & \textbf{Konsekuensi pada rancangan C-501} \\ \hline
+\endhead
+Harga modul baterai 4,8 kWh sekitar Rp12 juta & 1 & Dasar perhitungan alternatif S1 (Subbab 1.5) \\ \hline
+Kendali manual dinyatakan penting & 1 & Mode MANUAL per kanal sebagai luaran wajib; proteksi tetap berlaku pada mode manual \\ \hline
+Beban bernilai ekonomi lebih bermakna daripada beban simbolis & 1 & Pompa sebagai prioritas 1 (Subbab 1.5.7) \\ \hline
+Kekhawatiran kehilangan kendali atas alat & 1 & Banner status dan log kejadian; penjadwalan preferensi tetap sebagai saran \\ \hline
+Identitas tidak ingin dipublikasikan & 1 & Disebut "Narasumber 1" di seluruh dokumen \\ \hline
+Surplus sebaiknya dialihkan ke perangkat produktif, bukan dibongkar kapasitasnya & 2 & Urutan pompa $\rightarrow$ pemanas $\rightarrow$ EV; argumen manfaat Bab 6 \\ \hline
+\textbf{\tanda{[ISI: tanggapan setelah uji lapangan 14 Nov]}} & 1 & \textbf{\tanda{[ISI]}} \\ \hline
+\end{longtable}
+\endgroup
+
+\lampiran{D}{PEMBAGIAN TUGAS DAN TANGGUNG JAWAB TIM}
+
+Matriks tanggung jawab per kegiatan ditunjukkan pada Tabel~\ref{tab:h-D-1}, dan pembagian penulisan C-501 pada Tabel~\ref{tab:h-D-2}. Tanda \textbullet{} menunjukkan anggota yang bertanggung jawab \textbf{\tanda{[CEK: semua anggota mengoreksi baris kegiatannya]}}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.5200\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1201\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1201\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1201\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1198\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Matriks tanggung jawab kegiatan C-501}\label{tab:h-D-1}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{Kegiatan} & \textbf{Zhafran} & \textbf{Heikmal} & \textbf{Aisya} & \textbf{Ivan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{Kegiatan} & \textbf{Zhafran} & \textbf{Heikmal} & \textbf{Aisya} & \textbf{Ivan} \\ \hline
+\endhead
+Koordinasi tim dan pengajuan dana & \textbullet{} &  &  &  \\ \hline
+Firmware CSTC v2, proteksi, komunikasi MQTT & \textbullet{} &  &  & \textbullet{} \\ \hline
+PLTS mini, box, dudukan, \textit{wiring}, beban &  &  &  & \textbullet{} \\ \hline
+PCB modul kendali dan catu daya &  & \textbullet{} &  &  \\ \hline
+Diagram blok dan diagram alir sistem &  & \textbullet{} &  &  \\ \hline
+\textit{Dashboard} web dan Firebase &  &  & \textbullet{} &  \\ \hline
+RAB dan rekap nota &  &  & \textbullet{} & \textbullet{} \\ \hline
+Pengolahan data inverter rumah & \textbullet{} &  & \textbullet{} & \textbullet{} \\ \hline
+Uji fungsi 4 Nov 2026 \textbf{\tanda{[CEK]}} & \textbullet{} & \textbullet{} & \textbullet{} & \textbullet{} \\ \hline
+Uji lapangan rumah 14 Nov 2026 \textbf{\tanda{[CEK]}} & \textbullet{} &  &  &  \\ \hline
+Capstone Expo 6--7 Nov 2026 & \textbullet{} & \textbullet{} & \textbullet{} & \textbullet{} \\ \hline
+Penulisan C-501 (lihat Tabel~\ref{tab:h-D-2}) & \textbullet{} & \textbullet{} & \textbullet{} & \textbullet{} \\ \hline
+\end{longtable}
+\endgroup
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.5800\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Pembagian penulisan C-501}\label{tab:h-D-2}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{Anggota} & \textbf{PIC bab} & \textbf{Bagian yang ditulis} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{Anggota} & \textbf{PIC bab} & \textbf{Bagian yang ditulis} \\ \hline
+\endhead
+Zhafran Cikal Pinandito (ketua) & Bab 3, Bab 7 & Pengesahan; 1.1 pembuka, 1.1.2, 1.6--1.7; 2.6, 2.8.1, 2.9; 3.1, 3.3, 3.6; 4.3.2.6 (ESP32), 4.3.3--4.3.4; 5.1.5--5.1.9, 5.1.11 (rumah); 5.2.4--5.2.5; Bab 7 \\ \hline
+Ivan De Guru & Bab 2, Bab 5 & 1.1.1, 1.1.3; Bab 2 (PLTS, SCC, aki, sensor, relai); 3.2; 4.3.2.1--4.3.2.2, 4.3.2.4--4.3.2.6; 5.1 pembuka, 5.1.1--5.1.4; 5.2.1--5.2.3, 5.2.7--5.2.8 \\ \hline
+Aisya Rahma Noor Haqiqoh & Bab 4, Lampiran & Catatan Revisi; 1.5--1.5.5; 2.9.3--2.9.4; 3.4; 4.3.5, 4.4; 5.1.10, 5.1.11 (data); 5.2.6; Lampiran F; kompilasi LaTeX \\ \hline
+Heikmal Imana Mutawali & Bab 1, Bab 6 & Intisari, Ringkasan Eksekutif; 1.2--1.4, 1.5.6--1.5.7; 3.5; 4.1--4.2, 4.3.1, 4.3.2.3; Bab 6; Lampiran A--E \\ \hline
+\end{longtable}
+\endgroup
+
+\lampiran{E}{SURAT PERNYATAAN PROYEK DAN PEMETAAN CAPAIAN PEMBELAJARAN}
+
+Kami yang bertanda tangan di bawah ini:
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.0600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2200\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|}
+\hline
+\rowcolor[gray]{0.92} \textbf{No} & \textbf{Nama mahasiswa} & \textbf{NIM} & \textbf{Program studi} & \textbf{Peran} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{No} & \textbf{Nama mahasiswa} & \textbf{NIM} & \textbf{Program studi} & \textbf{Peran} \\ \hline
+\endhead
+1 & Zhafran Cikal Pinandito & 23/518761/TK/57156 & Teknik Elektro & Koordinasi tim; firmware dan komunikasi IoT \\ \hline
+2 & Aisya Rahma Noor Haqiqoh & 23/512665/TK/56342 & Teknik Elektro & \textit{Dashboard} web, Firebase, RAB \\ \hline
+3 & Heikmal Imana Mutawali & 23/517334/TK/56893 & Teknik Elektro & PCB modul kendali, diagram blok dan alir sistem \\ \hline
+4 & Ivan De Guru & 23/523397/TK/57894 & Teknik Elektro & Perangkat keras PLTS mini dan integrasi alat \\ \hline
+\end{longtable}
+\endgroup
+menyatakan bahwa Proyek Perancangan / Capstone dengan judul \textbf{\tanda{[ISI: judul final C-501]}} dan tema \textit{Smart Grid and Energy Management}:
+
+\begin{enumerate}
+\item merupakan karya asli tim dan bebas plagiarisme;
+\item mengandung unsur \textit{engineering design} untuk menyelesaikan masalah nyata;
+\item mempertimbangkan aspek teknis, ekonomi, keselamatan, lingkungan, sosial, dan etika;
+\item memenuhi kategori \textit{complex engineering problem} sesuai CPL/PLO;
+\item dikerjakan secara kolaboratif dengan pembagian tugas yang jelas;
+\item menggunakan metode analisis, eksperimen, atau simulasi yang relevan;
+\item menghasilkan prototipe, model, sistem, atau rekomendasi implementatif;
+\item menggunakan seluruh data dan referensi secara bertanggung jawab;
+\item menyusun laporan dan presentasi secara mandiri oleh tim; dan
+\item bersedia dijadikan evidensi akreditasi IABEE.
+\end{enumerate}
+\textbf{\tanda{[ISI: tempat, tanggal, tanda tangan keempat anggota]}}
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4400\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1799\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Pemetaan capaian pembelajaran}\label{tab:h-E-1}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{CPL} & \textbf{Deskripsi kriteria} & \textbf{Bukti di C-501} & \textbf{Konfirmasi pembimbing} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{CPL} & \textbf{Deskripsi kriteria} & \textbf{Bukti di C-501} & \textbf{Konfirmasi pembimbing} \\ \hline
+\endhead
+CPL-1 & Penerapan matematika, sains, dan \textit{engineering} & \textit{Coulomb counting} dan Peukert (4.3.3.3); termal regulator (4.3.2.3); koordinasi sekring (4.3.2.6) &  \\ \hline
+CPL-2 & Analisis masalah kompleks & 1.1.2, 1.2 &  \\ \hline
+CPL-3 & Desain solusi \textit{engineering} & Bab 3--4 &  \\ \hline
+CPL-4 & Investigasi / eksperimen & Bab 5 &  \\ \hline
+CPL-5 & Penggunaan \textit{tools} modern & \textbf{\tanda{[ISI: perangkat lunak EDA PCB]}}, arduino-cli, Firebase, EMQX, Python, Graphviz &  \\ \hline
+CPL-6 & Kerja tim & Lampiran D &  \\ \hline
+CPL-7 & Komunikasi efektif & Laporan, X-Banner, Capstone Expo &  \\ \hline
+CPL-8 & Etika profesional & Identitas narasumber disamarkan; hasil uji yang belum ada tidak dikarang; kredensial tidak dipublikasikan &  \\ \hline
+CPL-9 & Dampak sosial dan lingkungan & Bab 6 &  \\ \hline
+CPL-10 & Manajemen proyek & RAB rencana dan realisasi (4.4); pembagian tugas &  \\ \hline
+\end{longtable}
+\endgroup
+Mengetahui, Dosen Pembimbing: Dr. Rian Fatah Mochamad, S.T., M.Eng. \textbf{\tanda{[ISI: NIP/NIU, tanda tangan, status demo purwarupa]}}
+
+
+\lampiran{F}{TANGKAPAN LAYAR WEBSITE}
+
+Tangkapan layar berikut diambil dari \url{https://lsh-a02.vercel.app} saat terhubung ke ESP32 asli pada 18 November 2026 (akun admin). Halaman yang sudah dibahas di Subbab 4.3.5 tidak diulang; lampiran ini hanya memuat bukti pendukung Tabel~\ref{tab:a-5-1} (galat masuk, mode gelap, tampilan ponsel, log kejadian) dan bukti koneksi ESP32 ke broker EMQX.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth,height=0.6\textheight,keepaspectratio]{a_16.png}
+\caption{Halaman Masuk menampilkan pesan galat Bahasa Indonesia saat kata sandi salah, bukti fitur 1 Tabel~\ref{tab:a-5-1} (alamat surel disamarkan) (18 November 2026)}\label{fig:a-F-1}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_17.png}
+\caption{Beranda dalam mode gelap saat terhubung ke ESP32 asli, bukti fitur 21 Tabel~\ref{tab:a-5-1} (18 November 2026)}\label{fig:a-F-2}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_18.png}
+\caption{Log Kejadian di halaman Riwayat Data dengan tombol unduh CSV data rentang dan log kejadian (18 November 2026)}\label{fig:a-F-3}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\linewidth,height=0.6\textheight,keepaspectratio]{a_19.png}
+\caption{Tampilan Beranda di layar ponsel (lebar 375 px): navigasi menjadi tombol Menu (18 November 2026)}\label{fig:a-F-4}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_20.png}
+\caption{EMQX Cloud Console, deployment lsh-a02 $\rightarrow$ Monitor $\rightarrow$ Clients: ESP32 (esp32-a02-000000, akun esp32-a02) dan tiga sesi dashboard (akun dashboard-a02) berstatus Connected; alamat IP disamarkan (18 November 2026)}\label{fig:a-F-5}
+\end{figure}

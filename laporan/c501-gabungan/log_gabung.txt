@@ -1,0 +1,33 @@
+[z] isi di bawah '5.1.1–5.1.4 Pengujian Perangkat Keras' dipindah ke awal 5.1.5
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Paragraf pembuka 1.1 ditulis Zhafran (
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Keputusan Zhafran 18 Nov: subbab ini h
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Gaya B08 1.3: daftar mata kuliah beser
+[z] catatan dibuang: KETERANGAN (opsional) | Opsional baru (gaya F07: tiga tantangan teknis singkat). Hapus bil
+[z] catatan dibuang: KETERANGAN (opsional) | Opsional baru. Bisa digabung dengan 4.2 Batasan Masalah (Heikmal) 
+2.8: pemilik i tidak punya isi; dipakai Zhafran
+[z] catatan dibuang: KETERANGAN (opsional) | Opsional; boleh digabung ke 2.9.1. Dipertahankan karena purwarupa 
+[z] catatan dibuang: KETERANGAN BAB (PIC) | Zhafran adalah PIC Bab 3: menyatukan tulisan Ivan (3.2), Aisya (3.4
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Diperbarui dari C-251 Subbab 3.4. Peru
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Skor di atas adalah usulan; sepakati d
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Indikator C-251 yang tidak dijadikan s
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Diperbarui dari C-251 Bab 7 dan log H1
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Gambar 4.1 dan 4.2 baru, dibuat dari G
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Data PCB belum diterima. Isi di bawah 
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Ivan menulis wiring daya DC/AC, warna 
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Diagram alir dibuat dari fungsi loop()
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Varian ini dipakai pada uji lapangan 1
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Struktur di bawah diambil dari firmwar
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Data diambil dari firmware. Yang masih
+[z] catatan dibuang: BAGIAN ANGGOTA LAIN | Ditulis Ivan.
+[z] catatan dibuang: KETERANGAN 5.1.5–5.1.9 | Atas keputusan tim (16 Nov), tidak ada uji ulang sebelum tenggat.
+5.1.11: versi Aisya tidak dipakai (dipakai Zhafran); 742 karakter
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Dikerjakan bersama: Ivan sebagai PIC 5
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Semua angka di bawah adalah data teruk
+[z] catatan dibuang: KETERANGAN untuk Zhafran (hapus sebelum digabung) | Judul di dokumen pembagian: "Pengemban
+[h] catatan dibuang: KETERANGAN BAB (PIC Bab 6: Heikmal) | Pendukung: Ivan (keselamatan), Aisya (angka ekonomi 
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Intisari ditulis paling akhir dan dice
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Opsional (ada di laporan referensi F07
+[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Format mengikuti C-251. Dua perbaikan:
+referensi: 120 dirujuk, 7 tidak dirujuk di teks gabungan
+
+Karakter tidak dikenal: {}

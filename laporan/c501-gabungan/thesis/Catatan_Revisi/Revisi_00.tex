@@ -1,0 +1,19 @@
+{V.0} &
+{20/11/2026 \tanda{[CEK: sesuaikan tanggal pengumpulan]}} &
+{\noindent Penyusunan dokumen C-501 berdasarkan C-251 dengan perubahan:
+\begin{itemize}
+\item Framing: rumah ber-PLTS atap dan aki sebagai studi kasus; PLTS desa off-grid sebagai relevansi; nama sistem JDSS EMS; identitas narasumber disamarkan.
+\item Kuantifikasi masalah: 936 kWh/tahun dikoreksi menjadi $\pm$434 kWh/tahun (data penuh Juli 2026 $\times$ 12; data 12 bulan aktual $\pm$62 kWh/tahun sebagai pembanding); "Battery Capacity (\%)" DESS adalah peta tegangan.
+\item Ekonomi: payback 10,8 bulan, NPV, dan IRR C-251 dihitung ulang dengan basis baru (payback S5 18,8 tahun, NPV negatif); manfaat dianalisis ulang di Bab 6.
+\item Deteksi surplus dari kondisi aki (INA226, tegangan float), bukan daya PZEM-004T.
+\item Parameter kendali: jendela waktu dan ambang daya dihapus; lepas bertahap mulai SoC \textless{} 98 \% dengan pompa disisakan, semua beban AUTO lepas pada SoC \textless{} 90 \% atau V \textless{} 12,7 V; siklus 2 s dengan EMA; kunci 10 menit setelah pelepasan.
+\item Proteksi tegangan rendah dua lapis: kanal AUTO dilepas bila tegangan $\leq$ 11,9 V atau SoC \textless{} 50 \%; kanal MANUAL diputus keras bila $\leq$ 11,5 V selama 20 s.
+\item Urutan prioritas pompa $\rightarrow$ pemanas $\rightarrow$ EV (LED), dapat diubah dari dashboard.
+\item Perangkat keras: SCC PWM 30 A, aki 3 $\times$ 9 Ah, inverter 300 W, INA226 + shunt, PCB sendiri, LED 10 W mewakili EV, tanpa halogen, pengaman fuse tanpa MCB.
+\item Perangkat lunak: MQTT TLS (EMQX Cloud), riwayat dan log kejadian di Firebase, dashboard web berperan di Vercel, halaman Simulasi Beban untuk demo; riwayat memuat daya AC dan porsi nyala tiap kanal.
+\item RAB: realisasi Rp2.994.562 (rencana Rp2.686.000), di bawah plafon Rp3.000.000.
+\item Spesifikasi: target SCR +20 \% diganti energi surplus terserap beban AUTO dan energi yang diambil dari aki (diukur pada uji before-after di rumah studi kasus); tambah akurasi DC; indikator tagihan, intervensi manual, kepuasan penghuni ke saran.
+\item Validasi skala rumah: "digital twin" dilaksanakan sebagai simulasi replay data aktual.
+\item Pengujian: Bab Simulasi Pendahuluan diganti hasil pengujian purwarupa (uji fungsi 4 Nov 2026, uji ulang dashboard 18 Nov 2026), uji before-after di rumah studi kasus, dan subbab improvement.
+\end{itemize}
+}
