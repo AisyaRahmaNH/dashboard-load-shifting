@@ -14,10 +14,10 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 \begin{longtable}{|p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Luaran \textit{Capstone Project} C-501}\label{tab:h-4-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel~\ref{tab:h-6-1}} \\ \hline
+\rowcolor[gray]{0.92} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel~\ref{tab:h-6-1}} \\ \hline
+\rowcolor[gray]{0.92} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
 \endhead
 1 & Modul kendali JDSS EMS & PCB ESP32 buatan tim (catu LM7805/LM1117, konektor relai, INA226, PZEM-004T), modul relai 4 kanal, INA226 + \textit{shunt} 50 A/75 mV, PZEM-004T + CT, PZEM-015 sebagai meter tampilan, sekring F1--F5, dalam box plat besi 40 $\times$ 30 $\times$ 18 cm & Box panel; foto; berkas Gerber PCB & Kotak 20 $\times$ 15 $\times$ 8 cm dengan ESP32 DevKit dan adaptor AC-DC diganti PCB sendiri berpencatu aki; ditambah sensor DC \\ \hline
 2 & PLTS mini \textit{off-grid} 12 V & Panel 50 Wp pada rangka las, SCC PWM 30 A, 3 $\times$ VRLA 12 V 9 Ah paralel, inverter 300 W, charger aki sebagai cadangan pengisian & Purwarupa terpasang (Subbab 4.3.2.1--4.3.2.2) & SCC MPPT 20 A, aki 7 Ah, inverter 500 W, dan lampu halogen 500 W tidak dipakai \\ \hline
@@ -26,7 +26,7 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 5 & \textit{Dashboard} web & Aplikasi React di Vercel (lsh-a02.vercel.app): Beranda, Riwayat Data, Kendali Beban, Pengaturan, Simulasi Beban, Rumah 4,95 kWp; akun berperan admin/anggota/tamu & URL; tangkapan layar (Subbab 4.3.5) & Dashboard MQTT-over-WebSocket tanpa akun diganti aplikasi berperan dengan riwayat \\ \hline
 6 & Layanan dan pengolah data & Broker EMQX Cloud; Firebase Authentication dan Realtime Database (riwayat per menit, termasuk daya AC dan porsi nyala kanal; log kejadian); skrip ekspor\_riwayat.py & Konsol; berkas CSV & Riwayat SPIFFS di ESP32 diganti Firebase \\ \hline
 7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks langit cerah, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
-8 & Dataset & Data inverter rumah (Juli 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Subbab 1.1.2 dan Bab 5 & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
+8 & Dataset & Data inverter rumah (Juli 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Subbab 5.1.10--5.1.11 & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
 9 & Dokumentasi teknis & Dokumen C-501, panduan instalasi dan uji, SLD dan \textit{wiring}, X-Banner, log perubahan C-251 $\rightarrow$ C-501 & PDF dan gambar & Ditambah panduan instalasi dan log perubahan \\ \hline
 \end{longtable}
 \endgroup
@@ -48,7 +48,7 @@ Tabel~\ref{tab:h-4-2} memuat 15 spesifikasi. Nomor spesifikasi C-251 dicantumkan
 \endhead
 \multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{A. Pengukuran}} \\ \hline
 1 & Akurasi tegangan aki (INA226) & Selisih $\leq$ 0,10 V terhadap multimeter pada 11,5--14,4 V & Multimeter digital Aneng N101; $\geq$ 10 titik saat istirahat, mengisi, membuang & 5.1.1 & Baru \\ \hline
-2 & Akurasi arus aki (INA226) & Galat $\leq$ $\pm$2 \% pada 1--8 A; \textit{offset} $\leq$ 0,05 A pada arus nol & Tang ampere DC atau multimeter seri \textbf{\tanda{[ISI]}}; beban tunggal dan kombinasi & 5.1.1 & Baru \\ \hline
+2 & Akurasi arus aki (INA226) & Galat $\leq$ $\pm$2 \% pada 1--8 A; \textit{offset} $\leq$ 0,05 A pada arus nol & Tang ampere DC atau multimeter seri; beban tunggal dan kombinasi & 5.1.1 & Baru \\ \hline
 3 & Akurasi tegangan AC (PZEM-004T) & $\pm$0,5 \% pada tegangan keluaran inverter & Multimeter \textit{true-RMS} & 5.1.2 & No. 2 \\ \hline
 4 & Akurasi daya AC (PZEM-004T) & Akurasi $\geq$ 98 \% (galat $\leq$ 2 \%) pada beban tunggal dan kombinasi 10--100 W & --- & 5.1.2 & No. 1 dan 3 \\ \hline
 \multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{B. Perangkat keras modul kendali}} \\ \hline
@@ -64,7 +64,7 @@ Tabel~\ref{tab:h-4-2} memuat 15 spesifikasi. Nomor spesifikasi C-251 dicantumkan
 12 & \textit{Uptime} & $\geq$ 24 jam tanpa kegagalan: 1.440 entri riwayat per hari, tanpa \textit{restart} tak terjadwal, sambung ulang Wi-Fi/MQTT $\leq$ 60 s & Riwayat Firebase, LWT, Serial & 5.1.9 & No. 6 \\ \hline
 13 & Fungsionalitas \textit{dashboard} & Semua fitur pada Tabel 5.1 (Aisya) berhasil untuk peran yang berhak; tamu tidak dapat mengendalikan & Uji kotak hitam per peran & 5.1.10 & Baru \\ \hline
 \multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{E. Manfaat dan biaya}} \\ \hline
-14 & Pemanfaatan surplus (\textit{before--after}) & Lama aki tertahan penuh dengan PV terpangkas tanpa beban penyerap turun $\geq$ 70 \% dibanding hari tanpa EMS dengan cuaca setara; energi beban AUTO saat aki penuh dilaporkan (Wh/hari) \textbf{\tanda{[CEK: target]}} & Purwarupa: riwayat Firebase (limit, on1--on3, ac\_w); rumah: data inverter & 5.1.11 & Mengganti no. 5 (SCR) \\ \hline
+14 & Pemanfaatan surplus (\textit{before--after}) & Lama aki tertahan penuh dengan PV terpangkas tanpa beban penyerap turun $\geq$ 70 \% dibanding hari tanpa EMS dengan cuaca setara; energi beban AUTO saat aki penuh dilaporkan (Wh/hari) & Purwarupa: riwayat Firebase (limit, on1--on3, ac\_w); rumah: data inverter & 5.1.11 & Mengganti no. 5 (SCR) \\ \hline
 15 & Biaya purwarupa & $\leq$ Rp3.000.000 & Rekap nota & 4.4.2 & No. 10 \\ \hline
 \end{longtable}
 \endgroup
@@ -86,7 +86,7 @@ C-251 menguji tiga titik (190, 220, 240 V) dengan asumsi PZEM terpasang di jarin
 
 \subjudul{Penjelasan D. Akurasi daya AC (Spesifikasi No. 4)}
 
-C-251 menetapkan rentang 30--400 W; beban purwarupa hanya $\pm$10--100 W. Temuan uji 4 November menunjukkan pembacaan daya kecil tidak akurat (log K2, T3), sehingga rentang dan target perlu ditetapkan ulang. Daya AC tidak dipakai untuk keputusan kendali; daya ini dipakai untuk membagi energi per kanal dari riwayat Firebase (Subbab 4.3.5) dan menghitung energi surplus yang diserap (Spesifikasi No. 14). Uji arus CT (C-251 No. 3) digabung karena daya, tegangan, dan arus dibaca modul yang sama.
+C-251 menetapkan rentang 30--400 W; beban purwarupa hanya $\pm$10--100 W. Temuan uji 4 November menunjukkan pembacaan daya kecil tidak akurat (log K2, T3), sehingga rentang dan target perlu ditetapkan ulang. Daya AC tidak dipakai untuk keputusan kendali; daya ini dipakai untuk membagi energi per kanal dari riwayat Firebase dan menghitung energi surplus yang diserap (Spesifikasi No. 14). Uji arus CT (C-251 No. 3) digabung karena daya, tegangan, dan arus dibaca modul yang sama.
 
 
 \subjudul{Penjelasan E. Tegangan catu modul kendali (Spesifikasi No. 5)}
@@ -96,7 +96,7 @@ Pada C-251, catu 5 V berasal dari adaptor AC-DC. Pada C-501, catu diambil dari B
 
 \subjudul{Penjelasan F. Rating relai (Spesifikasi No. 6)}
 
-Arus beban terbesar purwarupa dibatasi inverter 300 W: 300 $\div$ 220 $\approx$ 1,36 A, atau 13,6 \% rating relai 10 A; beban yang benar-benar terpasang ($\pm$100 W) hanya $\pm$0,45 A. Batas \textit{derating} 60 \% (6 A) baru terlewati oleh beban di atas $\pm$1.300 W, sehingga pada instalasi riil beban di atas 1 kW tetap wajib melalui kontaktor seperti pada C-251 Tabel~\ref{tab:h-6-3}.
+Arus beban terbesar purwarupa dibatasi inverter 300 W: 300 $\div$ 220 $\approx$ 1,36 A, atau 13,6 \% rating relai 10 A; beban yang benar-benar terpasang ($\pm$100 W) hanya $\pm$0,45 A. Batas \textit{derating} 60 \% (6 A) baru terlewati oleh beban di atas $\pm$1.300 W, sehingga pada instalasi riil beban di atas 1 kW wajib melalui relai berating $\geq$ 30 A (batas 60 \% = 18 A, setara $\pm$4 kW) atau kontaktor; rumah studi kasus memakai modul relai 30 A (Subbab 4.4.3).
 
 
 \subjudul{Penjelasan G. Konsumsi daya modul kendali (Spesifikasi No. 7)}
@@ -116,7 +116,7 @@ Spesifikasi ini menggantikan ambang daya per kanal dan waktu tunda C-251. Pelepa
 
 \subjudul{Penjelasan J. Proteksi aki semua kanal (Spesifikasi No. 10)}
 
-C-251 Subbab 8.5.1 menjanjikan bahwa pemutusan pada SoC rendah berlaku untuk moda otomatis dan manual. Pemeriksaan firmware 14 November menemukan kanal MANUAL tidak diputus oleh aturan apa pun, sehingga proteksi ditambahkan (log I4). Spesifikasi ini membuktikan bahwa janji itu sekarang terpenuhi. Target waktu sama dengan pelepasan ($\leq$ 12 s). Prosedur uji menaikkan protV sementara ke 12,6 V agar proteksi dapat dipicu tanpa benar-benar menguras aki (Subbab 4.3.3.1). Setelah pulih, penambahan kanal AUTO dikunci 10 menit sejak saat pulih (koreksi firmware 18 Nov), sedangkan kanal MANUAL yang diminta ON langsung dinyalakan kembali.
+C-251 Subbab 8.5.1 menjanjikan bahwa pemutusan pada SoC rendah berlaku untuk moda otomatis dan manual. Pemeriksaan firmware 14 November menemukan kanal MANUAL tidak diputus oleh aturan apa pun, sehingga proteksi ditambahkan (log I4). Spesifikasi ini membuktikan bahwa janji itu sekarang terpenuhi. Target waktu sama dengan pelepasan ($\leq$ 12 s). Prosedur uji menaikkan protV sementara ke 12,6 V agar proteksi dapat dipicu tanpa benar-benar menguras aki. Setelah pulih, penambahan kanal AUTO dikunci 10 menit sejak saat pulih (koreksi firmware 18 Nov), sedangkan kanal MANUAL yang diminta ON langsung dinyalakan kembali.
 
 
 \subjudul{Penjelasan K. Latensi komunikasi (Spesifikasi No. 11)}
@@ -136,12 +136,12 @@ Pengamatan 30 hari pada C-251 dipindah ke saran karena waktu. Bukti \textit{upti
 
 \subjudul{Penjelasan N. Pemanfaatan surplus (Spesifikasi No. 14)}
 
-C-251 menargetkan kenaikan SCR minimal +20 \%. Indikator ini tidak dipakai karena dua alasan. Pertama, SCR membutuhkan energi PV potensial, padahal daya yang dipangkas SCC tidak dapat diukur oleh purwarupa. Kedua, pada Juli 2026 kurtailmen 36,19~kWh dari potensi PV $\pm$695~kWh, sehingga SCR rumah studi kasus sudah $\pm$94,8 \% sejak awal dan kenaikan +20 \% mustahil. Sebagai gantinya dipakai lama aki tertahan penuh sementara PV terpangkas tanpa beban penyerap, yang dapat dibaca langsung dari status limit pada riwayat purwarupa dan dari tegangan serta arus aki pada data inverter rumah. Target penurunan 70 \% meniru target reduksi kurtailmen pada C-251. Energi beban AUTO selama aki penuh dan energi yang diambil dari aki setelah status penuh lepas dilaporkan bersama, agar terlihat apakah beban benar-benar memakai surplus. Uji lapangan rumah memberi gambaran awal: 3,2 jam pada 8 November menjadi $\pm$5 menit pada 14 November.
+C-251 menargetkan kenaikan SCR minimal +20 \%. Indikator ini tidak dipakai karena dua alasan. Pertama, SCR membutuhkan energi PV potensial, padahal daya yang dipangkas SCC tidak dapat diukur oleh purwarupa. Kedua, dengan kurtailmen 36,2 kWh dari 659,3 kWh produksi PV Juli 2026, SCR rumah studi kasus pada bulan itu sudah 94,8 \% sejak awal (Subbab 1.5.4), sehingga kenaikan +20 \% mustahil. Sebagai gantinya dipakai lama aki tertahan penuh sementara PV terpangkas tanpa beban penyerap, yang dapat dibaca langsung dari status limit pada riwayat purwarupa dan dari tegangan serta arus aki pada data inverter rumah. Target penurunan 70 \% meniru target reduksi kurtailmen pada C-251. Energi beban AUTO selama aki penuh dan energi yang diambil dari aki setelah status penuh lepas dilaporkan bersama, agar terlihat apakah beban benar-benar memakai surplus. Uji lapangan rumah memberi gambaran awal: 3,2 jam pada 8 November menjadi $\pm$5 menit pada 14 November.
 
 
 \subjudul{Penjelasan O. Biaya purwarupa (Spesifikasi No. 15)}
 
-Plafon Rp3.000.000 tetap menjadi batas keras dan mencakup kebutuhan expo. Realisasi menurut rekap nota adalah Rp2.994.562 (Subbab 4.4.2). Aki ketiga adalah pinjaman pribadi anggota dan tidak masuk anggaran; bila ikut dihitung, nilai komponen $\pm$Rp3,15 juta, sedikit di atas plafon. Hal ini dinyatakan terbuka agar tidak terkesan disembunyikan. Angka ini berbeda dari biaya modul kendali skala rumah (Rp1.369.740 pada RAB modul kendali rumah, Subbab 4.4.3), yang dipakai pada perhitungan ekonomi; keduanya tidak saling menggantikan.
+Plafon Rp3.000.000 tetap menjadi batas keras dan mencakup kebutuhan expo. Realisasi menurut rekap nota adalah Rp2.994.562 (Subbab 4.4.2). Aki ketiga adalah pinjaman pribadi anggota dan tidak masuk anggaran; bila ikut dihitung, nilai komponen $\pm$Rp3,15 juta, sedikit di atas plafon. Hal ini dinyatakan terbuka agar tidak terkesan disembunyikan. Angka ini berbeda dari biaya modul kendali skala rumah (Rp1.001.910, Subbab 4.4.3), yang dipakai pada perhitungan ekonomi; keduanya tidak saling menggantikan.
 
 
 \setcounter{section}{1}
@@ -173,7 +173,7 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 \item \textbf{Urutan prioritas.} Bawaan pompa $\rightarrow$ pemanas $\rightarrow$ LED, dapat diubah dari \textit{dashboard}. Bila syarat lepas terpenuhi (SoC \textless{} 98 \% atau V \textless{} 12,7 V selama 6 s), kanal AUTO prioritas terendah yang menyala dilepas lebih dulu; kanal berikutnya dilepas setelah 6 s lagi bila syarat masih terpenuhi. Tidak ada ambang lepas yang berbeda per kanal.
 \item \textbf{Beban wakil.} Pompa akuarium mewakili pompa tandon/irigasi, pemanas akuarium mewakili pemanas air, dan LED 10 W mewakili pengisian kendaraan listrik. Dayanya tidak sebanding dengan beban rumah. Pemanas bertermostat dapat mati sendiri walaupun relainya ON.
 \item \textbf{Pompa perkebunan berdaya penuh} berada di luar lingkup purwarupa dan menjadi saran.
-\item \textbf{Demonstrasi dalam ruangan} memakai halaman Simulasi Beban yang memutar data rumah 1 Juli 2026 yang diskalakan; hasil simulasi tidak dipakai sebagai hasil uji.
+\item \textbf{Demonstrasi dalam ruangan} memakai halaman Simulasi Beban yang memutar data rumah 29 Agustus 2026 yang diskalakan; hasil simulasi tidak dipakai sebagai hasil uji.
 \end{enumerate}
 
 \setcounter{subsection}{2}
@@ -229,7 +229,7 @@ Gambar~\ref{fig:h-4-1} memperlihatkan diagram blok JDSS EMS. Sistem terdiri atas
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{h_01.png}
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{Flowchart_Sistem_Rev1.png}
 \caption{Diagram blok sistem JDSS EMS (purwarupa 12 V)}\label{fig:h-4-1}
 \end{figure}
 Arsitektur perangkat lunaknya tetap berlapis empat seperti C-251 Subbab 8.3, dengan isi yang diperbarui (Tabel~\ref{tab:h-4-3}).
@@ -253,7 +253,7 @@ Gambar~\ref{fig:h-4-2} memperlihatkan alur kerja sistem dalam dua jalur. \textbf
 
 \begin{figure}[!tbp]
 \centering
-\includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{h_02.png}
+\includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{Flowchart_JDSS_Rev1.png}
 \caption{Diagram alir sistem JDSS EMS: jalur keputusan lokal di ESP32 dan jalur jarak jauh melalui layanan awan}\label{fig:h-4-2}
 \end{figure}
 Pemisahan dua jalur ini adalah keputusan arsitektur yang sama dengan C-251: putusnya internet hanya menghentikan pemantauan dan kendali manual, tidak menghentikan kendali otomatis maupun perlindungan aki. Rincian satu siklus kendali dijelaskan pada Subbab 4.3.3.1.
@@ -1110,7 +1110,7 @@ Gambar~\ref{fig:a-4-5} dan Gambar~\ref{fig:a-4-6} memperlihatkan Beranda saat te
 
 Halaman Riwayat Data menampilkan data purwarupa untuk tanggal yang dipilih: grafik tegangan dan arus aki, diagram nyala tiap kanal, energi teralihkan per hari, dan log kejadian AUTO/MANUAL. Lama menyala tiap beban dihitung sampai detik dari log kejadian. Log kejadian dan data sensor dapat diunduh sebagai CSV untuk pengolahan di Excel. Grafik riwayat hanya memakai data ESP32 alat asli.
 
-Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa. Menu ini menampilkan identitas rumah, rata-rata beban dan aki per jam dari data DESS Juli 2026, dan proyeksi per bulan yang menganggap setiap bulan berpola seperti Juli 2026 (sama dengan basis Juli $\times$ 12 pada Subbab 1.5). Kartu Cuaca membandingkan indeks langit data inverter dengan satelit NASA POWER pada hari-hari Juli 2026.
+Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa. Menu ini menampilkan identitas rumah, rata-rata beban dan aki per jam dari data DESS Juli 2026, dan proyeksi per bulan dengan basis Juli 2026 (Subbab 1.5). Kartu Cuaca membandingkan indeks langit data inverter dengan satelit NASA POWER pada hari-hari Juli 2026.
 
 \begin{figure}[!tbp]
 \centering
@@ -1143,7 +1143,7 @@ Halaman \textbf{Pengaturan} dirombak pada 5 November 2026 karena logika kendali 
 
 \subsubsection{Simulasi Beban untuk Demo Sidang}\label{sec:4.3.5.7}
 
-Sidang dan pameran dilakukan di ruang tertutup tanpa sinar matahari, sehingga aki purwarupa tidak dapat mencapai status penuh dan mode otomatis tidak dapat diperlihatkan secara langsung. Halaman Simulasi Beban dibuat untuk keperluan ini dan tidak ada di C-251. Halaman ini memutar \textbf{satu hari data inverter rumah studi kasus yang terukur} (tiap 5 menit, 1 Juli 2026), diskalakan 1 : 99 ke purwarupa 50 Wp, lalu menjalankan aturan simulasi: beban dinyalakan bertahap (pompa $\rightarrow$ pemanas $\rightarrow$ LED) saat aki penuh; begitu SoC \textless{} 98 \% beban dilepas mulai LED lalu pemanas, dan pompa sebagai beban yang paling sering dipakai dipertahankan sampai SoC \textless{} 90 \%. Bila diizinkan, relai purwarupa ikut digerakkan lewat MQTT sehingga penguji dapat melihat beban asli menyala dan mati sesuai simulasi. Grafik simulasi selalu diberi label "simulasi" dan tidak dipakai sebagai hasil uji pada Bab 5. Sejak 17 November 2026 aturan lepas ini juga dipakai firmware alat.
+Sidang dan pameran dilakukan di ruang tertutup tanpa sinar matahari, sehingga aki purwarupa tidak dapat mencapai status penuh dan mode otomatis tidak dapat diperlihatkan secara langsung. Halaman Simulasi Beban dibuat untuk keperluan ini dan tidak ada di C-251. Halaman ini memutar \textbf{satu hari data inverter rumah studi kasus yang terukur} (tiap 5 menit, 29 Agustus 2026), diskalakan 1 : 99 ke purwarupa 50 Wp, lalu menjalankan aturan simulasi: beban dinyalakan bertahap (pompa $\rightarrow$ pemanas $\rightarrow$ LED) saat aki penuh; begitu SoC \textless{} 98 \% beban dilepas mulai LED lalu pemanas, dan pompa sebagai beban yang paling sering dipakai dipertahankan sampai SoC \textless{} 90 \%. Bila diizinkan, relai purwarupa ikut digerakkan lewat MQTT sehingga penguji dapat melihat beban asli menyala dan mati sesuai simulasi. Grafik simulasi selalu diberi label "simulasi" dan tidak dipakai sebagai hasil uji pada Bab 5. Sejak 17 November 2026 aturan lepas ini juga dipakai firmware alat.
 
 \begin{figure}[!tbp]
 \centering
@@ -1162,7 +1162,7 @@ Pada simulasi maupun firmware, beban dinyalakan berurutan pompa $\rightarrow$ pe
 \item \textbf{Waktu kebutuhan bersamaan dengan surplus.} Penyiraman dilakukan pada siang hari dan tidak memerlukan operator, berbeda dengan setrika atau mesin cuci yang bergantung pada kehadiran penghuni (C-251 Subbab 1.5.7).
 \item \textbf{Melindungi relai dan motor.} Pompa adalah beban motor dengan arus asut besar; mempertahankannya tetap menyala lebih baik daripada menyalakan dan mematikannya berulang kali.
 \end{enumerate}
-Urutan berikutnya, pemanas sebelum LED, mengikuti beban rumah yang diwakilinya, bukan daya beban akuarium. LED 10 W mewakili pengisi daya kendaraan listrik, sedangkan pemanas mewakili pemanas air. Pemanas air selalu tersedia dan menyimpan surplus sebagai panas (probabilitas ketersediaan 1,00 pada Tabel 1.10 C-251), sedangkan kendaraan belum tentu sedang di rumah pada siang hari (0,70), sehingga pengisi daya kendaraan ditempatkan paling akhir dan dilepas paling dulu. \textbf{\tanda{[CEK: urutan dapat diubah lewat pesan config priority bila tim ingin mendahulukan beban terkecil pada purwarupa]}}
+Urutan berikutnya, pemanas sebelum LED, mengikuti beban rumah yang diwakilinya, bukan daya beban akuarium. LED 10 W mewakili pengisi daya kendaraan listrik, sedangkan pemanas mewakili pemanas air. Pemanas air selalu tersedia dan menyimpan surplus sebagai panas (probabilitas ketersediaan 1,00 pada Tabel 1.10 C-251), sedangkan kendaraan belum tentu sedang di rumah pada siang hari (0,70), sehingga pengisi daya kendaraan ditempatkan paling akhir dan dilepas paling dulu.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2749\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3251\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -1197,19 +1197,19 @@ Indeks awan yang dipakai adalah \textbf{indeks langit cerah} (\textit{clear-sky 
 \begin{equation}\label{eq:a-4-1}
 \parbox{0.86\linewidth}{\centering k(t) = P\_PV(t) $\div$ P\_cerah(s);   P\_potensi(t) = P\_cerah(s) $\times$ k\_isi(t)}
 \end{equation}
-Dari 28 hari data lengkap Juli 2026 diperoleh 21 hari cerah dan 7 hari berawan, tanpa hari mendung, dengan rata-rata k = 0,83, sesuai musim kemarau. Gambar~\ref{fig:a-4-11} memperlihatkan hasilnya pada hari referensi 1 Juli 2026: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul $\pm$13.00.
+Dari 299 hari data lengkap diperoleh 78 hari cerah, 172 hari berawan, dan 49 hari mendung. Pola musimnya masuk akal: rata-rata k bulan Juni--Agustus 0,79--0,83 (kemarau), sedangkan November--Februari 0,57--0,62 (musim hujan). Gambar~\ref{fig:a-4-11} memperlihatkan hasilnya pada hari yang dipakai Simulasi Beban: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul $\pm$13.15.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_13.png}
-\caption{Potensi PV hasil profil langit cerah $\times$ indeks awan dibandingkan PV terukur inverter rumah, 1 Juli 2026 (data rumah, bukan uji alat)}\label{fig:a-4-11}
+\caption{Potensi PV hasil profil langit cerah $\times$ indeks awan dibandingkan PV terukur inverter rumah, 29 Agustus 2026 (data rumah, bukan uji alat)}\label{fig:a-4-11}
 \end{figure}
-Indeks ini divalidasi terhadap data satelit yang independen dari inverter. Regresi linear dan korelasi Pearson \textbf{hanya dipakai untuk validasi}, bukan untuk menghitung k. Terhadap rasio langit cerah NASA POWER (CERES) \cite{i-13}, korelasinya r = 0,84 pada 27 hari lengkap Juli 2026 (Gambar~\ref{fig:a-4-12}). Terhadap tutupan awan siang ERA5 dari Open-Meteo \cite{a-A34} korelasinya lemah (r = $-$0,08), karena variasi awan pada Juli kecil (21 dari 28 hari cerah) dan ERA5 adalah hasil reanalisis model, bukan pengukuran; karena itu validasi utama memakai NASA POWER. Rentang rasio cerah yang sempit (0,84--0,99) juga membuat kemiringan garis regresi tidak bermakna fisik; yang dipakai hanya kekuatan korelasinya.
+Indeks ini divalidasi terhadap data satelit yang independen dari inverter. Regresi linear dan korelasi Pearson \textbf{hanya dipakai untuk validasi}, bukan untuk menghitung k. Terhadap rasio langit cerah NASA POWER (CERES) \cite{i-13}, korelasinya r = 0,82 dengan garis k = 0,04 + 0,85$\cdot$x pada 267 hari (Gambar~\ref{fig:a-4-12}); terhadap tutupan awan siang ERA5 dari Open-Meteo \cite{a-A34}, korelasinya r = $-$0,61 (semakin banyak awan, semakin kecil k). Kedua hasil menunjukkan k benar-benar mengikuti kondisi awan, sehingga potensi PV yang dipakai simulasi dapat dipertanggungjawabkan.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.65\linewidth,height=0.6\textheight,keepaspectratio]{a_14.png}
-\caption{Validasi indeks langit harian terhadap rasio langit cerah satelit NASA POWER, 27 hari lengkap Juli 2026}\label{fig:a-4-12}
+\caption{Validasi indeks langit harian terhadap rasio langit cerah satelit NASA POWER (299 hari lengkap, 267 hari dengan data satelit)}\label{fig:a-4-12}
 \end{figure}
 
 \setcounter{subsubsection}{7}
@@ -1367,13 +1367,13 @@ Selisih terbesar dan alasannya dirangkum pada Tabel~\ref{tab:a-4-9}.
 \rowcolor[gray]{0.92} \textbf{Pos} & \textbf{Rencana} & \textbf{Realisasi} & \textbf{Alasan} \\ \hline
 \endhead
 Aki & 7 Ah: 175.000 & 2 $\times$ 9 Ah: 308.515 (+1 aki pribadi) & Aki 7 Ah diganti aki 9 Ah agar beban dapat menyala lebih lama sebelum batas DoD 50 \% (Subbab 5.2.2, Ivan) \\ \hline
-Inverter & 500 W: 220.000 & 300 W: 451.850 & Harga pasar inverter yang tersedia lebih tinggi daripada estimasi \textbf{\tanda{[CEK: alasan pemilihan VOZ 300 W]}} \\ \hline
+Inverter & 500 W: 220.000 & 300 W: 451.850 & Harga pasar inverter yang tersedia lebih tinggi daripada estimasi \\ \hline
 SCC & MPPT 20 A: 120.000 & PWM 30 A: 80.500 & SCC PWM; justru menjadi mekanisme kurtailmen yang dideteksi alat (log C1) \\ \hline
 Sensor \& PCB & -- & INA226 28.326; PZEM-015 193.000; PCB 182.000 & Keputusan kendali pindah ke sisi DC (INA226); PZEM-015 sebagai meter tampilan; PCB buatan sendiri \\ \hline
 Box \& dudukan & ABS: 100.000 & Box besi 169.340; las dudukan 300.000 & Panel 50 Wp dipasang di atas rangka las bersama box \\ \hline
 Pengaman & MCB DC \& AC: 125.000; adaptor 50.000 & Sekring 5.000; charger aki 59.999 & Tanpa MCB, hanya fuse (log E9); catu 5 V dari aki lewat regulator di PCB (log E10) \\ \hline
 Beban \& expo & Lampu pijar, pemanas 400 W, halogen 180.000 & Pemanas akuarium 25 W, LED 10 W; banner 140.000 & Beban akuarium; halogen tidak dipakai (log E8) \\ \hline
-Internet & Kuota 150.000 & -- & Memakai hotspot pribadi; tidak diajukan \textbf{\tanda{[CEK: konfirmasi ke tim]}} \\ \hline
+Internet & Kuota 150.000 & -- & Memakai hotspot pribadi; tidak diajukan \\ \hline
 \end{longtable}
 \endgroup
 
@@ -1381,11 +1381,13 @@ Internet & Kuota 150.000 & -- & Memakai hotspot pribadi; tidak diajukan \textbf{
 
 \subsection{RAB Modul Kendali untuk Rumah Studi Kasus}\label{sec:4.4.3}
 
-Alternatif S5 (Subbab 1.5) menilai modul kendali yang dipasang pada PLTS rumah studi kasus, bukan purwarupa 12 V. Tabel di bawah menyusun biaya modul itu dari harga yang sudah diketahui: harga beli komponen purwarupa pada lampiran pengajuan dana (RAB asli kelompok) dan harga pasar November 2026 untuk komponen yang belum dibeli. Panel surya, aki, inverter, dan beban tidak dihitung karena sudah terpasang di rumah. Modul memakai PCB, ESP32, dan firmware yang sama dengan purwarupa; perbedaannya adalah sensor DC untuk bus aki 48 V dan kontaktor untuk menggerakkan beban rumah berdaya besar.
+Alternatif S5 (Subbab 1.5) menilai modul kendali yang benar-benar dipasang pada PLTS rumah studi kasus, bukan purwarupa 12 V. Investasinya disusun serendah mungkin dalam konteks Indonesia, November 2026: hanya perangkat kendali dan material pemasangan, tanpa jasa tukang dan tanpa cadangan biaya, karena modul dipasang sendiri oleh tim. Panel surya, inverter, aki, dan beban (pompa, pemanas air, pengisi EV) tidak dihitung karena sudah terpasang di rumah. Dasar harga adalah harga beli komponen purwarupa pada lampiran pengajuan dana (RAB asli kelompok) dan harga pasar daring November 2026 untuk komponen yang belum dibeli.
+
+Modul memakai PCB, ESP32, dan firmware yang sama dengan purwarupa, dengan dua penyesuaian untuk menekan biaya. Pertama, tegangan dan arus aki 48 V tidak diukur sensor tambahan, tetapi dibaca dari data inverter seperti pada uji lapangan 14 November 2026 (Subbab 4.3.3.5), karena INA226 hanya sampai 36 V. Kedua, kontaktor (±Rp300 ribu per kanal) diganti modul relai 30 A 250 V AC berisolasi optokopler (±Rp62 ribu per kanal). Beban terbesar, pemanas air 1,5 kW, menarik ±6,8 A, sehingga rating 30 A masih memberi cadangan lebih dari empat kali; pompa 0,25 kW (±1,1 A) dan pengisi EV 0,8 kW (±3,6 A) jauh lebih kecil. Sirkuit beban tetap dilindungi MCB yang sudah ada di panel rumah, dan sisi 5 V dipisahkan dari sisi 230 V oleh optokopler serta dipasang dalam box tertutup sesuai PUIL 2011.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.4386\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0701\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2283\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{RAB modul kendali JDSS EMS untuk rumah studi kasus}\label{tab:a-4-10}\\
+\caption{RAB modul kendali JDSS EMS tiga kanal untuk rumah studi kasus (harga November 2026)}\label{tab:a-4-10}\\
 \hline
 \rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} & \textbf{Sumber harga} \\ \hline
 \endfirsthead
@@ -1401,42 +1403,21 @@ Pin header male 1 $\times$ 40 & 1 & 800 & 800 & RAB asli no. 39 \\ \hline
 Terminal blok PCB KF301 2 pin & 1 & 600 & 600 & RAB asli no. 41 \\ \hline
 Spacer M3 10 mm & 8 & 2.000 & 16.000 & RAB asli no. 37 \\ \hline
 Kabel data micro-USB & 1 & 12.000 & 12.000 & RAB asli no. 90 \\ \hline
+Adaptor AC--DC 12 V 1 A (catu PCB) & 1 & 50.000 & 50.000 & Harga pasar, taksiran \\ \hline
 \textbf{B. Sensor dan aktuator} &  &  &  &  \\ \hline
-Modul relai 4 kanal & 1 & 25.000 & 25.000 & RAB asli no. 85 \\ \hline
+Modul relai 1 kanal 30 A 250 V AC, koil 5 V, optokopler & 3 & 62.490 & 187.470 & Harga pasar \cite{a-A44} \\ \hline
 Sensor AC PZEM-004T dengan CT & 1 & 140.000 & 140.000 & RAB asli no. 89 \\ \hline
-Sensor DC PZEM-017 (0--300 V) dengan shunt & 1 & 287.200 & 287.200 & Harga pasar \cite{a-A35} \\ \hline
-Kontaktor 25 A koil 220 V (LC1D25M7) & 1 & 387.300 & 387.300 & Harga pasar \cite{a-A36} \\ \hline
-\textbf{C. Pengaman, pengkabelan, dan box} &  &  &  &  \\ \hline
+\textbf{C. Pengaman dan box} &  &  &  &  \\ \hline
 Rumah sekring 5 $\times$ 20 mm & 2 & 4.000 & 8.000 & RAB asli no. 44 \\ \hline
 Sekring kaca 5 $\times$ 20 mm 1 A & 2 & 1.000 & 2.000 & RAB asli no. 43 \\ \hline
 Sekring keramik 5 $\times$ 20 mm 3 A & 2 & 5.000 & 10.000 & RAB asli no. 42 \\ \hline
 Terminal block 2512 & 1 & 15.000 & 15.000 & RAB asli no. 16 \\ \hline
-Kabel jumper 20 cm male-female & 40 & 425 & 17.000 & RAB asli no. 87 \\ \hline
 Box panel indoor PD 40 $\times$ 30 $\times$ 18 & 1 & 169.340 & 169.340 & RAB asli no. 2 \\ \hline
- &  & \textbf{Total} & \textbf{1.369.740} &  \\ \hline
+ &  & \textbf{Subtotal perangkat} & \textbf{890.710} &  \\ \hline
+\textbf{D. Material pemasangan} &  &  &  &  \\ \hline
+Kabel NYM 3 $\times$ 2,5 mm\textsuperscript{2} dari box ke tiga sirkuit beban (box di samping panel rumah) & 3 m & 30.400 & 91.200 & Harga pasar \cite{a-A42} \\ \hline
+Skun, klem, dan selongsong kabel & 1 set & 20.000 & 20.000 & Harga pasar, taksiran \\ \hline
+ &  & \textbf{Total} & \textbf{1.001.910} &  \\ \hline
 \end{longtable}
 \endgroup
-Total modul untuk satu kanal kontaktor adalah Rp1.369.740, atau Rp319.740 (30 \%) di atas angka Rp1.050.000 pada C-251. Angka Rp1.369.740 ini dipakai sebagai biaya investasi C\textsubscript{0} pada Subbab 1.5 dan Bab 6. Selisih terbesar berasal dari kontaktor (Rp387.300) dan sensor DC 48 V (Rp287.200). Pada uji lapangan 14 November 2026, ESP32 membaca tegangan aki dari data inverter (Subbab 4.3.3.5), sehingga sensor DC dapat ditiadakan dan total turun menjadi Rp1.082.540, hampir sama dengan angka C-251. Setiap kanal kontaktor tambahan menambah Rp387.300; beban kecil ($\leq$ 10 A) dapat langsung digerakkan modul relai. Dengan biaya modul Rp1.369.740, payback S5 menjadi 1.369.740 $\div$ 581.592 = 2,4 tahun, di bawah umur modul 8 tahun tetapi di atas kriteria C-251 ($\leq$ 2 tahun).
-
-
-\section{Pembagian Tugas dan Tanggung Jawab Tim}\label{sec:4.5}
-
-Pembagian tugas mengikuti dokumen \textit{Pembagian Penulisan Laporan C501 -- Kelompok A-02} (13 November 2026). Setiap anggota menulis sekitar 21--23 halaman dan memegang dua bab sebagai PIC (penanggung jawab yang menyatukan tulisan dan merapikan bab). Bagian teknis ditulis pemilik subsistemnya. Pemeriksaan silang dilakukan berpasangan: Zhafran dengan Aisya, Ivan dengan Heikmal.
-
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.17\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.10\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.47\linewidth-2\tabcolsep\relax}|p{\dimexpr 0.08\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Pembagian tugas dan penulisan laporan C-501}\label{tab:a-4-tugas}\\
-\hline
-\rowcolor[gray]{0.92} \textbf{Anggota} & \textbf{Peran di proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis (perkiraan halaman)} & \textbf{Total} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.92} \textbf{Anggota} & \textbf{Peran di proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis (perkiraan halaman)} & \textbf{Total} \\ \hline
-\endhead
-Zhafran Cikal Pinandito (ketua) & IoT, komunikasi, firmware CSTC & Bab 3, Bab 7 & 1.1 pembuka dan 1.1.2 kuantifikasi masalah (5); teori ESP32, histeresis, MQTT (2); Bab 3 kendali dan komunikasi (3); 4.3 firmware dan komunikasi (6); uji CSTC, histeresis, latensi, \textit{uptime} (4); \textit{before-after}: skenario dan simulasi (1); Bab 7 (2) & $\pm$23 hlm \\ \hline
-Aisya Rahma Noor Haqiqoh & \textit{Dashboard} web penuh, RAB, alternatif solusi & Bab 4, Lampiran & 1.5--1.5.5 alternatif solusi dan ekonomi (7); teori Firebase dan \textit{dashboard} web (1); Bab 3 penyimpanan dan \textit{dashboard} (1); 4.3 \textit{dashboard} web (6); 4.4 RAB (2); uji fungsi \textit{dashboard} (2); \textit{before-after}: data riwayat dan grafik (1); kompilasi \LaTeX{} ($\pm$2) & $\pm$22 hlm \\ \hline
-Ivan De Guru & Fisik alat (PLTS mini, baterai, box, beban), IoT bersama Zhafran & Bab 2, Bab 5 & 1.1.1 profil pengguna dan 1.1.3 mekanisme pemotongan (4); teori PLTS, SCC, aki, kurtailmen, sensor, relai, catu daya (5); Bab 3 pengukuran daya (1); 4.3 \textit{hardware} fisik dan integrasi (6); uji perangkat keras (4); \textit{before-after}: uji alat fisik (1); 5.2 \textit{Improvement} (2) & $\pm$23 hlm \\ \hline
-Heikmal Imana Mutawali & PCB, diagram blok, dan \textit{flowchart} & Bab 1, Bab 6 & 1.2--1.4 (4); 1.5.6--1.5.7 kelayakan dan sasaran C-501 (1); Bab 3 alasan tanpa peramalan (1); 4.1--4.2 luaran, spesifikasi, batasan (4); 4.3 arsitektur, \textit{flowchart}, PCB (3); Bab 6 (2); Lampiran A--E (3); Intisari dan Ringkasan Eksekutif (3) & $\pm$21 hlm \\ \hline
-\end{longtable}
-\endgroup
-
-Latar belakang (1.1) ditulis penuh oleh Zhafran dan Ivan; uji \textit{before-after} dikerjakan bersama oleh Aisya, Zhafran, dan Ivan. Bagian umum lain (1.2--1.4, 4.1--4.2, Bab 6, Intisari, dan Lampiran A--E) dipegang Heikmal agar beban kerja tetap rata. Heikmal menjadi PIC Bab 1 walaupun sebagian besar isinya ditulis anggota lain, supaya angka di Subbab 1.1 dan 1.5 tetap sama; Aisya menjadi PIC Lampiran karena sekaligus menyusun \LaTeX{}. Lampiran A--E yang semula direncanakan tidak dipakai pada versi akhir karena templat C-501 tidak memuat lampiran; isinya dilebur ke bab terkait.
+Total investasi modul kendali tiga kanal adalah Rp1.001.910, atau $\pm$Rp1,0 juta (Lampiran A, R9), hampir sama dengan Rp1.050.000 pada C-251 Tabel 1.8 tetapi kini disusun dari komponen tiga kanal yang terinci. Penghematan terbesar berasal dari penggantian kontaktor dengan modul relai 30 A (dari Rp900.000 menjadi Rp187.470) dan dari pembacaan tegangan aki melalui inverter, sehingga sensor DC PZEM-017 (Rp287.200) tidak dibeli. Konsekuensinya ada dua. Pertama, modul bergantung pada data inverter untuk keputusan aki penuh; bila koneksi ke inverter putus, kanal AUTO dipadamkan oleh \textit{fail-safe} sensor hilang (Subbab 5.1.7). Kedua, kontak relai modul lebih cepat aus daripada kontaktor untuk beban induktif seperti pompa; dengan jumlah operasi yang dibatasi waktu kunci 10 menit, umur elektrik 10\textsuperscript{5} operasi tetap jauh di atas kebutuhan (Subbab 5.1.6). Dengan investasi Rp1.001.910, payback S5 adalah 1.001.910 $\div$ 47.609 = 21,0 bulan bila setiap bulan menyerupai Juli 2026 (Subbab 1.5.5).

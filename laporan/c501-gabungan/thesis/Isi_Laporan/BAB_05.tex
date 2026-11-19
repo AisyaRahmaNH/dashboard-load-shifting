@@ -100,9 +100,9 @@ Uji fungsi 4 November memberi bukti tidak langsung bahwa arus terbaca dengan ara
 \item Log Firebase mencatat ratusan perintah MANUAL ON/OFF selama pengembangan dan Capstone Expo (Subbab~5.1.10). Log itu ditulis \textit{dashboard} setelah perintah terkirim, sehingga belum membuktikan setiap relai benar-benar berpindah.
 \item Rating kontak 10~A 250~V AC \cite{i-19} jauh di atas arus beban purwarupa (\textless{} 0,5~A pada 220~V).
 \end{itemize}
-Log Serial 18 November mencatat setiap perintah MANUAL ON dan OFF dari \textit{dashboard} untuk ketiga kanal langsung diikuti baris [RELAY] dan perubahan arus aki, misalnya -0,44 $\rightarrow$ -0,87~A untuk pompa dan -0,44 $\rightarrow$ -3,06~A untuk LED \cite{i-13}. Perintah kembali ke AUTO juga diterima.
+Log Serial 18 November mencatat setiap perintah MANUAL ON dan OFF dari \textit{dashboard} untuk ketiga kanal langsung diikuti baris [RELAY] dan perubahan arus aki, misalnya -0,44 $\rightarrow$ -0,87~A untuk pompa dan -0,44 $\rightarrow$ -3,06~A untuk LED \cite{i-13}. Perintah kembali ke AUTO juga diterima. Log Serial 5 November 2026 memperlihatkan hal yang sama untuk firmware versi sebelumnya: perintah MANUAL ON/OFF ketiga kanal lewat MQTT langsung diikuti baris [RELAY], dan pada mode uji dengan waktu tunggu 10 s ketiga kanal AUTO menyala berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED pada dua percobaan.
 
-\textbf{Status.} Fungsi relai terbukti pada uji fungsi 4 dan 18 November; rating sesuai lembar data. Pemetaan kanal ke GPIO perlu dicocokkan dengan kabel di alat (Tabel~4.3).
+\textbf{Status.} Fungsi relai terbukti pada uji fungsi 4, 5, dan 18 November; rating sesuai lembar data. Pemetaan kanal ke GPIO perlu dicocokkan dengan kabel di alat (Tabel~4.3).
 
 
 \setcounter{subsection}{4}
@@ -171,7 +171,7 @@ Selama $\pm$9 menit uji terjadi empat operasi relai yang dipicu logika (dua pena
 \textbf{Temuan selama uji} yang ditindaklanjuti di subbab \textit{Improvement} (Subbab 5.2) \cite{a-A2}:
 
 \begin{itemize}
-\item PZEM-004T sempat berhenti terbaca.
+\item PZEM-004T sempat berhenti terbaca. Log Serial 5 November juga mencatat dua sampel awal bernilai mustahil (1.362,1 V; 346.499.872 W) sebelum pembacaan normal, sehingga firmware perlu menolak nilai di luar batas wajar.
 \item Pemanas (label 25 W) terukur jauh lebih besar, $\pm$70--76 W di sisi DC.
 \item Resistansi sambungan aki $\pm$90 m$\Omega$, sehingga pada 7,6 A tegangan turun $\pm$0,68 V. Penurunan inilah yang membuat tegangan menembus ambang 12,30 V pada uji (Tabel~\ref{tab:z-5-1}); pada mode normal, sambungan seperti ini dapat memicu pelepasan dan proteksi lebih awal.
 \item Pembacaan daya AC pada beban kecil tidak akurat.
@@ -189,7 +189,7 @@ Selama $\pm$9 menit uji terjadi empat operasi relai yang dipicu logika (dua pena
 S1 & Siang cerah, aki penuh oleh PV, beban bertambah & \textbf{Terbukti} (rumah) & Rumah 14 Nov: aki penuh 10.03, beban prioritas ON 10.08 dan 10.13 dengan PV yang sebelumnya dipangkas (Subbab 5.1.11) \\ \hline
 S2 & Surplus hilang (beban besar / awan), beban dilepas & \textbf{Terbukti} & Purwarupa (Tabel~\ref{tab:z-5-1}) dan rumah 14 Nov pukul 10.33 \\ \hline
 S3 & Malam: tidak ada penambahan walau SoC tinggi & Belum diuji & Didukung analisis: tegangan tidak dapat tertahan pada \textit{float} tanpa PV \\ \hline
-S4 & Proteksi tegangan rendah (kanal AUTO) dan pemutus keras kanal MANUAL (firmware 18 Nov) & Belum diuji & Prosedur tersedia (Subbab 4.3.3.1); sesuaikan dengan perubahan 18 Nov \\ \hline
+S4 & Proteksi tegangan rendah (kanal AUTO) dan pemutus keras kanal MANUAL (firmware 18 Nov) & Belum diuji & Prosedur uji tersedia; sesuaikan dengan perubahan 18 Nov \\ \hline
 S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal AUTO padam setelah \textgreater{} 10 s tanpa data \\ \hline
 \end{longtable}
 \endgroup
@@ -202,7 +202,7 @@ S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal 
 
 \textbf{Tujuan.} Spesifikasi menargetkan latensi sensor $\rightarrow$ \textit{dashboard} P95 $\leq$ 2 s
 
-\textbf{Hasil.} Yang sudah diukur adalah arah sebaliknya: jeda dari tombol di \textit{dashboard} ditekan sampai relai berbunyi klik adalah \textbf{0,09 s} \cite{z-Z29}. Pesan ini melewati jalur yang sama dengan telemetri, yaitu peramban $\rightarrow$ broker EMQX Cloud (TLS) $\rightarrow$ ESP32, sehingga hasilnya menunjukkan bahwa jalur komunikasi lewat broker di Asia Tenggara cukup cepat untuk kendali manual.
+\textbf{Hasil.} Yang sudah diukur adalah arah sebaliknya: jeda dari tombol di \textit{dashboard} ditekan sampai relai berbunyi klik adalah \textbf{0,09 s}, diukur dengan \textit{timer} \cite{z-Z29}. Pesan ini melewati jalur yang sama dengan telemetri, yaitu peramban $\rightarrow$ broker EMQX Cloud (TLS) $\rightarrow$ ESP32, sehingga hasilnya menunjukkan bahwa jalur komunikasi lewat broker di Asia Tenggara cukup cepat untuk kendali manual.
 
 \textbf{Analisis.} Latensi sensor $\rightarrow$ \textit{dashboard} \textbf{belum diukur}. Pengukuran itu membutuhkan cap waktu ts beresolusi milidetik. Sampai 14 November firmware mengirim ts dalam satuan milidetik tetapi dengan resolusi 1 s, sehingga ketidakpastiannya sama dengan setengah target. Firmware 18 November sudah mengambil waktu dengan gettimeofday() sehingga cap waktunya teliti sampai milidetik, tetapi uji latensinya belum dijalankan. Secara kualitatif, \textit{dashboard} memperbarui tampilan setiap paket telemetri 2 s selama uji dan demonstrasi.
 
@@ -245,40 +245,11 @@ S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal 
 17 & Rules: tamu menulis pengaturan & tamu (REST) & Ditolak & Berhasil & Berhasil (18 Nov 2026) \\ \hline
 18 & Riwayat menerima kunci baru ac\_w, on1--on3 & perangkat & Serial menulis "[FB] Riwayat tersimpan."; kunci tampil di konsol & -- & Berhasil (18 Nov 2026) \\ \hline
 19 & Simulasi Beban (demo sidang) & admin, anggota & Urutan nyala-lepas tampil; relai purwarupa ikut bila diizinkan & Berhasil (5 Nov) & Berhasil (18 Nov 2026) \\ \hline
-20 & Menu Rumah 4,95 kWp & Semua & Grafik beban/aki dan cuaca setahun tampil & Berhasil (5 Nov) & Berhasil (18 Nov 2026) \\ \hline
+20 & Menu Rumah 4,95 kWp & Semua & Grafik beban/aki dan kartu cuaca tampil & Berhasil (5 Nov) & Berhasil (18 Nov 2026) \\ \hline
 21 & Tampilan responsif \& mode gelap & Semua & Tidak ada isi meluber di 1366 $\times$ 768, 1536 $\times$ 730, ponsel; kontras $\geq$ 4,5 : 1 \cite{a-A39} & Berhasil (19 \& 28 Okt) & Berhasil (18 Nov 2026) \\ \hline
 22 & Deploy Vercel & -- & Push ke main $\rightarrow$ situs diperbarui; build gagal tidak menimpa & Berhasil (sejak Okt) & Berhasil (18 Nov 2026) \\ \hline
 \end{longtable}
 \endgroup
-
-Gambar~\ref{fig:a-5-web1}--\ref{fig:a-5-web5} adalah bukti pendukung Tabel~\ref{tab:a-5-1} yang tidak ditampilkan pada Subbab 4.3.5: pesan galat saat masuk, mode gelap, log kejadian, tampilan ponsel, dan koneksi ESP32 serta \textit{dashboard} ke broker EMQX. Semua tangkapan layar diambil dari \url{https://lsh-a02.vercel.app} saat terhubung ke ESP32 asli pada 18 November 2026.
-
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.75\linewidth,height=0.6\textheight,keepaspectratio]{a_16.png}
-\caption{Halaman Masuk menampilkan pesan galat Bahasa Indonesia saat kata sandi salah, bukti fitur 1 Tabel~\ref{tab:a-5-1} (alamat surel disamarkan) (18 November 2026)}\label{fig:a-5-web1}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_17.png}
-\caption{Beranda dalam mode gelap saat terhubung ke ESP32 asli, bukti fitur 21 Tabel~\ref{tab:a-5-1} (18 November 2026)}\label{fig:a-5-web2}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_18.png}
-\caption{Log Kejadian di halaman Riwayat Data dengan tombol unduh CSV data rentang dan log kejadian (18 November 2026)}\label{fig:a-5-web3}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.45\linewidth,height=0.6\textheight,keepaspectratio]{a_19.png}
-\caption{Tampilan Beranda di layar ponsel (lebar 375 px): navigasi menjadi tombol Menu (18 November 2026)}\label{fig:a-5-web4}
-\end{figure}
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_20.png}
-\caption{EMQX Cloud Console, deployment lsh-a02 $\rightarrow$ Monitor $\rightarrow$ Clients: ESP32 (esp32-a02-000000, akun esp32-a02) dan tiga sesi dashboard (akun dashboard-a02) berstatus Connected; alamat IP disamarkan (18 November 2026)}\label{fig:a-5-web5}
-\end{figure}
-
 Bukti fitur 9, 10, dan 14 diambil dari log kejadian Realtime Database (rumah/rumah1/kejadian) yang mencatat setiap perintah dari \textit{dashboard} beserta uid pengirim dan setiap pelepasan otomatis dari firmware. Ringkasannya per hari ditunjukkan pada Tabel~\ref{tab:a-5-2}. Data dari simulator diberi tanda palsu dan tidak ikut dihitung.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
@@ -301,7 +272,7 @@ Bukti fitur 9, 10, dan 14 diambil dari log kejadian Realtime Database (rumah/rum
 \textbf{Jumlah} & \textbf{691} & \textbf{847} & \textbf{321} & \textbf{23} & \textbf{1.882} \\ \hline
 \end{longtable}
 \endgroup
-Log ini membuktikan bahwa perintah kendali dari \textit{dashboard} terkirim dan tercatat, dan bahwa firmware menulis kejadian pelepasan otomatis ke Firebase selama expo (23 kejadian AUTO OFF pada 6--7 November). Catatan perintah ditulis \textit{dashboard} setelah pesan MQTT terkirim, sehingga bukti bahwa relai benar-benar berpindah tetap diambil dari status balasan ESP32 pada uji ulang. \textbf{\tanda{[CEK: log pada 6--7 Nov hanya memuat AUTO OFF; cek apakah firmware versi expo juga mencatat AUTO ON]}}
+Log ini membuktikan bahwa perintah kendali dari \textit{dashboard} terkirim dan tercatat, dan bahwa firmware menulis kejadian pelepasan otomatis ke Firebase selama expo (23 kejadian AUTO OFF pada 6--7 November). Catatan perintah ditulis \textit{dashboard} setelah pesan MQTT terkirim, sehingga bukti bahwa relai benar-benar berpindah tetap diambil dari status balasan ESP32 pada uji ulang. Kode firmware versi expo memanggil pencatatan kejadian untuk penyalaan maupun pelepasan otomatis (AUTO ON dan AUTO OFF), dan log Serial 5 November menampilkan baris AUTO ON; penyebab tidak tercatatnya AUTO ON di Firebase pada 6--7 November belum dapat dipastikan dari log yang ada.
 
 \textbf{Analisis.} Seluruh 22 fitur berhasil pada uji ulang 18 November 2026 dengan ESP32 asli; tidak ada fitur yang gagal. Fitur 6, 12, dan 18 baru dapat diuji setelah firmware 14 November 2026 di-\textit{flash} ke alat, karena firmware sebelumnya selalu mengirim proteksi = false dan belum menulis kunci ac\_w serta on1--on3.
 

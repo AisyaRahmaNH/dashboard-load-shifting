@@ -109,13 +109,16 @@
 %% (CHAPTER <No> <\cftchapnumwidth> <Name>)
 %\renewcommand{\cftchapnumwidth}{7em}
 
-\renewcommand\cfttoctitlefont{\vspace{-0.8cm}\large\bfseries\centering\MakeUppercase}
-\renewcommand\cftloftitlefont{\vspace{-0.8cm}\hspace{.1cm}\large\bfseries\centering\MakeUppercase}
-\renewcommand\cftlottitlefont{\vspace{-0.8cm}\hspace{.1cm}\large\bfseries\centering\MakeUppercase}
+\renewcommand\cfttoctitlefont{\vspace{-0.8cm}\large\bfseries\centering}
+\renewcommand\cftloftitlefont{\vspace{-0.8cm}\hspace{.1cm}\large\bfseries\centering}
+\renewcommand\cftlottitlefont{\vspace{-0.8cm}\hspace{.1cm}\large\bfseries\centering}
 
 \dottedcontents{chapter}[1.5cm]{}{1.5cm}{0.3pc}
 \dottedcontents{section}[2.25cm]{}{.75cm}{0.3pc}
-\dottedcontents{subsection}[3.25cm]{}{1cm}{0.3pc}
+\dottedcontents{subsection}[3.4cm]{}{1.15cm}{0.3pc}
+\dottedcontents{subsubsection}[4.9cm]{}{1.5cm}{0.3pc}
+\titlecontents{figure}[2.5cm]{}{\contentslabel[Gambar~\thecontentslabel]{2.5cm}}{}{\titlerule*[0.3pc]{.}\contentspage}
+\titlecontents{table}[2.5cm]{}{\contentslabel[Tabel~\thecontentslabel]{2.5cm}}{}{\titlerule*[0.3pc]{.}\contentspage}
 
 % Pengaturan Posisi Judul Chapter
 \titlespacing*{\chapter}{0pt}{-2.5em}{20pt}

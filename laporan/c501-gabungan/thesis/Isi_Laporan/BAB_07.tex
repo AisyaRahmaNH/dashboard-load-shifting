@@ -24,7 +24,7 @@ Pengukuran langsung pada alat menunjukkan selisih tegangan aki INA226 terhadap m
 7 & Waktu respons pelepasan & $\pm$6 s per beban & $\pm$6 s per beban (mode tes) & Terpenuhi \\ \hline
 8 & Proteksi tegangan rendah & Aktif dan pulih sesuai syarat & Sudah ada di firmware kanal AUTO dimatikan pada V $\leq$ protV atau SoC \textless{} 50 \%; kanal MANUAL diputus pada 11,5 V selama 20 s. Diperiksa lewat kode, belum dipicu di alat & Terimplementasi \\ \hline
 9 & Energi surplus terserap & - & Rumah 14 Nov: 0,53 kWh dalam 25 menit dengan arus buang aki 0 A & Terbukti \\ \hline
-10 & Biaya purwarupa & $\leq$ Rp3.000.000 & \textbf{\tanda{[ISI: rekap nota]}} & \textbf{\tanda{[ISI]}} \\ \hline
+10 & Biaya purwarupa & $\leq$ Rp3.000.000 & Rp2.994.562 (Subbab 4.4.2) & Terpenuhi \\ \hline
 \end{longtable}
 \endgroup
 Pada skala rumah, data \textit{logger} Juli 2026 menunjukkan baterai penuh pada 13 dari 31 hari dan energi PV terbuang 36,19 kWh dalam sebulan (5,2 \% potensi; Metode B), dengan hari terburuk 7,33 kWh. Uji lapangan satu hari di rumah studi kasus memperlihatkan perilaku yang dirancang: tanpa alat, aki tertahan penuh 3,2 jam dengan PV terpangkas (8 November); dengan alat, keadaan terpangkas hanya $\pm$5 menit, beban prioritas menyerap 0,53 kWh dalam 25 menit dari PV yang sebelumnya dipangkas dengan arus buang aki 0 A, lalu dilepas pada sampel yang sama ketika surplus hilang (14 November).
@@ -46,6 +46,6 @@ Saran untuk pengembangan selanjutnya adalah sebagai berikut.
 \item \textbf{Mempercepat data aki di rumah.} Pemasangan 14 November memakai data inverter yang diperbarui $\pm$5 menit. Membaca inverter langsung lewat port serial (setiap beberapa detik) akan memperpendek jeda pelepasan dan memperkecil energi yang terambil dari aki.
 \item \textbf{Satu meter daya per kanal.} PZEM-004T v3 mendukung alamat Modbus berbeda pada satu UART, sehingga energi tiap kanal dapat diukur langsung.
 \item \textbf{Pengembangan logika kendali lanjutan:} tenggat layanan per beban, beban oportunistik, kompensasi ambang tegangan terhadap arus (I $\times$ R) dan suhu, serta pemutusan kanal MANUAL ketika data sensor hilang.
-\item \textbf{Pompa berdaya penuh} untuk irigasi atau tandon, memakai kontaktor untuk beban di atas 1 kW.
+\item \textbf{Pompa berdaya penuh} untuk irigasi atau tandon, memakai relai 30 A atau kontaktor untuk beban di atas 1 kW.
 \item \textbf{Keamanan perangkat lunak:} memasang sertifikat CA EMQX (opsi PAKAI\_CA\_EMQX sudah tersedia) dan Firebase, memindahkan kredensial dari kode sumber ke berkas terpisah, memakai akun dan ACL terpisah per perangkat, serta mencatat penyebab reset ESP32.
 \end{enumerate}

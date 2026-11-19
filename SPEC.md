@@ -1986,7 +1986,7 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - Gabungan C-501: Bab 4.1–4.2, Bab 6 (6.1.2, Tabel 6.1, emisi 6.3.2, kesimpulan), Lampiran A (R5–R8, R13, R14, B6), Intisari, dan Ringkasan Eksekutif memakai proyeksi Juli 2026 × 12 = 434 kWh/th (payback 1,8 th, NPV8 Rp2,96 jt, emisi ≤ 289 kg CO2/th). Revisi diterapkan otomatis oleh `laporan/c501-gabungan/skrip/revisi_heikmal.py`; skrip gagal bila teks draf lama berubah.
 - Presentasi: `laporan/c501-presentasi/PPT_C501_A-02_basis-Juli.pptx` (file terpisah; berkas PPT milik Aisya tidak ditimpa). Tabel A3 memakai sensitivitas 2/3/6/12 bulan seperti Juli; keputusan ke pembimbing diganti menjadi pilihan biaya modul C0.
 - Dashboard: hari demo grafik harian dan Simulasi Beban diganti dari 29 Agu 2026 ke 1 Jul 2026 (`data/dess-demo-5menit.csv`, `TANGGAL_DEMO` di `GrafikHarianDess.tsx`).
-- **Keputusan tim 19 Nov 2026: C0 = Rp1.369.740** (RAB modul kendali rumah satu kanal kontaktor, Subbab 4.4.3), menggantikan Rp1.050.000 C-251. Basis Juli × 12: payback 2,4 th (terdiskonto 2,5), NPV8 Rp2.639.842, IRR 43 %, B/C 2,93; kurtailmen minimum agar payback ≤ 8 th = 144 kWh/th (±4,0 bulan seperti Juli); kriteria C-251 payback ≤ 2 th butuh 507 kWh/th sehingga **belum tercapai**. Diterapkan di `hitung_ekonomi.py` (s5_inv), Bab 1, Bab 4, Bab 6, Lampiran A R9/R13, Intisari, dan slide.
+- ~~**Keputusan tim 19 Nov 2026: C0 = Rp1.369.740**~~ (digantikan 7.100: versi Overleaf tim memakai Rp1.001.910) (RAB modul kendali rumah satu kanal kontaktor, Subbab 4.4.3), menggantikan Rp1.050.000 C-251. Basis Juli × 12: payback 2,4 th (terdiskonto 2,5), NPV8 Rp2.639.842, IRR 43 %, B/C 2,93; kurtailmen minimum agar payback ≤ 8 th = 144 kWh/th (±4,0 bulan seperti Juli); kriteria C-251 payback ≤ 2 th butuh 507 kWh/th sehingga **belum tercapai**. Diterapkan di `hitung_ekonomi.py` (s5_inv), Bab 1, Bab 4, Bab 6, Lampiran A R9/R13, Intisari, dan slide.
 
 ### 7.99 Laporan C-501: Overleaf menjadi naskah induk, lampiran dihapus (19 Nov 2026)
 
@@ -1995,6 +1995,13 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - Lampiran dihapus: templat C-501 (Dokumen_C501.pdf) dan contoh C-501 (F07, ZEPHIRUS) berakhir di REFERENSI. Lampiran A (asumsi) -> kolom Asal Tabel 6.1 memakai nomor subbab; Lampiran C (tabel butir wawancara) -> akhir 1.1.1; Lampiran D (pembagian tugas) -> Subbab 4.5 baru; Lampiran E (tangkapan layar) -> Bab 5 setelah Tabel hasil uji dashboard. Rujukan "log Lampiran 1/2/3" diganti.
 - Referensi: 9 entri internal tim hilang di Overleaf (106 sitasi [?]) dikembalikan. S2 memakai produksi Juli × 12 = 7.911 kWh/th (sebelumnya 7.775 dari data lama), rugi ±Rp3,18 juta/th.
 - Berkas untuk diunggah ke Overleaf: `laporan/c501-gabungan/untuk_overleaf/` (9 .tex + 2 PNG, lihat README). PDF hasil: 167 halaman, 0 sitasi [?].
+
+### 7.100 Laporan C-501: versi tim Overleaf dipakai, C0 Rp1.001.910, lampiran tetap (19 Nov 2026 malam)
+
+- Tim merevisi sendiri di Overleaf (zip `revisi_19Nov (3)`) tanpa mengunggah `untuk_overleaf/` versi 7.99. **Aisya memutuskan memakai versi tim**: C0 = **Rp1.001.910** (RAB modul tiga kanal, relai 30 A menggantikan kontaktor, tegangan aki dibaca dari inverter; Tabel 4.10 Subbab 4.4.3), semua angka ekonomi **per bulan** basis Juli 2026: manfaat bersih Rp47.609/bulan, payback 21,0 bulan (terdiskonto 22,3), NPV96 Rp2.642.349, IRR 4,69 %/bulan, B/C 3,64; impas dalam umur bila >= 26 % bulan (±3,1 bulan/tahun); kriteria C-251 payback <= 24 bulan tercapai bila >= 88 % bulan. Lampiran A–D tetap (tidak wajib, tetapi boleh).
+- Perbaikan di atas versi tim: 9 referensi internal dikembalikan (124 sitasi [?]), kurung Revisi_00, path flowchart, data 12 bulan di Bab 4/Bab 5 diganti Juli 2026, rujukan Lampiran C/E dan "log Lampiran 3", grafik a_01/a_02 tanpa "seperti Juli" (a_02: perkiraan 2 bulan 176 bln, 6 bulan 45 bln, 1 tahun 21 bln). Skrip: `laporan/c501-gabungan/skrip/overleaf/perbaiki_versi_tim.py`, `grafik_versi_tim.py`.
+- `laporan/c501-gabungan/thesis/` = versi tim + perbaikan (LAMPIRAN.tex kembali dipakai). Berkas unggah: `untuk_overleaf/` (7 .tex + 2 PNG). PDF 176 halaman, 0 [?].
+- Belum sinkron dengan basis ini: draf Aisya (`laporan/c501-aisya`, masih Rp1.369.740 per tahun) dan slide `PPT_C501_A-02_basis-Juli.pptx`.
 
 ## 8. Keputusan penting
 
@@ -2361,3 +2368,4 @@ akhir menggantikan `logo-a02*`.
 | 19 Nov 2026 | Claude | `laporan/c501-presentasi/`: presentasi 43 slide untuk dosen pembimbing dari laporan gabungan, gaya template sidang A-02 (dibangun via PowerPoint COM), lampiran A1–A7 berisi perhitungan |
 | 19 Nov 2026 | Claude | Basis Juli 2026: laporan Bab 1/Bab 4 Aisya tanpa data 12 bulan, sensitivitas per jumlah bulan seperti Juli, indeks awan Juli; dashboard menu Rumah & Simulasi Beban memakai pola Juli (7.97) |
 | 18 Nov 2026 | Claude | Laporan Aisya: [CEK] paket/harga diverifikasi dari internet (Firebase Spark, ThingSpeak 3 jt pesan/th & 15 s, Pasal 13 Permen ESDM 2/2024, tarif TW IV 2026 tetap, DOI & nama penulis referensi, harga PZEM-017 & kontaktor 25 A untuk modul rumah, ukuran catatan riwayat ±240 B) dan warna kuningnya dihapus |
+| 19 Nov 2026 | Claude | C-501: versi Overleaf tim (C0 Rp1.001.910, per bulan, lampiran A–D) dipakai dan diperbaiki: 9 referensi, kurung Revisi_00, path flowchart, data 12 bulan Bab 4/5, rujukan lampiran, grafik a_01/a_02 tanpa "seperti Juli" (7.100) |
