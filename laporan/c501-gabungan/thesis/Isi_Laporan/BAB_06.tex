@@ -39,7 +39,7 @@ Biaya daya modul sendiri (2,5 W) & 1,86 kWh = Rp2.687/bulan & R10 \\ \hline
 Manfaat bersih & $\pm$Rp47.609/bulan & R13 \\ \hline
 Investasi modul kendali dan material & Rp1.001.910 & R9; Subbab 4.4.3 \\ \hline
 \textit{Payback} sederhana; terdiskonto & 21,0 bulan; 22,3 bulan & Subbab 1.5.5 \\ \hline
-NPV\textsubscript{96}; IRR; rasio B/C & $\pm$Rp2.642.349; $\pm$4,69 \%/bulan; 3,64 & Subbab 1.5.5 \\ \hline
+$\mathrm{NPV}_{96}$; IRR; rasio B/C & $\pm$Rp2.642.349; $\pm$4,69 \%/bulan; 3,64 & Subbab 1.5.5 \\ \hline
 Kurtailmen rata-rata minimum agar kembali modal dalam 96 bulan & $\pm$9,4 kWh/bulan (26 \% bulan seperti Juli) & Subbab 1.5.5 \\ \hline
 Manfaat untuk kriteria C-251 (\textit{payback} $\leq$ 24 bulan) & Rp41.746/bulan; tercapai bila $\geq$ 88 \% bulan seperti Juli & Subbab 1.5.5 \\ \hline
 Tambahan impor PLN akibat beban AUTO & $\pm$1,8 kWh/bulan (basis replay 15,9 kWh); $\pm$4,1 kWh/bulan bila diskalakan ke 36,19 kWh (kasar) & Simulasi Juli 2026; R14 \\ \hline
@@ -59,7 +59,7 @@ Pada PLTS \textit{off-grid}, surplus siang tidak dapat disalurkan ke jaringan, d
 Sebagai ilustrasi, agar modul kendali (Rp1.001.910) kembali modal dalam umur 96 bulan, manfaat bersihnya harus Rp10.437 per bulan. Bila setiap kWh surplus yang dimanfaatkan menggantikan listrik diesel, kebutuhan itu setara dengan
 
 \begin{equation}\label{eq:h-6-1}
-\parbox{0.86\linewidth}{\centering E\textsubscript{impas} = 10.437 $\div$ 8.748 $\approx$ 1,2 kWh/bulan  (atau 3,5--4,2 kWh/bulan pada Rp2.500--3.000/kWh)}
+\begin{gathered} E_\mathrm{impas} = \frac{10.437}{8.748} \approx 1{,}2\ \text{kWh/bulan} \\ (\text{atau } 3{,}5\text{--}4{,}2\ \text{kWh/bulan pada Rp}2.500\text{--}3.000/\text{kWh}) \end{gathered}
 \end{equation}
 jauh lebih kecil daripada $\pm$9,4 kWh/bulan pada rumah yang membayar tarif PLN (Subbab 1.5.5). Ilustrasi ini hanya berlaku bila surplus benar-benar menggantikan energi yang jika tidak akan disuplai genset atau PLTD. Pada PLTS desa yang murni surya, nilai surplus lebih tepat diukur dari kegiatan produktif baru yang dimungkinkannya, misalnya memompa air bersih atau mengeringkan hasil panen, yang belum dapat dirupiahkan tanpa data desa nyata.
 
@@ -72,7 +72,7 @@ jauh lebih kecil daripada $\pm$9,4 kWh/bulan pada rumah yang membayar tarif PLN 
 
 \subsection{Sisi DC: Aki dan Sekring}\label{sec:6.2.1}
 
-Bank aki 3 $\times$ 9 Ah dapat mengalirkan arus hubung singkat sekitar 1 kA. Karena itu pemutus utamanya, F3 15 A, dipilih dari jenis keramik yang mampu memutus arus sebesar itu, dan setiap sekring dipilih dengan aturan koordinasi I\textsubscript{B} $\leq$ I\textsubscript{n} $\leq$ I\textsubscript{Z} \cite{h-H13} (Subbab 4.3.2.6). Ada dua risiko sisa yang diterima secara sadar: kabel dari aki ke terminal AKI tidak dilindungi sekring, dan gangguan di dalam satu aki dapat diumpani dua aki lainnya. Risiko ini ditekan dengan kabel sependek mungkin serta aki sejenis dan seumur. Purwarupa juga tidak punya sakelar utama, sehingga pemutusan dilakukan dengan mencabut F3. Pada instalasi riil, sekring per aki dan pemutus DC disarankan.
+Bank aki 3 $\times$ 9 Ah dapat mengalirkan arus hubung singkat sekitar 1 kA. Karena itu pemutus utamanya, F3 15 A, dipilih dari jenis keramik yang mampu memutus arus sebesar itu, dan setiap sekring dipilih dengan aturan koordinasi $I_\mathrm{B}$ $\leq$ $I_\mathrm{n}$ $\leq$ $I_\mathrm{Z}$ \cite{h-H13} (Subbab 4.3.2.6). Ada dua risiko sisa yang diterima secara sadar: kabel dari aki ke terminal AKI tidak dilindungi sekring, dan gangguan di dalam satu aki dapat diumpani dua aki lainnya. Risiko ini ditekan dengan kabel sependek mungkin serta aki sejenis dan seumur. Purwarupa juga tidak punya sakelar utama, sehingga pemutusan dilakukan dengan mencabut F3. Pada instalasi riil, sekring per aki dan pemutus DC disarankan.
 
 
 \setcounter{subsection}{1}
@@ -121,7 +121,7 @@ Tabel~\ref{tab:h-6-2} merangkum bahaya utama pada purwarupa, pengendalian yang s
 \rowcolor[gray]{0.92} \textbf{Bahaya} & \textbf{Pengendalian pada purwarupa} & \textbf{Risiko sisa} \\ \hline
 \endhead
 Hubung singkat bank aki ($\pm$1 kA) & F3 15 A keramik sebagai pemutus utama; kabel 4 mm\textsuperscript{2} & Kabel aki $\rightarrow$ terminal AKI tanpa sekring; gangguan di satu aki diumpani dua aki lain \\ \hline
-Arus lebih jalur panel, PCB, dan \textit{sense} & F1 5 A (1,25 $\times$ I\textsubscript{sc}), F4 2 A, F5 1 A & --- \\ \hline
+Arus lebih jalur panel, PCB, dan \textit{sense} & F1 5 A (1,25 $\times$ $I_\mathrm{sc}$), F4 2 A, F5 1 A & --- \\ \hline
 Pengosongan dalam aki & Proteksi semua kanal (V $\leq$ protV atau SoC \textless{} 50 \%); protV hanya 10,8--12,6 V; ambang lepas AUTO 98 \% & Tanpa data INA226, kanal MANUAL menyala sampai LVD inverter $\pm$10,5 V \\ \hline
 Data sensor hilang & Fail-safe: kanal AUTO OFF setelah 10 s tanpa data valid & Kanal MANUAL dibiarkan \\ \hline
 Relai menyala sesaat saat \textit{boot} & Relai aktif-LOW; pin ditulis HIGH sebelum dijadikan keluaran & Perilaku pin saat ESP32 \textit{crash} \\ \hline
@@ -150,11 +150,11 @@ Dampak langsung JDSS EMS adalah energi surya yang semula dipangkas menjadi terpa
 Pemanfaatan surplus mengurangi emisi hanya bila energi itu menggantikan listrik yang jika tidak akan diambil dari PLN atau genset, misalnya pemanas air yang memang akan tetap dipakai. Bila beban baru menyala karena ada surplus, misalnya pompa yang menyiram lebih sering, emisi tidak berkurang; manfaatnya adalah kerja produktif tanpa tambahan emisi. Batas atas emisi yang dihindari dihitung dengan
 
 \begin{equation}\label{eq:h-6-2}
-\parbox{0.86\linewidth}{\centering m\textsubscript{CO2} = (E\textsubscript{terserap} $-$ E\textsubscript{modul} $-$ E\textsubscript{impor,tambahan}) $\times$ FE\textsubscript{grid}}
+m_{\mathrm{CO}_2} = \left(E_\mathrm{terserap} - E_\mathrm{modul} - E_\mathrm{impor,tambahan}\right) \times \mathrm{FE}_\mathrm{grid}
 \end{equation}
-dengan FE\textsubscript{grid} faktor emisi sistem Jawa-Madura-Bali. Dari ESDM didapat angka 0,87 tCO\textsubscript{2}/MWh \cite{h-H16}. Konsumsi modul sendiri 2,5 W setara 1,86 kWh/bulan (31 hari).
+dengan $\mathrm{FE}_\mathrm{grid}$ faktor emisi sistem Jawa-Madura-Bali. Dari ESDM didapat angka 0,87 tCO\textsubscript{2}/MWh \cite{h-H16}. Konsumsi modul sendiri 2,5 W setara 1,86 kWh/bulan (31 hari).
 
-Dengan basis Juli 2026, $\pm$34,8 kWh/bulan terserap dan 1,86 kWh/bulan konsumsi modul: m\textsubscript{CO2} $\leq$ (34,8 $-$ 1,9) $\times$ 0,87 $\approx$ 28,7 kg CO\textsubscript{2}/bulan, sebelum dikurangi tambahan impor PLN. Bila taksiran kasar tambahan impor $\pm$4,1 kWh/bulan (Subbab 6.1.2) ikut dikurangi, batas atasnya menjadi (34,8 $-$ 1,9 $-$ 4,1) $\times$ 0,87 $\approx$ 25,1 kg CO\textsubscript{2}/bulan. Angka ini batas atas, karena memakai Metode B dan menganggap seluruh energi terserap menggantikan listrik PLN. Konsumsi modul sendiri memakan $\pm$5 \% manfaat itu, sehingga Spesifikasi No. 7 penting: modul penyerap surplus yang boros dapat meniadakan manfaat lingkungannya sendiri. Bagian terbesar konsumsi itu berasal dari regulator linear (Tabel~\ref{tab:h-4-5}); modul \textit{step-down} akan menghemat $\pm$1 W atau $\pm$0,74 kWh/bulan.
+Dengan basis Juli 2026, $\pm$34,8 kWh/bulan terserap dan 1,86 kWh/bulan konsumsi modul: $m_{\mathrm{CO}_2}$ $\leq$ (34,8 $-$ 1,9) $\times$ 0,87 $\approx$ 28,7 kg CO\textsubscript{2}/bulan, sebelum dikurangi tambahan impor PLN. Bila taksiran kasar tambahan impor $\pm$4,1 kWh/bulan (Subbab 6.1.2) ikut dikurangi, batas atasnya menjadi (34,8 $-$ 1,9 $-$ 4,1) $\times$ 0,87 $\approx$ 25,1 kg CO\textsubscript{2}/bulan. Angka ini batas atas, karena memakai Metode B dan menganggap seluruh energi terserap menggantikan listrik PLN. Konsumsi modul sendiri memakan $\pm$5 \% manfaat itu, sehingga Spesifikasi No. 7 penting: modul penyerap surplus yang boros dapat meniadakan manfaat lingkungannya sendiri. Bagian terbesar konsumsi itu berasal dari regulator linear (Tabel~\ref{tab:h-4-5}); modul \textit{step-down} akan menghemat $\pm$1 W atau $\pm$0,74 kWh/bulan.
 
 Pada PLTS \textit{off-grid} yang didukung genset, surplus yang menggantikan bahan bakar diesel menghindari emisi pembakaran secara langsung.
 

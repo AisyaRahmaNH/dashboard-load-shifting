@@ -101,7 +101,7 @@ Arus beban terbesar purwarupa dibatasi inverter 300 W: 300 $\div$ 220 $\approx$ 
 
 \subjudul{Penjelasan G. Konsumsi daya modul kendali (Spesifikasi No. 7)}
 
-Alat yang dimaksudkan menyerap surplus tidak boleh boros sendiri. Karena catunya regulator linear, daya yang diambil dari aki kira-kira V\textsubscript{aki} $\times$ I\textsubscript{PCB}, terlepas dari tegangan keluarannya. Target 2,5 W saat relai OFF diambil dari asumsi daya parasit modul kendali pada C-251 (A19), yang juga dipakai sebagai biaya operasional di Subbab 1.5. Konsumsi inverter tanpa beban ($\pm$0,3--0,5 A) dilaporkan terpisah karena inverter adalah bagian PLTS, bukan modul kendali. Perkiraan dari lembar data (Tabel~\ref{tab:h-4-5}) memberi $\pm$1,9--2,1 W saat semua relai OFF, sehingga target ini diperkirakan terpenuhi dengan margin kecil; saat tiga relai ON konsumsinya $\pm$4,6--5,2 W.
+Alat yang dimaksudkan menyerap surplus tidak boleh boros sendiri. Karena catunya regulator linear, daya yang diambil dari aki kira-kira $V_\mathrm{aki}$ $\times$ $I_\mathrm{PCB}$, terlepas dari tegangan keluarannya. Target 2,5 W saat relai OFF diambil dari asumsi daya parasit modul kendali pada C-251 (A19), yang juga dipakai sebagai biaya operasional di Subbab 1.5. Konsumsi inverter tanpa beban ($\pm$0,3--0,5 A) dilaporkan terpisah karena inverter adalah bagian PLTS, bukan modul kendali. Perkiraan dari lembar data (Tabel~\ref{tab:h-4-5}) memberi $\pm$1,9--2,1 W saat semua relai OFF, sehingga target ini diperkirakan terpenuhi dengan margin kecil; saat tiga relai ON konsumsinya $\pm$4,6--5,2 W.
 
 
 \subjudul{Penjelasan H. Waktu eksekusi logika kendali (Spesifikasi No. 8)}
@@ -283,7 +283,7 @@ Tabel~4.1 merangkum alasan pemilihan tiap komponen fisik, alternatif yang dipert
 \hline
 \rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
 \endhead
-Panel 50~Wp monokristal 36 sel & Panel 20~Wp; panel 100~Wp & V\textsubscript{mp} 18,2~V cocok untuk aki 12~V; arus $\leq$ 3~A aman untuk kabel 2,5~mm\textsuperscript{2} dan SCC; cukup untuk mengisi aki 27~Ah dan memunculkan kondisi aki penuh dalam beberapa jam cerah; ukuran muat di maket & Daya kecil; surplus yang bisa diserap hanya puluhan watt \\ \hline
+Panel 50~Wp monokristal 36 sel & Panel 20~Wp; panel 100~Wp & $V_\mathrm{mp}$ 18,2~V cocok untuk aki 12~V; arus $\leq$ 3~A aman untuk kabel 2,5~mm\textsuperscript{2} dan SCC; cukup untuk mengisi aki 27~Ah dan memunculkan kondisi aki penuh dalam beberapa jam cerah; ukuran muat di maket & Daya kecil; surplus yang bisa diserap hanya puluhan watt \\ \hline
 SCC PWM 30~A & SCC MPPT & Unit yang tersedia; deteksi surplus tidak bergantung pada MPPT karena memakai tegangan \textit{float} dan arus aki & Panel bekerja pada tegangan aki sehingga daya ambil \textless{} 50~Wp (Subbab~2.2.3) \\ \hline
 Aki 3 $\times$ 12~V 9~Ah VRLA paralel & Satu aki 7~Ah (C-251); LiFePO\textsubscript{4} & Kapasitas 324~Wh memberi $\pm$2 jam beban penuh sampai DoD 50 \%; bebas perawatan; tegangan \textit{float} 13,6~V mudah dikenali & Umur siklus pendek; tegangan turun saat beban besar sehingga ambang tegangan perlu jeda dan filter \\ \hline
 Inverter 300~W sinus termodifikasi & Inverter sinus murni & Murah dan cukup untuk beban 60~W; meniru rumah yang bebannya AC & Konsumsi diam $\pm$0,43~A; gelombang mengganggu akurasi daya PZEM \\ \hline
@@ -311,7 +311,7 @@ Komponen utama sisi daya dirangkum pada Tabel~4.2.
 \hline
 \rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Tipe} & \textbf{Spesifikasi dan keterangan} \\ \hline
 \endhead
-Panel surya & ST Solar SP050W-36-M, monokristal 36 sel & 50~Wp; V\textsubscript{mp} 18,24~V; I\textsubscript{mp} 2,75~A; V\textsubscript{oc} 21,8~V; I\textsubscript{sc} 2,87~A; 670 $\times$ 400 $\times$ 25~mm \\ \hline
+Panel surya & ST Solar SP050W-36-M, monokristal 36 sel & 50~Wp; $V_\mathrm{mp}$ 18,24~V; $I_\mathrm{mp}$ 2,75~A; $V_\mathrm{oc}$ 21,8~V; $I_\mathrm{sc}$ 2,87~A; 670 $\times$ 400 $\times$ 25~mm \\ \hline
 SCC & Mitsuyama MS-SC30A (PWM) & 12/24~V otomatis, 30~A, PV maks. 50~V. Terminal LOAD tidak dipakai; PV- tidak disambung ke BUS- \\ \hline
 Aki & 3 $\times$ Baole 6-DFM-8 12~V 9~Ah (VRLA) & Paralel model bintang: 27~Ah, $\pm$324~Wh; energi pakai pada DoD 50 \% $\pm$162~Wh \\ \hline
 Inverter & VOZ 300~W, sinus termodifikasi & 12~V DC ke 220~V AC; konsumsi tanpa beban $\pm$0,3--0,5~A \\ \hline
@@ -395,21 +395,21 @@ PCB modul kendali dirancang tim untuk menggantikan susunan ESP32 DevKit, kabel j
 \textbf{Disipasi LM7805.} Arus terbesar yang melewati LM7805 diperkirakan 0,45 A (ESP32 saat memancar Wi-Fi ditambah tiga kumparan relai 3 $\times$ 71,4 mA). Pada tegangan aki tertinggi 14,4 V, daya yang menjadi panas adalah
 
 \begin{equation}\label{eq:h-4-1}
-\parbox{0.86\linewidth}{\centering P\textsubscript{D} = (V\textsubscript{in} $-$ V\textsubscript{out}) $\times$ I = (14,4 $-$ 5,0) V $\times$ 0,45 A $\approx$ 4,2 W}
+P_\mathrm{D} = (V_\mathrm{in} - V_\mathrm{out}) \times I = (14{,}4 - 5{,}0)\ \text{V} \times 0{,}45\ \text{A} \approx 4{,}2\ \text{W}
 \end{equation}
-Pada tegangan \textit{float} 13,6 V, angkanya 3,9 W. Suhu sambungan dihitung dari rantai resistansi termal sambungan--kemasan ($\theta$\textsubscript{JC}), kemasan--heatsink ($\theta$\textsubscript{CS}), dan heatsink--udara ($\theta$\textsubscript{SA}):
+Pada tegangan \textit{float} 13,6 V, angkanya 3,9 W. Suhu sambungan dihitung dari rantai resistansi termal sambungan--kemasan ($\theta_\mathrm{JC}$), kemasan--heatsink ($\theta_\mathrm{CS}$), dan heatsink--udara ($\theta_\mathrm{SA}$):
 
 \begin{equation}\label{eq:h-4-2}
-\parbox{0.86\linewidth}{\centering T\textsubscript{J} = T\textsubscript{A} + P\textsubscript{D} $\times$ ($\theta$\textsubscript{JC} + $\theta$\textsubscript{CS} + $\theta$\textsubscript{SA})}
+T_\mathrm{J} = T_\mathrm{A} + P_\mathrm{D} \left(\theta_\mathrm{JC} + \theta_\mathrm{CS} + \theta_\mathrm{SA}\right)
 \end{equation}
-Dengan suhu udara dalam box T\textsubscript{A} = 40 $^{\circ}$C, $\theta$\textsubscript{JC} $\approx$ 5 $^{\circ}$C/W untuk kemasan TO-220, dan $\theta$\textsubscript{CS} $\approx$ 0,5 $^{\circ}$C/W dengan pasta termal, syarat T\textsubscript{J} $\leq$ 125 $^{\circ}$C memberi
+Dengan suhu udara dalam box $T_\mathrm{A}$ = 40 $^{\circ}$C, $\theta_\mathrm{JC}$ $\approx$ 5 $^{\circ}$C/W untuk kemasan TO-220, dan $\theta_\mathrm{CS}$ $\approx$ 0,5 $^{\circ}$C/W dengan pasta termal, syarat $T_\mathrm{J}$ $\leq$ 125 $^{\circ}$C memberi
 
 \begin{equation}\label{eq:h-4-3}
-\parbox{0.86\linewidth}{\centering $\theta$\textsubscript{SA} $\leq$ (125 $-$ 40) $\div$ 4,2 $-$ 5,5 $\approx$ 14,7 $^{\circ}$C/W}
+\theta_\mathrm{SA} \le \frac{125 - 40}{4{,}2} - 5{,}5 \approx 14{,}7\ {}^{\circ}\text{C/W}
 \end{equation}
-Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim, tetapi praktis tanpa margin pada kondisi terburuk. Dengan heatsink 10 $^{\circ}$C/W, T\textsubscript{J} $\approx$ 40 + 4,2 $\times$ 15,5 $\approx$ 105 $^{\circ}$C. Tanpa heatsink ($\theta$\textsubscript{JA} kemasan TO-220 sekitar 50--65 $^{\circ}$C/W), regulator akan masuk perlindungan termal internalnya. Bila itu terjadi, keluaran 5 V terputus, ESP32 dan relai padam, dan beban ikut OFF; kegagalan ini aman bagi aki dan beban, tetapi menghentikan kendali. Karena itu disarankan heatsink $\leq$ 10 $^{\circ}$C/W, dan suhu heatsink diukur saat tiga relai ON pada uji catu (Spesifikasi No. 5).
+Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim, tetapi praktis tanpa margin pada kondisi terburuk. Dengan heatsink 10 $^{\circ}$C/W, $T_\mathrm{J}$ $\approx$ 40 + 4,2 $\times$ 15,5 $\approx$ 105 $^{\circ}$C. Tanpa heatsink ($\theta_\mathrm{JA}$ kemasan TO-220 sekitar 50--65 $^{\circ}$C/W), regulator akan masuk perlindungan termal internalnya. Bila itu terjadi, keluaran 5 V terputus, ESP32 dan relai padam, dan beban ikut OFF; kegagalan ini aman bagi aki dan beban, tetapi menghentikan kendali. Karena itu disarankan heatsink $\leq$ 10 $^{\circ}$C/W, dan suhu heatsink diukur saat tiga relai ON pada uji catu (Spesifikasi No. 5).
 
-\textbf{Disipasi LM1117.} Untuk jalur 3,3 V, P\textsubscript{D} = (5,0 $-$ 3,3) $\times$ I\textsubscript{3V3}. Dengan beban INA226 dan PZEM-004T saja, arusnya puluhan miliampere dan disipasinya kecil; bila ESP32 juga dicatu dari jalur ini, arus puncaknya dapat mencapai $\pm$0,5 A dan disipasinya $\pm$0,85 W.
+\textbf{Disipasi LM1117.} Untuk jalur 3,3 V, $P_\mathrm{D}$ = (5,0 $-$ 3,3) $\times$ $I_\mathrm{3V3}$. Dengan beban INA226 dan PZEM-004T saja, arusnya puluhan miliampere dan disipasinya kecil; bila ESP32 juga dicatu dari jalur ini, arus puncaknya dapat mencapai $\pm$0,5 A dan disipasinya $\pm$0,85 W.
 
 \textbf{Konektor.} Sambungan PCB dirangkum pada Tabel~\ref{tab:h-4-4}. Pemetaan pin mengikuti firmware (Subbab 4.3.2.6). Masukan relai aktif-LOW; firmware menulis HIGH sebelum pin dijadikan keluaran, sehingga relai tidak menyala sesaat ketika ESP32 baru menyala.
 
@@ -425,13 +425,13 @@ Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim
 Terminal catu KF301 2 pin (RAB) & BUS+ melalui F4 2 A, BUS$-$ & Masukan 10,5--14,4 V & F4 dicabut saat mengunggah firmware lewat USB, agar catu USB dan LM7805 tidak saling mengumpani \textbf{[} \\ \hline
 H1 & Modul relai 4 kanal & 5 V, GND, IN1 GPIO33 (pompa), IN2 GPIO25 (pemanas), IN3 GPIO26 (LED), IN4 GPIO27 (cadangan) & Aktif-LOW; cocokkan dengan dokumen PCB awal (26/25/33/32) \\ \hline
 H2 & PZEM-004T v3 & 3,3 V (pin 1), GND, RX2 GPIO16, TX2 GPIO17 & UART2, Modbus-RTU 9600 baud \\ \hline
-H5 & INA226 & 3,3 V, GND, SDA GPIO21, SCL GPIO22 & I\textsuperscript{2}C alamat 0x40; \textit{shunt} eksternal, resistor R100 modul dilepas \\ \hline
+H5 & INA226 & 3,3 V, GND, SDA GPIO21, SCL GPIO22 & $I^2$C alamat 0x40; \textit{shunt} eksternal, resistor R100 modul dilepas \\ \hline
 \end{longtable}
 \endgroup
 \textbf{Neraca arus dan daya catu.} Karena kedua regulator linear, arus yang diambil dari BUS aki praktis sama dengan jumlah arus semua beban catu ditambah arus diam LM7805 ($\pm$5 mA), terlepas dari tegangan keluarannya. Daya yang diambil dari aki karena itu
 
 \begin{equation}\label{eq:h-4-4}
-\parbox{0.86\linewidth}{\centering P\textsubscript{aki} = V\textsubscript{aki} $\times$ (I\textsubscript{5V} + I\textsubscript{3V3} + I\textsubscript{Q})}
+P_\mathrm{aki} = V_\mathrm{aki} \times \left(I_\mathrm{5V} + I_\mathrm{3V3} + I_\mathrm{Q}\right)
 \end{equation}
 Tabel~\ref{tab:h-4-5} merangkum perkiraannya dari lembar data. Hasilnya dipakai di tiga tempat: arus puncak $\pm$0,48 A cocok dengan asumsi 0,45 A pada pemilihan F4 dan Persamaan 4.1; konsumsi saat relai OFF $\pm$1,9--2,1 W masih di bawah target 2,5 W Spesifikasi No. 7; dan konsumsi saat tiga relai ON $\pm$4,6--5,2 W memperlihatkan harga regulator linear. Dengan modul \textit{step-down} berefisiensi $\pm$85 \%, catu yang sama hanya menarik $\pm$0,9 W saat relai OFF, sehingga pilihan regulator linear menambah $\pm$1 W beban parasit; konsekuensi ini dicatat pada Subbab 6.3.2. Angka di tabel adalah perkiraan, bukan hasil ukur.
 
@@ -452,10 +452,10 @@ Arus diam LM7805 & --- & $\pm$0,005 & $\pm$0,005 & $\pm$0,005 & \cite{h-H11} \\ 
 \textbf{Daya dari aki pada 12,8--14,4 V} & --- & \textbf{$\pm$1,9--2,1 W} & \textbf{$\pm$4,6--5,2 W} & \textbf{$\pm$6,9 W pada 14,4 V} & Persamaan 4.4 \\ \hline
 \end{longtable}
 \endgroup
-\textbf{Lebar jalur.} Jalur tembaga harus mampu mengalirkan arus kerjanya tanpa panas berlebih, dan jalur sebelum regulator tidak boleh lebih lemah daripada sekring yang melindunginya (prinsip I\textsubscript{B} $\leq$ I\textsubscript{n} $\leq$ I\textsubscript{Z} yang sama dengan pemilihan sekring). Untuk jalur luar dengan tembaga 1 oz (35 $\mu$m), IPC-2221 \cite{h-H25} memberi hubungan
+\textbf{Lebar jalur.} Jalur tembaga harus mampu mengalirkan arus kerjanya tanpa panas berlebih, dan jalur sebelum regulator tidak boleh lebih lemah daripada sekring yang melindunginya (prinsip $I_\mathrm{B}$ $\leq$ $I_\mathrm{n}$ $\leq$ $I_\mathrm{Z}$ yang sama dengan pemilihan sekring). Untuk jalur luar dengan tembaga 1 oz (35 $\mu$m), IPC-2221 \cite{h-H25} memberi hubungan
 
 \begin{equation}\label{eq:h-4-5}
-\parbox{0.86\linewidth}{\centering I = 0,048 $\times$ $\Delta$T\textsuperscript{0,44} $\times$ A\textsuperscript{0,725}, A dalam mil\textsuperscript{2}}
+I = 0{,}048 \, \Delta T^{0{,}44} \, A^{0{,}725}, \qquad A \text{ dalam mil}^2
 \end{equation}
 Dengan kenaikan suhu $\Delta$T = 10 $^{\circ}$C, arus 0,5 A memerlukan penampang $\pm$6 mil\textsuperscript{2} atau lebar $\pm$0,12 mm, 1 A memerlukan $\pm$0,30 mm, dan arus nominal F4 sebesar 2 A memerlukan $\pm$0,78 mm. Karena itu jalur dari terminal catu sampai masukan LM7805 sebaiknya $\geq$ 0,8 mm, jalur 5 V ke H1 $\geq$ 0,5 mm, dan jalur sinyal cukup lebar standar 0,25 mm, pada PCB lebarnya Adalah 0,8 mm untuk jalur power supply.
 
@@ -470,7 +470,7 @@ Sensor dipasang sebagai berikut:
 
 \begin{itemize}
 \item \textbf{\textit{Shunt}} 50~A/75~mV dipasang pada kabel negatif aki, di antara terminal AKI- dan BUS-. Dua sekrup kecil \textit{sense} pada \textit{shunt} dihubungkan ke IN+ dan IN- INA226 dengan kabel berpilin, dan juga ke PZEM-015.
-\item \textbf{INA226}: pin VBS mengambil tegangan bus melalui F5 (1~A). Modul terhubung ke ESP32 melalui header H5 di PCB: SDA GPIO21, SCL GPIO22, catu 3,3~V, alamat I\textsuperscript{2}C 0x40.
+\item \textbf{INA226}: pin VBS mengambil tegangan bus melalui F5 (1~A). Modul terhubung ke ESP32 melalui header H5 di PCB: SDA GPIO21, SCL GPIO22, catu 3,3~V, alamat $I^2$C 0x40.
 \item \textbf{PZEM-004T} terhubung ke UART2 ESP32 (RX GPIO16, TX GPIO17) dengan catu 3,3~V. CT-nya melingkupi kabel fasa keluaran inverter sebelum percabangan ke tiga kanal, sehingga yang terukur adalah \textbf{total} daya semua beban ditambah pembacaan dasar tanpa beban.
 \item \textbf{PZEM-015} di pintu box hanya menampilkan tegangan, arus, dan energi aki secara lokal.
 \end{itemize}
@@ -531,12 +531,12 @@ Kuning-hijau tidak dipakai karena merupakan warna arde \cite{h-H6}.
 \end{figure}
 \textbf{Pengaman.}
 
-Purwarupa tidak memakai MCB maupun kontaktor; pengamannya hanya sekring (Tabel~4.4). Rating dipilih agar arus kerja I\textsubscript{B} tidak memutus sekring, sementara sekring tetap memutus sebelum kabel di belakangnya melewati kemampuan hantarnya I\textsubscript{Z} \cite{h-H13}:
+Purwarupa tidak memakai MCB maupun kontaktor; pengamannya hanya sekring (Tabel~4.4). Rating dipilih agar arus kerja $I_\mathrm{B}$ tidak memutus sekring, sementara sekring tetap memutus sebelum kabel di belakangnya melewati kemampuan hantarnya $I_\mathrm{Z}$ \cite{h-H13}:
 
 \begin{equation}\label{eq:i-4-1}
-\parbox{0.86\linewidth}{\centering I\textsubscript{B} $\leq$ I\textsubscript{n} $\leq$ I\textsubscript{Z},      I\textsubscript{2} $\leq$ 1,45  I\textsubscript{Z}}
+I_\mathrm{B} \le I_\mathrm{n} \le I_\mathrm{Z}, \qquad I_2 \le 1{,}45 \, I_\mathrm{Z}
 \end{equation}
-dengan I\textsubscript{n} arus nominal sekring dan I\textsubscript{2} arus yang menjamin sekring putus.
+dengan $I_\mathrm{n}$ arus nominal sekring dan $I_2$ arus yang menjamin sekring putus.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -547,9 +547,9 @@ dengan I\textsubscript{n} arus nominal sekring dan I\textsubscript{2} arus yang 
 \hline
 \rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Jalur} & \textbf{Dasar pemilihan} & \textbf{Rating} \\ \hline
 \endhead
-F1 & Panel $\rightarrow$ SCC & I\textsubscript{sc} $\times$ 1,25 = 2,87 $\times$ 1,25 = 3,6~A & 5~A \\ \hline
-F2 & SCC $\rightarrow$ BUS+ & Dihapus: kabel 2,5~mm\textsuperscript{2} (I\textsubscript{Z} 25~A) sudah terlindungi F3 & -- \\ \hline
-F3 & AKI+ $\rightarrow$ BUS+ (utama) & Arus terburuk 8,8~A (75~W AC / 0,9 + 4~W pada 10,5~V + PCB 0,45~A); I\textsubscript{B} = 1,25 $\times$ 8,8 = 11~A; ukuran standar terkecil $\geq$ 11~A; kabel 4~mm\textsuperscript{2}; arus hubung singkat bank aki $\pm$1~kA sehingga dipilih keramik & 15~A keramik 6,3 $\times$ 32~mm \\ \hline
+F1 & Panel $\rightarrow$ SCC & $I_\mathrm{sc}$ $\times$ 1,25 = 2,87 $\times$ 1,25 = 3,6~A & 5~A \\ \hline
+F2 & SCC $\rightarrow$ BUS+ & Dihapus: kabel 2,5~mm\textsuperscript{2} ($I_\mathrm{Z}$ 25~A) sudah terlindungi F3 & -- \\ \hline
+F3 & AKI+ $\rightarrow$ BUS+ (utama) & Arus terburuk 8,8~A (75~W AC / 0,9 + 4~W pada 10,5~V + PCB 0,45~A); $I_\mathrm{B}$ = 1,25 $\times$ 8,8 = 11~A; ukuran standar terkecil $\geq$ 11~A; kabel 4~mm\textsuperscript{2}; arus hubung singkat bank aki $\pm$1~kA sehingga dipilih keramik & 15~A keramik 6,3 $\times$ 32~mm \\ \hline
 F4 & BUS+ $\rightarrow$ PCB & $\pm$0,45~A (ESP32 + tiga kumparan relai); melindungi kabel 0,75~mm\textsuperscript{2} & 2~A kaca 5 $\times$ 20~mm \\ \hline
 F5 & BUS+ $\rightarrow$ \textit{sense} INA226/PZEM-015 & \textless{} 10~mA & 1~A kaca 5 $\times$ 20~mm \\ \hline
 \end{longtable}
@@ -586,7 +586,7 @@ Tabel~\ref{tab:z-4-1} merangkum sambungan antara ESP32 dan perangkat masukan--ke
 \hline
 \rowcolor[gray]{0.92} \textbf{Fungsi} & \textbf{Perangkat} & \textbf{Pin ESP32} & \textbf{Antarmuka} & \textbf{Catatan} \\ \hline
 \endhead
-Tegangan dan arus aki & INA226 (modul, header H5) & GPIO21 (SDA), GPIO22 (SCL) & I\textsuperscript{2}C, alamat 0x40 & Catu 3,3 V; \textit{shunt} eksternal 50 A/75 mV di kabel negatif aki, resistor R100 modul dilepas \\ \hline
+Tegangan dan arus aki & INA226 (modul, header H5) & GPIO21 (SDA), GPIO22 (SCL) & $I^2$C, alamat 0x40 & Catu 3,3 V; \textit{shunt} eksternal 50 A/75 mV di kabel negatif aki, resistor R100 modul dilepas \\ \hline
 Daya AC beban & PZEM-004T v3 & GPIO16 (RX2, ke TX PZEM), GPIO17 (TX2, ke RX PZEM) & UART2, Modbus-RTU 9600 baud (bawaan pustaka) & Catu 3,3 V (H2 pin 1); CT pada fasa keluaran inverter sebelum percabangan \\ \hline
 Relai CH1: pompa & Modul relai 4 kanal & GPIO33 & Keluaran digital, aktif-LOW, terminal NO & Prioritas 1 bawaan \\ \hline
 Relai CH2: pemanas & Modul relai 4 kanal & GPIO25 & Keluaran digital, aktif-LOW, terminal NO & Prioritas 2 bawaan \\ \hline
@@ -634,7 +634,7 @@ Gambar~\ref{fig:z-4-1} memperlihatkan alur satu siklus kendali. Langkah-langkahn
 
 \begin{enumerate}
 \item \textbf{Persiapan (setup()).} Relai dipadamkan, pengaturan (muatPengaturan()) dan SoC terakhir (muatSoC()) dibaca dari NVS, lalu INA226, Wi-Fi, NTP, dan MQTT disiapkan. Status PENUH tidak ikut dipulihkan dari NVS dan harus dibuktikan ulang lewat sinkron penuh.
-\item \textbf{Akuisisi (bacaBaterai()).} Setiap 2 s, tegangan bus dan arus dibaca dari INA226. Chip merata-ratakan 256 konversi, sehingga satu pembacaan mewakili $\pm$2,1 s. Bila terjadi galat I\textsuperscript{2}C, sampel dilewati dan INA226 diinisialisasi ulang pada siklus berikutnya.
+\item \textbf{Akuisisi (bacaBaterai()).} Setiap 2 s, tegangan bus dan arus dibaca dari INA226. Chip merata-ratakan 256 konversi, sehingga satu pembacaan mewakili $\pm$2,1 s. Bila terjadi galat $I^2$C, sampel dilewati dan INA226 diinisialisasi ulang pada siklus berikutnya.
 \item \textbf{Validasi.} Sampel yang tegangannya melompat lebih dari 2 V dari sampel sebelumnya dibuang, paling banyak dua kali berturut-turut; setelah itu dianggap nyata. Tegangan di luar 9--16,5 V (misalnya 0 V saat INA226 baru menyala) juga dibuang sebelum masuk tapis, dan penghitung sampel stabil diulang dari nol. Arus dianggap tidak valid bila tegangan \textit{shunt} mendekati batas ukur. Bila tidak ada sampel valid selama lebih dari 10 s, semua kanal AUTO dimatikan (\textit{fail-safe}).
 \item \textbf{Penapisan.} Tegangan ditapis EMA ($\alpha$ = 0,3) dan hanya dipakai untuk keputusan. Arus ditapis EMA ($\alpha$ = 0,2) hanya untuk syarat sinkron penuh. Telemetri dan riwayat memakai nilai mentah.
 \item \textbf{SoC (perbaruiSoC()).} SoC diperbarui dengan \textit{Coulomb counting} dari arus mentah dan selang waktu nyata (Subbab 4.3.3.3).
@@ -714,7 +714,7 @@ EMA arus (ALPHA\_A\_SINKRON) & 0,2 & $\tau$ $\approx$ 9,0 s; hanya untuk syarat 
 Penolak lonjakan (LONJAKAN\_V\_MAKS, TOLAK\_BERTURUT\_MAKS) & \textgreater{} 2 V; maks 2 sampel & Tegangan aki 12 V tidak mungkin berubah 2 V dalam 2 s; setelah 2 kali dianggap nyata & Tidak \\ \hline
 Kapasitas aki (KAPASITAS\_AH) & 27 Ah & 3 $\times$ 9 Ah paralel (C20 datasheet) & Tidak \\ \hline
 Efisiensi pengisian (EFISIENSI\_CAS) & 0,90 & Efisiensi coulomb aki timbal-asam 0,85--0,95 & Tidak \\ \hline
-Peukert (PEUKERT\_K, ARUS\_RATING\_A) & 1,15; 1,35 A & VRLA umumnya 1,10--1,25; I\textsubscript{20} = 27 Ah $\div$ 20 h & Tidak \\ \hline
+Peukert (PEUKERT\_K, ARUS\_RATING\_A) & 1,15; 1,35 A & VRLA umumnya 1,10--1,25; $I_{20}$ = 27 Ah $\div$ 20 h & Tidak \\ \hline
 \textit{Deadband} arus (ARUS\_DEADBAND\_A) & 0,05 A & Arus lebih kecil dianggap nol agar \textit{offset} tidak menumpuk & Tidak \\ \hline
 Tegangan \textit{float} (floatV) & 13,6 V (diterima 12,5--15,0 V) & Setelan \textit{float} SCC; ambang dipakai floatV $-$ 0,1 = 13,5 V sebagai margin galat ukur & Ya \\ \hline
 Arus ekor sinkron (ARUS\_EKOR\_A, ARUS\_EKOR\_BATAL\_A) & Mulai $\leq$ 0,54 A; batal \textgreater{} 0,70 A; 3 menit & 2 \%C dan 2,6 \%C; histeresis agar penghitung tidak batal karena derau & Tidak \\ \hline
@@ -736,11 +736,11 @@ Taksiran OCV (ARUS\_ISTIRAHAT\_A, T\_ISTIRAHAT\_MS) & \textbar{}I\textbar{} $\le
 \endgroup
 Tiga konstanta memerlukan penjelasan lebih rinci.
 
-\textbf{Arus ekor dan arus laju.} Arus ekor 2 \%C untuk C = 27 Ah adalah 0,02 $\times$ 27 = 0,54 A, dan batas batalnya 0,026 $\times$ 27 = 0,70 A. Arus laju 20 jam untuk koreksi Peukert adalah I\textsubscript{20} = 27 $\div$ 20 = 1,35 A.
+\textbf{Arus ekor dan arus laju.} Arus ekor 2 \%C untuk C = 27 Ah adalah 0,02 $\times$ 27 = 0,54 A, dan batas batalnya 0,026 $\times$ 27 = 0,70 A. Arus laju 20 jam untuk koreksi Peukert adalah $I_{20}$ = 27 $\div$ 20 = 1,35 A.
 
 \textbf{Ambang lepas bertingkat 98 \% dan 90 \%.} Energi yang "dipinjam" dari aki sebelum beban dilepas adalah (100 \% $-$ ambang) $\times$ kapasitas. Untuk purwarupa (27 Ah $\times$ 12,8 V $\approx$ 346 Wh), pita 98 \% meminjam paling banyak $\pm$7 Wh, sedangkan pita 90 \% $\pm$35 Wh. Pemanas dan LED dilepas begitu SoC \textless{} 98 \%. Pompa, sebagai kanal AUTO terakhir, disisakan sampai SoC \textless{} 90 \%: dengan arus $\pm$1,1 A pompa dapat terus menyala paling lama $\pm$2,5 jam setelah surplus hilang, dibanding $\pm$30 menit bila dilepas pada 98 \% \cite{a-A2}. Alasan lengkapnya disajikan pada Subbab 5.2.5.
 
-\textbf{protV 11,9 V.} Menurut tabel OCV firmware (Tabel~\ref{tab:z-4-4}), SoC 50 \% setara 12,10 V dan 11,96 V setara SoC 40 \%, sehingga 11,9 V istirahat setara SoC $\pm$36 \%. Batas DoD 50 \% karena itu dijaga terutama oleh syarat SoC \textless{} 50 \%, sedangkan ambang tegangan menjadi cadangan bila SoC belum punya acuan. Saat berbeban, tegangan turun sebesar I $\times$ R\textsubscript{dalam}, sehingga 11,9 V berbeban tercapai pada SoC yang lebih tinggi. Pada beban kecil (pompa saja) tegangan hampir tidak turun, sehingga hanya syarat SoC yang bekerja. Bila tim ingin ambang tegangan juga menjaga 50 \% pada beban kecil, protV perlu $\pm$12,1 V, dengan konsekuensi proteksi lebih cepat aktif saat beban besar \cite{a-A2}
+\textbf{protV 11,9 V.} Menurut tabel OCV firmware (Tabel~\ref{tab:z-4-4}), SoC 50 \% setara 12,10 V dan 11,96 V setara SoC 40 \%, sehingga 11,9 V istirahat setara SoC $\pm$36 \%. Batas DoD 50 \% karena itu dijaga terutama oleh syarat SoC \textless{} 50 \%, sedangkan ambang tegangan menjadi cadangan bila SoC belum punya acuan. Saat berbeban, tegangan turun sebesar I $\times$ $R_\mathrm{dalam}$, sehingga 11,9 V berbeban tercapai pada SoC yang lebih tinggi. Pada beban kecil (pompa saja) tegangan hampir tidak turun, sehingga hanya syarat SoC yang bekerja. Bila tim ingin ambang tegangan juga menjaga 50 \% pada beban kecil, protV perlu $\pm$12,1 V, dengan konsekuensi proteksi lebih cepat aktif saat beban besar \cite{a-A2}
 
 
 \setcounter{subsubsection}{2}
@@ -750,22 +750,22 @@ Tiga konstanta memerlukan penjelasan lebih rinci.
 INA226 mengukur tegangan pada \textit{shunt} eksternal 50 A/75 mV di kabel negatif aki dan tegangan bus aki. Resistansi \textit{shunt} adalah 75 mV $\div$ 50 A = 1,5 m$\Omega$. Dengan resolusi tegangan \textit{shunt} INA226 sebesar 2,5 $\mu$V dan rentang $\pm$81,92 mV \cite{z-Z24}, resolusi arus mentah adalah 2,5 $\mu$V $\div$ 1,5 m$\Omega$ $\approx$ 1,67 mA dan batas ukurnya $\pm$54,6 A, jauh di atas arus purwarupa (\textless{} 10 A). Resolusi tegangan bus adalah 1,25 mV \cite{z-Z24}. Register kalibrasi INA226 mengikuti rumus lembar data:
 
 \begin{equation}\label{eq:z-4-1}
-\parbox{0.86\linewidth}{\centering CAL = 0,00512 / (Current\_LSB $\times$ R\textsubscript{shunt})}
+\mathrm{CAL} = \frac{0{,}00512}{\text{Current\_LSB} \times R_\mathrm{shunt}}
 \end{equation}
-Pada firmware, nilai CAL dan Current\_LSB dihitung otomatis oleh pustaka INA226\_WE dari R\textsubscript{shunt} = 0,0015 $\Omega$ melalui fungsi setResistorRange(). Chip diatur pada mode kontinu dengan rata-rata 256 konversi dan waktu konversi 4,156 ms untuk tegangan \textit{shunt} maupun bus, sehingga satu hasil mewakili 256 $\times$ 2 $\times$ 4,156 ms $\approx$ 2,13 s. Dengan begitu, pulsa PWM dari SCC dan lonjakan beban ikut terhitung dalam rata-rata. Konfigurasi sebelumnya (16 $\times$ 1,1 ms $\times$ 2 $\approx$ 35 ms) hanya mencuplik sebagian kecil dari setiap 2 s.
+Pada firmware, nilai CAL dan Current\_LSB dihitung otomatis oleh pustaka INA226\_WE dari $R_\mathrm{shunt}$ = 0,0015 $\Omega$ melalui fungsi setResistorRange(). Chip diatur pada mode kontinu dengan rata-rata 256 konversi dan waktu konversi 4,156 ms untuk tegangan \textit{shunt} maupun bus, sehingga satu hasil mewakili 256 $\times$ 2 $\times$ 4,156 ms $\approx$ 2,13 s. Dengan begitu, pulsa PWM dari SCC dan lonjakan beban ikut terhitung dalam rata-rata. Konfigurasi sebelumnya (16 $\times$ 1,1 ms $\times$ 2 $\approx$ 35 ms) hanya mencuplik sebagian kecil dari setiap 2 s.
 
 \textbf{SoC dengan} \textbf{\textit{Coulomb counting}}\textbf{.} Setiap ada sampel valid, muatan aki diperbarui dari arus \textbf{mentah} I (positif saat mengisi) dan selang waktu nyata $\Delta$t sejak sampel sebelumnya, diukur dengan millis(). Selang nyata dipakai agar muatan tetap terhitung ketika loop() sempat tertahan oleh komunikasi HTTPS; selang yang lebih dari 60 s dipotong menjadi 60 s karena datanya dianggap hilang.
 
 \begin{equation}\label{eq:z-4-2}
-\parbox{0.86\linewidth}{\centering Q\textsubscript{k} = Q\textsubscript{k$-$1} + $\eta$ $\cdot$ I $\cdot$ $\Delta$t,   untuk I $\geq$ 0,05 A (mengisi)}
+Q_k = Q_{k-1} + \eta \, I \, \Delta t, \qquad \text{untuk } I \ge 0{,}05\ \text{A (mengisi)}
 \end{equation}
 \begin{equation}\label{eq:z-4-3}
-\parbox{0.86\linewidth}{\centering Q\textsubscript{k} = Q\textsubscript{k$-$1} $-$ I\textsubscript{eff} $\cdot$ $\Delta$t,   untuk I $\leq$ $-$0,05 A (membuang)}
+Q_k = Q_{k-1} - I_\mathrm{eff} \, \Delta t, \qquad \text{untuk } I \le -0{,}05\ \text{A (membuang)}
 \end{equation}
 \begin{equation}\label{eq:z-4-4}
-\parbox{0.86\linewidth}{\centering I\textsubscript{eff} = I\textsubscript{20} $\cdot$ (\textbar{}I\textbar{} / I\textsubscript{20})\textsuperscript{k}  jika \textbar{}I\textbar{} \textgreater{} I\textsubscript{20};   I\textsubscript{eff} = \textbar{}I\textbar{}  jika \textbar{}I\textbar{} $\leq$ I\textsubscript{20}}
+I_\mathrm{eff} = \begin{cases} I_{20} \left(\dfrac{|I|}{I_{20}}\right)^{k}, & |I| > I_{20} \\ |I|, & |I| \le I_{20} \end{cases}
 \end{equation}
-dengan Q muatan tersisa (Ah, disimpan sebagai \textit{double} agar tambahan kecil tiap 2 s tidak hilang karena pembulatan), $\eta$ = 0,90, k = 1,15, I\textsubscript{20} = 1,35 A, dan SoC = Q $\div$ 27 Ah $\times$ 100 \%. Arus dengan \textbar{}I\textbar{} \textless{} 0,05 A tidak dihitung. Koreksi Peukert hanya diterapkan di atas arus laju 20 jam, sehingga arus kecil tidak memberi "bonus" kapasitas. Sebelum sinkron penuh, hasil hitungan dibatasi 99,5 \%; hanya sinkron penuh yang boleh menyatakan aki 100 \%.
+dengan Q muatan tersisa (Ah, disimpan sebagai \textit{double} agar tambahan kecil tiap 2 s tidak hilang karena pembulatan), $\eta$ = 0,90, k = 1,15, $I_{20}$ = 1,35 A, dan SoC = Q $\div$ 27 Ah $\times$ 100 \%. Arus dengan \textbar{}I\textbar{} \textless{} 0,05 A tidak dihitung. Koreksi Peukert hanya diterapkan di atas arus laju 20 jam, sehingga arus kecil tidak memberi "bonus" kapasitas. Sebelum sinkron penuh, hasil hitungan dibatasi 99,5 \%; hanya sinkron penuh yang boleh menyatakan aki 100 \%.
 
 Galat \textit{Coulomb counting} menumpuk seiring waktu, terutama akibat \textit{offset} arus: \textit{offset} 10 mA yang tidak dikoreksi menumpuk menjadi 0,24 Ah per hari atau $\pm$0,9 \% kapasitas. Karena itu SoC disinkronkan ke 100 \% setiap kali aki terdeteksi penuh, dan selama kondisi penuh bertahan SoC dijaga tepat 100 \%. Konstanta OFFSET\_ARUS\_A (saat ini 0) diisi dari hasil kalibrasi (Subbab 5.1.1).
 
@@ -899,7 +899,7 @@ Kunci want menyimpan perintah MANUAL terakhir. Pada contoh ini proteksi aktif ka
 \textbf{Kebutuhan kuota lalu lintas.} Dengan telemetri setiap 2 s, ESP32 menerbitkan 30 $\times$ 24 $\times$ 3.600 $\div$ 2 = 1.296.000 pesan per 30 hari. Broker menghitung lalu lintas masuk dari ESP32 dan lalu lintas keluar ke setiap pelanggan. Bila satu pesan berukuran B byte dan ada n \textit{dashboard} yang terbuka terus, lalu lintas bulanan kira-kira:
 
 \begin{equation}\label{eq:z-4-5}
-\parbox{0.86\linewidth}{\centering E\textsubscript{trafik} $\approx$ 1.296.000 $\times$ B $\times$ (1 + n)}
+E_\mathrm{trafik} \approx 1.296.000 \times B \times (1 + n)
 \end{equation}
 Contoh payload lengkap dengan data PZEM berukuran $\pm$167 byte; ditambah topik (22 byte) dan header MQTT, satu pesan $\pm$195 byte, atau $\pm$225 byte bila \textit{overhead} rekaman TLS ikut dihitung. Dengan B = 225 byte, lalu lintas bulanan $\pm$0,58 GB untuk satu \textit{dashboard} yang terbuka terus, $\pm$0,87 GB untuk dua, dan $\pm$1,17 GB untuk tiga, sedangkan kuota gratis EMQX Cloud Serverless 1 GB/bulan. Bila kuota terlampaui, \textit{deployment} dihentikan sampai bulan berikutnya \cite{z-Z10}. Kuota \textit{session minute} tidak menjadi masalah: ESP32 dan satu \textit{dashboard} yang tersambung terus hanya memakai $\pm$86.400 dari 1 juta \textit{session minute} per bulan.
 
@@ -1189,13 +1189,13 @@ Indeks awan yang dipakai adalah \textbf{indeks langit cerah} (\textit{clear-sky 
 
 \begin{enumerate}
 \item \textbf{Bersihkan data.} Data inverter 1--31 Juli 2026 (8.590 sampel, $\pm$5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh (tegangan aki $\geq$ 52,3 V dan PV \textgreater{} 0) dibuang dari perhitungan langit cerah karena dayanya sedang dipotong inverter.
-\item \textbf{Profil langit cerah.} Untuk setiap slot s, daya langit cerah P\_cerah(s) adalah \textbf{persentil ke-90} daya PV semua hari Juli 2026 pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan.
-\item \textbf{Indeks per slot.} k(t) = P\_PV(t) $\div$ P\_cerah(s), dibatasi 0--1,5 dan hanya dihitung saat siang (P\_cerah $\geq$ 20 W/kWp) dan aki tidak penuh. Nilai k $\approx$ 1 berarti cerah, k \textless{} 0,5 berarti berawan tebal. Hasilnya dirata-rata per slot 15 menit per hari.
-\item \textbf{Slot saat aki penuh.} Pada slot yang dipotong inverter, k diisi dengan \textbf{interpolasi linear} dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = P\_cerah(s) $\times$ k.
-\item \textbf{Indeks harian.} k\_hari = $\Sigma$ P\_PV$\cdot$$\Delta$t $\div$ $\Sigma$ P\_cerah$\cdot$$\Delta$t (hanya sampel tak terpotong). Kategori: cerah k\_hari $\geq$ 0,8; berawan 0,5--0,8; mendung \textless{} 0,5.
+\item \textbf{Profil langit cerah.} Untuk setiap slot s, daya langit cerah $P_\mathrm{cerah}$(s) adalah \textbf{persentil ke-90} daya PV semua hari Juli 2026 pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan.
+\item \textbf{Indeks per slot.} k(t) = $P_\mathrm{PV}$(t) $\div$ $P_\mathrm{cerah}$(s), dibatasi 0--1,5 dan hanya dihitung saat siang ($P_\mathrm{cerah}$ $\geq$ 20 W/kWp) dan aki tidak penuh. Nilai k $\approx$ 1 berarti cerah, k \textless{} 0,5 berarti berawan tebal. Hasilnya dirata-rata per slot 15 menit per hari.
+\item \textbf{Slot saat aki penuh.} Pada slot yang dipotong inverter, k diisi dengan \textbf{interpolasi linear} dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = $P_\mathrm{cerah}$(s) $\times$ k.
+\item \textbf{Indeks harian.} $k_\mathrm{hari}$ = $\Sigma$ $P_\mathrm{PV}\cdot\Delta$t $\div$ $\Sigma$ $P_\mathrm{cerah}\cdot\Delta$t (hanya sampel tak terpotong). Kategori: cerah $k_\mathrm{hari}$ $\geq$ 0,8; berawan 0,5--0,8; mendung \textless{} 0,5.
 \end{enumerate}
 \begin{equation}\label{eq:a-4-1}
-\parbox{0.86\linewidth}{\centering k(t) = P\_PV(t) $\div$ P\_cerah(s);   P\_potensi(t) = P\_cerah(s) $\times$ k\_isi(t)}
+k(t) = \frac{P_\mathrm{PV}(t)}{P_\mathrm{cerah}(s)}, \qquad P_\mathrm{potensi}(t) = P_\mathrm{cerah}(s) \times k_\mathrm{isi}(t)
 \end{equation}
 Dari 28 hari data lengkap Juli 2026 diperoleh 21 hari cerah dan 7 hari berawan, tanpa hari mendung, dengan rata-rata k = 0,83, sesuai musim kemarau. Gambar~\ref{fig:a-4-11} memperlihatkan hasilnya pada hari referensi 1 Juli 2026: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul $\pm$13.00.
 
@@ -1304,7 +1304,7 @@ Konektor MC4 & 1 & 12.000 & 12.000 \\ \hline
 ESP32 DevKitC V4 ESP32-WROOM & 1 & 80.000 & 80.000 \\ \hline
 Modul relai 4 kanal & 1 & 25.000 & 25.000 \\ \hline
 Sensor arus dan tegangan AC PZEM-004T & 1 & 140.000 & 140.000 \\ \hline
-Sensor arus dua arah INA226 I\textsuperscript{2}C & 1 & 28.326 & 28.326 \\ \hline
+Sensor arus dua arah INA226 $I^2$C & 1 & 28.326 & 28.326 \\ \hline
 Peacefair PZEM-015 50 A tampilan LCD & 1 & 193.000 & 193.000 \\ \hline
 PCB 6 $\times$ 10 cm Spectra & 1 & 182.000 & 182.000 \\ \hline
 Terminal blok PCB KF301 2 pin & 1 & 600 & 600 \\ \hline
@@ -1420,4 +1420,4 @@ Skun, klem, dan selongsong kabel & 1 set & 20.000 & 20.000 & Harga pasar, taksir
  &  & \textbf{Total} & \textbf{1.001.910} &  \\ \hline
 \end{longtable}
 \endgroup
-Total investasi modul kendali tiga kanal adalah Rp1.001.910, atau $\pm$Rp1,0 juta (Lampiran A, R9), hampir sama dengan Rp1.050.000 pada C-251 Tabel 1.8 tetapi kini disusun dari komponen tiga kanal yang terinci. Penghematan terbesar berasal dari penggantian kontaktor dengan modul relai 30 A (dari Rp900.000 menjadi Rp187.470) dan dari pembacaan tegangan aki melalui inverter, sehingga sensor DC PZEM-017 (Rp287.200) tidak dibeli. Konsekuensinya ada dua. Pertama, modul bergantung pada data inverter untuk keputusan aki penuh; bila koneksi ke inverter putus, kanal AUTO dipadamkan oleh \textit{fail-safe} sensor hilang (Subbab 5.1.7). Kedua, kontak relai modul lebih cepat aus daripada kontaktor untuk beban induktif seperti pompa; dengan jumlah operasi yang dibatasi waktu kunci 10 menit, umur elektrik 10\textsuperscript{5} operasi tetap jauh di atas kebutuhan (Subbab 5.1.6). Dengan investasi Rp1.001.910, payback S5 adalah 1.001.910 $\div$ 47.609 = 21,0 bulan bila setiap bulan menyerupai Juli 2026 (Subbab 1.5.5).
+Total investasi modul kendali tiga kanal adalah Rp1.001.910, atau $\pm$Rp1,0 juta (Lampiran A, R9), hampir sama dengan Rp1.050.000 pada C-251 Tabel 1.8 tetapi kini disusun dari komponen tiga kanal yang terinci. Penghematan terbesar berasal dari penggantian kontaktor dengan modul relai 30 A (dari Rp900.000 menjadi Rp187.470) dan dari pembacaan tegangan aki melalui inverter, sehingga sensor DC PZEM-017 (Rp287.200) tidak dibeli. Konsekuensinya ada dua. Pertama, modul bergantung pada data inverter untuk keputusan aki penuh; bila koneksi ke inverter putus, kanal AUTO dipadamkan oleh \textit{fail-safe} sensor hilang (Subbab 5.1.7). Kedua, kontak relai modul lebih cepat aus daripada kontaktor untuk beban induktif seperti pompa; dengan jumlah operasi yang dibatasi waktu kunci 10 menit, umur elektrik $10^{5}$ operasi tetap jauh di atas kebutuhan (Subbab 5.1.6). Dengan investasi Rp1.001.910, payback S5 adalah 1.001.910 $\div$ 47.609 = 21,0 bulan bila setiap bulan menyerupai Juli 2026 (Subbab 1.5.5).

@@ -153,7 +153,7 @@ t $\approx$ 334--540 s & Pompa tetap menyala; tidak ada penambahan walau aki mas
 \endgroup
 Selama $\pm$9 menit uji terjadi empat operasi relai yang dipicu logika (dua penambahan, dua pelepasan). Tidak ada kedip relai: setelah pelepasan, tegangan langsung pulih ke $\pm$12,7 V, jauh di atas ambang tambah 12,50 V, tetapi beban tidak dinyalakan lagi karena waktu kunci. Inilah fungsi waktu kunci yang dirancang pada Subbab 2.6.3; tanpa kunci, LED akan menyala kembali $\pm$10 s kemudian, lalu dilepas lagi begitu pemanas menarik arus besar.
 
-\textbf{Analisis.} Uji ini dilakukan dalam mode tes dengan ambang tegangan, bukan ambang SoC bertingkat 98 \%/90 \% dan tegangan 12,7 V pada mode normal. Jumlah operasi relai per hari pada kondisi nyata belum diukur. Sebagai pembanding, batas atas teoretis Persamaan 2.3 adalah $\pm$44 operasi per kanal per hari untuk jendela surplus 4 jam, jauh di bawah umur elektrik relai 10\textsuperscript{5} operasi. Di rumah studi kasus (14 Nov) hanya terjadi dua penambahan dan satu pelepasan dalam sehari (Subbab 5.1.11).
+\textbf{Analisis.} Uji ini dilakukan dalam mode tes dengan ambang tegangan, bukan ambang SoC bertingkat 98 \%/90 \% dan tegangan 12,7 V pada mode normal. Jumlah operasi relai per hari pada kondisi nyata belum diukur. Sebagai pembanding, batas atas teoretis Persamaan 2.3 adalah $\pm$44 operasi per kanal per hari untuk jendela surplus 4 jam, jauh di bawah umur elektrik relai $10^{5}$ operasi. Di rumah studi kasus (14 Nov) hanya terjadi dua penambahan dan satu pelepasan dalam sehari (Subbab 5.1.11).
 
 \textbf{Status.} Urutan penambahan, urutan pelepasan, waktu konfirmasi $\pm$6 s per beban, dan waktu kunci \textbf{terbukti} dalam mode tes. Syarat lepas bertingkat SoC \textless{} 98 \% dan \textless{} 90 \% (firmware 14 dan 17 Nov) belum pernah terpicu dalam uji, sehingga belum terbukti di alat.
 
@@ -345,9 +345,9 @@ Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun
 
 \subsection{Penambahan Sensor INA226 di Sisi DC}\label{sec:5.2.1}
 
-\textbf{Rancangan C-251.} Surplus dihitung dari daya terukur, S(t) = P\textsubscript{PV} - P\textsubscript{beban} - P\textsubscript{isi}, dengan satu PZEM-004T di keluaran inverter. SoC purwarupa ditaksir dari pembagi tegangan dan model neraca energi \cite{i-1}.
+\textbf{Rancangan C-251.} Surplus dihitung dari daya terukur, S(t) = $P_\mathrm{PV}$ - $P_\mathrm{beban}$ - $P_\mathrm{isi}$, dengan satu PZEM-004T di keluaran inverter. SoC purwarupa ditaksir dari pembagi tegangan dan model neraca energi \cite{i-1}.
 
-\textbf{Masalah.} PZEM-004T di sisi AC hanya mengukur beban, sehingga P\textsubscript{PV} dan P\textsubscript{isi} tidak terukur dan S(t) tidak dapat dihitung. Daya panel yang dipangkas SCC juga tidak terukur oleh sensor apa pun. Pembagi tegangan tidak dapat membedakan aki yang benar-benar penuh dari aki yang tegangannya sedang naik karena diisi, dan tidak memberikan arus untuk menghitung muatan (Subbab~3.2).
+\textbf{Masalah.} PZEM-004T di sisi AC hanya mengukur beban, sehingga $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur dan S(t) tidak dapat dihitung. Daya panel yang dipangkas SCC juga tidak terukur oleh sensor apa pun. Pembagi tegangan tidak dapat membedakan aki yang benar-benar penuh dari aki yang tegangannya sedang naik karena diisi, dan tidak memberikan arus untuk menghitung muatan (Subbab~3.2).
 
 \textbf{Perubahan.} INA226 dengan \textit{shunt} 50~A/75~mV ditambahkan pada kabel negatif aki. Keputusan kendali dipindah ke sisi DC: aki dinyatakan penuh bila tegangan tertahan pada setelan \textit{float} dengan arus ekor kecil, lalu SoC dihitung dengan \textit{Coulomb counting} (Subbab~2.3.2). PZEM-004T tetap dipasang untuk pemantauan beban.
 

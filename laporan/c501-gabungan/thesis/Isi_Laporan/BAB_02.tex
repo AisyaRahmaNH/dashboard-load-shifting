@@ -10,14 +10,14 @@ Bab ini menguraikan teori yang dipakai langsung oleh sistem JDSS EMS. Uraian dim
 
 \subsection{Prinsip Konversi Fotovoltaik}\label{sec:2.1.1}
 
-Sel fotovoltaik adalah sambungan p--n semikonduktor. Foton dengan energi melebihi celah pita membangkitkan pasangan elektron--lubang, dan medan listrik di daerah deplesi memisahkan keduanya sehingga timbul arus foto I\textsubscript{ph} yang sebanding dengan iradiansi \cite{i-5}. Model satu dioda menyatakan arus keluaran sel sebagai
+Sel fotovoltaik adalah sambungan p--n semikonduktor. Foton dengan energi melebihi celah pita membangkitkan pasangan elektron--lubang, dan medan listrik di daerah deplesi memisahkan keduanya sehingga timbul arus foto $I_\mathrm{ph}$ yang sebanding dengan iradiansi \cite{i-5}. Model satu dioda menyatakan arus keluaran sel sebagai
 
 \begin{equation}\label{eq:i-2-1}
-\parbox{0.86\linewidth}{\centering I = I\textsubscript{ph} - I\textsubscript{0}[exp(V + I R\textsubscript{s}/n V\textsubscript{T}) - 1] - V + I R\textsubscript{s}/R\textsubscript{sh}}
+I = I_\mathrm{ph} - I_0 \left[\exp\!\left(\frac{V + I R_\mathrm{s}}{n V_\mathrm{T}}\right) - 1\right] - \frac{V + I R_\mathrm{s}}{R_\mathrm{sh}}
 \end{equation}
-dengan I\textsubscript{0} arus saturasi dioda, n faktor idealitas, V\textsubscript{T} tegangan termal, serta R\textsubscript{s} dan R\textsubscript{sh} resistansi seri dan paralel. Persamaan (\ref{eq:i-2-1}) menghasilkan kurva I--V dengan tiga titik penting: arus hubung singkat I\textsubscript{sc} pada V = 0, tegangan rangkaian terbuka V\textsubscript{oc} pada I = 0, dan titik daya maksimum (MPP) pada (V\textsubscript{mp}, I\textsubscript{mp}) ketika dP/dV = 0. Arus I\textsubscript{sc} hampir sebanding dengan iradiansi, sedangkan V\textsubscript{oc} turun ketika suhu sel naik \cite{i-5}.
+dengan $I_0$ arus saturasi dioda, n faktor idealitas, $V_\mathrm{T}$ tegangan termal, serta $R_\mathrm{s}$ dan $R_\mathrm{sh}$ resistansi seri dan paralel. Persamaan (\ref{eq:i-2-1}) menghasilkan kurva I--V dengan tiga titik penting: arus hubung singkat $I_\mathrm{sc}$ pada V = 0, tegangan rangkaian terbuka $V_\mathrm{oc}$ pada I = 0, dan titik daya maksimum (MPP) pada ($V_\mathrm{mp}$, $I_\mathrm{mp}$) ketika dP/dV = 0. Arus $I_\mathrm{sc}$ hampir sebanding dengan iradiansi, sedangkan $V_\mathrm{oc}$ turun ketika suhu sel naik \cite{i-5}.
 
-Purwarupa memakai satu modul monokristal 36 sel ST Solar SP050W-36-M dengan P\textsubscript{max} 50~W, V\textsubscript{mp} 18,24~V, I\textsubscript{mp} 2,75~A, V\textsubscript{oc} 21,8~V, dan I\textsubscript{sc} 2,87~A pada kondisi uji standar \cite{i-6}. Nilai I\textsubscript{sc} dipakai untuk memilih fuse panel (Subbab~4.3.2.6), sedangkan selisih antara V\textsubscript{mp} dan tegangan aki menentukan berapa daya yang dapat diambil oleh SCC PWM (Subbab~2.2.3).
+Purwarupa memakai satu modul monokristal 36 sel ST Solar SP050W-36-M dengan $P_\mathrm{max}$ 50~W, $V_\mathrm{mp}$ 18,24~V, $I_\mathrm{mp}$ 2,75~A, $V_\mathrm{oc}$ 21,8~V, dan $I_\mathrm{sc}$ 2,87~A pada kondisi uji standar \cite{i-6}. Nilai $I_\mathrm{sc}$ dipakai untuk memilih fuse panel (Subbab~4.3.2.6), sedangkan selisih antara $V_\mathrm{mp}$ dan tegangan aki menentukan berapa daya yang dapat diambil oleh SCC PWM (Subbab~2.2.3).
 
 
 \setcounter{subsection}{1}
@@ -50,7 +50,7 @@ Rumah studi kasus memakai konfigurasi \textit{hybrid}. Inverter-nya mengutamakan
 
 \subsection{Konsep MPPT}\label{sec:2.2.1}
 
-Karena MPP berpindah mengikuti iradiansi dan suhu, daya maksimum hanya dapat diambil bila tegangan kerja panel terus diatur. Pengendali MPPT menyisipkan pengubah DC--DC di antara panel dan beban/baterai, lalu mengatur siklus kerjanya agar tegangan panel tetap di sekitar V\textsubscript{mp} \cite{i-7}. Hal penting untuk proyek ini adalah kebalikannya: ketika baterai sudah penuh dan beban kecil, MPPT \textit{sengaja} menggeser titik kerja menjauhi MPP agar daya yang diambil sama dengan yang dibutuhkan. Pada sistem rumah, pergeseran ini tampak sebagai naiknya tegangan PV mendekati V\textsubscript{oc} saat baterai penuh (Subbab~1.1.3).
+Karena MPP berpindah mengikuti iradiansi dan suhu, daya maksimum hanya dapat diambil bila tegangan kerja panel terus diatur. Pengendali MPPT menyisipkan pengubah DC--DC di antara panel dan beban/baterai, lalu mengatur siklus kerjanya agar tegangan panel tetap di sekitar $V_\mathrm{mp}$ \cite{i-7}. Hal penting untuk proyek ini adalah kebalikannya: ketika baterai sudah penuh dan beban kecil, MPPT \textit{sengaja} menggeser titik kerja menjauhi MPP agar daya yang diambil sama dengan yang dibutuhkan. Pada sistem rumah, pergeseran ini tampak sebagai naiknya tegangan PV mendekati $V_\mathrm{oc}$ saat baterai penuh (Subbab~1.1.3).
 
 
 \setcounter{subsection}{1}
@@ -66,16 +66,16 @@ Algoritma yang paling banyak dipakai adalah \textit{perturb and observe} (P\&O),
 
 \textit{Solar charge controller} (SCC) mengatur aliran energi dari panel ke baterai agar baterai terisi tanpa kelebihan tegangan. Ada dua jenis utama:
 
-1. \textbf{SCC MPPT} memakai pengubah DC--DC sehingga panel dapat bekerja di V\textsubscript{mp} sementara baterai menerima tegangan yang lebih rendah dengan arus lebih besar.
+1. \textbf{SCC MPPT} memakai pengubah DC--DC sehingga panel dapat bekerja di $V_\mathrm{mp}$ sementara baterai menerima tegangan yang lebih rendah dengan arus lebih besar.
 
 2. \textbf{SCC PWM} hanya berupa sakelar elektronik di antara panel dan baterai. Saat sakelar tertutup, panel dipaksa bekerja pada tegangan baterai.
 
 Pada SCC PWM, daya yang dapat diambil dari panel karena itu mendekati
 
 \begin{equation}\label{eq:i-2-2}
-\parbox{0.86\linewidth}{\centering P\textsubscript{PWM} $\approx$ V\textsubscript{aki}  I\textsubscript{panel}(V\textsubscript{aki})}
+P_\mathrm{PWM} \approx V_\mathrm{aki} \, I_\mathrm{panel}(V_\mathrm{aki})
 \end{equation}
-dan bukan V\textsubscript{mp} I\textsubscript{mp}. Untuk modul purwarupa, pada V\textsubscript{aki} $\approx$ 13,5~V arus panel mendekati I\textsubscript{sc}, sehingga daya maksimum yang terambil pada kondisi uji standar adalah $\pm$ 13,5 $\times$ 2,8 $\approx$ 38~W dari 50~Wp. Ini taksiran dari lembar data panel, belum diukur.
+dan bukan $V_\mathrm{mp}$ $I_\mathrm{mp}$. Untuk modul purwarupa, pada $V_\mathrm{aki}$ $\approx$ 13,5~V arus panel mendekati $I_\mathrm{sc}$, sehingga daya maksimum yang terambil pada kondisi uji standar adalah $\pm$ 13,5 $\times$ 2,8 $\approx$ 38~W dari 50~Wp. Ini taksiran dari lembar data panel, belum diukur.
 
 Kedua jenis SCC mengisi baterai timbal-asam dalam tiga tahap \cite{i-8,z-Z32}:
 
@@ -122,28 +122,28 @@ Umur siklus VRLA sangat dipengaruhi kedalaman pengosongan (DoD), sehingga prakti
 Purwarupa memakai \textit{Coulomb counting} yang dikoreksi berkala. Muatan tersisa Q diperbarui tiap selang $\Delta$ t dari arus terukur I (positif saat mengisi):
 
 \begin{equation}\label{eq:i-2-3}
-\parbox{0.86\linewidth}{\centering Q\textsubscript{k+1} =\newline         \newline             Q\textsubscript{k} + $\eta$\textsubscript{c}  I  $\Delta$ t,   I \textgreater{} 0 ; \newline             Q\textsubscript{k} - I\textsubscript{ef}  $\Delta$ t,   I \textless{} 0\newline         \newline             \newline         SoC = Q/C\textsubscript{n} $\times$ 100 \%}
+Q_{k+1} = \begin{cases} Q_k + \eta_\mathrm{c} \, I \, \Delta t, & I > 0 \\ Q_k - I_\mathrm{ef} \, \Delta t, & I < 0 \end{cases} \qquad \mathrm{SoC} = \frac{Q}{C_\mathrm{n}} \times 100\,\%
 \end{equation}
-dengan $\eta$\textsubscript{c} = 0,90 efisiensi \textit{coulomb} saat mengisi dan C\textsubscript{n} = 27~Ah. Pada pengosongan dengan arus melebihi arus laju 20 jam (I\textsubscript{20} = C\textsubscript{n}/20 = 1,35~A), kapasitas efektif aki timbal-asam mengecil. Hal ini dimodelkan dengan hukum Peukert \cite{i-8}:
+dengan $\eta_\mathrm{c}$ = 0,90 efisiensi \textit{coulomb} saat mengisi dan $C_\mathrm{n}$ = 27~Ah. Pada pengosongan dengan arus melebihi arus laju 20 jam ($I_{20}$ = $C_\mathrm{n}$/20 = 1,35~A), kapasitas efektif aki timbal-asam mengecil. Hal ini dimodelkan dengan hukum Peukert \cite{i-8}:
 
 \begin{equation}\label{eq:i-2-4}
-\parbox{0.86\linewidth}{\centering I\textsubscript{ef} = I\textsubscript{20}(\textbar{}I\textbar{}/I\textsubscript{20})\textsuperscript{k},      k = 1,15.}
+I_\mathrm{ef} = I_{20} \left(\frac{|I|}{I_{20}}\right)^{k}, \qquad k = 1{,}15
 \end{equation}
 Arus dengan nilai mutlak di bawah 0,05~A diabaikan supaya \textit{offset} sensor tidak menumpuk menjadi galat.
 
-Galat \textit{Coulomb counting} tetap tumbuh dari waktu ke waktu, sehingga perlu titik acuan. Firmware menetapkan aki \textbf{penuh} (SoC = 100 \%) bila tegangan terfilter $\geq$ V\textsubscript{float} - 0,1~V \textit{dan} arus $\leq$ 2 \% C\textsubscript{n} (0,54~A) bertahan 3 menit. Kombinasi ini disebut sinkron penuh, dan mengikuti ciri akhir pengisian: tegangan ditahan dan arus mengecil ke arus ekor \cite{i-8}. Bila SoC belum pernah punya acuan, nilai awal ditaksir dari tabel OCV setelah aki beristirahat 30 menit. Penentuan penuh ini sekaligus menjadi syarat surplus dalam logika kendali (Subbab~2.2.3).
+Galat \textit{Coulomb counting} tetap tumbuh dari waktu ke waktu, sehingga perlu titik acuan. Firmware menetapkan aki \textbf{penuh} (SoC = 100 \%) bila tegangan terfilter $\geq$ $V_\mathrm{float}$ - 0,1~V \textit{dan} arus $\leq$ 2 \% $C_\mathrm{n}$ (0,54~A) bertahan 3 menit. Kombinasi ini disebut sinkron penuh, dan mengikuti ciri akhir pengisian: tegangan ditahan dan arus mengecil ke arus ekor \cite{i-8}. Bila SoC belum pernah punya acuan, nilai awal ditaksir dari tabel OCV setelah aki beristirahat 30 menit. Penentuan penuh ini sekaligus menjadi syarat surplus dalam logika kendali (Subbab~2.2.3).
 
 
 \setcounter{subsection}{2}
 
 \subsection{Kapasitas dan Biaya Siklus Baterai}\label{sec:2.3.3}
 
-Energi tersimpan baterai adalah E = V\textsubscript{nom} $\times$ C\textsubscript{n}, dan energi pakainya E\textsubscript{pakai} = E $\times$ DoD. Biaya degradasi per kWh yang dilewatkan baterai dapat didekati dengan
+Energi tersimpan baterai adalah E = $V_\mathrm{nom}$ $\times$ $C_\mathrm{n}$, dan energi pakainya $E_\mathrm{pakai}$ = E $\times$ DoD. Biaya degradasi per kWh yang dilewatkan baterai dapat didekati dengan
 
 \begin{equation}\label{eq:i-2-5}
-\parbox{0.86\linewidth}{\centering c\textsubscript{siklus} = H\textsubscript{baterai}/N\textsubscript{siklus} $\times$ E\textsubscript{pakai}}
+c_\mathrm{siklus} = \frac{H_\mathrm{baterai}}{N_\mathrm{siklus} \times E_\mathrm{pakai}}
 \end{equation}
-dengan H\textsubscript{baterai} harga baterai dan N\textsubscript{siklus} umur siklus pada DoD tersebut. Persamaan ini dipakai pada analisis alternatif solusi (Subbab~1.5, ditulis Aisya), misalnya untuk menilai alternatif penambahan baterai atau beban yang ikut menguras baterai.
+dengan $H_\mathrm{baterai}$ harga baterai dan $N_\mathrm{siklus}$ umur siklus pada DoD tersebut. Persamaan ini dipakai pada analisis alternatif solusi (Subbab~1.5, ditulis Aisya), misalnya untuk menilai alternatif penambahan baterai atau beban yang ikut menguras baterai.
 
 
 \setcounter{section}{3}
@@ -173,9 +173,9 @@ Purwarupa memakai inverter VOZ 300~W gelombang sinus termodifikasi \cite{i-6}. U
 Kurtailmen adalah energi yang sebenarnya dapat dihasilkan panel tetapi tidak diambil karena tidak ada tempat menyalurkannya: baterai penuh, beban kecil, dan ekspor tidak dimungkinkan. Secara umum
 
 \begin{equation}\label{eq:i-2-6}
-\parbox{0.86\linewidth}{\centering E\textsubscript{kurtail} = $\int$\textsubscript{t $\in$ Tpenuh} (P\textsubscript{potensi}(t) - P\textsubscript{PV}(t)) dt}
+E_\mathrm{kurtail} = \int_{t \in T_\mathrm{penuh}} \big(P_\mathrm{potensi}(t) - P_\mathrm{PV}(t)\big)\, dt
 \end{equation}
-dengan T\textsubscript{penuh} selang waktu ketika pengisian dibatasi. Karena P\textsubscript{potensi} tidak terukur langsung, besarnya harus ditaksir, misalnya dari radiasi matahari atau dari selubung daya PV pada hari tanpa pembatasan \cite{i-2}. Pada sistem \textit{off-grid} yang dirancang berlebih untuk musim mendung, kelebihan energi siang merupakan masalah yang lazim \cite{z-Z33}.
+dengan $T_\mathrm{penuh}$ selang waktu ketika pengisian dibatasi. Karena $P_\mathrm{potensi}$ tidak terukur langsung, besarnya harus ditaksir, misalnya dari radiasi matahari atau dari selubung daya PV pada hari tanpa pembatasan \cite{i-2}. Pada sistem \textit{off-grid} yang dirancang berlebih untuk musim mendung, kelebihan energi siang merupakan masalah yang lazim \cite{z-Z33}.
 
 
 \setcounter{subsection}{2}
@@ -199,9 +199,9 @@ Pengendali dua posisi (\textit{on-off}) dengan satu ambang rentan terhadap \text
 Histeresis memakai dua ambang yang berbeda, satu untuk menyalakan dan satu untuk mematikan:
 
 \begin{equation}\label{eq:z-2-1}
-\parbox{0.86\linewidth}{\centering u(t) = 1 jika x(t) $\geq$ $\alpha$\textsubscript{on};   u(t) = 0 jika x(t) $\leq$ $\alpha$\textsubscript{off};   u(t) = u(t\textsuperscript{-}) jika $\alpha$\textsubscript{off} \textless{} x(t) \textless{} $\alpha$\textsubscript{on}}
+u(t) = \begin{cases} 1, & x(t) \ge \alpha_\mathrm{on} \\ 0, & x(t) \le \alpha_\mathrm{off} \\ u(t^-), & \alpha_\mathrm{off} < x(t) < \alpha_\mathrm{on} \end{cases}
 \end{equation}
-dengan $\alpha$\textsubscript{on} \textgreater{} $\alpha$\textsubscript{off}. Agar efektif, lebar pita $\alpha$\textsubscript{on} $-$ $\alpha$\textsubscript{off} harus melampaui amplitudo derau sinyal; kaidah yang lazim adalah sekurang-kurangnya enam kali simpangan baku derau. Pada C-251, histeresis diterapkan pada daya surplus. Karena daya surplus tidak terukur pada purwarupa (Subbab 3.6), histeresis dipindah ke besaran aki: beban hanya ditambah ketika aki berstatus penuh (SoC sinkron 100 \%), tetapi baru dilepas ketika SoC turun di bawah 98 \%; kanal AUTO terakhir (pompa) baru dilepas di bawah 90 \%. Pola yang sama dipakai pada proteksi tegangan rendah: proteksi aktif pada V $\leq$ protV atau SoC \textless{} 50 \%, dan baru pulih pada V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \%.
+dengan $\alpha_\mathrm{on}$ \textgreater{} $\alpha_\mathrm{off}$. Agar efektif, lebar pita $\alpha_\mathrm{on}$ $-$ $\alpha_\mathrm{off}$ harus melampaui amplitudo derau sinyal; kaidah yang lazim adalah sekurang-kurangnya enam kali simpangan baku derau. Pada C-251, histeresis diterapkan pada daya surplus. Karena daya surplus tidak terukur pada purwarupa (Subbab 3.6), histeresis dipindah ke besaran aki: beban hanya ditambah ketika aki berstatus penuh (SoC sinkron 100 \%), tetapi baru dilepas ketika SoC turun di bawah 98 \%; kanal AUTO terakhir (pompa) baru dilepas di bawah 90 \%. Pola yang sama dipakai pada proteksi tegangan rendah: proteksi aktif pada V $\leq$ protV atau SoC \textless{} 50 \%, dan baru pulih pada V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \%.
 
 
 \setcounter{subsection}{1}
@@ -211,7 +211,7 @@ dengan $\alpha$\textsubscript{on} \textgreater{} $\alpha$\textsubscript{off}. Ag
 Waktu konfirmasi (\textit{persistence} atau \textit{debounce}) mensyaratkan suatu kondisi bertahan selama N sampel berturut-turut sebelum ditindaklanjuti:
 
 \begin{equation}\label{eq:z-2-2}
-\parbox{0.86\linewidth}{\centering t\textsubscript{konf} = N $\times$ $\Delta$t}
+t_\mathrm{konf} = N \times \Delta t
 \end{equation}
 Dengan selang sampel $\Delta$t = 2 s dan N = 3, kondisi harus bertahan 6 s. Waktu ini cukup untuk mengabaikan turunnya tegangan sesaat ketika pompa menyala (arus asut motor), tetapi tetap cepat dibandingkan lamanya awan menutup panel.
 
@@ -220,12 +220,12 @@ Dengan selang sampel $\Delta$t = 2 s dan N = 3, kondisi harus bertahan 6 s. Wakt
 
 \subsection{Waktu Kunci dan Pembatas Siklus}\label{sec:2.6.3}
 
-Mekanisme ketiga adalah waktu kunci (\textit{lockout}): setelah sebuah beban dilepas, penambahan beban ditahan selama t\textsubscript{kunci}. Bersama jeda antarpenambahan t\textsubscript{tunggu}, waktu kunci memberikan batas atas jumlah siklus nyala--padam per kanal dalam satu jendela surplus T\textsubscript{surplus}:
+Mekanisme ketiga adalah waktu kunci (\textit{lockout}): setelah sebuah beban dilepas, penambahan beban ditahan selama $t_\mathrm{kunci}$. Bersama jeda antarpenambahan $t_\mathrm{tunggu}$, waktu kunci memberikan batas atas jumlah siklus nyala--padam per kanal dalam satu jendela surplus $T_\mathrm{surplus}$:
 
 \begin{equation}\label{eq:z-2-3}
-\parbox{0.86\linewidth}{\centering n\textsubscript{siklus} $\leq$ T\textsubscript{surplus} / (t\textsubscript{kunci} + t\textsubscript{tunggu}),   N\textsubscript{operasi/hari} = 2 $\times$ n\textsubscript{siklus}}
+n_\mathrm{siklus} \le \frac{T_\mathrm{surplus}}{t_\mathrm{kunci} + t_\mathrm{tunggu}}, \qquad N_\mathrm{operasi/hari} = 2 \times n_\mathrm{siklus}
 \end{equation}
-Batas ini dapat dibandingkan langsung dengan umur elektrik relai. Sebagai contoh, dengan t\textsubscript{kunci} = 10 menit, t\textsubscript{tunggu} = 1 menit, dan jendela surplus 4 jam, satu kanal paling banyak menjalani 21,8 siklus atau $\pm$44 operasi per hari. Bahkan pada kasus terburuk yang berulang setiap hari tersebut, umur elektrik 10\textsuperscript{5} operasi baru habis setelah $\pm$6 tahun. Kondisi nyata jauh lebih ringan: pada uji lapangan 14 November hanya terjadi dua penambahan dan satu pelepasan dalam sehari (Subbab 5.1.11), dan beban purwarupa (\textless{} 1 A) jauh di bawah rating kontak 10 A yang menjadi dasar umur elektrik tersebut.
+Batas ini dapat dibandingkan langsung dengan umur elektrik relai. Sebagai contoh, dengan $t_\mathrm{kunci}$ = 10 menit, $t_\mathrm{tunggu}$ = 1 menit, dan jendela surplus 4 jam, satu kanal paling banyak menjalani 21,8 siklus atau $\pm$44 operasi per hari. Bahkan pada kasus terburuk yang berulang setiap hari tersebut, umur elektrik $10^{5}$ operasi baru habis setelah $\pm$6 tahun. Kondisi nyata jauh lebih ringan: pada uji lapangan 14 November hanya terjadi dua penambahan dan satu pelepasan dalam sehari (Subbab 5.1.11), dan beban purwarupa (\textless{} 1 A) jauh di bawah rating kontak 10 A yang menjadi dasar umur elektrik tersebut.
 
 
 \setcounter{subsection}{3}
@@ -235,7 +235,7 @@ Batas ini dapat dibandingkan langsung dengan umur elektrik relai. Sebagai contoh
 Sebelum dibandingkan dengan ambang, sinyal ditapis dengan rata-rata bergerak eksponensial (\textit{exponential moving average}, EMA):
 
 \begin{equation}\label{eq:z-2-4}
-\parbox{0.86\linewidth}{\centering y\textsubscript{k} = $\alpha$ $\cdot$ x\textsubscript{k} + (1 $-$ $\alpha$) $\cdot$ y\textsubscript{k$-$1},   $\tau$ = $-$$\Delta$t / ln(1 $-$ $\alpha$)}
+y_k = \alpha \, x_k + (1 - \alpha) \, y_{k-1}, \qquad \tau = -\frac{\Delta t}{\ln(1 - \alpha)}
 \end{equation}
 dengan $\alpha$ faktor penghalusan (0 \textless{} $\alpha$ $\leq$ 1) dan $\tau$ konstanta waktu setara. Untuk $\Delta$t = 2 s, $\alpha$ = 0,3 memberikan $\tau$ $\approx$ 5,6 s dan $\alpha$ = 0,2 memberikan $\tau$ $\approx$ 9,0 s. Dibandingkan rata-rata bergerak N sampel pada C-251, EMA hanya menyimpan satu nilai per sinyal dan bereaksi lebih cepat terhadap perubahan yang menetap. EMA dilengkapi penolak lonjakan: sampel yang menyimpang terlalu jauh dari nilai terfilter (lebih dari 2 V untuk tegangan aki 12 V) dibuang sebagai galat baca, bukan dimasukkan ke penapis.
 
@@ -253,7 +253,7 @@ Dokumen C-251 memakai pengisi daya kendaraan listrik, pemanas air, dan pompa tan
 
 \subsection{Pompa Air}\label{sec:2.7.1}
 
-Pompa mengubah energi listrik menjadi energi potensial air: untuk mengangkat volume V setinggi h diperlukan E = g V h / $\eta$\textsubscript{pompa}. Air yang sudah terangkat ke tandon tersimpan tanpa rugi berarti, sehingga pompa berperilaku seperti ``baterai'' yang murah \cite{i-1}. Pompa digerakkan motor, sehingga arus asutnya lebih besar daripada arus kerja. Hal ini perlu dipertimbangkan pada pemilihan relai dan filter pengukuran. Purwarupa memakai pompa akuarium berlabel 25~W Pompa akuarium purwarupa menarik $\pm$18~W..
+Pompa mengubah energi listrik menjadi energi potensial air: untuk mengangkat volume V setinggi h diperlukan E = g V h / $\eta_\mathrm{pompa}$. Air yang sudah terangkat ke tandon tersimpan tanpa rugi berarti, sehingga pompa berperilaku seperti ``baterai'' yang murah \cite{i-1}. Pompa digerakkan motor, sehingga arus asutnya lebih besar daripada arus kerja. Hal ini perlu dipertimbangkan pada pemilihan relai dan filter pengukuran. Purwarupa memakai pompa akuarium berlabel 25~W Pompa akuarium purwarupa menarik $\pm$18~W..
 
 
 \setcounter{subsection}{1}
@@ -274,14 +274,14 @@ Kanal ketiga memakai lampu LED rumah biasa pada maket mobil listrik. Lampu ini m
 
 \section{Mikrokontroler dan Sistem Akuisisi Data}\label{sec:2.8}
 
-Sistem akuisisi data purwarupa membaca dua sisi. Sisi DC (tegangan dan arus aki) dibaca sensor INA226 melalui antarmuka I\textsuperscript{2}C dan menjadi masukan seluruh keputusan kendali. Sisi AC (tegangan, daya, dan energi beban) dibaca meter PZEM-004T melalui UART dengan protokol Modbus-RTU dan dipakai untuk pemantauan. Mikrokontroler mengolah kedua masukan, menjalankan logika kendali, menggerakkan relai, dan mengirim data ke internet. Teori mikrokontroler diuraikan pada Subbab 2.8.1, sedangkan sensor dan relai pada Subbab 2.8.2--2.8.4.
+Sistem akuisisi data purwarupa membaca dua sisi. Sisi DC (tegangan dan arus aki) dibaca sensor INA226 melalui antarmuka $I^2$C dan menjadi masukan seluruh keputusan kendali. Sisi AC (tegangan, daya, dan energi beban) dibaca meter PZEM-004T melalui UART dengan protokol Modbus-RTU dan dipakai untuk pemantauan. Mikrokontroler mengolah kedua masukan, menjalankan logika kendali, menggerakkan relai, dan mengirim data ke internet. Teori mikrokontroler diuraikan pada Subbab 2.8.1, sedangkan sensor dan relai pada Subbab 2.8.2--2.8.4.
 
 
 \setcounter{subsection}{0}
 
 \subsection{Mikrokontroler ESP32}\label{sec:2.8.1}
 
-ESP32 adalah \textit{system-on-chip} buatan Espressif yang menggabungkan prosesor Xtensa LX6 32-bit dua inti berkecepatan hingga 240 MHz, SRAM 520 KB, Wi-Fi 2,4 GHz IEEE 802.11 b/g/n, dan Bluetooth \cite{z-Z5}. Periferalnya mencakup tiga UART, dua I\textsuperscript{2}C, beberapa SPI, ADC 12-bit, dan pewaktu perangkat keras. Fitur yang paling relevan bagi proyek ini adalah sebagai berikut.
+ESP32 adalah \textit{system-on-chip} buatan Espressif yang menggabungkan prosesor Xtensa LX6 32-bit dua inti berkecepatan hingga 240 MHz, SRAM 520 KB, Wi-Fi 2,4 GHz IEEE 802.11 b/g/n, dan Bluetooth \cite{z-Z5}. Periferalnya mencakup tiga UART, dua $I^2$C, beberapa SPI, ADC 12-bit, dan pewaktu perangkat keras. Fitur yang paling relevan bagi proyek ini adalah sebagai berikut.
 
 \begin{itemize}
 \item \textbf{Akselerator kriptografi perangkat keras} (AES, SHA, RSA) dan pembangkit bilangan acak \cite{z-Z5}. Fitur ini membuat sambungan TLS ke broker MQTT dan HTTPS ke Firebase dapat dijalankan pada mikrokontroler tanpa prosesor tambahan.
@@ -297,9 +297,9 @@ ESP32 adalah \textit{system-on-chip} buatan Espressif yang menggabungkan proseso
 
 \subsection{Sensor Arus dan Tegangan INA226}\label{sec:2.8.2}
 
-INA226 adalah pemantau arus dan daya digital dengan antarmuka I\textsuperscript{2}C. Arus diukur dari tegangan pada resistor \textit{shunt}, I = V\textsubscript{shunt}/R\textsubscript{shunt}, dan tegangan bus diukur pada pin terpisah \cite{z-Z24}. Resolusi ADC 16 bit memberi langkah 2,5~$\mu$V untuk tegangan \textit{shunt} (rentang $\pm$81,92~mV) dan 1,25~mV untuk tegangan bus. Waktu konversi dan jumlah rata-rata dapat diatur, sehingga derau dapat ditekan dengan rata-rata di dalam cip \cite{z-Z24}.
+INA226 adalah pemantau arus dan daya digital dengan antarmuka $I^2$C. Arus diukur dari tegangan pada resistor \textit{shunt}, I = $V_\mathrm{shunt}$/$R_\mathrm{shunt}$, dan tegangan bus diukur pada pin terpisah \cite{z-Z24}. Resolusi ADC 16 bit memberi langkah 2,5~$\mu$V untuk tegangan \textit{shunt} (rentang $\pm$81,92~mV) dan 1,25~mV untuk tegangan bus. Waktu konversi dan jumlah rata-rata dapat diatur, sehingga derau dapat ditekan dengan rata-rata di dalam cip \cite{z-Z24}.
 
-Purwarupa memakai \textit{shunt} eksternal 50~A/75~mV, artinya R\textsubscript{shunt} = 75 mV/50 A = 1,5~m$\Omega$. Dengan nilai ini:
+Purwarupa memakai \textit{shunt} eksternal 50~A/75~mV, artinya $R_\mathrm{shunt}$ = 75 mV/50 A = 1,5~m$\Omega$. Dengan nilai ini:
 
 \begin{itemize}
 \item rentang ukur INA226 adalah 81,92 mV/1,5 m$\Omega$ $\approx$ $\pm$ 54,6~A, jauh di atas arus purwarupa (\textless{} 10~A);
@@ -331,7 +331,7 @@ Kedua meter ini \textbf{tidak ikut menentukan keputusan kendali}:
 
 Relai elektromekanis memutus dan menyambung rangkaian beban dengan kontak yang digerakkan kumparan. Modul yang dipakai berisi empat relai Songle SRD-05VDC-SL-C dengan kumparan 5~V, kontak 10~A 250~V AC, dan masukan aktif-LOW melalui optokopler \cite{i-19,i-6}.
 
-Umur elektrik kontak sekitar 10\textsuperscript{5} operasi \cite{i-19}. Batas ini menjadi dasar waktu tunda antarpenyalaan pada C-251 \cite{i-1}. Arus beban purwarupa jauh di bawah rating relai: daya total \textless{} 100~W pada 220~V berarti \textless{} 0,5~A. Pada instalasi rumah dengan beban di atas 1~kW, relai cukup berfungsi sebagai pilot bagi kontaktor sesuai PUIL 2011 \cite{h-H6}.
+Umur elektrik kontak sekitar $10^{5}$ operasi \cite{i-19}. Batas ini menjadi dasar waktu tunda antarpenyalaan pada C-251 \cite{i-1}. Arus beban purwarupa jauh di bawah rating relai: daya total \textless{} 100~W pada 220~V berarti \textless{} 0,5~A. Pada instalasi rumah dengan beban di atas 1~kW, relai cukup berfungsi sebagai pilot bagi kontaktor sesuai PUIL 2011 \cite{h-H6}.
 
 Relai hanya memutus kabel fasa (L); kabel netral langsung ke stop kontak. Tiga kanal dipakai (pompa, pemanas, LED) dan satu kanal cadangan.
 

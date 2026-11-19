@@ -20,7 +20,7 @@ Metode \textit{rule-based} bekerja dengan aturan "JIKA--MAKA" dan ambang yang di
 Ambang dapat dipasang pada dua jenis besaran:
 
 \begin{itemize}
-\item \textbf{Ambang daya surplus}, yaitu S(t) = P\textsubscript{PV} $-$ P\textsubscript{beban} $-$ P\textsubscript{isi}. Cara ini dipakai C-251 dan menuntut pengukuran daya PV, daya beban, dan daya pengisian baterai.
+\item \textbf{Ambang daya surplus}, yaitu S(t) = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$. Cara ini dipakai C-251 dan menuntut pengukuran daya PV, daya beban, dan daya pengisian baterai.
 \item \textbf{Ambang kondisi baterai}, yaitu tegangan atau SoC baterai. Inverter \textit{off-grid} kelas atas sudah menyediakan cara ini dalam bentuk relai multifungsi yang menyalakan beban surplus atau generator berdasarkan kondisi baterai \cite{z-Z18}. Masukannya hanya tegangan dan arus baterai, tetapi fitur ini mahal dan terikat pada satu merek inverter.
 \end{itemize}
 Kelebihan metode ini adalah mudah diimplementasikan pada mikrokontroler, perilakunya dapat diprediksi dan diverifikasi langkah demi langkah, dan tidak memerlukan data pelatihan. Kelemahannya adalah kurang adaptif terhadap variasi harian dan memerlukan penalaan ambang. Bentuk paling sederhana, yaitu pewaktu (\textit{timer}) yang menyalakan beban pada jam tertentu, memang murah tetapi tidak membaca kondisi baterai, sehingga dapat meleset dari surplus atau justru menguras baterai \cite{z-Z29}. Kelemahan \textit{chattering} pada ambang tunggal diatasi dengan histeresis, waktu konfirmasi, dan waktu kunci (Subbab 2.6).
@@ -60,12 +60,12 @@ Kelebihan metode ini adalah mudah diimplementasikan pada mikrokontroler, perilak
 \hline
 \rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{Rule-based (ambang daya)} & \textbf{Rule-based (kondisi aki)} & \textbf{Fuzzy logic} & \textbf{MPC} & \textbf{RL} \\ \hline
 \endhead
-Masukan yang dibutuhkan & P\textsubscript{PV}, P\textsubscript{beban}, P\textsubscript{isi} & Tegangan dan arus aki & Bergantung rancangan (daya atau kondisi aki) & Model + prakiraan PV dan beban & Keadaan sistem + data latih \\ \hline
+Masukan yang dibutuhkan & $P_\mathrm{PV}$, $P_\mathrm{beban}$, $P_\mathrm{isi}$ & Tegangan dan arus aki & Bergantung rancangan (daya atau kondisi aki) & Model + prakiraan PV dan beban & Keadaan sistem + data latih \\ \hline
 Model atau prakiraan & Tidak & Tidak & Tidak (basis aturan) & Ya & Simulator/data besar \\ \hline
 Beban komputasi ESP32 & Sangat ringan & Sangat ringan & Ringan--sedang & Berat (MILP) & Berat saat latih \\ \hline
 Keterverifikasian & Tinggi & Tinggi & Sedang & Sedang & Rendah \\ \hline
 Kinerja di literatur & Baik & Baik untuk tujuan penyerapan surplus & Baik & Terbaik & Baik--terbaik \\ \hline
-Dapat diwujudkan pada purwarupa & Tidak: P\textsubscript{PV} dan P\textsubscript{isi} tidak terukur & Ya & Ya, bila masukannya kondisi aki & Tidak & Tidak \\ \hline
+Dapat diwujudkan pada purwarupa & Tidak: $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur & Ya & Ya, bila masukannya kondisi aki & Tidak & Tidak \\ \hline
 \end{longtable}
 \endgroup
 
@@ -73,7 +73,7 @@ Dapat diwujudkan pada purwarupa & Tidak: P\textsubscript{PV} dan P\textsubscript
 
 \section{Metode Pengukuran dan Sensing Daya Listrik}\label{sec:3.2}
 
-Sebelum memilih sensor, perlu ditetapkan dulu \textit{besaran apa} yang dibutuhkan logika kendali. Dokumen C-251 merumuskan surplus sebagai S(t) = P\textsubscript{PV}(t) - P\textsubscript{beban}(t) - P\textsubscript{isi}(t) dan merencanakan satu PZEM-004T di keluaran inverter sebagai sumber datanya \cite{i-1}.
+Sebelum memilih sensor, perlu ditetapkan dulu \textit{besaran apa} yang dibutuhkan logika kendali. Dokumen C-251 merumuskan surplus sebagai S(t) = $P_\mathrm{PV}$(t) - $P_\mathrm{beban}$(t) - $P_\mathrm{isi}$(t) dan merencanakan satu PZEM-004T di keluaran inverter sebagai sumber datanya \cite{i-1}.
 
 Saat purwarupa dirakit, rumusan itu ternyata tidak dapat diwujudkan, karena tiga alasan:
 
@@ -101,7 +101,7 @@ Pendekatan diskret memakai sensor analog terpisah untuk tiap besaran. Modul traf
 
 \subsection{Modul Arus-Tegangan Digital INA226}\label{sec:3.2.2}
 
-INA226 mengukur tegangan \textit{shunt} dan tegangan bus dengan ADC 16 bit di dalam cip, lalu mengirim hasilnya melalui I\textsuperscript{2}C \cite{z-Z24}. Dengan \textit{shunt} eksternal 1,5~m$\Omega$, resolusi arusnya $\pm$1,7~mA pada rentang $\pm$54,6~A (Subbab~2.8.2). Pengukuran DC tidak memerlukan sampling cepat, dan rata-rata di dalam cip menekan derau tanpa membebani mikrokontroler.
+INA226 mengukur tegangan \textit{shunt} dan tegangan bus dengan ADC 16 bit di dalam cip, lalu mengirim hasilnya melalui $I^2$C \cite{z-Z24}. Dengan \textit{shunt} eksternal 1,5~m$\Omega$, resolusi arusnya $\pm$1,7~mA pada rentang $\pm$54,6~A (Subbab~2.8.2). Pengukuran DC tidak memerlukan sampling cepat, dan rata-rata di dalam cip menekan derau tanpa membebani mikrokontroler.
 
 \begin{itemize}
 \item \textbf{Kelebihan}: cocok untuk keputusan berbasis kondisi baterai. Tegangan diukur cukup teliti untuk membedakan tegangan \textit{float}, dan arus kecil di sekitar nol dapat dibaca untuk menentukan arus ekor dan menghitung muatan.
@@ -139,7 +139,7 @@ Tabel~3.1 membandingkan ketiga metode terhadap kebutuhan sistem A-02.
 Besaran & AC/DC, per sensor & DC: tegangan, arus, daya & AC: V, I, P, E, PF, f \\ \hline
 Dapat menandai surplus (aki penuh) & Sebagian, perlu kalibrasi arus DC kecil & Ya: tegangan \textit{float} + arus ekor & Tidak: tidak melihat sisi DC \\ \hline
 Cocok untuk \textit{Coulomb counting} & Kurang (\textit{offset} Hall) & Ya (resolusi $\pm$1,7~mA) & Tidak \\ \hline
-Beban pengolahan di ESP32 & Tinggi (sampling, RMS) & Rendah (I\textsuperscript{2}C) & Rendah (UART) \\ \hline
+Beban pengolahan di ESP32 & Tinggi (sampling, RMS) & Rendah ($I^2$C) & Rendah (UART) \\ \hline
 Kalibrasi & Per kanal & Hanya \textit{offset} arus & Tidak perlu (pabrik) \\ \hline
 Peran di sistem A-02 & Tidak dipakai & \textbf{Sensor keputusan kendali} & Pemantauan daya AC dan energi beban \\ \hline
 \end{longtable}
@@ -311,10 +311,10 @@ Sebagian besar literatur manajemen energi menempatkan peramalan produksi PV seba
 
 Kurtailmen terjadi ketika aki sudah penuh dan PV masih mampu memberi daya lebih besar daripada yang diserap beban. Pada purwarupa, kedua kondisi itu tampak langsung pada aki: status PENUH hasil sinkron \textit{Coulomb counting} dan tegangan terfilter yang tertahan pada floatV $-$ 0,1 V. Begitu PV tidak lagi cukup, tegangan turun dalam hitungan detik dan syarat itu gugur dengan sendirinya. Keputusan yang benar hanya membutuhkan keadaan saat ini.
 
-Peramalan bernilai bila bertindak terlambat mahal, misalnya bila aktuator memerlukan waktu pemanasan panjang. Hal itu tidak berlaku di sini karena relai berpindah dalam orde milidetik. Kehilangan akibat sifat reaktif hanya terjadi pada jeda sebelum beban pertama menyala, yaitu $\pm$3 menit sinkron penuh ditambah waitSec 60 s. Dengan SCC PWM, daya panel yang dapat diambil paling besar sekitar V\textsubscript{aki} $\times$ I\textsubscript{mp} $\approx$ 13,6 V $\times$ 2,75 A $\approx$ 37 W, sehingga energi yang lepas selama jeda $\pm$4 menit paling banyak:
+Peramalan bernilai bila bertindak terlambat mahal, misalnya bila aktuator memerlukan waktu pemanasan panjang. Hal itu tidak berlaku di sini karena relai berpindah dalam orde milidetik. Kehilangan akibat sifat reaktif hanya terjadi pada jeda sebelum beban pertama menyala, yaitu $\pm$3 menit sinkron penuh ditambah waitSec 60 s. Dengan SCC PWM, daya panel yang dapat diambil paling besar sekitar $V_\mathrm{aki}$ $\times$ $I_\mathrm{mp}$ $\approx$ 13,6 V $\times$ 2,75 A $\approx$ 37 W, sehingga energi yang lepas selama jeda $\pm$4 menit paling banyak:
 
 \begin{equation}\label{eq:h-3-1}
-\parbox{0.86\linewidth}{\centering E\textsubscript{jeda} $\leq$ 37 W $\times$ 4/60 h $\approx$ 2,5 Wh per kejadian}
+E_\mathrm{jeda} \le 37\ \text{W} \times \frac{4}{60}\ \text{h} \approx 2{,}5\ \text{Wh per kejadian}
 \end{equation}
 
 \setcounter{subsection}{1}
@@ -324,7 +324,7 @@ Peramalan bernilai bila bertindak terlambat mahal, misalnya bila aktuator memerl
 Bila beban sudah menyala lalu awan datang, energi yang telanjur ditarik dari aki dibatasi oleh aturan lepas. Semua kanal AUTO dilepas begitu SoC \textless{} 98 \% atau tegangan terfilter \textless{} 12,7 V bertahan 6 s, dimulai dari kanal prioritas terendah. Energi aki yang paling banyak ``dipinjam'' per kejadian adalah
 
 \begin{equation}\label{eq:h-3-2}
-\parbox{0.86\linewidth}{\centering E\textsubscript{pinjam,maks} = (100 \% $-$ 98 \%) $\times$ C\textsubscript{aki}}
+E_\mathrm{pinjam,maks} = (100\,\% - 98\,\%) \times C_\mathrm{aki}
 \end{equation}
 yaitu 0,02 $\times$ 27 Ah = 0,54 Ah atau $\pm$7 Wh pada purwarupa (12,8 V). Batas ini 48 poin persen di atas batas proteksi DoD 50 \%, sehingga kesalahan terburuk pun tidak membahayakan aki. Dalam praktik pinjaman biasanya lebih kecil, karena syarat tegangan \textless{} 12,7 V melepas beban begitu PV benar-benar hilang: OCV aki penuh hanya $\pm$12,73 V, sehingga tanpa PV tegangan berbeban segera turun di bawah ambang. Pada rumah studi kasus, uji lapangan 14 November 2026 memakai data inverter tiap $\pm$5 menit, sehingga energi yang terambil sebelum beban dilepas paling banyak satu selang: 1,44 kW $\times$ 5/60 h $\approx$ 0,12 kWh, atau $\pm$0,5 \% kapasitas 24 kWh, masih di bawah pita 2 \% (0,48 kWh) yang dirancang.
 
@@ -380,7 +380,7 @@ Implementasi dalam waktu Capstone (0,15) & 4 & 5 & 3 & 1 & 1 \\ \hline
 \end{longtable}
 \endgroup
 \begin{equation}\label{eq:z-3-1}
-\parbox{0.86\linewidth}{\centering (0,30 $\times$ 5) + (0,25 $\times$ 5) + (0,15 $\times$ 5) + (0,15 $\times$ 4) + (0,15 $\times$ 5) = 4,85}
+(0{,}30 \times 5) + (0{,}25 \times 5) + (0{,}15 \times 5) + (0{,}15 \times 4) + (0{,}15 \times 5) = 4{,}85
 \end{equation}
 Metode \textit{rule-based} berbasis kondisi aki memperoleh skor tertinggi (4,85). Metode C-251 (ambang daya) tetap unggul dalam komputasi dan keterverifikasian, tetapi skornya turun ke 3,35 karena daya surplusnya tidak dapat diukur. FLC dengan masukan kondisi aki dapat diwujudkan (3,45), tetapi tidak memberi keunggulan berarti untuk keputusan nyala--padam yang dipicu satu sinyal yang jelas, sementara penalaannya menambah risiko jadwal. MPC dan RL tidak layak karena masukan, komputasi, dan waktu.
 
@@ -415,7 +415,7 @@ EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,
 
 \begin{enumerate}
 \item \textbf{Metode kendali: CSTC v2, metode} \textbf{\textit{rule-based}} \textbf{berbasis kondisi aki.} Metode ini memperoleh skor tertinggi pada Tabel~\ref{tab:z-3-3}, hanya membutuhkan besaran yang benar-benar terukur, dapat dijalankan pada ESP32 dengan beban komputasi kecil, dan perilakunya deterministik sehingga setiap keputusan dapat ditelusuri dari log. Nama CSTC (\textit{Cascaded SoC--Surplus Threshold Control}) dipertahankan karena struktur kaskade prioritas, gerbang SoC, dan histeresisnya tetap. Yang berubah adalah cara mendeteksi surplus (justifikasi 2).
-\item \textbf{Deteksi surplus dari kondisi aki, bukan dari daya.} Ketika aki penuh, SCC PWM memotong arus panel dan menahan tegangan aki pada setelan \textit{float}. Tegangan yang tertahan pada \textit{float} dengan arus ekor kecil adalah tanda langsung bahwa SCC sedang memangkas daya panel. Sebaliknya, daya yang dipangkas tidak dapat diukur sensor mana pun karena memang tidak dihasilkan, dan purwarupa tidak memiliki sensor daya PV maupun daya pengisian. Daya PV yang benar-benar dipanen memang dapat ditaksir dari neraca energi (daya aki + daya beban AC $\div$ efisiensi inverter + daya diam inverter), dan taksiran ini ditampilkan di \textit{dashboard} sebagai pv\_w. Namun bila taksiran itu dimasukkan ke rumus surplus C-251, S = P\textsubscript{PV} $-$ P\textsubscript{beban} $-$ P\textsubscript{isi}, hasilnya selalu sama dengan daya diam inverter, karena P\textsubscript{PV} sendiri dihitung dari kedua besaran lainnya. Rumus C-251 karena itu tidak dapat memberi informasi tentang daya yang dipangkas.
+\item \textbf{Deteksi surplus dari kondisi aki, bukan dari daya.} Ketika aki penuh, SCC PWM memotong arus panel dan menahan tegangan aki pada setelan \textit{float}. Tegangan yang tertahan pada \textit{float} dengan arus ekor kecil adalah tanda langsung bahwa SCC sedang memangkas daya panel. Sebaliknya, daya yang dipangkas tidak dapat diukur sensor mana pun karena memang tidak dihasilkan, dan purwarupa tidak memiliki sensor daya PV maupun daya pengisian. Daya PV yang benar-benar dipanen memang dapat ditaksir dari neraca energi (daya aki + daya beban AC $\div$ efisiensi inverter + daya diam inverter), dan taksiran ini ditampilkan di \textit{dashboard} sebagai pv\_w. Namun bila taksiran itu dimasukkan ke rumus surplus C-251, S = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$, hasilnya selalu sama dengan daya diam inverter, karena $P_\mathrm{PV}$ sendiri dihitung dari kedua besaran lainnya. Rumus C-251 karena itu tidak dapat memberi informasi tentang daya yang dipangkas.
 \item \textbf{Tanpa peramalan.} Kondisi pemicu teramati langsung, dan kesalahan karena bertindak reaktif dibatasi ambang lepas bertingkat: pemanas dan LED dilepas pada SoC \textless{} 98 \% (paling banyak 2 \% kapasitas aki), pompa paling lambat pada SoC \textless{} 90 \% (paling banyak 10 \%). Rincian argumen pada Subbab 3.5.
 \item \textbf{Pengukuran: INA226 untuk keputusan, PZEM-004T untuk pemantauan.} Logika kendali membutuhkan tegangan \textit{float}, arus ekor, dan SoC, yang hanya dapat diperoleh dari sisi DC. Rincian pada Subbab 3.2.
 \item \textbf{Komunikasi: MQTT melalui EMQX Cloud dengan TLS.} Skor tertinggi pada Tabel~\ref{tab:z-3-4}: TLS wajib dengan akun dan ACL, gratis dalam kuota, tanpa server yang dirawat, dan sudah teruji pada purwarupa. Verifikasi sertifikat server belum diaktifkan di firmware dan dicatat sebagai pekerjaan lanjutan (Subbab 2.9.5).
@@ -438,8 +438,8 @@ Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan
 \hline
 \rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} & \textbf{Kode log} \\ \hline
 \endhead
-Deteksi surplus & Dihitung dari daya: S(t) = P\textsubscript{PV} $-$ P\textsubscript{beban} $-$ P\textsubscript{isi} & Dari kondisi aki: status PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V selama waitSec & P\textsubscript{PV} dan P\textsubscript{isi} tidak terukur; tegangan tertahan adalah tanda langsung pemangkasan SCC & D1, D2 \\ \hline
-Ambang daya per kanal & $\alpha$\textsubscript{on} = 1,15 P\textsubscript{rated}; $\alpha$\textsubscript{off} = 0,80 $\alpha$\textsubscript{on} & Dihapus; beban ditambah satu per satu tiap waitSec selama tegangan tertahan & Tidak ada surplus dalam watt yang dapat dibandingkan & D4 \\ \hline
+Deteksi surplus & Dihitung dari daya: S(t) = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$ & Dari kondisi aki: status PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V selama waitSec & $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur; tegangan tertahan adalah tanda langsung pemangkasan SCC & D1, D2 \\ \hline
+Ambang daya per kanal & $\alpha_\mathrm{on}$ = 1,15 $P_\mathrm{rated}$; $\alpha_\mathrm{off}$ = 0,80 $\alpha_\mathrm{on}$ & Dihapus; beban ditambah satu per satu tiap waitSec selama tegangan tertahan & Tidak ada surplus dalam watt yang dapat dibandingkan & D4 \\ \hline
 Gerbang SoC & Nyala $\geq$ 95 \%; padam $\leq$ 85 \% & Tambah hanya saat PENUH (100 \% sinkron); lepas satu per satu bila SoC \textless{} 98 \% (pompa disisakan); semua lepas bila SoC \textless{} 90 \% atau V \textless{} 12,7 V; masing-masing 6 s & Pemanas dan LED hanya berjalan selama aki dianggap penuh (pinjaman $\pm$7 Wh pada purwarupa); pompa, yang menyimpan energi sebagai air, boleh berlanjut sampai SoC 90 \% ($\pm$35 Wh) & D3, D11 \\ \hline
 Jendela waktu & 09.00--15.30 & Tidak dipakai & Tegangan hanya dapat tertahan pada \textit{float} bila ada PV, sehingga jendela waktu berlebihan & D5 \\ \hline
 Waktu tunda & Nyala minimum 10 menit per kanal & Penambahan dikunci 10 menit setelah pelepasan; jeda antarpenambahan waitSec (60 s) & Tetap melindungi relai tanpa memaksa beban menyala saat aki terkuras & D6 \\ \hline
