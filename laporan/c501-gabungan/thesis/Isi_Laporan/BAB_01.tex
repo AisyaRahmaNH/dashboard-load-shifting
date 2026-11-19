@@ -354,11 +354,11 @@ S1 Tambah baterai 4,8 kWh & Rp12.000.000 & Rp0 & 10 th (kalender) & $\leq$ 434 k
 S2 Kurangi 3 modul PV & $-$Rp1.050.000 & Rp0 & -- & $-$2.203 kWh (rugi netto) & negatif \\ \hline
 S3 Ekspor ke jaringan & Rp3--6 juta & Rp0 & 20 th & 0 kWh (Rp0) & tak berlaku \\ \hline
 S4 Timer statis & Rp225.000 & Rp182.500 & 3 th & $\leq$ 434 kWh & tidak kembali \\ \hline
-S5 Load shifting IoT (JDSS EMS) & Rp1.050.000 & Rp31.639 & 5--8 th & 424,5 kWh terserap (simulasi) & 1,8 th \\ \hline
+S5 Load shifting IoT (JDSS EMS) & Rp1.369.740 & Rp31.639 & 5--8 th & 424,5 kWh terserap (simulasi) & 2,4 th \\ \hline
 S6 Diverter komersial & Rp7.500.000 & Rp20.000 & 10 th & $\leq$ 434 kWh & 12,3 th \\ \hline
 \end{longtable}
 \endgroup
-Dengan basis Juli $\times$ 12, hanya S5 yang modalnya kembali jauh sebelum umur pakainya habis (1,8 tahun). S1 (19,1 tahun) dan S6 (12,3 tahun) membutuhkan waktu lebih lama dari umur pakainya, S2 justru menghilangkan produksi, dan S3 tidak memberi nilai karena ekspor tidak dikompensasi. Kelayakan S5 sendiri sensitif terhadap seberapa sering pola surplus seperti Juli terjadi; hal ini dibahas pada Langkah 3 Subbab 1.5.5.
+Dengan basis Juli $\times$ 12, hanya S5 yang modalnya kembali jauh sebelum umur pakainya habis (2,4 tahun). S1 (19,1 tahun) dan S6 (12,3 tahun) membutuhkan waktu lebih lama dari umur pakainya, S2 justru menghilangkan produksi, dan S3 tidak memberi nilai karena ekspor tidak dikompensasi. Kelayakan S5 sendiri sensitif terhadap seberapa sering pola surplus seperti Juli terjadi; hal ini dibahas pada Langkah 3 Subbab 1.5.5.
 
 
 \setcounter{subsection}{1}
@@ -420,9 +420,9 @@ Energi yang dipulihkan diambil dari rasio serapan simulasi \textit{replay} logik
 \parbox{0.86\linewidth}{\centering 424,5 $\times$ 1.444,70 $-$ 31.639 = Rp581.592/tahun}
 \end{equation}
 \begin{equation}\label{eq:a-1-9}
-\parbox{0.86\linewidth}{\centering Payback = 1.050.000 $\div$ 581.592 = 1,8 tahun}
+\parbox{0.86\linewidth}{\centering Payback = 1.369.740 $\div$ 581.592 = 2,4 tahun}
 \end{equation}
-Angka ini menggantikan payback 0,90 tahun (10,8 bulan) pada C-251. Biaya modul Rp1.050.000 mengikuti Tabel 1.8 C-251 (ESP32, relai, PZEM-004T, kontaktor, MCB, \textit{enclosure}). Angka ini dicek ulang pada RAB modul kendali rumah (Subbab 4.4.3): dengan harga beli komponen purwarupa dan harga pasar November 2026, modul satu kanal kontaktor berharga Rp1.369.740, atau Rp1.082.540 bila tegangan aki dibaca dari inverter seperti pada uji lapangan 14 November 2026. Dengan angka terbesar, payback S5 menjadi 2,4 tahun.
+Angka ini menggantikan payback 0,90 tahun (10,8 bulan) pada C-251. Biaya modul Rp1.369.740 diambil dari RAB modul kendali rumah (Subbab 4.4.3), yang disusun dengan harga beli komponen purwarupa dan harga pasar November 2026 untuk satu kanal kontaktor. Angka ini Rp319.740 lebih tinggi daripada Rp1.050.000 pada Tabel 1.8 C-251 (ESP32, relai, PZEM-004T, kontaktor, MCB, \textit{enclosure}). Bila tegangan aki dibaca dari inverter seperti pada uji lapangan 14 November 2026, sensor DC dapat ditiadakan dan biaya turun menjadi Rp1.082.540 (payback 1,9 tahun).
 
 
 \subjudul{S6 -- Diverter PV komersial}
@@ -506,7 +506,7 @@ Sesuai pembagian penulisan, subbab ini diringkas karena payback dengan angka bar
 \hline
 \rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Komponen} & \textbf{Nilai} & \textbf{Sumber} \\ \hline
 \endhead
-C\textsubscript{0} & Investasi awal (CAPEX) & Rp1.050.000 & Tabel 1.8 C-251, dicek harga November 2026 (S5, Subbab 1.5.2) \\ \hline
+C\textsubscript{0} & Investasi awal (CAPEX) & Rp1.369.740 & RAB modul kendali rumah, satu kanal kontaktor (Subbab 4.4.3) \\ \hline
 E\_s & Surplus terserap per tahun & 424,5 kWh & Simulasi replay, ambang 98 \% \\ \hline
 B & Manfaat bruto tahunan & Rp613.231 & E\_s $\times$ Rp1.444,70 \\ \hline
 O & Biaya operasional tahunan & Rp31.639 & Daya parasit 2,5 W \\ \hline
@@ -517,7 +517,7 @@ A & Manfaat bersih tahunan & Rp581.592 & B $-$ O \\ \hline
 \subjudul{Langkah 2 -- Payback sederhana dan terdiskonto}
 
 \begin{equation}\label{eq:a-1-12}
-\parbox{0.86\linewidth}{\centering T = C\textsubscript{0} $\div$ A = 1.050.000 $\div$ 581.592 = 1,8 tahun}
+\parbox{0.86\linewidth}{\centering T = C\textsubscript{0} $\div$ A = 1.369.740 $\div$ 581.592 = 2,4 tahun}
 \end{equation}
 Dengan asumsi yang sama dengan C-251, yaitu tingkat diskonto r = 6 \%/tahun, eskalasi tarif g = 3 \%/tahun, dan degradasi modul d = 0,5 \%/tahun, arus kas tahun ke-t adalah C\_t = A$\cdot$(1+g)\textasciicircum{}t$\cdot$(1$-$d)\textasciicircum{}t. Hasil selama umur modul 8 tahun ditampilkan pada Tabel~\ref{tab:a-1-4}.
 
@@ -530,23 +530,23 @@ Dengan asumsi yang sama dengan C-251, yaitu tingkat diskonto r = 6 \%/tahun, esk
 \hline
 \rowcolor[gray]{0.92} \textbf{Tahun} & \textbf{Arus kas C\_t (Rp)} & \textbf{Faktor diskonto} & \textbf{Nilai kini (Rp)} & \textbf{Kumulatif (Rp)} \\ \hline
 \endhead
-0 & $-$1.050.000 & 1,0000 & $-$1.050.000 & $-$1.050.000 \\ \hline
-1 & 596.045 & 0,9434 & 562.306 & $-$487.694 \\ \hline
-2 & 610.856 & 0,8900 & 543.660 & 55.966 \\ \hline
-3 & 626.036 & 0,8396 & 525.632 & 581.598 \\ \hline
-4 & 641.593 & 0,7921 & 508.202 & 1.089.800 \\ \hline
-5 & 657.537 & 0,7473 & 491.350 & 1.581.149 \\ \hline
-6 & 673.876 & 0,7050 & 475.056 & 2.056.206 \\ \hline
-7 & 690.622 & 0,6651 & 459.303 & 2.515.509 \\ \hline
-8 & 707.784 & 0,6274 & 444.073 & 2.959.582 \\ \hline
+0 & $-$1.369.740 & 1,0000 & $-$1.369.740 & $-$1.369.740 \\ \hline
+1 & 596.045 & 0,9434 & 562.306 & $-$807.434 \\ \hline
+2 & 610.856 & 0,8900 & 543.660 & $-$263.774 \\ \hline
+3 & 626.036 & 0,8396 & 525.632 & 261.858 \\ \hline
+4 & 641.593 & 0,7921 & 508.202 & 770.060 \\ \hline
+5 & 657.537 & 0,7473 & 491.350 & 1.261.409 \\ \hline
+6 & 673.876 & 0,7050 & 475.056 & 1.736.466 \\ \hline
+7 & 690.622 & 0,6651 & 459.303 & 2.195.769 \\ \hline
+8 & 707.784 & 0,6274 & 444.073 & 2.639.842 \\ \hline
 \end{longtable}
 \endgroup
-Dengan basis Juli $\times$ 12, kumulatif nilai kini menjadi positif pada tahun ke-2: NPV\textsubscript{8} = Rp2.959.582, IRR 57,4 \%, dan rasio B/C = (NPV + C\textsubscript{0}) $\div$ C\textsubscript{0} = 3,82. S5 layak secara ekonomi bila pola kurtailmen seperti Juli terjadi sepanjang tahun; bila hanya 3 bulan per tahun berpola seperti Juli, payback menjadi 8,6 tahun, melewati umur modul (lihat Langkah 3). Hasil ini menggantikan NPV Rp7,01 juta, IRR 116,4 \%, dan B/C 7,68 pada C-251.
+Dengan basis Juli $\times$ 12, kumulatif nilai kini menjadi positif pada tahun ke-3: NPV\textsubscript{8} = Rp2.639.842, IRR 43,0 \%, dan rasio B/C = (NPV + C\textsubscript{0}) $\div$ C\textsubscript{0} = 2,93. S5 layak secara ekonomi bila pola kurtailmen seperti Juli terjadi sepanjang tahun; bila hanya 3 bulan per tahun berpola seperti Juli, payback menjadi 11,3 tahun, melewati umur modul (lihat Langkah 3). Hasil ini menggantikan NPV Rp7,01 juta, IRR 116,4 \%, dan B/C 7,68 pada C-251.
 
 
 \subjudul{Langkah 3 -- Analisis sensitivitas}
 
-Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Rasio serapan (97,7 \%) diambil dari simulasi ambang 98 \%. Skenario dinyatakan sebagai jumlah bulan per tahun yang berpola seperti Juli 2026 (masing-masing 36,2 kWh terbuang). Payback hanya di bawah umur modul (8 tahun) bila kurtailmen tahunan $\geq$ $\pm$115 kWh, setara $\pm$3,2 bulan seperti Juli, sehingga kelayakan S5 bergantung pada seberapa sering pola seperti Juli terjadi.
+Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Rasio serapan (97,7 \%) diambil dari simulasi ambang 98 \%. Skenario dinyatakan sebagai jumlah bulan per tahun yang berpola seperti Juli 2026 (masing-masing 36,2 kWh terbuang). Payback hanya di bawah umur modul (8 tahun) bila kurtailmen tahunan $\geq$ $\pm$144 kWh, setara $\pm$4,0 bulan seperti Juli, sehingga kelayakan S5 bergantung pada seberapa sering pola seperti Juli terjadi.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -557,13 +557,13 @@ Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurt
 \hline
 \rowcolor[gray]{0.92} \textbf{Skenario} & \textbf{Kurtailmen (kWh/th)} & \textbf{Surplus terserap (kWh/th)} & \textbf{Manfaat bersih (Rp/th)} & \textbf{Payback} \\ \hline
 \endhead
-\textbf{12 bulan seperti Juli, Metode B (dasar)} & 434 & 424,5 & 581.592 & 1,8 th \\ \hline
-12 bulan seperti Juli, Metode A & 342 & 334,7 & 451.871 & 2,3 th \\ \hline
-9 bulan seperti Juli & 326 & 318,4 & 428.284 & 2,5 th \\ \hline
-6 bulan seperti Juli & 217 & 212,2 & 274.976 & 3,8 th \\ \hline
-3 bulan seperti Juli & 109 & 106,1 & 121.669 & 8,6 th \\ \hline
-2 bulan seperti Juli & 72 & 70,7 & 70.566 & 14,9 th \\ \hline
-1 bulan seperti Juli & 36 & 35,4 & 19.464 & 53,9 th \\ \hline
+\textbf{12 bulan seperti Juli, Metode B (dasar)} & 434 & 424,5 & 581.592 & 2,4 th \\ \hline
+12 bulan seperti Juli, Metode A & 342 & 334,7 & 451.871 & 3,0 th \\ \hline
+9 bulan seperti Juli & 326 & 318,4 & 428.284 & 3,2 th \\ \hline
+6 bulan seperti Juli & 217 & 212,2 & 274.976 & 5,0 th \\ \hline
+3 bulan seperti Juli & 109 & 106,1 & 121.669 & 11,3 th \\ \hline
+2 bulan seperti Juli & 72 & 70,7 & 70.566 & 19,4 th \\ \hline
+1 bulan seperti Juli & 36 & 35,4 & 19.464 & 70,4 th \\ \hline
 \end{longtable}
 \endgroup
 \begin{figure}[!tbp]
@@ -571,7 +571,7 @@ Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurt
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{a_02.png}
 \caption{Payback S5 sebagai fungsi energi terkurtailmen rumah studi kasus}\label{fig:a-1-2}
 \end{figure}
-Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (8 tahun), manfaat bersih minimum adalah 1.050.000 $\div$ 8 = Rp131.250/tahun, setara kurtailmen $\pm$115 kWh/tahun ($\pm$3,2 bulan seperti Juli). Agar memenuhi kriteria ekonomi C-251 (payback $\leq$ 2 tahun), kurtailmen harus $\pm$394 kWh/tahun, di bawah basis Juli $\times$ 12 (434 kWh/tahun), sehingga basis ini memenuhi kriteria C-251. Batas ini setara $\pm$10,9 bulan per tahun berpola seperti Juli.
+Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (8 tahun), manfaat bersih minimum adalah 1.369.740 $\div$ 8 + O = Rp171.218 + Rp31.639 = Rp202.857/tahun, setara kurtailmen $\pm$144 kWh/tahun ($\pm$4,0 bulan seperti Juli). Agar memenuhi kriteria ekonomi C-251 (payback $\leq$ 2 tahun), kurtailmen harus $\pm$507 kWh/tahun, di atas basis Juli $\times$ 12 (434 kWh/tahun), sehingga basis ini belum memenuhi kriteria C-251. Batas ini setara $\pm$14,0 bulan seperti Juli, lebih dari 12 bulan, sehingga kriteria itu tidak tercapai di rumah ini walaupun setiap bulan berpola seperti Juli.
 
 
 \subjudul{Langkah 3b -- Alasan memakai bulan Juli 2026}
@@ -609,9 +609,9 @@ Hasil di atas tidak membatalkan pilihan S5, tetapi mengubah alasannya \cite{a-A2
 \item \textbf{Bukti konsep deteksi dan pengalihan.} Purwarupa membuktikan bahwa kondisi aki penuh dapat dideteksi tanpa mengukur daya PV dan bahwa beban dapat dialihkan otomatis. Kemampuan ini tidak dimiliki S1, S4, maupun S6.
 \item \textbf{Menjaga aki.} Beban AUTO mulai dilepas begitu aki tidak penuh lagi (SoC \textless{} 98 \%) dan hanya pompa yang dipertahankan sampai SoC \textless{} 90 \%, sehingga beban AUTO paling banyak meminjam 10 \% kapasitas aki per kejadian, berbeda dengan timer statis yang terus menarik energi aki. Perilaku ini dapat diamati pada uji logika purwarupa (Subbab 5.1.6--5.1.7).
 \item \textbf{Pemanfaatan produktif.} Surplus diubah menjadi kerja yang bernilai (air terpompa, air hangat), bukan sekadar dihemat dalam rupiah.
-\item \textbf{Relevansi sistem dengan surplus lebih besar.} Sistem PLTS \textit{off-grid} seperti PLTS komunal desa tidak dapat membuang kelebihan ke jaringan, sehingga kurtailmen lebih besar dan setiap kWh lebih mahal. Pada kurtailmen $\geq$ $\pm$115 kWh/tahun, S5 sudah kembali modal dalam umurnya. \textbf{\tanda{[ISI: angka kurtailmen atau biaya energi PLTS off-grid dari sumber terpercaya, dibahas di Bab 6 (Heikmal)]}}
+\item \textbf{Relevansi sistem dengan surplus lebih besar.} Sistem PLTS \textit{off-grid} seperti PLTS komunal desa tidak dapat membuang kelebihan ke jaringan, sehingga kurtailmen lebih besar dan setiap kWh lebih mahal. Pada kurtailmen $\geq$ $\pm$144 kWh/tahun, S5 sudah kembali modal dalam umurnya. \textbf{\tanda{[ISI: angka kurtailmen atau biaya energi PLTS off-grid dari sumber terpercaya, dibahas di Bab 6 (Heikmal)]}}
 \end{enumerate}
-Dampak ekonomi tersebut diuraikan lebih lanjut pada Bab 6. Angka pada subbab ini, yaitu 434 kWh/tahun (Juli 2026 $\times$ 12), Rp627.398/tahun, manfaat bersih S5 Rp581.592/tahun, payback 1,8 tahun, dan NPV\textsubscript{8} Rp2.959.582, harus sama di Intisari, Bab 6, dan Bab 7 sesuai aturan konsistensi tim.
+Dampak ekonomi tersebut diuraikan lebih lanjut pada Bab 6. Angka pada subbab ini, yaitu 434 kWh/tahun (Juli 2026 $\times$ 12), Rp627.398/tahun, manfaat bersih S5 Rp581.592/tahun, payback 2,4 tahun, dan NPV\textsubscript{8} Rp2.639.842, harus sama di Intisari, Bab 6, dan Bab 7 sesuai aturan konsistensi tim.
 
 
 \setcounter{subsection}{5}

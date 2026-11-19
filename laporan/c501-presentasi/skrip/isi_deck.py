@@ -147,22 +147,22 @@ add({"kind": "content", "title": "Enam Alternatif Solusi",
                    ["S2 Kurangi 3 dari 9 modul", "−Rp1.050.000", "rugi Rp3.116.542", "–", "produksi hilang 2.592 kWh/th"],
                    ["S3 Ekspor ke jaringan", "Rp3–6 juta", "Rp0", "–", "Permen ESDM 2/2024"],
                    ["S4 Timer statis", "Rp225.000", "≤ Rp444.898", "–", "tanpa gerbang SoC, aki aus"],
-                   [{"t": "S5 Load shifting IoT (JDSS EMS)", "b": True, "fill": "FFF4CC"}, {"t": "Rp1.050.000", "b": True, "fill": "FFF4CC"},
-                    {"t": "Rp581.592", "b": True, "fill": "FFF4CC"}, {"t": "1,8 th", "b": True, "fill": "FFF4CC"}, {"t": "dipilih", "b": True, "fill": "FFF4CC"}],
+                   [{"t": "S5 Load shifting IoT (JDSS EMS)", "b": True, "fill": "FFF4CC"}, {"t": "Rp1.369.740", "b": True, "fill": "FFF4CC"},
+                    {"t": "Rp581.592", "b": True, "fill": "FFF4CC"}, {"t": "2,4 th", "b": True, "fill": "FFF4CC"}, {"t": "dipilih", "b": True, "fill": "FFF4CC"}],
                    ["S6 Diverter komersial", "Rp7.500.000", "Rp607.398", "12,3 th", "satu beban resistif"]]},
          note(0.5, 5.25, 12.3, 1.2, "Kenapa S5",
               "Satu-satunya alternatif yang mendeteksi aki penuh tanpa mengukur daya PV, menjaga aki (beban dilepas begitu tidak penuh), dan mengubah surplus menjadi kerja produktif. Manfaat S5 = 97,7 % surplus terserap (simulasi replay) − konsumsi modul 2,5 W.", size=12.5)],
      "notes": "S5 bersih = 0,977 × 434 × 1.444,70 − 31.639 = Rp581.592 per tahun. Rincian di Lampiran A2."})
 add({"kind": "content", "title": "Ekonomi S5 Bergantung pada Angka Kurtailmen",
-     "sub": "Payback 1,8 tahun bila setiap bulan seperti Juli; 8,6 tahun bila hanya 3 bulan per tahun",
+     "sub": "C₀ Rp1.369.740: payback 2,4 th bila setiap bulan seperti Juli; 11,3 th bila hanya 3 bulan",
      "els": [
          img("a_02.png", 0.5, 1.45, 7.5, 4.0, border=True),
-         stat(8.3, 1.45, 2.2, 1.3, "2,96", "jt", "NPV₈ (r 6 %)"),
-         stat(10.6, 1.45, 2.2, 1.3, "57", "%", "IRR 8 tahun"),
-         stat(8.3, 2.9, 2.2, 1.3, "3,8", "", "rasio B/C"),
-         stat(10.6, 2.9, 2.2, 1.3, "115", "kWh", "kurtailmen minimum agar payback ≤ 8 th"),
-         card(8.3, 4.35, 4.5, 2.1, "Biaya modul rumah (RAB 4.4.3)", ["Rp1.369.740 → payback 2,4 th", "Rp1.082.540 bila tegangan aki dibaca dari inverter"], size=12.5),
-         note(0.5, 5.6, 7.5, 0.85, None, "Modal kembali dalam umur modul (8 th) bila setidaknya ±3,2 bulan per tahun berpola seperti Juli.", size=12.5),
+         stat(8.3, 1.45, 2.2, 1.3, "2,64", "jt", "NPV₈ (r 6 %)"),
+         stat(10.6, 1.45, 2.2, 1.3, "43", "%", "IRR 8 tahun"),
+         stat(8.3, 2.9, 2.2, 1.3, "2,9", "", "rasio B/C"),
+         stat(10.6, 2.9, 2.2, 1.3, "144", "kWh", "kurtailmen minimum agar payback ≤ 8 th"),
+         card(8.3, 4.35, 4.5, 2.1, "Kriteria C-251 (payback ≤ 2 th)", ["Butuh ±507 kWh/th, di atas Juli × 12: belum tercapai", "Rp1.082.540 tanpa sensor DC → payback 1,9 th"], size=12.5),
+         note(0.5, 5.6, 7.5, 0.85, None, "Modal kembali dalam umur modul (8 th) bila setidaknya ±4,0 bulan per tahun berpola seperti Juli.", size=12.5),
          sumber("Arus kas terdiskonto dan sensitivitas: Lampiran A2–A3.")]})
 add({"kind": "content", "title": "Pemilihan Metode",
      "sub": "Setiap subsistem dipilih dengan matriks keputusan berbobot (Bab 3)",
@@ -305,7 +305,7 @@ add({"kind": "content", "title": "Anggaran Biaya",
 add({"kind": "divider", "n": 8, "desc": "Dampak solusi, kesimpulan, dan hal yang perlu diputuskan bersama pembimbing."})
 add({"kind": "content", "title": "Dampak Solusi",
      "sub": "Pada satu rumah dampaknya kecil; berarti bila diterapkan pada sistem dengan surplus besar",
-     "els": [card(0.5, 1.5, 6.05, 2.4, "Ekonomi", ["Modul Rp1,05 jt kembali modal dalam umurnya bila kurtailmen ≥ ±115 kWh/th", "Relevan untuk PLTS off-grid desa yang tidak bisa membuang surplus"], size=14),
+     "els": [card(0.5, 1.5, 6.05, 2.4, "Ekonomi", ["Modul Rp1,37 jt kembali modal dalam umurnya bila kurtailmen ≥ ±144 kWh/th", "Relevan untuk PLTS off-grid desa yang tidak bisa membuang surplus"], size=14),
              card(6.78, 1.5, 6.05, 2.4, "Keselamatan", ["Koordinasi sekring IB ≤ In ≤ IZ", "Proteksi aki dua lapis (AUTO 11,9 V, MANUAL 11,5 V)", "Akses jarak jauh lewat akun dan TLS"], size=14),
              card(0.5, 4.1, 6.05, 2.35, "Lingkungan", ["Batas atas emisi dihindari ±289 kg CO₂/tahun (Juli × 12)", "Pinjaman isi aki dibatasi; aki bekas dikelola sebagai B3"], size=14),
              card(6.78, 4.1, 6.05, 2.35, "Sosial dan SDGs", ["Kendali tetap di tangan pengguna (MANUAL, log)", "Tamu hanya melihat; identitas narasumber dijaga", "SDGs 7, 9, 11, 12"], size=14)]})
@@ -318,7 +318,7 @@ add({"kind": "content", "title": "Kesimpulan",
 add({"kind": "content", "title": "Hal yang Perlu Diputuskan Bersama Pembimbing",
      "sub": "Agar laporan C-501 konsisten sebelum dikumpulkan",
      "els": [card(0.5, 1.5, 6.05, 1.55, "1  Judul final", ["Sampul dan pengesahan masih [ISI]"], size=15, bullets=False),
-             card(6.78, 1.5, 6.05, 1.55, "2  Biaya modul C₀", ["Rp1.050.000 (C-251) atau RAB rumah Rp1.369.740 / Rp1.082.540?"], size=15, bullets=False),
+             card(6.78, 1.5, 6.05, 1.55, "2  Kriteria payback ≤ 2 th C-251", ["S5 2,4 th dengan C₀ Rp1.369.740: diterima sebagai temuan?"], size=15, bullets=False),
              card(0.5, 3.25, 6.05, 1.55, "3  Before–after", ["Cukup satu hari di rumah, atau ditambah uji beberapa minggu?"], size=15, bullets=False),
              card(6.78, 3.25, 6.05, 1.55, "4  Uji yang belum dilakukan", ["Proteksi, lepas 98/90 %, uptime 24 jam: diuji atau dinyatakan keterbatasan?"], size=15, bullets=False),
              card(0.5, 5.0, 6.05, 1.45, "5  Firmware terpasang", ["Pastikan ESP32 memakai firmware (3) (ts milidetik, pompa 90 %)"], size=15, bullets=False),
@@ -366,13 +366,12 @@ add({"kind": "content", "title": "A1  Perhitungan Energi PV Terbuang (Metode B)"
                    ["Porsi potensi", "36,19 ÷ 695,46 = 5,2 %"]]},
          note(0.5, 5.0, 12.3, 1.45, "Nilai rupiah dan proyeksi",
               ["36,19 kWh × Rp1.444,70 = Rp52.284 per bulan; Juli × 12 = 434 kWh/tahun = Rp627.398/tahun (proyeksi dengan anggapan setiap bulan seperti Juli; diuji pada A3)."], size=13)]})
-NPV = [[1, 596045, 0.9434, 562306, -487694], [2, 610856, 0.89, 543660, 55966], [3, 626036, 0.8396, 525632, 581598], [4, 641593, 0.7921, 508202, 1089800],
-       [5, 657537, 0.7473, 491350, 1581149], [6, 673876, 0.705, 475056, 2056206], [7, 690622, 0.6651, 459303, 2515509], [8, 707784, 0.6274, 444073, 2959582]]
+NPV = [[1, 596045, 0.9434, 562306, -807434], [2, 610856, 0.89, 543660, -263774], [3, 626036, 0.8396, 525632, 261858], [4, 641593, 0.7921, 508202, 770060], [5, 657537, 0.7473, 491350, 1261409], [6, 673876, 0.705, 475056, 1736466], [7, 690622, 0.6651, 459303, 2195769], [8, 707784, 0.6274, 444073, 2639842]]
 rp = lambda x: ("−" if x < 0 else "") + f"{abs(x):,}".replace(",", ".")
 add({"kind": "content", "title": "A2  Arus Kas Terdiskonto S5",
      "sub": "Asumsi C-251: diskonto r = 6 %, eskalasi tarif g = 3 %, degradasi PV d = 0,5 % per tahun",
      "els": [{"t": "table", "x": 0.5, "y": 1.45, "w": 7.2, "colw": [0.8, 1.7, 1.2, 1.6, 1.9], "size": 12.5, "rowh": 0.4, "align": ["c", "r", "r", "r", "r"],
-              "rows": [["t", "C_t (Rp)", "1/(1+r)^t", "PV (Rp)", "Kumulatif (Rp)"], ["0", "−1.050.000", "1,0000", "−1.050.000", "−1.050.000"]]
+              "rows": [["t", "C_t (Rp)", "1/(1+r)^t", "PV (Rp)", "Kumulatif (Rp)"], ["0", "−1.369.740", "1,0000", "−1.369.740", "−1.369.740"]]
               + [[str(r[0]), rp(r[1]), f"{r[2]:.4f}".replace(".", ","), rp(r[3]), rp(r[4])] for r in NPV]},
              box(7.95, 1.45, 4.85, 3.6, [
                  P([R("Manfaat bersih tahun pertama", b=True, c=NAVY)], after=3),
@@ -380,17 +379,17 @@ add({"kind": "content", "title": "A2  Arus Kas Terdiskonto S5",
                  P([R("Arus kas tahun ke-t", b=True, c=NAVY)], after=3),
                  eq("C", ("t", "sub"), " = A (1+g)", ("t", "sup"), " (1−d)", ("t", "sup"), size=15),
                  eq("NPV = −C", ("0", "sub"), " + Σ C", ("t", "sub"), " / (1+r)", ("t", "sup"), size=15)], size=15, color=DARK, shape="round", fill=CARD, margin=0.16),
-             stat(7.95, 5.2, 1.55, 1.25, "2,96", "jt", "NPV₈"), stat(9.6, 5.2, 1.55, 1.25, "57", "%", "IRR"), stat(11.25, 5.2, 1.55, 1.25, "3,8", "", "B/C")]})
+             stat(7.95, 5.2, 1.55, 1.25, "2,64", "jt", "NPV₈"), stat(9.6, 5.2, 1.55, 1.25, "43", "%", "IRR"), stat(11.25, 5.2, 1.55, 1.25, "2,9", "", "B/C")]})
 add({"kind": "content", "title": "A3  Sensitivitas Payback S5",
      "sub": "Payback = C₀ ÷ (rasio serap × E_kurtail × tarif − biaya modul)",
      "els": [img("a_02.png", 0.5, 1.45, 6.6, 3.5, border=True),
              {"t": "table", "x": 7.35, "y": 1.45, "w": 5.45, "colw": [2.35, 1.0, 1.25, 0.85], "size": 12.5, "rowh": 0.45, "align": ["l", "r", "r", "r"],
               "rows": [["Skenario", "kWh/th", "Bersih (Rp)", "Payback"],
-                       ["2 bulan seperti Juli", "72", "70.566", "14,9 th"], ["3 bulan seperti Juli", "109", "121.669", "8,6 th"],
-                       ["6 bulan seperti Juli", "217", "274.976", "3,8 th"], ["12 bulan, Metode A", "342", "451.871", "2,3 th"],
-                       [{"t": "12 bulan, Metode B", "b": True}, {"t": "434", "b": True}, {"t": "581.592", "b": True}, {"t": "1,8 th", "b": True}]]},
+                       ["2 bulan seperti Juli", "72", "70.566", "19,4 th"], ["3 bulan seperti Juli", "109", "121.669", "11,3 th"],
+                       ["6 bulan seperti Juli", "217", "274.976", "5,0 th"], ["12 bulan, Metode A", "342", "451.871", "3,0 th"],
+                       [{"t": "12 bulan, Metode B", "b": True}, {"t": "434", "b": True}, {"t": "581.592", "b": True}, {"t": "2,4 th", "b": True}]]},
              box(0.5, 5.1, 12.3, 1.35, [
-                 P([R("Batas kritis: ", b=True, c=NAVY), R("E_kritis = [(C₀/n + O) / tarif] / rasio serap.  Payback ≤ 8 th (umur modul): (1.050.000/8 + 31.639) / 1.444,70 / 0,977 ≈ 115 kWh/th ≈ 3,2 bulan seperti Juli.  Payback ≤ 2 th (kriteria C-251): ≈ 394 kWh/th ≈ 10,9 bulan.")])],
+                 P([R("Batas kritis: ", b=True, c=NAVY), R("E_kritis = [(C₀/n + O) / tarif] / rasio serap.  Payback ≤ 8 th (umur modul): (1.369.740/8 + 31.639) / 1.444,70 / 0,977 ≈ 144 kWh/th ≈ 4,0 bulan seperti Juli.  Payback ≤ 2 th (kriteria C-251): ≈ 507 kWh/th, lebih dari 12 bulan seperti Juli.")])],
                  size=14, color=DARK, shape="round", fill=CARD, margin=0.16)]})
 add({"kind": "content", "title": "A4  SoC Coulomb Counting dan Ambang Kendali",
      "sub": "Konstanta firmware 18 November 2026 (aki 3 × 9 Ah = 27 Ah)",

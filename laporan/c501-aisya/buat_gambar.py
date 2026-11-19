@@ -41,7 +41,7 @@ kotak(ax, 3.85, 3.6, 2.3, 1.6, "EMQX Cloud", "Broker MQTT\nServerless (gratis)\n
 kotak(ax, 7.5, 3.3, 2.3, 1.9, "Dashboard web", "React 19 + TypeScript\nVite · Tailwind · Recharts\nMQTT.js · Firebase SDK\ndi browser pengguna", BIRU)
 kotak(ax, 3.85, 0.55, 2.3, 2.15, "Firebase", "Authentication\n(akun & peran)\nRealtime Database\n(riwayat, kejadian,\npengaturan) · Rules", HIJAU)
 kotak(ax, 7.5, 0.55, 2.3, 1.75, "Vercel (Hobby)", "Hosting statis\nlsh-a02.vercel.app\ndeploy otomatis dari\nGitHub cabang main", ABU)
-kotak(ax, 0.2, 0.55, 2.3, 1.75, "Data rumah (DESS)", "CSV hasil olah data\ninverter 1 tahun\n(dibundel ke dashboard)", ABU)
+kotak(ax, 0.2, 0.55, 2.3, 1.75, "Data rumah (DESS)", "CSV hasil olah data\ninverter Juli 2026\n(dibundel ke dashboard)", ABU)
 panah(ax, (2.5, 4.55), (3.85, 4.55), "telemetri 2 s, status")
 panah(ax, (3.85, 4.0), (2.5, 4.0), "perintah kanal", dy=-0.33)
 panah(ax, (6.15, 4.55), (7.5, 4.55), "realtime (WebSocket)")
@@ -134,7 +134,7 @@ pb = []
 for e in ek:
     serap = E['S5']['serap'] / E['e_kurtail'] * e
     bersih = serap * E["tarif"] - E["S5"]["op"]
-    pb.append(1_050_000 / bersih if bersih > 0 else float("nan"))
+    pb.append(E["S5"]["inv"] / bersih if bersih > 0 else float("nan"))
 ax.plot(ek, pb, color=BIRU, lw=2)
 for k, label, warna_t, off in (("2", "2 bulan seperti Juli", NAVY, (10, 6)), ("3", "3 bulan seperti Juli", NAVY, (10, 6)),
                                 ("6", "6 bulan seperti Juli", NAVY, (8, 10)), ("12", "12 bulan seperti Juli (dasar)", "#C2410C", (-250, 74))):

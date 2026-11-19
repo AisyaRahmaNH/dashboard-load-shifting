@@ -64,7 +64,7 @@ hasil["S4"] = dict(inv=s4_inv, op=rp(s4_degradasi), e=E_KURTAIL, manfaat=rp(s4_b
                    bersih=rp(s4_b - s4_degradasi))
 
 # S5 load shifting IoT (terpilih)
-s5_inv = 1_050_000
+s5_inv = 1_369_740   # C0 = RAB modul kendali rumah (Subbab 4.4.3), keputusan tim 19 Nov 2026
 def s5(e_kurtail):
     serap = RASIO_SERAP * e_kurtail
     bruto = serap * TARIF
