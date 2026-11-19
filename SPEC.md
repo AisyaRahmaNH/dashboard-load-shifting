@@ -1966,6 +1966,21 @@ Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungann
   asli); JDSS EMS dipasang langsung di beban rumah studi kasus. Laporan Aisya: 5.1.11 berisi tabel 4 baris [ISI] dan
   gambar kosong (kedua versi docx); `buat_before_after.py` tetap ada untuk data purwarupa bila kelak dibutuhkan.
 
+### 7.97 Basis data Juli 2026 untuk laporan dan menu Rumah dashboard (19 Nov 2026)
+
+Permintaan Aisya: laporan C-501 tidak menyebut data 12 bulan; dashboard yang memakai data 12 bulan diganti pola Juli 2026
+yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data terukur setahun).
+- Laporan (Bab 1, Bab 4 Aisya, Catatan Revisi, referensi i-2): basis Juli 2026 x 12 = 434 kWh/th; sensitivitas S5 kini per
+  jumlah bulan per tahun berpola seperti Juli (12/9/6/3/2/1 bulan: payback 1,8/2,5/3,8/8,6/14,9/53,9 th; batas umur modul
+  115 kWh = 3,2 bulan). Indeks awan & validasi NASA dihitung ulang hanya Juli (28 hari: 21 cerah, 7 berawan; r NASA 0,84;
+  r ERA5 -0,08). Contoh indeks awan memakai 1 Juli 2026. S2 memakai produksi Juli x 12.
+- Gabungan: revisi teks Ivan/Heikmal di BAB_01 lewat skrip/revisi_juli_gabung.py. Bagian Heikmal di Bab 4.1-4.2, Bab 6,
+  Lampiran A, Intisari, Ringkasan Eksekutif masih memakai 180 kWh/data 12 bulan (menunggu keputusan tim).
+- Dashboard: data/beban-aki-juli.csv dan data/beban-aki-perjam-juli.csv (dari dess-bersih.csv Juli 2026, 8.590 sampel).
+  BebanAkiDess: 12 bulan = rata-rata Juli (label "Proyeksi pola Juli 2026"), per jam = Juli; CuacaSetahun hanya hari Juli,
+  grafik bulanan = rata-rata Juli; Simulasi Beban: konsumsi bawaan 17,2 kWh/hari dan profil "Rumah Dess · Juli 2026".
+  Hari contoh Simulasi Beban (29 Agu 2026) belum diganti.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2325,4 +2340,5 @@ akhir menggantikan `logo-a02*`.
 | 19 Nov 2026 | Claude | Gabungan C-501: sampul & halaman pengesahan format C-251 (Zhafran, Aisya, Ivan, Heikmal; NIP pembimbing), Bukti Bebas Plagiasi dihapus, jangkar \phantomsection untuk tiap entri daftar isi + hypersetup (tautan & bookmark benar), 181 halaman |
 | 19 Nov 2026 | Claude | Laporan Aisya: Subbab 4.4.3 RAB modul kendali rumah (harga RAB asli + pasar: Rp1.369.740, Rp1.082.540 tanpa sensor DC; payback S5 2,4 th). Gabungan: Lampiran D = pembagian tugas resmi, surat pernyataan dihapus, referensi 127 -> 69 (kembar disatukan, dicek daring, 3 koreksi), 178 halaman |
 | 19 Nov 2026 | Claude | `laporan/c501-presentasi/`: presentasi 43 slide untuk dosen pembimbing dari laporan gabungan, gaya template sidang A-02 (dibangun via PowerPoint COM), lampiran A1–A7 berisi perhitungan |
+| 19 Nov 2026 | Claude | Basis Juli 2026: laporan Bab 1/Bab 4 Aisya tanpa data 12 bulan, sensitivitas per jumlah bulan seperti Juli, indeks awan Juli; dashboard menu Rumah & Simulasi Beban memakai pola Juli (7.97) |
 | 18 Nov 2026 | Claude | Laporan Aisya: [CEK] paket/harga diverifikasi dari internet (Firebase Spark, ThingSpeak 3 jt pesan/th & 15 s, Pasal 13 Permen ESDM 2/2024, tarif TW IV 2026 tetap, DOI & nama penulis referensi, harga PZEM-017 & kontaktor 25 A untuk modul rumah, ukuran catatan riwayat ±240 B) dan warna kuningnya dihapus |

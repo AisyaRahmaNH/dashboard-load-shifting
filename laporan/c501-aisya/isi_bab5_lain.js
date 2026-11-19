@@ -86,7 +86,7 @@ module.exports.revisi = function (h) {
       [["V.0", "20/11/2026 [[cek:sesuaikan tanggal pengumpulan]]",
         "Penyusunan dokumen C-501 berdasarkan C-251 dengan perubahan:\n" +
         "– Framing: rumah ber-PLTS atap dan aki sebagai studi kasus; PLTS desa off-grid sebagai relevansi; nama sistem JDSS EMS; identitas narasumber disamarkan.\n" +
-        "– Kuantifikasi masalah: 936 kWh/tahun dikoreksi menjadi ±434 kWh/tahun (data penuh Juli 2026 × 12; data 12 bulan aktual ±62 kWh/tahun sebagai pembanding); \"Battery Capacity (%)\" DESS adalah peta tegangan.\n" +
+        "– Kuantifikasi masalah: 936 kWh/tahun dikoreksi menjadi ±434 kWh/tahun (data penuh Juli 2026 × 12, dengan analisis sensitivitas jumlah bulan berpola seperti Juli); \"Battery Capacity (%)\" DESS adalah peta tegangan.\n" +
         "– Ekonomi: payback 10,8 bulan, NPV, dan IRR C-251 dihitung ulang dengan basis baru (payback S5 18,8 tahun, NPV negatif); manfaat dianalisis ulang di Bab 6.\n" +
         "– Deteksi surplus dari kondisi aki (INA226, tegangan float), bukan daya PZEM-004T.\n" +
         "– Parameter kendali: jendela waktu dan ambang daya dihapus; lepas bertahap mulai SoC < 98 % dengan pompa disisakan, semua beban AUTO lepas pada SoC < 90 % atau V < 12,7 V; siklus 2 s dengan EMA; kunci 10 menit setelah pelepasan.\n" +
@@ -123,7 +123,7 @@ module.exports.lampiran = function (h) {
 
 module.exports.referensi = [
   ["catatan-uji", "Kelompok Capstone A-02, \"Catatan uji fungsi firmware mode tes, 4 November 2026,\" dokumen internal, Yogyakarta, 2026."],
-  ["analisis-dess", "Kelompok Capstone A-02, \"Analisis data DESS-monitor 1 tahun (1 Agustus 2025–31 Agustus 2026) dan profil langit,\" laporan internal dan skrip data/profil_langit.py, Yogyakarta, Okt. 2026."],
+  ["analisis-dess", "Kelompok Capstone A-02, \"Analisis data DESS-monitor rumah studi kasus Juli 2026 dan profil langit,\" laporan internal dan skrip data/profil_langit.py, Yogyakarta, Okt. 2026."],
   ["engerer", "N. A. Engerer dan F. P. Mills, \"KPV: A clear-sky index for photovoltaics,\" _Solar Energy_, vol. 105, pp. 679–693, 2014, doi: 10.1016/j.solener.2014.04.019.", "https://doi.org/10.1016/j.solener.2014.04.019"],
   ["nasa-power", "NASA Langley Research Center, \"NASA POWER: Prediction of Worldwide Energy Resources,\" data harian CERES SYN1deg.", "https://power.larc.nasa.gov/"],
   ["open-meteo", "Open-Meteo, \"Historical Weather API (reanalisis ERA5),\" open-meteo.com.", "https://open-meteo.com/en/docs/historical-weather-api"],

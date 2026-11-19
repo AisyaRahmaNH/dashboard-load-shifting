@@ -129,19 +129,23 @@ fig.savefig(OUT + "as_alternatif_payback.png", dpi=200, bbox_inches="tight"); pl
 
 # ---------- 5. Sensitivitas S5 terhadap angka kurtailmen ----------
 fig, ax = plt.subplots(figsize=(8, 3.8))
-ek = list(range(40, 461, 5))
+ek = list(range(30, 461, 5))
 pb = []
 for e in ek:
-    serap = 60.6 / 62 * e
+    serap = E['S5']['serap'] / E['e_kurtail'] * e
     bersih = serap * E["tarif"] - E["S5"]["op"]
     pb.append(1_050_000 / bersih if bersih > 0 else float("nan"))
 ax.plot(ek, pb, color=BIRU, lw=2)
-for k, label, warna_t in (("62", "data 12 bulan", NAVY), ("180", "batas atas selubung", NAVY), ("B", "Juli × 12, Metode B (dasar)", "#C2410C")):
+for k, label, warna_t, off in (("2", "2 bulan seperti Juli", NAVY, (10, 6)), ("3", "3 bulan seperti Juli", NAVY, (10, 6)),
+                                ("6", "6 bulan seperti Juli", NAVY, (8, 10)), ("12", "12 bulan seperti Juli (dasar)", "#C2410C", (-250, 74))):
     v = E["S5_sens"][k]
-    e = v["serap"] / (60.6 / 62)
-    ax.scatter([e], [v["payback"]], color=warna_t, zorder=3, marker="D" if k == "B" else "o")
-    ax.annotate(f"{label}: {e:.0f} kWh → {v['payback']:.1f} th".replace(".", ","), (e, v["payback"]), textcoords="offset points",
-                xytext=(8, 10) if k != "B" else (-190, 62), fontsize=8.5, color=warna_t)
+    e = v["e"]
+    ax.scatter([e], [v["payback"]], color=warna_t, zorder=3, marker="D" if k == "12" else "o", s=36)
+    ax.annotate(f"{label}: {e:.0f} kWh → {v['payback']:.1f} th".replace(".", ","), (e, v["payback"]),
+                textcoords="offset points", xytext=off, fontsize=8.5, color=warna_t)
+bulan_ax = ax.secondary_xaxis("top", functions=(lambda e: e / E["juli"]["e"], lambda m: m * E["juli"]["e"]))
+bulan_ax.set_xlabel("Jumlah bulan per tahun dengan pola seperti Juli 2026", fontsize=9)
+bulan_ax.set_xticks([1, 2, 3, 6, 9, 12])
 ax.axhline(8, color=MERAH, ls="--", lw=1.2)
 ax.text(455, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
 ax.set_xlabel("Energi terkurtailmen rumah studi kasus (kWh/tahun)")
@@ -178,24 +182,26 @@ print("selesai")
 import numpy as np, pandas as pd
 DATA = "../../data/"
 d = pd.read_csv(DATA + "pembanding-harian.csv")
-L = d[d.lengkap == True][["k_harian", "nasa_rasio_cerah"]].dropna()
+L = d[(d.lengkap == True) & d.tanggal.str.startswith("2026-07")][["k_harian", "nasa_rasio_cerah"]].dropna()   # hanya Juli 2026
 r = np.corrcoef(L.k_harian, L.nasa_rasio_cerah)[0, 1]
 b, a = np.polyfit(L.nasa_rasio_cerah, L.k_harian, 1)
 fig, ax = plt.subplots(figsize=(6.5, 4.4))
 ax.scatter(L.nasa_rasio_cerah, L.k_harian, s=14, alpha=0.6, color=BIRU, edgecolor="none")
 xs = np.linspace(L.nasa_rasio_cerah.min(), L.nasa_rasio_cerah.max(), 50)
 ax.plot(xs, a + b * xs, color=MERAH, lw=2)
-ax.text(0.03, 0.95, f"n = {len(L)} hari lengkap\nr = {r:.2f}\nk = {a:.2f} + {b:.2f}·x".replace(".", ","), transform=ax.transAxes,
+ax.text(0.03, 0.95, f"Juli 2026: n = {len(L)} hari lengkap\nr = {r:.2f}\nk = {a:.2f} + {b:.2f}·x".replace(".", ","), transform=ax.transAxes,
         va="top", fontsize=9.5, bbox=dict(fc="white", ec="#CBD5E1"))
 ax.set_xlabel("Rasio langit cerah satelit NASA POWER (CERES), x")
 ax.set_ylabel("Indeks langit harian dari data inverter, k")
 fig.savefig(OUT + "as_indeks_awan_validasi.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
-TGL = "2026-08-29"
-hd = pd.read_csv(DATA + "dess-demo-5menit.csv").iloc[0]
-num = lambda s: np.array([float(x) if x else np.nan for x in str(s).split(";")])
-pv = pd.Series(num(hd.pv)).interpolate(limit_area="inside").to_numpy()
-v = pd.Series(num(hd.v) / 100).interpolate(limit_area="inside").to_numpy()
+TGL = "2026-07-01"   # hari referensi Juli 2026 (sama dengan Subbab 1.1.3)
+raw = pd.read_csv("C:/capstone/data-dess/dess-bersih.csv", usecols=["ts", "pv_w", "bat_v"])
+raw = raw[raw.ts.str.startswith(TGL)].copy()
+raw["menit"] = pd.to_datetime(raw.ts.str.slice(0, 19)).dt.hour * 60 + pd.to_datetime(raw.ts.str.slice(0, 19)).dt.minute
+grid = np.arange(288) * 5
+pv = np.interp(grid, raw.menit, pd.to_numeric(raw.pv_w, errors="coerce").fillna(0), left=np.nan, right=np.nan)
+v = np.interp(grid, raw.menit, pd.to_numeric(raw.bat_v, errors="coerce").ffill(), left=np.nan, right=np.nan)
 prof = pd.read_csv(DATA + "profil-langit-bulanan.csv")
 prof = prof[prof.bulan == TGL[:7]]
 pot_slot = np.full(96, np.nan)

@@ -38,7 +38,7 @@ Tegangan putus & 45,5~V & Dari setelan inverter pada data \\ \hline
 Tarif listrik & Rp1.444,70/kWh & R-1/TR 1.300--2.200~VA \\ \hline
 \end{longtable}
 \endgroup
-Data DESS-monitor rumah ini tersedia untuk rentang Agustus 2025--Agustus 2026 \cite{i-2}. Surplus siang tidak muncul setiap hari: surplus besar terjadi pada hari dengan radiasi tinggi dan konsumsi siang rendah, ketika baterai sudah penuh sebelum sore dan inverter menahan produksi PV. Besar surplus karena itu dihitung pada satu bulan utuh dengan data berturut-turut, yaitu Juli 2026, bukan pada hari yang dipilih. Pada bulan itu baterai mencapai penuh pada 13 dari 31 hari, dan produksi PV aktual 659~kWh. Energi yang terbuang saat baterai penuh ditaksir 36,19~kWh, atau 5,2 \% dari potensi PV bulan itu, dengan Metode B yang memakai profil hari cerah 8 Juli 2026 sebagai acuan potensi \cite{i-2}. Metode dan rinciannya dijelaskan pada Subbab~??.
+Data diperoleh dari ekspor DESS-monitor rumah ini \cite{i-2}. Surplus siang tidak muncul setiap hari: surplus besar terjadi pada hari dengan radiasi tinggi dan konsumsi siang rendah, ketika baterai sudah penuh sebelum sore dan inverter menahan produksi PV. Besar surplus karena itu dihitung pada satu bulan utuh dengan data berturut-turut, yaitu Juli 2026, bukan pada hari yang dipilih. Pada bulan itu baterai mencapai penuh pada 13 dari 31 hari, dan produksi PV aktual 659~kWh. Energi yang terbuang saat baterai penuh ditaksir 36,19~kWh, atau 5,2 \% dari potensi PV bulan itu, dengan Metode B yang memakai profil hari cerah 8 Juli 2026 sebagai acuan potensi \cite{i-2}. Metode dan rinciannya dijelaskan pada Subbab~1.1.2.
 
 Kapasitas baterai yang benar-benar terpakai juga ditaksir dari data dengan menjumlahkan energi keluar baterai sejak baterai penuh hingga inverter pindah ke PLN. Hasilnya berkisar 13,3--16,1~kWh pada 11 kejadian menurut analisis awal \cite{i-2}, dan 16,8 $\pm$ 1,1~kWh pada 9 kejadian dengan kriteria penuh yang lebih ketat \cite{i-2}. Angka ini adalah kapasitas pakai sampai titik \textit{back-to-grid} 48~V, bukan kapasitas total baterai.
 
@@ -151,11 +151,11 @@ Mekanisme tersebut terlihat jelas pada data lima menit. Gambar~1.1 memperlihatka
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{i_01.png}
 \caption{Hari referensi 1 Juli 2026: setelah baterai mencapai 52,5~V, daya PV turun mengikuti beban dan tegangan PV naik mendekati tegangan rangkaian terbuka \cite{i-2}}\label{fig:i-1-1}
 \end{figure}
-Hari seperti 1 Juli 2026 tidak mewakili satu tahun. Sepanjang data, baterai mulai penuh antara pukul 12.41 dan 16.43 dengan median pukul 14.43 \cite{i-2}. Jendela surplus karena itu sempit, $\pm$2 jam pada sore hari ketika produksi PV sudah menurun. Juli 2026 sendiri menyumbang 12 hari penuh. Dokumen C-251 \cite{i-1} mengekstrapolasi kondisi Juli tersebut menjadi angka tahunan, dan koreksinya dibahas pada Subbab~??.
+Hari seperti 1 Juli 2026 tidak terjadi setiap hari: pada Juli 2026 baterai mencapai penuh pada 13 dari 31 hari, dan pada hari-hari itu baterai baru penuh setelah tengah hari \cite{i-2}. Jendela surplus karena itu sempit, $\pm$2 jam pada sore hari ketika produksi PV sudah menurun. Dokumen C-251 \cite{i-1} mengekstrapolasi kondisi Juli tersebut menjadi angka tahunan, dan koreksinya dibahas pada Subbab~1.1.2.
 
 \textbf{Koreksi Tafsiran ``Battery Capacity (\%)''}
 
-Dokumen C-251 menafsirkan kolom ``Battery Capacity (\%)'' pada ekspor DESS sebagai SoC dari BMS, sehingga baterai dianggap ``berhenti di 68 \%'' \cite{i-1}. Data satu tahun menunjukkan tafsiran itu keliru. Nilai kolom tersebut merupakan fungsi linear tegangan baterai (koefisien korelasi 0,9991; $\pm$10 \%/V; 0 \% pada 45,7~V dan 100 \% pada 55,7~V), seperti terlihat pada Gambar~1.2. Karena pengisian dihentikan pada 52,5~V, angkanya tidak pernah melebihi $\pm$71 \% \cite{i-2}.
+Dokumen C-251 menafsirkan kolom ``Battery Capacity (\%)'' pada ekspor DESS sebagai SoC dari BMS, sehingga baterai dianggap ``berhenti di 68 \%'' \cite{i-1}. Data logger menunjukkan tafsiran itu keliru. Nilai kolom tersebut merupakan fungsi linear tegangan baterai (koefisien korelasi 0,9991; $\pm$10 \%/V; 0 \% pada 45,7~V dan 100 \% pada 55,7~V), seperti terlihat pada Gambar~1.2. Karena pengisian dihentikan pada 52,5~V, angkanya tidak pernah melebihi $\pm$71 \% \cite{i-2}.
 
 \begin{figure}[!tbp]
 \centering
@@ -326,12 +326,12 @@ Selain mata kuliah di atas, pengerjaan memerlukan kemampuan yang dipelajari mand
 
 \section{Usulan Solusi Potensial dan Analisis Alternatif}\label{sec:1.5}
 
-Kriteria IABEE 2 menuntut alternatif solusi disebutkan dan dievaluasi menurut parameter ukur yang sama dengan yang dipakai untuk mendefinisikan masalah. Enam alternatif dievaluasi, sama seperti pada dokumen C-251 \cite{i-1}. Yang berubah adalah basis pembandingnya. C-251 memakai 7,8 kWh/hari selama 120 hari, yaitu 936 kWh/tahun senilai Rp1.352.239/tahun, hasil ekstrapolasi data logger 10 hari Juli 2026. C-501 memakai data DESS satu bulan penuh, Juli 2026, yaitu bulan dengan kurtailmen terbesar dalam data 13 bulan: aki penuh pada 13 hari dan energi PV yang terbuang $\pm$36,2 kWh menurut Metode B (profil hari referensi 8 Juli 2026), sama dengan Subbab 1.1.2; Metode A memberi 28,5 kWh. Angka ini setara 5,2 \% dari potensi PV bulan itu. Angka bulanan ini diproyeksikan ke satu tahun dengan menganggap pola Juli berulang setiap bulan. \cite{a-A2}. Dengan tarif R-1/TR 1.300 VA sebesar Rp1.444,70/kWh \cite{a-A3}, nilai masalah tersebut adalah
+Kriteria IABEE 2 menuntut alternatif solusi disebutkan dan dievaluasi menurut parameter ukur yang sama dengan yang dipakai untuk mendefinisikan masalah. Enam alternatif dievaluasi, sama seperti pada dokumen C-251 \cite{i-1}. Yang berubah adalah basis pembandingnya. C-251 memakai 7,8 kWh/hari selama 120 hari, yaitu 936 kWh/tahun senilai Rp1.352.239/tahun, hasil ekstrapolasi data logger 10 hari Juli 2026. C-501 memakai data DESS satu bulan penuh dengan sampel berturut-turut, yaitu Juli 2026: aki penuh pada 13 hari dan energi PV yang terbuang $\pm$36,2 kWh menurut Metode B (profil hari referensi 8 Juli 2026), sama dengan Subbab 1.1.2; Metode A memberi 28,5 kWh. Angka ini setara 5,2 \% dari potensi PV bulan itu. Angka bulanan ini diproyeksikan ke satu tahun dengan menganggap pola Juli berulang setiap bulan. \cite{a-A2}. Dengan tarif R-1/TR 1.300 VA sebesar Rp1.444,70/kWh \cite{a-A3}, nilai masalah tersebut adalah
 
 \begin{equation}\label{eq:a-1-1}
 \parbox{0.86\linewidth}{\centering E\_kurtail = 36,2 kWh $\times$ 12 = 434 kWh/tahun;  E\_kurtail $\times$ tarif = 434 $\times$ 1.444,70 = Rp627.398/tahun}
 \end{equation}
-Angka ini $\pm$2,2 kali lebih kecil daripada nilai di C-251. Proyeksi Juli $\times$ 12 adalah batas atas, karena bulan lain jauh lebih jarang mencapai aki penuh: data 12 bulan aktual (September 2025--Agustus 2026) memberi $\pm$62 kWh/tahun. Seluruh alternatif pada subbab ini dihitung dengan basis Juli $\times$ 12, dan angka 12 bulan dipakai sebagai pembanding pada analisis sensitivitas Subbab 1.5.5. \textbf{\tanda{[CEK: Zhafran (1.1.2) menyebut $\pm$434 kWh/tahun ($\times$ 12) hanya sebagai proyeksi kasar yang perlu disepakati; konfirmasi ke Zhafran dan Heikmal (Bab 6) bahwa 1.5 memakai Juli $\times$ 12]}}
+Angka ini $\pm$2,2 kali lebih kecil daripada nilai di C-251. Proyeksi Juli $\times$ 12 menganggap setiap bulan dalam setahun berperilaku seperti Juli 2026. Kurtailmen bergantung pada cuaca dan pola konsumsi, sehingga angka ini adalah skenario dasar, bukan hasil pengukuran setahun. Seluruh alternatif pada subbab ini dihitung dengan basis Juli $\times$ 12, dan pengaruh jumlah bulan yang berpola seperti Juli terhadap kelayakan ditunjukkan pada analisis sensitivitas Subbab 1.5.5. \textbf{\tanda{[CEK: samakan basis Juli $\times$ 12 dengan Zhafran (1.1.2) dan Heikmal (Bab 6)]}}
 
 
 \setcounter{subsection}{0}
@@ -351,14 +351,14 @@ Tabel~\ref{tab:a-1-1} merangkum hasil perbandingan. Kolom energi diselamatkan ad
 \endhead
 S0 Status quo & Rp0 & Rp0 & -- & 0 kWh & -- \\ \hline
 S1 Tambah baterai 4,8 kWh & Rp12.000.000 & Rp0 & 10 th (kalender) & $\leq$ 434 kWh & 19,1 th \\ \hline
-S2 Kurangi 3 modul PV & $-$Rp1.050.000 & Rp0 & -- & $-$2.157 kWh (rugi netto) & negatif \\ \hline
+S2 Kurangi 3 modul PV & $-$Rp1.050.000 & Rp0 & -- & $-$2.203 kWh (rugi netto) & negatif \\ \hline
 S3 Ekspor ke jaringan & Rp3--6 juta & Rp0 & 20 th & 0 kWh (Rp0) & tak berlaku \\ \hline
 S4 Timer statis & Rp225.000 & Rp182.500 & 3 th & $\leq$ 434 kWh & tidak kembali \\ \hline
 S5 Load shifting IoT (JDSS EMS) & Rp1.050.000 & Rp31.639 & 5--8 th & 424,5 kWh terserap (simulasi) & 1,8 th \\ \hline
 S6 Diverter komersial & Rp7.500.000 & Rp20.000 & 10 th & $\leq$ 434 kWh & 12,3 th \\ \hline
 \end{longtable}
 \endgroup
-Berbeda dengan C-251, tidak ada lagi alternatif yang modalnya kembali sebelum umur pakainya habis bila manfaat diukur hanya dari tagihan listrik rumah. Penyebabnya bukan perubahan harga perangkat, melainkan masalah yang ternyata jauh lebih kecil: aki rumah studi kasus hanya penuh pada 44 dari 299 hari data lengkap, karena produksi PV harian (21,3 kWh) hampir sama dengan konsumsi (21,6 kWh) \cite{a-A2}. Konsekuensi temuan ini terhadap arah solusi dibahas pada akhir Subbab 1.5.5.
+Dengan basis Juli $\times$ 12, hanya S5 yang modalnya kembali jauh sebelum umur pakainya habis (1,8 tahun). S1 (19,1 tahun) dan S6 (12,3 tahun) membutuhkan waktu lebih lama dari umur pakainya, S2 justru menghilangkan produksi, dan S3 tidak memberi nilai karena ekspor tidak dikompensasi. Kelayakan S5 sendiri sensitif terhadap seberapa sering pola surplus seperti Juli terjadi; hal ini dibahas pada Langkah 3 Subbab 1.5.5.
 
 
 \setcounter{subsection}{1}
@@ -384,10 +384,10 @@ Umur kalender baterai LiFePO4 sekitar 10 tahun, sehingga modul habis umur jauh s
 Melepas 3 dari 9 modul menghilangkan sepertiga produksi sepanjang hari, bukan hanya pada jam surplus:
 
 \begin{equation}\label{eq:a-1-4}
-\parbox{0.86\linewidth}{\centering Produksi hilang = 7.775 $\times$ 3/9 = 2.592 kWh/tahun}
+\parbox{0.86\linewidth}{\centering Produksi hilang = 7.775 $\times$ 3/9 = 2.637 kWh/tahun}
 \end{equation}
 \begin{equation}\label{eq:a-1-5}
-\parbox{0.86\linewidth}{\centering (2.592 $-$ 434) $\div$ 434 = 5,0 kali nilai masalah}
+\parbox{0.86\linewidth}{\centering (2.637 $-$ 434) $\div$ 434 = 5,1 kali nilai masalah}
 \end{equation}
 Kerugian bersihnya $\pm$Rp3,65 juta/tahun. Karena produksi dan konsumsi rumah hampir seimbang, setiap kWh produksi yang hilang langsung digantikan impor PLN. Alternatif ini menyelesaikan gejala dengan merusak aset dan menurunkan ketahanan sistem pada hari mendung.
 
@@ -414,7 +414,7 @@ Biaya operasional adalah konsumsi daya modul kendali sendiri:
 \begin{equation}\label{eq:a-1-7}
 \parbox{0.86\linewidth}{\centering E\_parasit = 2,5 W $\times$ 24 $\times$ 365 $\div$ 1.000 = 21,9 kWh/tahun $\rightarrow$ Rp31.639/tahun}
 \end{equation}
-Energi yang dipulihkan diambil dari simulasi \textit{replay} logika firmware pada data DESS 12 bulan (Subbab 1.5.4): tiga beban menyerap 424,5 kWh/tahun surplus \cite{a-A2}. Angka ini estimasi untuk rumah studi kasus, bukan hasil pengukuran purwarupa. Manfaat bersihnya:
+Energi yang dipulihkan diambil dari rasio serapan simulasi \textit{replay} logika firmware pada data DESS rumah studi kasus (Subbab 1.5.4): tiga beban menyerap 424,5 kWh/tahun surplus \cite{a-A2}. Angka ini estimasi untuk rumah studi kasus, bukan hasil pengukuran purwarupa. Manfaat bersihnya:
 
 \begin{equation}\label{eq:a-1-8}
 \parbox{0.86\linewidth}{\centering 424,5 $\times$ 1.444,70 $-$ 31.639 = Rp581.592/tahun}
@@ -473,7 +473,7 @@ C-251 menghitung energi yang dapat dipulihkan sebagai nilai terkecil antara surp
 \begin{equation}\label{eq:a-1-10}
 \parbox{0.86\linewidth}{\centering E\_pulih,hari = min(E\_kurtail ; $\Sigma$ p\_i$\cdot$E\_i) = min($\pm$2,5 ; 6,93) = $\pm$2,5 kWh pada hari kurtailmen}
 \end{equation}
-Karena surplus muncul dan hilang dalam hitungan menit, estimasi harian di atas tidak cukup. Tim menjalankan simulasi \textit{replay} data aktual: logika firmware JDSS EMS versi 14 November 2026 (semua beban lepas di SoC \textless{} 98 \%) dijalankan pada data DESS 12 bulan dengan tiga beban asumsi C-251 \cite{a-A6}. Hasilnya, 97,7 \% surplus terserap (60,6 dari 62 kWh pada data 12 bulan); bila hanya pompa yang tersedia, serapannya $\pm$25 \%. Rasio 97,7 \% ini dipakai untuk basis Juli $\times$ 12. \cite{a-A2}. Angka ini estimasi skala rumah dari data inverter, bukan hasil uji purwarupa; penetapan ambang dibahas pada Subbab 4.3.3.2 (Zhafran). \textbf{\tanda{[CEK: firmware 17 Nov 2026 menyisakan pompa sampai SoC \textless{} 90 \%; simulasi replay perlu dijalankan ulang dengan aturan ini bila angkanya mau diperbarui]}}
+Karena surplus muncul dan hilang dalam hitungan menit, estimasi harian di atas tidak cukup. Tim menjalankan simulasi \textit{replay} data aktual: logika firmware JDSS EMS versi 14 November 2026 (semua beban lepas di SoC \textless{} 98 \%) dijalankan pada data DESS rumah studi kasus dengan tiga beban asumsi C-251 \cite{a-A6}. Hasilnya, 97,7 \% surplus terserap; bila hanya pompa yang tersedia, serapannya $\pm$25 \%. Rasio 97,7 \% ini dipakai untuk basis Juli $\times$ 12. \cite{a-A2}. Angka ini estimasi skala rumah dari data inverter, bukan hasil uji purwarupa; penetapan ambang dibahas pada Subbab 4.3.3.2 (Zhafran). \textbf{\tanda{[CEK: firmware 17 Nov 2026 menyisakan pompa sampai SoC \textless{} 90 \%; simulasi replay perlu dijalankan ulang dengan aturan ini bila angkanya mau diperbarui]}}
 
 Pada purwarupa, beban fleksibel diwakili tiga beban akuarium dengan urutan prioritas pompa (CH1) $\rightarrow$ pemanas (CH2) $\rightarrow$ LED 10 W yang mewakili pengisi daya kendaraan listrik (CH3), dapat diubah dari \textit{dashboard}. Urutan ini kebalikan dari C-251 (EV $\rightarrow$ pemanas $\rightarrow$ pompa): beban terkecil dan produktif didahulukan supaya muat di surplus kecil; alasan lengkapnya pada Subbab 4.3.5.7. \textbf{\tanda{[CEK: daya terukur pemanas (tercatat $\pm$70--76 W DC, label 25 W)]}}
 
@@ -541,12 +541,12 @@ Dengan asumsi yang sama dengan C-251, yaitu tingkat diskonto r = 6 \%/tahun, esk
 8 & 707.784 & 0,6274 & 444.073 & 2.959.582 \\ \hline
 \end{longtable}
 \endgroup
-Dengan basis Juli $\times$ 12, kumulatif nilai kini menjadi positif pada tahun ke-2: NPV\textsubscript{8} = Rp2.959.582, IRR 57,4 \%, dan rasio B/C = (NPV + C\textsubscript{0}) $\div$ C\textsubscript{0} = 3,82. S5 layak secara ekonomi pada pola kurtailmen seperti Juli; pada data 12 bulan aktual (62 kWh/tahun) payback menjadi 18,8 tahun dan NPV negatif (lihat Langkah 3). Hasil ini menggantikan NPV Rp7,01 juta, IRR 116,4 \%, dan B/C 7,68 pada C-251.
+Dengan basis Juli $\times$ 12, kumulatif nilai kini menjadi positif pada tahun ke-2: NPV\textsubscript{8} = Rp2.959.582, IRR 57,4 \%, dan rasio B/C = (NPV + C\textsubscript{0}) $\div$ C\textsubscript{0} = 3,82. S5 layak secara ekonomi bila pola kurtailmen seperti Juli terjadi sepanjang tahun; bila hanya 3 bulan per tahun berpola seperti Juli, payback menjadi 8,6 tahun, melewati umur modul (lihat Langkah 3). Hasil ini menggantikan NPV Rp7,01 juta, IRR 116,4 \%, dan B/C 7,68 pada C-251.
 
 
 \subjudul{Langkah 3 -- Analisis sensitivitas}
 
-Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Rasio serapan (97,7 \%) diambil dari simulasi ambang 98 \%. Payback hanya di bawah umur modul (8 tahun) bila kurtailmen tahunan $\geq$ $\pm$115 kWh, sehingga kelayakan S5 bergantung pada seberapa sering pola seperti Juli terjadi.
+Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Rasio serapan (97,7 \%) diambil dari simulasi ambang 98 \%. Skenario dinyatakan sebagai jumlah bulan per tahun yang berpola seperti Juli 2026 (masing-masing 36,2 kWh terbuang). Payback hanya di bawah umur modul (8 tahun) bila kurtailmen tahunan $\geq$ $\pm$115 kWh, setara $\pm$3,2 bulan seperti Juli, sehingga kelayakan S5 bergantung pada seberapa sering pola seperti Juli terjadi.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -557,10 +557,13 @@ Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurt
 \hline
 \rowcolor[gray]{0.92} \textbf{Skenario} & \textbf{Kurtailmen (kWh/th)} & \textbf{Surplus terserap (kWh/th)} & \textbf{Manfaat bersih (Rp/th)} & \textbf{Payback} \\ \hline
 \endhead
-Data 12 bulan aktual (Sep 2025--Agu 2026) & 62 & 60,6 & 55.910 & 18,8 th \\ \hline
-Batas atas metode selubung 12 bulan & 180 & 175,9 & 222.535 & 4,7 th \\ \hline
-Juli 2026 $\times$ 12, Metode A (pembanding) & 342 & 334,7 & 451.871 & 2,3 th \\ \hline
-\textbf{Juli 2026 $\times$ 12, Metode B (dasar)} & 434 & 424,5 & 581.592 & 1,8 th \\ \hline
+\textbf{12 bulan seperti Juli, Metode B (dasar)} & 434 & 424,5 & 581.592 & 1,8 th \\ \hline
+12 bulan seperti Juli, Metode A & 342 & 334,7 & 451.871 & 2,3 th \\ \hline
+9 bulan seperti Juli & 326 & 318,4 & 428.284 & 2,5 th \\ \hline
+6 bulan seperti Juli & 217 & 212,2 & 274.976 & 3,8 th \\ \hline
+3 bulan seperti Juli & 109 & 106,1 & 121.669 & 8,6 th \\ \hline
+2 bulan seperti Juli & 72 & 70,7 & 70.566 & 14,9 th \\ \hline
+1 bulan seperti Juli & 36 & 35,4 & 19.464 & 53,9 th \\ \hline
 \end{longtable}
 \endgroup
 \begin{figure}[!tbp]
@@ -568,12 +571,12 @@ Juli 2026 $\times$ 12, Metode A (pembanding) & 342 & 334,7 & 451.871 & 2,3 th \\
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{a_02.png}
 \caption{Payback S5 sebagai fungsi energi terkurtailmen rumah studi kasus}\label{fig:a-1-2}
 \end{figure}
-Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (8 tahun), manfaat bersih minimum adalah 1.050.000 $\div$ 8 = Rp131.250/tahun, setara kurtailmen $\pm$115 kWh/tahun. Agar memenuhi kriteria ekonomi C-251 (payback $\leq$ 2 tahun), kurtailmen harus $\pm$394 kWh/tahun, di bawah basis Juli $\times$ 12 (434 kWh/tahun), sehingga basis ini memenuhi kriteria C-251, tetapi data 12 bulan aktual tidak.
+Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (8 tahun), manfaat bersih minimum adalah 1.050.000 $\div$ 8 = Rp131.250/tahun, setara kurtailmen $\pm$115 kWh/tahun ($\pm$3,2 bulan seperti Juli). Agar memenuhi kriteria ekonomi C-251 (payback $\leq$ 2 tahun), kurtailmen harus $\pm$394 kWh/tahun, di bawah basis Juli $\times$ 12 (434 kWh/tahun), sehingga basis ini memenuhi kriteria C-251. Batas ini setara $\pm$10,9 bulan per tahun berpola seperti Juli.
 
 
 \subjudul{Langkah 3b -- Alasan memakai bulan Juli 2026}
 
-Kurtailmen tidak tersebar rata sepanjang tahun. Dari data DESS 12 bulan, Juli 2026 adalah bulan dengan kurtailmen tertinggi, sehingga bulan ini dipakai sebagai basis. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut. \cite{z-Z29}
+Juli 2026 dipakai sebagai basis karena datanya lengkap dan berturut-turut selama satu bulan, dan mekanisme pemotongan PV terlihat jelas pada bulan itu. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut. \cite{z-Z29}
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -585,7 +588,7 @@ Kurtailmen tidak tersebar rata sepanjang tahun. Dari data DESS 12 bulan, Juli 20
 \rowcolor[gray]{0.92} \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
 \endhead
 Hari data lengkap & 28 dari 31 hari & Hari dengan data siang utuh \\ \hline
-Hari aki penuh & 13 hari & Tertinggi dalam 12 bulan data \\ \hline
+Hari aki penuh & 13 hari & Dari 31 hari pada Juli 2026 \\ \hline
 Lama aki penuh & 29,0 jam & Jumlah seluruh hari aki penuh \\ \hline
 Produksi PV terukur & 659,3 kWh & Inverter \\ \hline
 Energi PV terbuang, Metode B (dasar) & \textbf{36,2 kWh} & Profil hari referensi 8 Juli 2026 (Subbab 1.1.2) \\ \hline
@@ -595,7 +598,7 @@ Nilai energi terbuang & Rp52.283/bulan & Tarif Rp1.444,70/kWh \\ \hline
 Proyeksi setahun ($\times$ 12) & 434 kWh/tahun & Basis alternatif S1--S6 \\ \hline
 \end{longtable}
 \endgroup
-Proyeksi $\times$ 12 menganggap setiap bulan seperti Juli, padahal pada data 12 bulan hanya Juli yang mencapai 13 hari aki penuh. Juli 2026 juga bulan yang tidak biasa: 99 \% sampelnya tanpa tegangan PLN (anomali A6 pada analisis data DESS), sehingga seluruh beban malam ditanggung aki dan PV. Karena itu angka Juli $\times$ 12 dibaca sebagai potensi pada rumah dengan pola surplus seperti Juli, misalnya rumah dengan rasio PV terhadap beban lebih besar atau PLTS \textit{off-grid}, dan angka 12 bulan tetap dilaporkan sebagai pembanding. \textbf{\tanda{[CEK: samakan penjelasan ini dengan Bab 6 (Heikmal)]}}
+Proyeksi $\times$ 12 menganggap setiap bulan seperti Juli. Juli 2026 juga bulan yang tidak biasa: 99 \% sampelnya tanpa tegangan PLN (anomali A6 pada analisis data DESS), sehingga seluruh beban malam ditanggung aki dan PV. Karena itu angka Juli $\times$ 12 dibaca sebagai potensi pada rumah dengan pola surplus seperti Juli, misalnya rumah dengan rasio PV terhadap beban lebih besar atau PLTS \textit{off-grid}, dan kepekaannya terhadap jumlah bulan seperti Juli ditunjukkan pada Tabel~\ref{tab:a-1-5}. \textbf{\tanda{[CEK: samakan penjelasan ini dengan Bab 6 (Heikmal)]}}
 
 
 \subjudul{Langkah 4 -- Kedudukan alternatif S5 setelah koreksi angka}
@@ -617,7 +620,7 @@ Dampak ekonomi tersebut diuraikan lebih lanjut pada Bab 6. Angka pada subbab ini
 
 C-251 menilai solusi dapat diselesaikan dalam sekitar lima bulan karena komponennya tersedia dalam batas anggaran, metode kendalinya deterministik, dan targetnya terukur. Penilaian itu sebagian besar terbukti: purwarupa, PCB, firmware, dan \textit{dashboard} selesai dan dipamerkan pada Capstone Expo 6--7 November 2026, dalam anggaran yang ditetapkan. Yang tidak muat dalam rentang waktu adalah pengujian jangka panjang, yaitu \textit{before--after} 14 hari dan \textit{uptime} 30 hari, yang dipindah ke saran.
 
-Risiko utama yang disebut C-251 adalah ketersediaan beban fleksibel. Pada pelaksanaannya, risiko yang lebih besar ternyata ada di dua tempat lain: metode deteksi surplus C-251 tidak dapat diwujudkan dengan sensor yang ada, sehingga metode harus diganti, dan kuantifikasi masalah turun dari 936 menjadi paling banyak $\pm$180 kWh/tahun setelah data setahun penuh diolah. Kedua perubahan itu dicatat dan dijustifikasi pada Subbab 3.6 dan 5.2.
+Risiko utama yang disebut C-251 adalah ketersediaan beban fleksibel. Pada pelaksanaannya, risiko yang lebih besar ternyata ada di dua tempat lain: metode deteksi surplus C-251 tidak dapat diwujudkan dengan sensor yang ada, sehingga metode harus diganti, dan kuantifikasi masalah turun dari 936 menjadi $\pm$434 kWh/tahun (proyeksi data Juli 2026 $\times$ 12) setelah data logger satu bulan penuh diolah. Kedua perubahan itu dicatat dan dijustifikasi pada Subbab 3.6 dan 5.2.
 
 
 \setcounter{subsection}{6}

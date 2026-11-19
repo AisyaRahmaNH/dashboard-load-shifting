@@ -18,7 +18,7 @@ E_KURTAIL = E_JULI * 12              # ±434 kWh/tahun (proyeksi: pola Juli beru
 E_AKTUAL_12BLN = 62.0                # kWh/tahun dari data 12 bulan (log B1), dipakai di sensitivitas
 E_KURTAIL_RENTANG = (62.0, 85.0)
 E_BATAS_ATAS = 180.0       # kWh/tahun, batas atas metode selubung (log B4)
-PRODUKSI_PV = 21.3 * 365   # kWh/tahun (log B1: 21,3 kWh/hari)
+PRODUKSI_PV = 659.269 * 12  # kWh/tahun, produksi Juli 2026 x 12 (basis laporan hanya data Juli)
 
 # Hasil simulasi replay ambang 98 % (log Lampiran 1). Hanya surplus terserap yang dipakai: tambahan impor PLN
 # tidak bisa diukur purwarupa, jadi tidak dimasukkan (keputusan Aisya 17 Nov 2026).
@@ -37,7 +37,7 @@ def rp(x):
     return round(x)
 
 
-hasil = {"tarif": TARIF, "e_kurtail": E_KURTAIL, "e_aktual": E_AKTUAL_12BLN, "nilai_kurtail": rp(E_KURTAIL * TARIF)}
+hasil = {"tarif": TARIF, "e_kurtail": E_KURTAIL, "nilai_kurtail": rp(E_KURTAIL * TARIF)}
 
 # S1 tambah baterai 4,8 kWh: paling banyak menyimpan seluruh kurtailmen
 s1_inv = 12_000_000
@@ -72,11 +72,14 @@ def s5(e_kurtail):
     return dict(serap=serap, bruto=rp(bruto), bersih=rp(bersih),
                 payback=(s5_inv / bersih) if bersih > 0 else None)
 hasil["S5"] = dict(inv=s5_inv, op=rp(O_S5), e_parasit=E_PARASIT, **s5(E_KURTAIL))
-hasil["S5_sens"] = {k: s5(e) for k, e in (("62", 62), ("180", 180), ("A", E_JULI_A * 12), ("B", E_KURTAIL))}
+# Sensitivitas: berapa bulan per tahun berpola seperti Juli 2026 (Metode B), plus Metode A x 12
+hasil["S5_sens"] = {str(n): dict(bulan=n, e=n * E_JULI, **s5(n * E_JULI)) for n in (12, 9, 6, 3, 2, 1)}
+hasil["S5_sens"]["A"] = dict(bulan=12, e=12 * E_JULI_A, **s5(12 * E_JULI_A))
 hasil["juli"] = dict(e=E_JULI, a=E_JULI_A, b=E_JULI_B, produksi=PRODUKSI_JULI, hari=HARI_PENUH_JULI, e_tahun=E_KURTAIL,
                      scr_awal=PRODUKSI_JULI / (PRODUKSI_JULI + E_JULI), scr_akhir=(PRODUKSI_JULI + RASIO_SERAP * E_JULI) / (PRODUKSI_JULI + E_JULI))
 # batas kritis: kurtailmen minimum agar payback <= 8 tahun (umur modul) dan <= 2 tahun (kriteria C-251)
 hasil["S5_kritis"] = {str(n): round(((s5_inv / n + O_S5) / TARIF) / RASIO_SERAP) for n in (8, 2)}
+hasil["S5_kritis_bulan"] = {k: v / E_JULI for k, v in hasil["S5_kritis"].items()}
 
 # NPV 8 tahun S5 (asumsi C-251: r 6 %, eskalasi tarif 3 %, degradasi PV 0,5 %)
 r, g, d = 0.06, 0.03, 0.005
