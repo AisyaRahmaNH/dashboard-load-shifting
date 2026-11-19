@@ -2,7 +2,7 @@
 
 Dasar: sumber Overleaf tim `C501_A-02_Gabungan_Overleaf_revisi_19Nov (3).zip`. Basis tim **dipertahankan**:
 C0 modul kendali Rp1.001.910 (Subbab 4.4.3), angka ekonomi per bulan (payback 21,0 bulan, NPV96 Rp2.642.349),
-dan Lampiran A–D tetap ada. Hanya 9 berkas di bawah yang berubah; berkas lain di Overleaf jangan disentuh.
+dan Lampiran A–D tetap ada. Hanya 12 berkas di bawah yang berubah; berkas lain di Overleaf jangan disentuh.
 
 ## Cara memakai
 Unggah (timpa) berkas berikut ke folder yang sama di Overleaf:
@@ -16,6 +16,10 @@ Unggah (timpa) berkas berikut ke folder yang sama di Overleaf:
 | `thesis/Isi_Laporan/BAB_01.tex` | Rujukan "Lampiran D" menjadi Lampiran C (pembagian tugas); kalimat "pemetaan CPL-5 (Lampiran E)" dihapus (lampiran itu tidak ada); caption Gambar 1.4 dan 1.5 tanpa "seperti Juli"; satu kalimat penghubung porsi bulan ke 2 bulan/6 bulan/1 tahun |
 | `thesis/Isi_Laporan/BAB_06.tex` | "log Lampiran 3" menjadi Subbab 4.3.3.1 |
 | `thesis/Isi_Laporan/LAMPIRAN.tex` | Lampiran A baris P8: "log Lampiran 3" menjadi Subbab 4.3.3.1 |
+| `thesis/Isi_Laporan/BAB_04.tex` (tambahan) | Subbab indeks awan: 299/267 hari, "musim hujan November–Februari", dan contoh 29 Agustus diganti data Juli 2026 (28 hari, r = 0,84 pada 27 hari, hari referensi 1 Juli); hari Simulasi Beban 29 Agustus menjadi 1 Juli 2026 (sama dengan dashboard) |
+| `thesis/Isi_Laporan/BAB_01.tex` (tambahan) | Subbab 1.1.2: "proyeksi tahunan (Juli x 12)" menjadi "angka ekonomi per bulan" sesuai Subbab 1.5 |
+| `fig/a_03.png` | Arsitektur perangkat lunak: kotak Data rumah "data inverter Juli 2026" (versi di Overleaf masih "1 tahun") |
+| `fig/a_13.png`, `fig/a_14.png` | Potensi PV hari referensi 1 Juli 2026 dan validasi NASA POWER 27 hari Juli 2026 (versi di Overleaf masih gambar lama 29 Agustus dan 267 hari) |
 | `fig/a_01.png` | Grafik payback vs umur pakai, judul tanpa "seperti Juli" (angka sama: 230, tidak kembali, 21, 148 bulan) |
 | `fig/a_02.png` | Grafik payback S5 terhadap perkiraan lama kurtailmen dalam setahun: 2 bulan 176 bln, 6 bulan 45 bln, 1 tahun 21 bln; impas dalam umur 96 bulan bila >= +-3,1 bulan/tahun (= 26 %) |
 
