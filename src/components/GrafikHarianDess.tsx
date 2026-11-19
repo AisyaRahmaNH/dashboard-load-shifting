@@ -49,7 +49,7 @@ const teksJamDetik = (menit: number) => {
   return d ? `${teksJam(Math.floor(menit))}.${String(d).padStart(2, "0")}` : teksJam(menit);
 };
 /** Kunci baris contoh di CSV (SPEC 7.56/7.69): hanya pengenal data, tidak ditampilkan & tidak diartikan sebagai tanggal */
-const TANGGAL_DEMO = "2026-08-29";
+const TANGGAL_DEMO = "2026-07-01";
 const deret = (s: string, bagi = 1) => s.split(";").map((x) => (x === "" ? null : Number(x) / bagi));
 
 function bacaCsv(teks: string) {

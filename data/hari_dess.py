@@ -9,8 +9,8 @@ Keluaran: dess-harian-5menit.csv (atau --menit lain), satu baris per HARI LENGKA
   v = 288 angka tegangan aki × 100 (V) dipisah ";"; slot tanpa sampel dibiarkan kosong
 
 Pakai (Git Bash):
-  python data/hari_dess.py C:/capstone/data-dess/dess-bersih.csv -o data --tanggal 2026-08-29 --nama dess-demo-5menit.csv
-  (demo Simulasi Cara Kerja Alat memakai satu hari 29 Agu 2026, SPEC 7.56; tanpa --tanggal = semua hari lengkap)
+  python data/hari_dess.py C:/capstone/data-dess/dess-bersih.csv -o data --tanggal 2026-07-01 --nama dess-demo-5menit.csv
+  (demo Simulasi Cara Kerja Alat memakai satu hari 1 Jul 2026, SPEC 7.56 dan 7.98; tanpa --tanggal = semua hari lengkap)
 """
 import argparse
 import os
