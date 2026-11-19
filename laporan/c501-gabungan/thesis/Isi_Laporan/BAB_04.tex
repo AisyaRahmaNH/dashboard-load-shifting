@@ -25,7 +25,7 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 4 & Firmware ESP32 & CSTC v2 (deteksi surplus dari kondisi aki), SoC \textit{Coulomb counting}, pelepasan satu per satu pada SoC \textless{} 98 \% atau V \textless{} 12,7 V, proteksi tegangan rendah semua kanal, mode uji (Serial), MQTT TLS, riwayat Firebase, NVS & firmware\_a02.ino versi 18 Nov; repositori & CSTC berbasis surplus terukur di atas FreeRTOS diganti logika berbasis kondisi aki dalam satu loop() \\ \hline
 5 & \textit{Dashboard} web & Aplikasi React di Vercel (lsh-a02.vercel.app): Beranda, Riwayat Data, Kendali Beban, Pengaturan, Simulasi Beban, Rumah 4,95 kWp; akun berperan admin/anggota/tamu & URL; tangkapan layar (Subbab 4.3.5) & Dashboard MQTT-over-WebSocket tanpa akun diganti aplikasi berperan dengan riwayat \\ \hline
 6 & Layanan dan pengolah data & Broker EMQX Cloud; Firebase Authentication dan Realtime Database (riwayat per menit, termasuk daya AC dan porsi nyala kanal; log kejadian); skrip ekspor\_riwayat.py & Konsol; berkas CSV & Riwayat SPIFFS di ESP32 diganti Firebase \\ \hline
-7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks langit cerah, simulasi \textit{replay} logika firmware pada data inverter & Berkas .py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
+7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks langit cerah, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
 8 & Dataset & Data inverter rumah (Agu 2025--Agu 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Lampiran B & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
 9 & Dokumentasi teknis & Dokumen C-501, panduan instalasi dan uji, SLD dan \textit{wiring}, X-Banner, log perubahan C-251 $\rightarrow$ C-501 & PDF dan gambar & Ditambah panduan instalasi dan log perubahan \\ \hline
 \end{longtable}
@@ -71,12 +71,12 @@ Tabel~\ref{tab:h-4-2} memuat 15 spesifikasi. Nomor spesifikasi C-251 dicantumkan
 
 \subjudul{Penjelasan A. Akurasi tegangan aki (Spesifikasi No. 1)}
 
-Tegangan aki adalah masukan semua keputusan: sinkron penuh (floatV $-$ 0,1 V = 13,5 V), pelepasan (12,7 V), dan proteksi (protV = 11,9 V). Jarak terkecil antara sebuah ambang dan tegangan yang hendak dibedakannya adalah 0,1 V, yaitu antara tegangan \textit{float} dan ambang sinkron, sehingga galat ukur harus tidak lebih dari 0,1 V. Galat penguatan tegangan bus INA226 paling besar $\pm$0,1 \% \cite{h-H10}, atau $\pm$0,014 V pada 14,4 V; sisanya berasal dari kabel dan sambungan. Pengukuran awal sebelum expo memberi selisih 0,06 V ($\pm$0,5 \%) pada satu kondisi; uji ulang mencakup rentang 11,5--14,4 V.
+Tegangan aki adalah masukan semua keputusan: sinkron penuh (floatV $-$ 0,1 V = 13,5 V), pelepasan (12,7 V), dan proteksi (protV = 11,9 V). Jarak terkecil antara sebuah ambang dan tegangan yang hendak dibedakannya adalah 0,1 V, yaitu antara tegangan \textit{float} dan ambang sinkron, sehingga galat ukur harus tidak lebih dari 0,1 V. Galat penguatan tegangan bus INA226 paling besar $\pm$0,1 \% \cite{z-Z24}, atau $\pm$0,014 V pada 14,4 V; sisanya berasal dari kabel dan sambungan. Pengukuran awal sebelum expo memberi selisih 0,06 V ($\pm$0,5 \%) pada satu kondisi; uji ulang mencakup rentang 11,5--14,4 V.
 
 
 \subjudul{Penjelasan B. Akurasi arus aki (Spesifikasi No. 2)}
 
-Arus dipakai untuk menghitung SoC dan untuk syarat sinkron penuh (arus $\leq$ 0,54 A). \textit{Offset} 10 mA yang tidak terkoreksi menumpuk menjadi 0,24 Ah per hari atau $\pm$0,9 \% kapasitas (Subbab 4.3.3.3), sehingga \textit{offset} harus di bawah \textit{deadband} firmware 0,05 A. Galat penguatan 2 \% berarti SoC bergeser 2 \% dari muatan yang mengalir; dengan pita 98--100 \% yang sempit, galat itu dikoreksi setiap kali sinkron penuh. Resolusi arus INA226 dengan \textit{shunt} 1,5 m$\Omega$ adalah $\pm$1,67 mA \cite{h-H10}.
+Arus dipakai untuk menghitung SoC dan untuk syarat sinkron penuh (arus $\leq$ 0,54 A). \textit{Offset} 10 mA yang tidak terkoreksi menumpuk menjadi 0,24 Ah per hari atau $\pm$0,9 \% kapasitas (Subbab 4.3.3.3), sehingga \textit{offset} harus di bawah \textit{deadband} firmware 0,05 A. Galat penguatan 2 \% berarti SoC bergeser 2 \% dari muatan yang mengalir; dengan pita 98--100 \% yang sempit, galat itu dikoreksi setiap kali sinkron penuh. Resolusi arus INA226 dengan \textit{shunt} 1,5 m$\Omega$ adalah $\pm$1,67 mA \cite{z-Z24}.
 
 
 \subjudul{Penjelasan C. Akurasi tegangan AC (Spesifikasi No. 3)}
@@ -444,9 +444,9 @@ Tabel~\ref{tab:h-4-5} merangkum perkiraannya dari lembar data. Hasilnya dipakai 
 \hline
 \rowcolor[gray]{0.92} \textbf{Beban catu} & \textbf{Rel} & \textbf{Relai OFF (A)} & \textbf{3 relai ON (A)} & \textbf{Puncak (A)} & \textbf{Sumber} \\ \hline
 \endhead
-ESP32 DevKitC V4, Wi-Fi tersambung & 5 V/3,3 V & $\pm$0,13 & $\pm$0,13 & $\pm$0,25 (memancar) & Lembar data ESP32 \cite{h-H20} \\ \hline
-Kumparan relai SRD-05VDC (71,4 mA/kanal) & 5 V & 0 & 0,214 & 0,214 & \cite{h-H22} \\ \hline
-INA226 dan antarmuka PZEM-004T & 3,3 V & \textless{} 0,01 & \textless{} 0,01 & \textless{} 0,01 & \cite{h-H10,h-H18} \\ \hline
+ESP32 DevKitC V4, Wi-Fi tersambung & 5 V/3,3 V & $\pm$0,13 & $\pm$0,13 & $\pm$0,25 (memancar) & Lembar data ESP32 \cite{z-Z5} \\ \hline
+Kumparan relai SRD-05VDC (71,4 mA/kanal) & 5 V & 0 & 0,214 & 0,214 & \cite{i-19} \\ \hline
+INA226 dan antarmuka PZEM-004T & 3,3 V & \textless{} 0,01 & \textless{} 0,01 & \textless{} 0,01 & \cite{z-Z24,i-17} \\ \hline
 Arus diam LM7805 & --- & $\pm$0,005 & $\pm$0,005 & $\pm$0,005 & \cite{h-H11} \\ \hline
 \textbf{Total dari BUS aki} & --- & \textbf{$\pm$0,15} & \textbf{$\pm$0,36} & \textbf{$\pm$0,48} & Penjumlahan \\ \hline
 \textbf{Daya dari aki pada 12,8--14,4 V} & --- & \textbf{$\pm$1,9--2,1 W} & \textbf{$\pm$4,6--5,2 W} & \textbf{$\pm$6,9 W pada 14,4 V} & Persamaan 4.4 \\ \hline
@@ -517,7 +517,7 @@ Pompa, pemanas, dan LED dipakai sebagai pengganti beban rumah berdaya besar kare
 \item \textit{sense} \textit{shunt}: ungu berpilin;
 \item AC: cokelat (L), biru (N).
 \end{itemize}
-Kuning-hijau tidak dipakai karena merupakan warna arde \cite{i-20}.
+Kuning-hijau tidak dipakai karena merupakan warna arde \cite{h-H6}.
 
 \begin{figure}[!tbp]
 \centering
@@ -531,7 +531,7 @@ Kuning-hijau tidak dipakai karena merupakan warna arde \cite{i-20}.
 \end{figure}
 \textbf{Pengaman.}
 
-Purwarupa tidak memakai MCB maupun kontaktor; pengamannya hanya sekring (Tabel~4.4). Rating dipilih agar arus kerja I\textsubscript{B} tidak memutus sekring, sementara sekring tetap memutus sebelum kabel di belakangnya melewati kemampuan hantarnya I\textsubscript{Z} \cite{i-23}:
+Purwarupa tidak memakai MCB maupun kontaktor; pengamannya hanya sekring (Tabel~4.4). Rating dipilih agar arus kerja I\textsubscript{B} tidak memutus sekring, sementara sekring tetap memutus sebelum kabel di belakangnya melewati kemampuan hantarnya I\textsubscript{Z} \cite{h-H13}:
 
 \begin{equation}\label{eq:i-4-1}
 \parbox{0.86\linewidth}{\centering I\textsubscript{B} $\leq$ I\textsubscript{n} $\leq$ I\textsubscript{Z},      I\textsubscript{2} $\leq$ 1,45  I\textsubscript{Z}}
@@ -602,7 +602,7 @@ Karena masukan relai aktif-LOW, setup() menulis HIGH (relai padam) ke setiap pin
 
 \subsection{Implementasi Firmware}\label{sec:4.3.3}
 
-Firmware JDSS EMS ditulis dengan \textit{core} Arduino untuk ESP32 dan dikompilasi dengan arduino-cli untuk papan esp32:esp32:esp32; ukurannya 84 \% dari ruang program \cite{z-Z25}. Pustaka yang dipakai adalah PubSubClient (MQTT), ArduinoJson versi 7 (JSON), PZEM004Tv30 (PZEM-004T), dan INA226\_WE (INA226), ditambah pustaka bawaan papan ESP32: WiFi, WiFiClientSecure, HTTPClient, dan Preferences. Jam disinkronkan ke NTP (pool.ntp.org, time.google.com) dengan zona WIB, karena cap waktu telemetri, tanggal riwayat, dan TLS membutuhkan jam yang benar.
+Firmware JDSS EMS ditulis dengan \textit{core} Arduino untuk ESP32 dan dikompilasi dengan arduino-cli untuk papan esp32:esp32:esp32; ukurannya 84 \% dari ruang program \cite{a-A2}. Pustaka yang dipakai adalah PubSubClient (MQTT), ArduinoJson versi 7 (JSON), PZEM004Tv30 (PZEM-004T), dan INA226\_WE (INA226), ditambah pustaka bawaan papan ESP32: WiFi, WiFiClientSecure, HTTPClient, dan Preferences. Jam disinkronkan ke NTP (pool.ntp.org, time.google.com) dengan zona WIB, karena cap waktu telemetri, tanggal riwayat, dan TLS membutuhkan jam yang benar.
 
 Seluruh logika berjalan dalam satu fungsi loop(). Setiap tugas dijadwalkan dengan membandingkan millis() terhadap waktu eksekusi terakhirnya (Tabel~\ref{tab:z-4-2}). Tidak ada \textit{task} FreeRTOS yang dibuat sendiri.
 
@@ -738,9 +738,9 @@ Tiga konstanta memerlukan penjelasan lebih rinci.
 
 \textbf{Arus ekor dan arus laju.} Arus ekor 2 \%C untuk C = 27 Ah adalah 0,02 $\times$ 27 = 0,54 A, dan batas batalnya 0,026 $\times$ 27 = 0,70 A. Arus laju 20 jam untuk koreksi Peukert adalah I\textsubscript{20} = 27 $\div$ 20 = 1,35 A.
 
-\textbf{Ambang lepas bertingkat 98 \% dan 90 \%.} Energi yang "dipinjam" dari aki sebelum beban dilepas adalah (100 \% $-$ ambang) $\times$ kapasitas. Untuk purwarupa (27 Ah $\times$ 12,8 V $\approx$ 346 Wh), pita 98 \% meminjam paling banyak $\pm$7 Wh, sedangkan pita 90 \% $\pm$35 Wh. Pemanas dan LED dilepas begitu SoC \textless{} 98 \%. Pompa, sebagai kanal AUTO terakhir, disisakan sampai SoC \textless{} 90 \%: dengan arus $\pm$1,1 A pompa dapat terus menyala paling lama $\pm$2,5 jam setelah surplus hilang, dibanding $\pm$30 menit bila dilepas pada 98 \% \cite{z-Z25}. Alasan lengkapnya disajikan pada Subbab 5.2.5.
+\textbf{Ambang lepas bertingkat 98 \% dan 90 \%.} Energi yang "dipinjam" dari aki sebelum beban dilepas adalah (100 \% $-$ ambang) $\times$ kapasitas. Untuk purwarupa (27 Ah $\times$ 12,8 V $\approx$ 346 Wh), pita 98 \% meminjam paling banyak $\pm$7 Wh, sedangkan pita 90 \% $\pm$35 Wh. Pemanas dan LED dilepas begitu SoC \textless{} 98 \%. Pompa, sebagai kanal AUTO terakhir, disisakan sampai SoC \textless{} 90 \%: dengan arus $\pm$1,1 A pompa dapat terus menyala paling lama $\pm$2,5 jam setelah surplus hilang, dibanding $\pm$30 menit bila dilepas pada 98 \% \cite{a-A2}. Alasan lengkapnya disajikan pada Subbab 5.2.5.
 
-\textbf{protV 11,9 V.} Menurut tabel OCV firmware (Tabel~\ref{tab:z-4-4}), SoC 50 \% setara 12,10 V dan 11,96 V setara SoC 40 \%, sehingga 11,9 V istirahat setara SoC $\pm$36 \%. Batas DoD 50 \% karena itu dijaga terutama oleh syarat SoC \textless{} 50 \%, sedangkan ambang tegangan menjadi cadangan bila SoC belum punya acuan. Saat berbeban, tegangan turun sebesar I $\times$ R\textsubscript{dalam}, sehingga 11,9 V berbeban tercapai pada SoC yang lebih tinggi. Pada beban kecil (pompa saja) tegangan hampir tidak turun, sehingga hanya syarat SoC yang bekerja. Bila tim ingin ambang tegangan juga menjaga 50 \% pada beban kecil, protV perlu $\pm$12,1 V, dengan konsekuensi proteksi lebih cepat aktif saat beban besar \cite{z-Z25}
+\textbf{protV 11,9 V.} Menurut tabel OCV firmware (Tabel~\ref{tab:z-4-4}), SoC 50 \% setara 12,10 V dan 11,96 V setara SoC 40 \%, sehingga 11,9 V istirahat setara SoC $\pm$36 \%. Batas DoD 50 \% karena itu dijaga terutama oleh syarat SoC \textless{} 50 \%, sedangkan ambang tegangan menjadi cadangan bila SoC belum punya acuan. Saat berbeban, tegangan turun sebesar I $\times$ R\textsubscript{dalam}, sehingga 11,9 V berbeban tercapai pada SoC yang lebih tinggi. Pada beban kecil (pompa saja) tegangan hampir tidak turun, sehingga hanya syarat SoC yang bekerja. Bila tim ingin ambang tegangan juga menjaga 50 \% pada beban kecil, protV perlu $\pm$12,1 V, dengan konsekuensi proteksi lebih cepat aktif saat beban besar \cite{a-A2}
 
 
 \setcounter{subsubsection}{2}
@@ -901,7 +901,7 @@ Kunci want menyimpan perintah MANUAL terakhir. Pada contoh ini proteksi aktif ka
 \begin{equation}\label{eq:z-4-5}
 \parbox{0.86\linewidth}{\centering E\textsubscript{trafik} $\approx$ 1.296.000 $\times$ B $\times$ (1 + n)}
 \end{equation}
-Contoh payload lengkap dengan data PZEM berukuran $\pm$167 byte; ditambah topik (22 byte) dan header MQTT, satu pesan $\pm$195 byte, atau $\pm$225 byte bila \textit{overhead} rekaman TLS ikut dihitung. Dengan B = 225 byte, lalu lintas bulanan $\pm$0,58 GB untuk satu \textit{dashboard} yang terbuka terus, $\pm$0,87 GB untuk dua, dan $\pm$1,17 GB untuk tiga, sedangkan kuota gratis EMQX Cloud Serverless 1 GB/bulan. Bila kuota terlampaui, \textit{deployment} dihentikan sampai bulan berikutnya \cite{z-Z11}. Kuota \textit{session minute} tidak menjadi masalah: ESP32 dan satu \textit{dashboard} yang tersambung terus hanya memakai $\pm$86.400 dari 1 juta \textit{session minute} per bulan.
+Contoh payload lengkap dengan data PZEM berukuran $\pm$167 byte; ditambah topik (22 byte) dan header MQTT, satu pesan $\pm$195 byte, atau $\pm$225 byte bila \textit{overhead} rekaman TLS ikut dihitung. Dengan B = 225 byte, lalu lintas bulanan $\pm$0,58 GB untuk satu \textit{dashboard} yang terbuka terus, $\pm$0,87 GB untuk dua, dan $\pm$1,17 GB untuk tiga, sedangkan kuota gratis EMQX Cloud Serverless 1 GB/bulan. Bila kuota terlampaui, \textit{deployment} dihentikan sampai bulan berikutnya \cite{z-Z10}. Kuota \textit{session minute} tidak menjadi masalah: ESP32 dan satu \textit{dashboard} yang tersambung terus hanya memakai $\pm$86.400 dari 1 juta \textit{session minute} per bulan.
 
 
 \setcounter{subsubsection}{1}
@@ -1013,7 +1013,7 @@ Menulis telemetri \& kejadian AUTO & Tidak & Tidak & Tidak & Ya (ESP32) \\ \hlin
 Masuk ke dashboard & Ya & Ya & Ya & Ditolak \\ \hline
 \end{longtable}
 \endgroup
-Kredensial broker MQTT untuk peramban tidak disimpan di kode atau berkas lingkungan, tetapi di jalur rahasia/mqtt yang hanya dapat dibaca admin dan anggota. Dengan demikian tamu tidak pernah memperoleh akses ke broker. Konfigurasi Firebase untuk aplikasi web disimpan di variabel lingkungan VITE\_FB\_* (lokal di .env.local, di produksi di pengaturan Vercel).
+Kredensial broker MQTT untuk peramban tidak disimpan di kode atau berkas lingkungan, tetapi di jalur rahasia/mqtt yang hanya dapat dibaca admin dan anggota. Dengan demikian tamu tidak pernah memperoleh akses ke broker. Konfigurasi Firebase untuk aplikasi web disimpan di variabel lingkungan VITE\_FB\_* (lokal di.env.local, di produksi di pengaturan Vercel).
 
 
 \setcounter{subsubsection}{2}
@@ -1073,7 +1073,7 @@ telemetri & Anggota rumah & Perangkat; admin hanya boleh menghapus & Tidak dival
 kejadian & Anggota rumah & Perangkat (sumber Otomatis); admin/anggota atas nama uid sendiri (sumber Pengguna); admin boleh menghapus & ts angka, jenis teks, sumber Otomatis/Pengguna \\ \hline
 \end{longtable}
 \endgroup
-Validasi pengaturan diuji pada 19 Oktober 2026 melalui REST API dengan akun admin: enam nilai salah ditolak (HTTP 401) dan nilai benar diterima (HTTP 200) tanpa mengubah data lain \cite{a-A32}. Rules Playground di konsol tidak dapat dipakai untuk aturan ini, sehingga pengujian dilakukan lewat REST dan \textit{dashboard}.
+Validasi pengaturan diuji pada 19 Oktober 2026 melalui REST API dengan akun admin: enam nilai salah ditolak (HTTP 401) dan nilai benar diterima (HTTP 200) tanpa mengubah data lain \cite{a-A30}. Rules Playground di konsol tidak dapat dipakai untuk aturan ini, sehingga pengujian dilakukan lewat REST dan \textit{dashboard}.
 
 
 \setcounter{subsubsection}{3}
@@ -1153,12 +1153,12 @@ Sidang dan pameran dilakukan di ruang tertutup tanpa sinar matahari, sehingga ak
 
 \subjudul{Alasan pompa sebagai prioritas 1}
 
-Pada simulasi maupun firmware, beban dinyalakan berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED dan dilepas dengan urutan terbalik; kanal yang disisakan sampai SoC \textless{} 90 \% adalah kanal prioritas 1. Urutan ini dapat diubah (disimpan di memori NVS ESP32), tetapi pompa ditetapkan sebagai prioritas 1 karena alasan berikut \cite{a-A1,a-A2}.
+Pada simulasi maupun firmware, beban dinyalakan berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED dan dilepas dengan urutan terbalik; kanal yang disisakan sampai SoC \textless{} 90 \% adalah kanal prioritas 1. Urutan ini dapat diubah (disimpan di memori NVS ESP32), tetapi pompa ditetapkan sebagai prioritas 1 karena alasan berikut \cite{i-1,a-A2}.
 
 \begin{enumerate}
 \item \textbf{Paling hemat aki saat surplus hilang.} Di rentang SoC 98 $\rightarrow$ 90 \% beban mulai memakai isi aki, yaitu 8 \% $\times$ 27 Ah $\approx$ 2,2 Ah. Dengan pompa saja jatah ini habis dalam $\pm$2 jam, sedangkan bila pemanas ikut menyala hanya $\pm$17 menit (Tabel~\ref{tab:a-4-5}). Energi pinjaman dipakai perlahan, sehingga bila awan lewat sebentar aki masih sempat penuh kembali tanpa beban dimatikan-dinyalakan.
 \item \textbf{Paling muat di surplus kecil.} Surplus pada purwarupa 50 Wp umumnya hanya puluhan watt. Pompa (label 25 W) paling mungkin tertutup surplus, sedangkan pemanas (terukur $\pm$70 W saat uji) hampir selalu ikut menarik energi aki.
-\item \textbf{Hasilnya tersimpan dan produktif.} Air yang dipompa ke tandon atau untuk menyiram tetap bernilai setelah listriknya habis, sesuai saran narasumber agar surplus dialihkan ke beban produktif \cite{a-A7}.
+\item \textbf{Hasilnya tersimpan dan produktif.} Air yang dipompa ke tandon atau untuk menyiram tetap bernilai setelah listriknya habis, sesuai saran narasumber agar surplus dialihkan ke beban produktif \cite{a-A5}.
 \item \textbf{Waktu kebutuhan bersamaan dengan surplus.} Penyiraman dilakukan pada siang hari dan tidak memerlukan operator, berbeda dengan setrika atau mesin cuci yang bergantung pada kehadiran penghuni (C-251 Subbab 1.5.7).
 \item \textbf{Melindungi relai dan motor.} Pompa adalah beban motor dengan arus asut besar; mempertahankannya tetap menyala lebih baik daripada menyalakan dan mematikannya berulang kali.
 \end{enumerate}
@@ -1178,14 +1178,14 @@ Pompa + pemanas & $\pm$7,6 A & $\pm$17 menit \\ \hline
 Pompa + pemanas + LED & $\pm$8,6 A (taksiran) & $\pm$15 menit \\ \hline
 \end{longtable}
 \endgroup
-Arus pada tabel berasal dari uji fungsi 4 November 2026 \cite{a-A33}. Baris ketiga adalah taksiran: arus pompa + pemanas ditambah arus LED 10 W di sisi DC (10 W $\div$ 12 V $\div$ efisiensi inverter $\pm$0,85 $\approx$ 1,0 A). Kombinasi lain, seperti pompa + LED atau pemanas saja, tidak muncul pada mode AUTO karena firmware menyalakan beban bertingkat menurut prioritas (pompa $\rightarrow$ pemanas $\rightarrow$ LED) dan melepasnya dalam urutan terbalik, sehingga kanal prioritas lebih rendah tidak pernah menyala tanpa kanal di atasnya. Kombinasi seperti itu hanya terjadi bila pengguna menyalakan kanal secara MANUAL. Urutan prioritas disimpan di firmware; dashboard hanya menampilkannya. Kekurangannya perlu dinyatakan terbuka: di rentang 98--90 \% pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 \% membatasi pinjaman itu paling banyak 10 \% kapasitas aki ($\pm$32 Wh) per kejadian.
+Arus pada tabel berasal dari uji fungsi 4 November 2026. Baris ketiga adalah taksiran: arus pompa + pemanas ditambah arus LED 10 W di sisi DC (10 W $\div$ 12 V $\div$ efisiensi inverter $\pm$0,85 $\approx$ 1,0 A). Kombinasi lain, seperti pompa + LED atau pemanas saja, tidak muncul pada mode AUTO karena firmware menyalakan beban bertingkat menurut prioritas (pompa $\rightarrow$ pemanas $\rightarrow$ LED) dan melepasnya dalam urutan terbalik, sehingga kanal prioritas lebih rendah tidak pernah menyala tanpa kanal di atasnya. Kombinasi seperti itu hanya terjadi bila pengguna menyalakan kanal secara MANUAL. Urutan prioritas disimpan di firmware; dashboard hanya menampilkannya. Kekurangannya perlu dinyatakan terbuka: di rentang 98--90 \% pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 \% membatasi pinjaman itu paling banyak 10 \% kapasitas aki ($\pm$32 Wh) per kejadian.
 
-Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara \textbf{potensi PV} dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari profil langit cerah dan indeks awan berikut \cite{a-A9}.
+Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara \textbf{potensi PV} dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari profil langit cerah dan indeks awan berikut \cite{z-Z29}.
 
 
 \subjudul{Perhitungan indeks awan (ketebalan awan)}
 
-Indeks awan yang dipakai adalah \textbf{indeks langit cerah} (\textit{clear-sky index}), yaitu perbandingan daya PV terukur terhadap daya PV pada langit cerah di jam dan bulan yang sama \cite{a-A34}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut.
+Indeks awan yang dipakai adalah \textbf{indeks langit cerah} (\textit{clear-sky index}), yaitu perbandingan daya PV terukur terhadap daya PV pada langit cerah di jam dan bulan yang sama \cite{a-A32}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut.
 
 \begin{enumerate}
 \item \textbf{Bersihkan data.} Data inverter 1 Agustus 2025--31 Agustus 2026 ($\pm$97 ribu sampel, $\pm$5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh (tegangan aki $\geq$ 52,3 V dan PV \textgreater{} 0) dibuang dari perhitungan langit cerah karena dayanya sedang dipotong inverter.
@@ -1204,7 +1204,7 @@ Dari 299 hari data lengkap diperoleh 78 hari cerah, 172 hari berawan, dan 49 har
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_13.png}
 \caption{Potensi PV hasil profil langit cerah $\times$ indeks awan dibandingkan PV terukur inverter rumah, 29 Agustus 2026 (data rumah, bukan uji alat)}\label{fig:a-4-11}
 \end{figure}
-Indeks ini divalidasi terhadap data satelit yang independen dari inverter. Regresi linear dan korelasi Pearson \textbf{hanya dipakai untuk validasi}, bukan untuk menghitung k. Terhadap rasio langit cerah NASA POWER (CERES) \cite{a-A35}, korelasinya r = 0,82 dengan garis k = 0,04 + 0,85$\cdot$x pada 267 hari (Gambar~\ref{fig:a-4-12}); terhadap tutupan awan siang ERA5 dari Open-Meteo \cite{a-A36}, korelasinya r = $-$0,61 (semakin banyak awan, semakin kecil k). Kedua hasil menunjukkan k benar-benar mengikuti kondisi awan, sehingga potensi PV yang dipakai simulasi dapat dipertanggungjawabkan.
+Indeks ini divalidasi terhadap data satelit yang independen dari inverter. Regresi linear dan korelasi Pearson \textbf{hanya dipakai untuk validasi}, bukan untuk menghitung k. Terhadap rasio langit cerah NASA POWER (CERES) \cite{i-13}, korelasinya r = 0,82 dengan garis k = 0,04 + 0,85$\cdot$x pada 267 hari (Gambar~\ref{fig:a-4-12}); terhadap tutupan awan siang ERA5 dari Open-Meteo \cite{a-A34}, korelasinya r = $-$0,61 (semakin banyak awan, semakin kecil k). Kedua hasil menunjukkan k benar-benar mengikuti kondisi awan, sehingga potensi PV yang dipakai simulasi dapat dipertanggungjawabkan.
 
 \begin{figure}[!tbp]
 \centering
@@ -1376,3 +1376,45 @@ Beban \& expo & Lampu pijar, pemanas 400 W, halogen 180.000 & Pemanas akuarium 2
 Internet & Kuota 150.000 & -- & Memakai hotspot pribadi; tidak diajukan \textbf{\tanda{[CEK: konfirmasi ke tim]}} \\ \hline
 \end{longtable}
 \endgroup
+
+\setcounter{subsection}{2}
+
+\subsection{RAB Modul Kendali untuk Rumah Studi Kasus}\label{sec:4.4.3}
+
+Alternatif S5 (Subbab 1.5) menilai modul kendali yang dipasang pada PLTS rumah studi kasus, bukan purwarupa 12 V. Tabel di bawah menyusun biaya modul itu dari harga yang sudah diketahui: harga beli komponen purwarupa pada lampiran pengajuan dana (RAB asli kelompok) dan harga pasar November 2026 untuk komponen yang belum dibeli. Panel surya, aki, inverter, dan beban tidak dihitung karena sudah terpasang di rumah. Modul memakai PCB, ESP32, dan firmware yang sama dengan purwarupa; perbedaannya adalah sensor DC untuk bus aki 48 V dan kontaktor untuk menggerakkan beban rumah berdaya besar.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|p{\dimexpr 0.4386\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0701\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2283\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{RAB modul kendali JDSS EMS untuk rumah studi kasus}\label{tab:a-4-10}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} & \textbf{Sumber harga} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} & \textbf{Sumber harga} \\ \hline
+\endhead
+\textbf{A. Pengendali (PCB modul kendali)} &  &  &  &  \\ \hline
+ESP32 DevKitC V4 ESP32-WROOM & 1 & 80.000 & 80.000 & RAB asli no. 84 \\ \hline
+PCB 6 $\times$ 10 cm Spectra & 1 & 182.000 & 182.000 & RAB asli no. 82 \\ \hline
+Regulator LM1117 3,3 V & 2 & 6.500 & 13.000 & RAB asli no. 40 \\ \hline
+Pin header female 1 $\times$ 40 & 3 & 1.500 & 4.500 & RAB asli no. 38 \\ \hline
+Pin header male 1 $\times$ 40 & 1 & 800 & 800 & RAB asli no. 39 \\ \hline
+Terminal blok PCB KF301 2 pin & 1 & 600 & 600 & RAB asli no. 41 \\ \hline
+Spacer M3 10 mm & 8 & 2.000 & 16.000 & RAB asli no. 37 \\ \hline
+Kabel data micro-USB & 1 & 12.000 & 12.000 & RAB asli no. 90 \\ \hline
+\textbf{B. Sensor dan aktuator} &  &  &  &  \\ \hline
+Modul relai 4 kanal & 1 & 25.000 & 25.000 & RAB asli no. 85 \\ \hline
+Sensor AC PZEM-004T dengan CT & 1 & 140.000 & 140.000 & RAB asli no. 89 \\ \hline
+Sensor DC PZEM-017 (0--300 V) dengan shunt & 1 & 287.200 & 287.200 & Harga pasar \cite{a-A35} \\ \hline
+Kontaktor 25 A koil 220 V (LC1D25M7) & 1 & 387.300 & 387.300 & Harga pasar \cite{a-A36} \\ \hline
+\textbf{C. Pengaman, pengkabelan, dan box} &  &  &  &  \\ \hline
+Rumah sekring 5 $\times$ 20 mm & 2 & 4.000 & 8.000 & RAB asli no. 44 \\ \hline
+Sekring kaca 5 $\times$ 20 mm 1 A & 2 & 1.000 & 2.000 & RAB asli no. 43 \\ \hline
+Sekring keramik 5 $\times$ 20 mm 3 A & 2 & 5.000 & 10.000 & RAB asli no. 42 \\ \hline
+Terminal block 2512 & 1 & 15.000 & 15.000 & RAB asli no. 16 \\ \hline
+Kabel jumper 20 cm male-female & 40 & 425 & 17.000 & RAB asli no. 87 \\ \hline
+Box panel indoor PD 40 $\times$ 30 $\times$ 18 & 1 & 169.340 & 169.340 & RAB asli no. 2 \\ \hline
+ &  & \textbf{Total} & \textbf{1.369.740} &  \\ \hline
+\end{longtable}
+\endgroup
+Total modul untuk satu kanal kontaktor adalah Rp1.369.740, atau Rp319.740 (30 \%) di atas angka Rp1.050.000 yang dipakai pada C-251 dan Subbab 1.5. Selisih terbesar berasal dari kontaktor (Rp387.300) dan sensor DC 48 V (Rp287.200). Pada uji lapangan 14 November 2026, ESP32 membaca tegangan aki dari data inverter (Subbab 4.3.3.5), sehingga sensor DC dapat ditiadakan dan total turun menjadi Rp1.082.540, hampir sama dengan angka C-251. Setiap kanal kontaktor tambahan menambah Rp387.300; beban kecil ($\leq$ 10 A) dapat langsung digerakkan modul relai. Dengan biaya modul Rp1.369.740, payback S5 menjadi 1.369.740 $\div$ 581.592 = 2,4 tahun, masih di bawah umur modul 8 tahun.
+

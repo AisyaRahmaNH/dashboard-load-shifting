@@ -77,7 +77,7 @@ Pada SCC PWM, daya yang dapat diambil dari panel karena itu mendekati
 \end{equation}
 dan bukan V\textsubscript{mp} I\textsubscript{mp}. Untuk modul purwarupa, pada V\textsubscript{aki} $\approx$ 13,5~V arus panel mendekati I\textsubscript{sc}, sehingga daya maksimum yang terambil pada kondisi uji standar adalah $\pm$ 13,5 $\times$ 2,8 $\approx$ 38~W dari 50~Wp. Ini taksiran dari lembar data panel, belum diukur.
 
-Kedua jenis SCC mengisi baterai timbal-asam dalam tiga tahap \cite{i-8,i-9}:
+Kedua jenis SCC mengisi baterai timbal-asam dalam tiga tahap \cite{i-8,z-Z32}:
 
 1. \textit{Bulk}: arus sebesar yang tersedia dari panel.
 
@@ -111,7 +111,7 @@ Umur siklus VRLA sangat dipengaruhi kedalaman pengosongan (DoD), sehingga prakti
 
 \subsection{State of Charge dan Penentuan Aki Penuh}\label{sec:2.3.2}
 
-\textit{State of charge} (SoC) menyatakan muatan tersisa relatif terhadap kapasitas. Tiga pendekatan umum dipakai untuk menaksirnya \cite{i-11,i-12}:
+\textit{State of charge} (SoC) menyatakan muatan tersisa relatif terhadap kapasitas. Tiga pendekatan umum dipakai untuk menaksirnya \cite{i-11}:
 
 1. Tegangan rangkaian terbuka (OCV). Sederhana, tetapi baterai harus beristirahat lama.
 
@@ -163,7 +163,7 @@ Purwarupa memakai inverter VOZ 300~W gelombang sinus termodifikasi \cite{i-6}. U
 
 \subsection{Home Energy Management System}\label{sec:2.5.1}
 
-\textit{Home energy management system} (HEMS) memantau produksi, penyimpanan, dan konsumsi energi rumah, lalu mengatur beban atau baterai untuk mencapai tujuan tertentu, misalnya menaikkan konsumsi mandiri PV atau menekan biaya \cite{i-14}. Sistem A-02 adalah HEMS yang sangat terfokus: hanya mengatur beban fleksibel berdasarkan kondisi baterai, tanpa optimasi tarif dan tanpa peramalan. [Opsional menurut dokumen pembagian.]
+\textit{Home energy management system} (HEMS) memantau produksi, penyimpanan, dan konsumsi energi rumah, lalu mengatur beban atau baterai untuk mencapai tujuan tertentu, misalnya menaikkan konsumsi mandiri PV atau menekan biaya \cite{z-Z14}. Sistem A-02 adalah HEMS yang sangat terfokus: hanya mengatur beban fleksibel berdasarkan kondisi baterai, tanpa optimasi tarif dan tanpa peramalan. [Opsional menurut dokumen pembagian.]
 
 
 \setcounter{subsection}{1}
@@ -175,14 +175,14 @@ Kurtailmen adalah energi yang sebenarnya dapat dihasilkan panel tetapi tidak dia
 \begin{equation}\label{eq:i-2-6}
 \parbox{0.86\linewidth}{\centering E\textsubscript{kurtail} = $\int$\textsubscript{t $\in$ Tpenuh} (P\textsubscript{potensi}(t) - P\textsubscript{PV}(t)) dt}
 \end{equation}
-dengan T\textsubscript{penuh} selang waktu ketika pengisian dibatasi. Karena P\textsubscript{potensi} tidak terukur langsung, besarnya harus ditaksir, misalnya dari radiasi matahari atau dari selubung daya PV pada hari tanpa pembatasan \cite{i-2}. Pada sistem \textit{off-grid} yang dirancang berlebih untuk musim mendung, kelebihan energi siang merupakan masalah yang lazim \cite{i-15}.
+dengan T\textsubscript{penuh} selang waktu ketika pengisian dibatasi. Karena P\textsubscript{potensi} tidak terukur langsung, besarnya harus ditaksir, misalnya dari radiasi matahari atau dari selubung daya PV pada hari tanpa pembatasan \cite{i-2}. Pada sistem \textit{off-grid} yang dirancang berlebih untuk musim mendung, kelebihan energi siang merupakan masalah yang lazim \cite{z-Z33}.
 
 
 \setcounter{subsection}{2}
 
 \subsection{Load Scheduling dan Demand Response}\label{sec:2.5.3}
 
-Penjadwalan beban (\textit{load scheduling} atau \textit{load shifting}) memindahkan waktu kerja beban fleksibel ke saat energi tersedia. Tinjauan Luthander dkk. menyebut pengendalian beban sebagai salah satu cara utama menaikkan konsumsi mandiri PV di samping penyimpanan baterai \cite{i-14}. Beban yang paling cocok adalah beban yang memiliki ``penyimpanan'' sendiri. Air yang dipompa ke tandon atau air yang dipanaskan dapat dipakai kemudian, sehingga waktu kerjanya dapat digeser tanpa mengurangi layanan. Prinsip inilah yang dipakai untuk memilih beban penyerap surplus pada Subbab~2.7.
+Penjadwalan beban (\textit{load scheduling} atau \textit{load shifting}) memindahkan waktu kerja beban fleksibel ke saat energi tersedia. Tinjauan Luthander dkk. menyebut pengendalian beban sebagai salah satu cara utama menaikkan konsumsi mandiri PV di samping penyimpanan baterai \cite{z-Z14}. Beban yang paling cocok adalah beban yang memiliki ``penyimpanan'' sendiri. Air yang dipompa ke tandon atau air yang dipanaskan dapat dipakai kemudian, sehingga waktu kerjanya dapat digeser tanpa mengurangi layanan. Prinsip inilah yang dipakai untuk memilih beban penyerap surplus pada Subbab~2.7.
 
 
 \setcounter{section}{5}
@@ -297,7 +297,7 @@ ESP32 adalah \textit{system-on-chip} buatan Espressif yang menggabungkan proseso
 
 \subsection{Sensor Arus dan Tegangan INA226}\label{sec:2.8.2}
 
-INA226 adalah pemantau arus dan daya digital dengan antarmuka I\textsuperscript{2}C. Arus diukur dari tegangan pada resistor \textit{shunt}, I = V\textsubscript{shunt}/R\textsubscript{shunt}, dan tegangan bus diukur pada pin terpisah \cite{i-16}. Resolusi ADC 16 bit memberi langkah 2,5~$\mu$V untuk tegangan \textit{shunt} (rentang $\pm$81,92~mV) dan 1,25~mV untuk tegangan bus. Waktu konversi dan jumlah rata-rata dapat diatur, sehingga derau dapat ditekan dengan rata-rata di dalam cip \cite{i-16}.
+INA226 adalah pemantau arus dan daya digital dengan antarmuka I\textsuperscript{2}C. Arus diukur dari tegangan pada resistor \textit{shunt}, I = V\textsubscript{shunt}/R\textsubscript{shunt}, dan tegangan bus diukur pada pin terpisah \cite{z-Z24}. Resolusi ADC 16 bit memberi langkah 2,5~$\mu$V untuk tegangan \textit{shunt} (rentang $\pm$81,92~mV) dan 1,25~mV untuk tegangan bus. Waktu konversi dan jumlah rata-rata dapat diatur, sehingga derau dapat ditekan dengan rata-rata di dalam cip \cite{z-Z24}.
 
 Purwarupa memakai \textit{shunt} eksternal 50~A/75~mV, artinya R\textsubscript{shunt} = 75 mV/50 A = 1,5~m$\Omega$. Dengan nilai ini:
 
@@ -331,7 +331,7 @@ Kedua meter ini \textbf{tidak ikut menentukan keputusan kendali}:
 
 Relai elektromekanis memutus dan menyambung rangkaian beban dengan kontak yang digerakkan kumparan. Modul yang dipakai berisi empat relai Songle SRD-05VDC-SL-C dengan kumparan 5~V, kontak 10~A 250~V AC, dan masukan aktif-LOW melalui optokopler \cite{i-19,i-6}.
 
-Umur elektrik kontak sekitar 10\textsuperscript{5} operasi \cite{i-19}. Batas ini menjadi dasar waktu tunda antarpenyalaan pada C-251 \cite{i-1}. Arus beban purwarupa jauh di bawah rating relai: daya total \textless{} 100~W pada 220~V berarti \textless{} 0,5~A. Pada instalasi rumah dengan beban di atas 1~kW, relai cukup berfungsi sebagai pilot bagi kontaktor sesuai PUIL 2011 \cite{i-20}.
+Umur elektrik kontak sekitar 10\textsuperscript{5} operasi \cite{i-19}. Batas ini menjadi dasar waktu tunda antarpenyalaan pada C-251 \cite{i-1}. Arus beban purwarupa jauh di bawah rating relai: daya total \textless{} 100~W pada 220~V berarti \textless{} 0,5~A. Pada instalasi rumah dengan beban di atas 1~kW, relai cukup berfungsi sebagai pilot bagi kontaktor sesuai PUIL 2011 \cite{h-H6}.
 
 Relai hanya memutus kabel fasa (L); kabel netral langsung ke stop kontak. Tiga kanal dipakai (pompa, pemanas, LED) dan satu kanal cadangan.
 
@@ -382,7 +382,7 @@ Peran di sistem ini & Telemetri 2 s, perintah manual, pengaturan & Riwayat per m
 
 EMQX adalah broker MQTT sumber terbuka yang mendukung MQTT 3.1, 3.1.1, dan 5.0. EMQX Cloud adalah layanan broker terkelola dari pengembang yang sama, sehingga pengguna tidak perlu menyiapkan server. Paket Serverless berjalan di atas infrastruktur bersama (\textit{multi-tenant}) dan hanya membuka port 8883 (MQTT di atas TLS) dan 8084 (MQTT di atas WebSocket aman). Klien yang memerlukan berkas sertifikat CA dapat mengunduhnya dari halaman ringkasan \textit{deployment} \cite{z-Z10}.
 
-Paket Serverless memberikan kuota gratis bulanan sebesar 1 juta \textit{session minute} dan 1 GB lalu lintas data. Bila salah satu kuota terlampaui dan batas belanja dibiarkan nol, \textit{deployment} dihentikan \cite{z-Z11}. Satu \textit{session minute} adalah satu sambungan klien selama satu menit, dan sambungan yang kurang dari satu menit dihitung satu menit penuh \cite{z-Z12}. Satu klien yang tersambung terus selama 30 hari memakai 30 $\times$ 24 $\times$ 60 = 43.200 \textit{session minute}. Kuota sambungan karena itu longgar untuk purwarupa, sedangkan kuota lalu lintas perlu diperhitungkan (Subbab 4.3.4.1).
+Paket Serverless memberikan kuota gratis bulanan sebesar 1 juta \textit{session minute} dan 1 GB lalu lintas data. Bila salah satu kuota terlampaui dan batas belanja dibiarkan nol, \textit{deployment} dihentikan \cite{z-Z10}. Satu \textit{session minute} adalah satu sambungan klien selama satu menit, dan sambungan yang kurang dari satu menit dihitung satu menit penuh \cite{z-Z10}. Satu klien yang tersambung terus selama 30 hari memakai 30 $\times$ 24 $\times$ 60 = 43.200 \textit{session minute}. Kuota sambungan karena itu longgar untuk purwarupa, sedangkan kuota lalu lintas perlu diperhitungkan (Subbab 4.3.4.1).
 
 \textbf{Dalam sistem ini}, ESP32 tersambung ke \textit{deployment} EMQX Cloud di region Asia Tenggara (asia-southeast1) melalui port 8883 dengan TLS dan akun khusus perangkat, sedangkan \textit{dashboard} di peramban tersambung ke broker yang sama melalui WebSocket aman. Pada firmware saat ini sertifikat CA broker belum dipasang, sehingga lalu lintas terenkripsi tetapi identitas server belum diverifikasi (Subbab 2.9.5).
 
@@ -391,15 +391,15 @@ Paket Serverless memberikan kuota gratis bulanan sebesar 1 juta \textit{session 
 
 \subsection{Firebase Authentication dan Realtime Database}\label{sec:2.9.3}
 
-C-251 Subbab 2.9.3 hanya menyebut Grafana, Node-RED, dan \textit{dashboard} kustom yang membaca broker melalui MQTT-over-WebSocket, tanpa lapisan penyimpanan maupun akun pengguna. Pada C-501, penyimpanan riwayat dan akun dipindahkan ke Firebase. Firebase adalah platform \textit{backend-as-a-service} milik Google yang menyediakan layanan siap pakai bagi aplikasi web dan seluler, sehingga pengembang tidak perlu membangun dan merawat server sendiri \cite{a-A10}. Dua layanan yang dipakai adalah Firebase Authentication dan Firebase Realtime Database.
+C-251 Subbab 2.9.3 hanya menyebut Grafana, Node-RED, dan \textit{dashboard} kustom yang membaca broker melalui MQTT-over-WebSocket, tanpa lapisan penyimpanan maupun akun pengguna. Pada C-501, penyimpanan riwayat dan akun dipindahkan ke Firebase. Firebase adalah platform \textit{backend-as-a-service} milik Google yang menyediakan layanan siap pakai bagi aplikasi web dan seluler, sehingga pengembang tidak perlu membangun dan merawat server sendiri \cite{i-2}. Dua layanan yang dipakai adalah Firebase Authentication dan Firebase Realtime Database.
 
-\textbf{Firebase Authentication} mengelola akun pengguna dan proses masuk. Untuk metode surel dan kata sandi, aplikasi mengirim kredensial ke layanan Authentication; bila benar, layanan mengembalikan \textit{ID token} berformat JSON Web Token (JWT) \cite{a-A11} yang memuat identitas unik pengguna (uid). Token berlaku satu jam dan diperbarui otomatis oleh SDK selama sesi masih aktif \cite{a-A12}. Token ini kemudian dikirim pada setiap permintaan ke Realtime Database, sehingga server dapat mengetahui siapa yang meminta data.
+\textbf{Firebase Authentication} mengelola akun pengguna dan proses masuk. Untuk metode surel dan kata sandi, aplikasi mengirim kredensial ke layanan Authentication; bila benar, layanan mengembalikan \textit{ID token} berformat JSON Web Token (JWT) \cite{i-2} yang memuat identitas unik pengguna (uid). Token berlaku satu jam dan diperbarui otomatis oleh SDK selama sesi masih aktif \cite{a-A13}. Token ini kemudian dikirim pada setiap permintaan ke Realtime Database, sehingga server dapat mengetahui siapa yang meminta data.
 
-\textbf{Firebase Realtime Database} adalah basis data NoSQL yang menyimpan data sebagai satu pohon JSON. Setiap klien yang berlangganan pada suatu jalur (\textit{path}) menerima perubahan data secara langsung melalui koneksi yang tetap terbuka, tanpa perlu meminta ulang (\textit{polling}) \cite{a-A13}. Selain melalui SDK, basis data dapat diakses lewat REST API: menambahkan akhiran .json pada alamat jalur dan menyertakan \textit{ID token} sebagai parameter auth. Jalur REST ini cocok untuk mikrokontroler yang tidak menjalankan SDK, misalnya ESP32 yang cukup mengirim permintaan HTTPS PUT atau POST.
+\textbf{Firebase Realtime Database} adalah basis data NoSQL yang menyimpan data sebagai satu pohon JSON. Setiap klien yang berlangganan pada suatu jalur (\textit{path}) menerima perubahan data secara langsung melalui koneksi yang tetap terbuka, tanpa perlu meminta ulang (\textit{polling}). Selain melalui SDK, basis data dapat diakses lewat REST API: menambahkan akhiran.json pada alamat jalur dan menyertakan \textit{ID token} sebagai parameter auth. Jalur REST ini cocok untuk mikrokontroler yang tidak menjalankan SDK, misalnya ESP32 yang cukup mengirim permintaan HTTPS PUT atau POST.
 
-Hak akses ditetapkan dengan \textbf{Firebase Realtime Database Security Rules}, yaitu aturan deklaratif berbentuk JSON yang dievaluasi di server untuk setiap baca dan tulis \cite{a-A14}. Aturan .read dan .write menentukan siapa yang boleh membaca atau menulis sebuah jalur, sedangkan .validate memeriksa bentuk dan rentang nilai data yang akan ditulis. Di dalam aturan tersedia variabel auth (uid pengguna yang masuk), root dan data (isi basis data saat ini), serta newData (data yang akan ditulis). Aturan .read dan .write berlaku turun ke seluruh anak jalur, sedangkan .validate tidak. Karena dievaluasi di server, aturan ini tetap berlaku walaupun seseorang memanggil basis data langsung tanpa melalui tampilan aplikasi.
+Hak akses ditetapkan dengan \textbf{Firebase Realtime Database Security Rules}, yaitu aturan deklaratif berbentuk JSON yang dievaluasi di server untuk setiap baca dan tulis \cite{a-A13}. Aturan.read dan.write menentukan siapa yang boleh membaca atau menulis sebuah jalur, sedangkan.validate memeriksa bentuk dan rentang nilai data yang akan ditulis. Di dalam aturan tersedia variabel auth (uid pengguna yang masuk), root dan data (isi basis data saat ini), serta newData (data yang akan ditulis). Aturan.read dan.write berlaku turun ke seluruh anak jalur, sedangkan.validate tidak. Karena dievaluasi di server, aturan ini tetap berlaku walaupun seseorang memanggil basis data langsung tanpa melalui tampilan aplikasi.
 
-Paket gratis Spark membatasi Realtime Database pada 100 koneksi serentak, 1 GB data tersimpan, dan 10 GB unduhan per bulan \cite{a-A15}; batas 100 koneksi tidak dapat dinaikkan, dan bila batas penyimpanan atau unduhan terlampaui basis data dimatikan sampai periode berikutnya \cite{a-A16}.
+Paket gratis Spark membatasi Realtime Database pada 100 koneksi serentak, 1 GB data tersimpan, dan 10 GB unduhan per bulan \cite{a-A13}; batas 100 koneksi tidak dapat dinaikkan, dan bila batas penyimpanan atau unduhan terlampaui basis data dimatikan sampai periode berikutnya \cite{a-A13}.
 
 Dalam sistem JDSS EMS, Firebase Authentication dipakai untuk akun anggota rumah dan akun perangkat ESP32, sedangkan Realtime Database menyimpan riwayat telemetri per menit, log kejadian AUTO/MANUAL, pengaturan, dan peran pengguna; riwayat pada C-251 direncanakan disimpan di memori SPIFFS ESP32 (rekap 5 menit, $\pm$88 hari).
 
@@ -411,13 +411,13 @@ Dalam sistem JDSS EMS, Firebase Authentication dipakai untuk akun anggota rumah 
 \textit{Dashboard} JDSS EMS dibangun sebagai aplikasi web halaman tunggal (\textit{single-page application}, SPA): seluruh tampilan dimuat sekali, lalu berpindah halaman dan memperbarui data di dalam peramban tanpa memuat ulang halaman. Teknologi penyusunnya adalah sebagai berikut.
 
 \begin{itemize}
-\item \textbf{React} adalah pustaka JavaScript untuk membangun antarmuka dari komponen-komponen yang dapat dipakai ulang. Pengembang menuliskan tampilan sebagai fungsi dari data (\textit{state}); ketika data berubah, React menghitung bagian tampilan yang perlu diperbarui dan hanya mengubah bagian itu \cite{a-A17}.
-\item \textbf{TypeScript} menambahkan tipe statis pada JavaScript sehingga kesalahan bentuk data, misalnya nama kolom payload MQTT yang salah tulis, terdeteksi saat kompilasi \cite{a-A18}.
-\item \textbf{Vite} adalah perkakas pengembangan dan \textit{bundler} yang menyediakan server lokal dengan pembaruan instan saat kode diubah, lalu membangun berkas statis teroptimasi untuk produksi \cite{a-A19}.
-\item \textbf{Tailwind CSS} adalah kerangka CSS berbasis kelas utilitas, sehingga gaya tampilan ditulis langsung pada komponen \cite{a-A20}. \textbf{Recharts} dipakai untuk grafik berbasis SVG \cite{a-A21}.
-\item \textbf{MQTT.js} adalah klien MQTT untuk peramban. Peramban tidak dapat membuka koneksi TCP biasa, sehingga MQTT dijalankan di atas WebSocket \cite{a-A22}; dengan TLS koneksinya menjadi WebSocket Secure (WSS) \cite{a-A23}.
+\item \textbf{React} adalah pustaka JavaScript untuk membangun antarmuka dari komponen-komponen yang dapat dipakai ulang. Pengembang menuliskan tampilan sebagai fungsi dari data (\textit{state}); ketika data berubah, React menghitung bagian tampilan yang perlu diperbarui dan hanya mengubah bagian itu \cite{a-A15}.
+\item \textbf{TypeScript} menambahkan tipe statis pada JavaScript sehingga kesalahan bentuk data, misalnya nama kolom payload MQTT yang salah tulis, terdeteksi saat kompilasi \cite{a-A15}.
+\item \textbf{Vite} adalah perkakas pengembangan dan \textit{bundler} yang menyediakan server lokal dengan pembaruan instan saat kode diubah, lalu membangun berkas statis teroptimasi untuk produksi \cite{a-A17}.
+\item \textbf{Tailwind CSS} adalah kerangka CSS berbasis kelas utilitas, sehingga gaya tampilan ditulis langsung pada komponen \cite{a-A17}. \textbf{Recharts} dipakai untuk grafik berbasis SVG \cite{a-A17}.
+\item \textbf{MQTT.js} adalah klien MQTT untuk peramban. Peramban tidak dapat membuka koneksi TCP biasa, sehingga MQTT dijalankan di atas WebSocket \cite{a-A17}; dengan TLS koneksinya menjadi WebSocket Secure (WSS) \cite{a-A17}.
 \end{itemize}
-Karena seluruh logika tampilan berjalan di peramban, hasil \textit{build} hanya berupa berkas statis (HTML, JavaScript, CSS, dan data CSV) yang dapat disajikan oleh layanan \textit{hosting} statis. \textbf{Vercel} adalah platform \textit{hosting} yang menyajikan berkas statis melalui jaringan pengiriman konten (CDN) global dan terhubung langsung ke repositori Git: setiap \textit{push} ke cabang utama memicu \textit{build} dan \textit{deploy} otomatis, sedangkan \textit{build} yang gagal tidak menggantikan versi yang sedang berjalan \cite{a-A24}. Paket Hobby gratis untuk proyek pribadi nonkomersial \cite{a-A25}.
+Karena seluruh logika tampilan berjalan di peramban, hasil \textit{build} hanya berupa berkas statis (HTML, JavaScript, CSS, dan data CSV) yang dapat disajikan oleh layanan \textit{hosting} statis. \textbf{Vercel} adalah platform \textit{hosting} yang menyajikan berkas statis melalui jaringan pengiriman konten (CDN) global dan terhubung langsung ke repositori Git: setiap \textit{push} ke cabang utama memicu \textit{build} dan \textit{deploy} otomatis, sedangkan \textit{build} yang gagal tidak menggantikan versi yang sedang berjalan. Paket Hobby gratis untuk proyek pribadi nonkomersial \cite{a-A17}.
 
 Dalam sistem ini, aplikasi web dipakai untuk memantau purwarupa secara langsung, melihat riwayat, mengendalikan kanal secara manual, dan menampilkan data rumah studi kasus; aplikasi di-\textit{hosting} di Vercel pada alamat lsh-a02.vercel.app. C-251 Subbab 9.2 merencanakan \textit{hosting dashboard} statis tanpa menyebut layanan tertentu.
 

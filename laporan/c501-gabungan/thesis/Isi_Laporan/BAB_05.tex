@@ -7,7 +7,7 @@ Pengujian bertujuan membuktikan bahwa setiap spesifikasi luaran pada Subbab~4.1 
 
 Tim memutuskan pada 16 November 2026 bahwa tidak ada uji ulang sebelum tenggat C-501. Karena itu bab ini hanya memakai data yang sudah ada:
 
-1. pengukuran langsung pada alat sebelum Capstone Expo, sebagaimana tercantum pada X-Banner \cite{i-24};
+1. pengukuran langsung pada alat sebelum Capstone Expo, sebagaimana tercantum pada X-Banner \cite{z-Z29};
 
 2. uji fungsi purwarupa 4 November 2026, yang dijalankan dalam \textit{mode uji} dengan ambang tegangan yang diturunkan dan tanpa sumber pengisian \cite{i-13};
 
@@ -48,7 +48,7 @@ Uji fungsi 4 November membuktikan logika keputusan pada alat fisik, tetapi belum
 
 \textbf{Tujuan.} Memastikan tegangan dan arus aki yang dibaca INA226 cukup akurat. Kedua besaran ini menentukan status penuh, SoC, pelepasan beban, dan proteksi.
 
-\textbf{Hasil yang tersedia.} Pengukuran langsung sebelum Capstone Expo mencatat selisih tegangan aki antara INA226 dan multimeter sebesar 0,06~V, atau $\pm$0,5 \% \cite{i-24}. Foto pengukuran 16 November 2026 (Gambar~5.1) memperlihatkan multimeter \textit{true RMS} pada terminal aki membaca 12,37--12,38~V, sedangkan INA226 di Serial Monitor membaca 12,31--12,33~V pada saat yang sama, selisih $\pm$0,06~V. Multimeter mengukur di terminal aki, sedangkan INA226 mengukur di BUS setelah kabel dan sekring, sehingga sebagian selisih adalah rugi tegangan kabel pada arus diam inverter ($\pm$0,4~A $\times$ $\pm$0,16~$\Omega$ $\approx$ 0,06~V), bukan galat sensor. Uji ini satu titik tegangan; titik lain belum diukur. Akurasi arus belum dibandingkan dengan alat acuan.
+\textbf{Hasil yang tersedia.} Pengukuran langsung sebelum Capstone Expo mencatat selisih tegangan aki antara INA226 dan multimeter sebesar 0,06~V, atau $\pm$0,5 \% \cite{z-Z29}. Foto pengukuran 16 November 2026 (Gambar~5.1) memperlihatkan multimeter \textit{true RMS} pada terminal aki membaca 12,37--12,38~V, sedangkan INA226 di Serial Monitor membaca 12,31--12,33~V pada saat yang sama, selisih $\pm$0,06~V. Multimeter mengukur di terminal aki, sedangkan INA226 mengukur di BUS setelah kabel dan sekring, sehingga sebagian selisih adalah rugi tegangan kabel pada arus diam inverter ($\pm$0,4~A $\times$ $\pm$0,16~$\Omega$ $\approx$ 0,06~V), bukan galat sensor. Uji ini satu titik tegangan; titik lain belum diukur. Akurasi arus belum dibandingkan dengan alat acuan.
 
 Uji fungsi 4 November memberi bukti tidak langsung bahwa arus terbaca dengan arah dan besar yang masuk akal. Arus aki berubah sesuai beban yang menyala (-0,8~A tanpa beban AC, $\pm$-1,1~A dengan pompa, $\pm$-7,6~A dengan pompa dan pemanas), dan SoC turun 100 $\rightarrow$ 99,1 \% sesuai integrasi arus \cite{i-13}. Bukti ini belum menyatakan akurasi.
 
@@ -68,7 +68,7 @@ Uji fungsi 4 November memberi bukti tidak langsung bahwa arus terbaca dengan ara
 
 \textbf{Tujuan.} Mengetahui akurasi tegangan dan daya AC yang dibaca PZEM-004T pada beban purwarupa.
 
-\textbf{Hasil yang tersedia.} Pengukuran langsung sebelum Capstone Expo mencatat selisih tegangan AC antara PZEM-004T dan multimeter 0,6~V, atau $\pm$0,3 \% \cite{i-24}. Foto pengukuran 16 November (Gambar~5.1) memperlihatkan multimeter membaca 225,5--225,7~V dan PZEM 225,9--226,1~V, selisih $\pm$0,4~V ($\pm$0,2 \%). Pada uji fungsi 4 November, PZEM membaca 231--239~V dan daya 0--15~W walaupun belum ada beban terpasang \cite{i-13}. Akurasi daya belum dibandingkan dengan alat acuan.
+\textbf{Hasil yang tersedia.} Pengukuran langsung sebelum Capstone Expo mencatat selisih tegangan AC antara PZEM-004T dan multimeter 0,6~V, atau $\pm$0,3 \% \cite{z-Z29}. Foto pengukuran 16 November (Gambar~5.1) memperlihatkan multimeter membaca 225,5--225,7~V dan PZEM 225,9--226,1~V, selisih $\pm$0,4~V ($\pm$0,2 \%). Pada uji fungsi 4 November, PZEM membaca 231--239~V dan daya 0--15~W walaupun belum ada beban terpasang \cite{i-13}. Akurasi daya belum dibandingkan dengan alat acuan.
 
 \textbf{Analisis.} Spesifikasi C-251 menargetkan akurasi daya $\geq$ 98 \% pada 30--400~W \cite{i-1}. Beban purwarupa hanya 10--100~W, dan inverter menghasilkan gelombang sinus termodifikasi. Kedua kondisi ini berada di luar keadaan ideal PZEM (CT 100~A, gelombang sinus), sehingga pembacaan daya kecil wajar kurang akurat. Data daya PZEM karena itu hanya dipakai untuk pemantauan, bukan untuk keputusan kendali.
 
@@ -96,7 +96,7 @@ Uji fungsi 4 November memberi bukti tidak langsung bahwa arus terbaca dengan ara
 
 \begin{itemize}
 \item Pada uji fungsi 4 November, ketiga relai mengikuti keputusan firmware: menyala berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED dan dilepas mulai dari LED, tanpa status bolak-balik \cite{i-13}.
-\item Jeda dari tombol di \textit{dashboard} sampai relai berbunyi klik terukur 0,09~s \cite{i-24}.
+\item Jeda dari tombol di \textit{dashboard} sampai relai berbunyi klik terukur 0,09~s \cite{z-Z29}.
 \item Log Firebase mencatat ratusan perintah MANUAL ON/OFF selama pengembangan dan Capstone Expo (Subbab~5.1.10). Log itu ditulis \textit{dashboard} setelah perintah terkirim, sehingga belum membuktikan setiap relai benar-benar berpindah.
 \item Rating kontak 10~A 250~V AC \cite{i-19} jauh di atas arus beban purwarupa (\textless{} 0,5~A pada 220~V).
 \end{itemize}
@@ -109,7 +109,7 @@ Log Serial 18 November mencatat setiap perintah MANUAL ON dan OFF dari \textit{d
 
 \subsection{Pengujian Waktu Eksekusi Algoritme CSTC}\label{sec:5.1.5}
 
-Pengujian algoritme dilakukan pada 4 November 2026 di purwarupa, dalam \textbf{mode tes} firmware: ambang tambah 12,50 V, ambang lepas 12,30 V, waktu tunggu 10 s, dan tanpa sumber pengisian \cite{z-Z27,z-Z29}. Mode tes dipakai agar seluruh siklus tambah--lepas dapat diamati dalam beberapa menit tanpa menunggu kondisi cuaca. Aki dinyatakan PENUH sebelum uji, lalu ketiga kanal AUTO dibiarkan diatur firmware. Data diambil dari log Serial dengan sampel setiap 2 s (Gambar~\ref{fig:z-5-1}). Uji ini membuktikan \textbf{logika keputusan} pada alat fisik, tetapi belum membuktikan pemanfaatan surplus PV, karena tidak ada PV yang dipangkas selama uji.
+Pengujian algoritme dilakukan pada 4 November 2026 di purwarupa, dalam \textbf{mode tes} firmware: ambang tambah 12,50 V, ambang lepas 12,30 V, waktu tunggu 10 s, dan tanpa sumber pengisian \cite{i-13,z-Z29}. Mode tes dipakai agar seluruh siklus tambah--lepas dapat diamati dalam beberapa menit tanpa menunggu kondisi cuaca. Aki dinyatakan PENUH sebelum uji, lalu ketiga kanal AUTO dibiarkan diatur firmware. Data diambil dari log Serial dengan sampel setiap 2 s (Gambar~\ref{fig:z-5-1}). Uji ini membuktikan \textbf{logika keputusan} pada alat fisik, tetapi belum membuktikan pemanfaatan surplus PV, karena tidak ada PV yang dipangkas selama uji.
 
 \begin{figure}[!tbp]
 \centering
@@ -135,7 +135,7 @@ Pengujian algoritme dilakukan pada 4 November 2026 di purwarupa, dalam \textbf{m
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.1556\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4667\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3778\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Kejadian pada uji fungsi mode tes 4 November 2026 \cite{z-Z27,z-Z29}}\label{tab:z-5-1}\\
+\caption{Kejadian pada uji fungsi mode tes 4 November 2026 \cite{i-13,z-Z29}}\label{tab:z-5-1}\\
 \hline
 \rowcolor[gray]{0.92} \textbf{Waktu} & \textbf{Kejadian} & \textbf{Kesesuaian dengan rancangan} \\ \hline
 \endfirsthead
@@ -168,7 +168,7 @@ Selama $\pm$9 menit uji terjadi empat operasi relai yang dipicu logika (dua pena
 
 \textbf{Perilaku SoC.} Selama uji, SoC turun bertahap dari 100 \% ke 99,1 \% (Gambar~\ref{fig:z-5-1}). Penurunan ini dapat diperiksa dengan membaca arus pada grafik: $\pm$0,8 A selama $\pm$50 s pertama, rata-rata $\pm$2 A sampai t $\approx$ 320 s, $\pm$7,6 A selama $\pm$12 s, dan $\pm$1,1 A sesudahnya. Muatan yang keluar $\pm$0,25 Ah, atau $\pm$0,27 Ah setelah koreksi Peukert untuk arus di atas 1,35 A. Terhadap kapasitas 27 Ah, angka ini setara 0,9--1,0 \%, sesuai dengan penurunan 100 $\rightarrow$ 99,1 \% yang tercatat. Pembacaan dari grafik ini bersifat perkiraan, tetapi cukup untuk menunjukkan bahwa integrasi arus bekerja dengan arah dan besar yang benar.
 
-\textbf{Temuan selama uji} yang ditindaklanjuti di subbab \textit{Improvement} (Subbab 5.2) \cite{z-Z25}:
+\textbf{Temuan selama uji} yang ditindaklanjuti di subbab \textit{Improvement} (Subbab 5.2) \cite{a-A2}:
 
 \begin{itemize}
 \item PZEM-004T sempat berhenti terbaca.
@@ -215,7 +215,7 @@ S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal 
 
 \textbf{Tujuan.} Memastikan setiap fitur \textit{dashboard} bekerja sesuai rancangan Subbab 4.3.5 untuk setiap peran pengguna. Pengujian ini baru di C-501, karena C-251 belum memiliki \textit{dashboard} berperan.
 
-\textbf{Metode.} Pengujian kotak hitam (\textit{black-box}): penguji memberi masukan melalui antarmuka dan membandingkan keluaran dengan hasil yang diharapkan tanpa melihat kode \cite{a-A37}. Kriteria yang diuji adalah kesesuaian fungsional (\textit{functional suitability}) menurut ISO/IEC 25010 \cite{a-A38}. Pengujian dilakukan di Chrome laptop (1366 $\times$ 768) dan ponsel, dengan akun admin, anggota, dan tamu, terhadap purwarupa yang menyala dan terhubung ke broker. Hasil uji selama pengembangan (Oktober--November 2026) dicatat di SPEC proyek \cite{a-A32}; kolom uji ulang diisi setelah firmware 14 November 2026 di-\textit{flash}.
+\textbf{Metode.} Pengujian kotak hitam (\textit{black-box}): penguji memberi masukan melalui antarmuka dan membandingkan keluaran dengan hasil yang diharapkan tanpa melihat kode \cite{a-A37}. Kriteria yang diuji adalah kesesuaian fungsional (\textit{functional suitability}) menurut ISO/IEC 25010 \cite{a-A38}. Pengujian dilakukan di Chrome laptop (1366 $\times$ 768) dan ponsel, dengan akun admin, anggota, dan tamu, terhadap purwarupa yang menyala dan terhubung ke broker. Hasil uji selama pengembangan (Oktober--November 2026) dicatat di SPEC proyek \cite{a-A30}; kolom uji ulang diisi setelah firmware 14 November 2026 di-\textit{flash}.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.0537\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2258\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1289\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2795\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1719\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1402\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -290,7 +290,7 @@ Uji \textit{before--after} membandingkan kondisi tanpa sistem (\textit{before}: 
 
 \textbf{Rumah studi kasus} (dilakukan): satu hari tanpa alat (8 November 2026) dibandingkan satu hari dengan alat (14 November 2026), memakai data inverter.
 
-Indikator C-251, yaitu reduksi energi terkurtailmen $\geq$ 70 \% dan SCR hari kurtailmen $\geq$ 95 \%, dihitung dari rata-rata banyak hari kurtailmen sehingga membutuhkan pemasangan berbulan-bulan \cite{z-Z26}; pada data Juli 2026 pembandingnya adalah 2,78 kWh terbuang per hari penuh (Subbab 1.1.2). Dengan uji lapangan, indikator yang dipakai adalah besaran yang dapat diukur per hari dari data inverter: lama aki penuh dengan PV terpangkas, energi yang diserap beban prioritas, dan arus buang aki selama beban prioritas menyala. Indikator C-251 tetap menjadi target pengujian jangka panjang (Bab 7).
+Indikator C-251, yaitu reduksi energi terkurtailmen $\geq$ 70 \% dan SCR hari kurtailmen $\geq$ 95 \%, dihitung dari rata-rata banyak hari kurtailmen sehingga membutuhkan pemasangan berbulan-bulan \cite{i-1}; pada data Juli 2026 pembandingnya adalah 2,78 kWh terbuang per hari penuh (Subbab 1.1.2). Dengan uji lapangan, indikator yang dipakai adalah besaran yang dapat diukur per hari dari data inverter: lama aki penuh dengan PV terpangkas, energi yang diserap beban prioritas, dan arus buang aki selama beban prioritas menyala. Indikator C-251 tetap menjadi target pengujian jangka panjang (Bab 7).
 
 
 \subjudul{Hasil uji purwarupa}
@@ -307,7 +307,7 @@ Pada 14 November 2026 JDSS EMS dipasang di rumah studi kasus. Pada pemasangan in
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{z_04.png}
 \caption{Before--after di rumah studi kasus: 8 November 2026 tanpa JDSS EMS (atas) dan 14 November 2026 dengan JDSS EMS (bawah), data inverter per $\pm$5 menit}\label{fig:z-5-2}
 \end{figure}
-Kesetaraan cuaca diperiksa dari data inverter sendiri, karena data radiasi model Open-Meteo \cite{z-Z28} untuk kedua hari menyerupai langit cerah (6,2--6,8 kWh/m\textsuperscript{2}) padahal tutupan awannya 80--100 \%. Pada kedua hari, PV puncak saat inverter tidak memangkas sama-sama 2,2--2,5 kW (8 Nov 11.03--11.42; 14 Nov 11.36--12.20). Perbedaan hasil karena itu tidak berasal dari satu hari yang lebih cerah.
+Kesetaraan cuaca diperiksa dari data inverter sendiri, karena data radiasi model Open-Meteo \cite{a-A36} untuk kedua hari menyerupai langit cerah (6,2--6,8 kWh/m\textsuperscript{2}) padahal tutupan awannya 80--100 \%. Pada kedua hari, PV puncak saat inverter tidak memangkas sama-sama 2,2--2,5 kW (8 Nov 11.03--11.42; 14 Nov 11.36--12.20). Perbedaan hasil karena itu tidak berasal dari satu hari yang lebih cerah.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3112\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -338,7 +338,7 @@ Keterbatasan. Perbandingan hanya satu hari sebelum dan satu hari sesudah; hasiln
 
 \section{Improvement}\label{sec:5.2}
 
-Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun, dalam urutan kejadiannya. Setiap perubahan disajikan dengan pola yang sama: rancangan C-251, masalah yang ditemukan beserta buktinya, perubahan yang dilakukan, dan hasilnya. Daftar lengkap perubahan beserta buktinya dicatat tim dalam log perubahan C-251 ke C-501 \cite{i-25}.
+Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun, dalam urutan kejadiannya. Setiap perubahan disajikan dengan pola yang sama: rancangan C-251, masalah yang ditemukan beserta buktinya, perubahan yang dilakukan, dan hasilnya. Daftar lengkap perubahan beserta buktinya dicatat tim dalam log perubahan C-251 ke C-501 \cite{a-A2}.
 
 
 \setcounter{subsection}{0}
@@ -351,7 +351,7 @@ Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun
 
 \textbf{Perubahan.} INA226 dengan \textit{shunt} 50~A/75~mV ditambahkan pada kabel negatif aki. Keputusan kendali dipindah ke sisi DC: aki dinyatakan penuh bila tegangan tertahan pada setelan \textit{float} dengan arus ekor kecil, lalu SoC dihitung dengan \textit{Coulomb counting} (Subbab~2.3.2). PZEM-004T tetap dipasang untuk pemantauan beban.
 
-\textbf{Hasil.} Uji awal mencatat selisih tegangan 0,06~V terhadap multimeter \cite{i-24}.
+\textbf{Hasil.} Uji awal mencatat selisih tegangan 0,06~V terhadap multimeter \cite{z-Z29}.
 
 
 \setcounter{subsection}{1}
@@ -395,7 +395,7 @@ Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun
 
 \subsection{Perubahan Broker MQTT menjadi EMQX Cloud}\label{sec:5.2.4}
 
-\textbf{Rancangan C-251.} Telemetri dikirim melalui broker MQTT, dengan broker publik atau HiveMQ sebagai pilihan awal, dan \textit{dashboard} berlangganan melalui MQTT-over-WebSocket \cite{z-Z26}.
+\textbf{Rancangan C-251.} Telemetri dikirim melalui broker MQTT, dengan broker publik atau HiveMQ sebagai pilihan awal, dan \textit{dashboard} berlangganan melalui MQTT-over-WebSocket \cite{i-1}.
 
 \textbf{Masalah.} Broker publik tidak memiliki autentikasi maupun pemisahan topik. Siapa pun yang mengetahui nama topik dapat menerbitkan perintah ke ESP32, padahal perintah itu menyalakan beban 220 V. Broker publik juga tidak menjamin ketersediaan.
 
@@ -408,7 +408,7 @@ Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun
 
 \subsection{Pengembangan CSTC menjadi CSTC v2}\label{sec:5.2.5}
 
-\textbf{Rancangan C-251.} CSTC menghitung surplus dari daya terukur, menyalakan kanal bila surplus melampaui ambang daya masing-masing (1,15 $\times$ daya nominal), membatasi operasi dengan gerbang SoC 95/85 \%, jendela waktu 09.00--15.30, waktu nyala minimum 10 menit, dan urutan prioritas pengisi EV $\rightarrow$ pemanas $\rightarrow$ pompa. Siklus kendali 10 s dengan rata-rata bergerak enam sampel \cite{z-Z26}.
+\textbf{Rancangan C-251.} CSTC menghitung surplus dari daya terukur, menyalakan kanal bila surplus melampaui ambang daya masing-masing (1,15 $\times$ daya nominal), membatasi operasi dengan gerbang SoC 95/85 \%, jendela waktu 09.00--15.30, waktu nyala minimum 10 menit, dan urutan prioritas pengisi EV $\rightarrow$ pemanas $\rightarrow$ pompa. Siklus kendali 10 s dengan rata-rata bergerak enam sampel \cite{i-1}.
 
 \textbf{Masalah.} Ketika purwarupa dirakit, ditemukan bahwa satu-satunya meter daya (PZEM-004T) berada di sisi AC beban, sehingga daya PV dan daya pengisian aki tidak terukur dan surplus tidak dapat dihitung. Selain itu, firmware awal melepas beban pada SoC \textless{} 90 \%, dan pemeriksaan kode pada 14 November menemukan bahwa kanal MANUAL tidak diputus oleh aturan apa pun.
 
@@ -422,9 +422,9 @@ Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun
 \item \textbf{Ambang lepas 90 \% $\rightarrow$ 98 \% $\rightarrow$ bertingkat 98 \%/90 \%} (uraian di bawah).
 \item \textbf{Proteksi tegangan rendah dan pemutus keras kanal MANUAL} (uraian di bawah).
 \end{enumerate}
-\textbf{Ambang lepas 90 \% $\rightarrow$ 98 \% $\rightarrow$ bertingkat 98 \%/90 \%.} Firmware awal melepas semua kanal AUTO pada SoC \textless{} 90 \%. Setelah surplus hilang, beban tetap menyala memakai isi aki sampai 10 \% kapasitas terpakai: pada purwarupa (27 Ah $\times$ 12,8 V $\approx$ 346 Wh) itu $\pm$35 Wh, atau $\pm$2,5 jam bila hanya pompa ($\pm$1,1 A) yang menyala. Pada 14 November ambang dinaikkan menjadi 98 \% untuk semua kanal, sehingga pinjaman hanya $\pm$7 Wh ($\pm$30 menit untuk pompa) dan beban AUTO berjalan tepat selama aki dianggap penuh \cite{z-Z25}. Pada 17 November pelepasan dibuat bertingkat. Pemanas dan LED tetap dilepas satu per satu begitu SoC \textless{} 98 \%, tetapi kanal AUTO terakhir yang masih menyala, yaitu pompa sebagai prioritas 1, disisakan sampai SoC \textless{} 90 \% atau tegangan \textless{} 12,7 V. Pompa diperlakukan berbeda karena merupakan beban prioritas 1 dan energinya tersimpan sebagai air yang terangkat sehingga tetap berguna kapan pun; karena itu pinjaman sampai $\pm$35 Wh untuk pompa dinilai masih wajar. Konsekuensinya, pada pita 90--98 \% pompa memakai isi aki, bukan surplus; batas 90 \% menjamin pinjaman itu paling banyak 10 \% kapasitas. Sebagai gambaran skala rumah (5 $\times$ 48 V 100 Ah = 24 kWh), pita 2 \% setara $\pm$0,48 kWh dan pita 10 \% $\pm$2,4 kWh. Untuk ambang 98 \%, pita 2 \% (0,54 Ah pada purwarupa) masih sekitar sepuluh kali galat \textit{Coulomb counting} akibat \textit{deadband} (paling banyak 0,05 Ah per jam) sesaat setelah sinkron. Ambang 99 \% tidak dipilih karena pitanya mendekati galat ukur dan dinamika arus ekor SCC, sehingga relai akan lebih sering berganti. Firmware diubah pada 14 dan 17 November 2026.
+\textbf{Ambang lepas 90 \% $\rightarrow$ 98 \% $\rightarrow$ bertingkat 98 \%/90 \%.} Firmware awal melepas semua kanal AUTO pada SoC \textless{} 90 \%. Setelah surplus hilang, beban tetap menyala memakai isi aki sampai 10 \% kapasitas terpakai: pada purwarupa (27 Ah $\times$ 12,8 V $\approx$ 346 Wh) itu $\pm$35 Wh, atau $\pm$2,5 jam bila hanya pompa ($\pm$1,1 A) yang menyala. Pada 14 November ambang dinaikkan menjadi 98 \% untuk semua kanal, sehingga pinjaman hanya $\pm$7 Wh ($\pm$30 menit untuk pompa) dan beban AUTO berjalan tepat selama aki dianggap penuh \cite{a-A2}. Pada 17 November pelepasan dibuat bertingkat. Pemanas dan LED tetap dilepas satu per satu begitu SoC \textless{} 98 \%, tetapi kanal AUTO terakhir yang masih menyala, yaitu pompa sebagai prioritas 1, disisakan sampai SoC \textless{} 90 \% atau tegangan \textless{} 12,7 V. Pompa diperlakukan berbeda karena merupakan beban prioritas 1 dan energinya tersimpan sebagai air yang terangkat sehingga tetap berguna kapan pun; karena itu pinjaman sampai $\pm$35 Wh untuk pompa dinilai masih wajar. Konsekuensinya, pada pita 90--98 \% pompa memakai isi aki, bukan surplus; batas 90 \% menjamin pinjaman itu paling banyak 10 \% kapasitas. Sebagai gambaran skala rumah (5 $\times$ 48 V 100 Ah = 24 kWh), pita 2 \% setara $\pm$0,48 kWh dan pita 10 \% $\pm$2,4 kWh. Untuk ambang 98 \%, pita 2 \% (0,54 Ah pada purwarupa) masih sekitar sepuluh kali galat \textit{Coulomb counting} akibat \textit{deadband} (paling banyak 0,05 Ah per jam) sesaat setelah sinkron. Ambang 99 \% tidak dipilih karena pitanya mendekati galat ukur dan dinamika arus ekor SCC, sehingga relai akan lebih sering berganti. Firmware diubah pada 14 dan 17 November 2026.
 
-\textbf{Proteksi tegangan rendah dan pemutus keras kanal MANUAL.} Semua aturan pelepasan firmware awal hanya memeriksa kanal AUTO, sehingga kanal yang dibuat MANUAL baru terputus ketika inverter mematikan diri pada $\pm$10,5 V, yang sudah terlalu dalam untuk VRLA. Hal ini bertentangan dengan janji C-251 bahwa pemutusan saat SoC rendah berlaku pada kedua mode \cite{z-Z26}. Status proteksi yang dikirim ke \textit{dashboard} juga selalu bernilai salah. Pada 14 November firmware ditambah proteksi yang mematikan semua kanal, termasuk MANUAL, bila V $\leq$ protV (bawaan 11,9 V) atau SoC \textless{} 50 \% bertahan 6 s, dan menahan perintah MANUAL ON sampai pulih. Uji di meja memperlihatkan dua kelemahan: glitch tegangan sesaat dapat mengunci kendali manual, dan syarat pulih protV + 0,5 V = 12,4 V tidak tercapai oleh aki yang diam dengan beban siaga inverter ($\pm$0,8 A), sehingga proteksi tidak pernah lepas. Pada 18 November proteksi dipisah menjadi dua: (1) proteksi kanal AUTO, yang memicu bila tegangan mentah dan terfilter $\leq$ protV atau SoC \textless{} 50 \% bertahan 6 s, baru dinilai setelah 5 sampel stabil, dan pulih pada protV + 0,3 V dan SoC $\geq$ 55 \% selama 60 s; (2) pemutus keras kanal MANUAL pada 11,5 V selama 20 s tanpa penguncian. Batas DoD 50 \% terutama dijaga syarat SoC, sedangkan ambang tegangan menjadi cadangan (Subbab 4.3.3.2).
+\textbf{Proteksi tegangan rendah dan pemutus keras kanal MANUAL.} Semua aturan pelepasan firmware awal hanya memeriksa kanal AUTO, sehingga kanal yang dibuat MANUAL baru terputus ketika inverter mematikan diri pada $\pm$10,5 V, yang sudah terlalu dalam untuk VRLA. Hal ini bertentangan dengan janji C-251 bahwa pemutusan saat SoC rendah berlaku pada kedua mode \cite{i-1}. Status proteksi yang dikirim ke \textit{dashboard} juga selalu bernilai salah. Pada 14 November firmware ditambah proteksi yang mematikan semua kanal, termasuk MANUAL, bila V $\leq$ protV (bawaan 11,9 V) atau SoC \textless{} 50 \% bertahan 6 s, dan menahan perintah MANUAL ON sampai pulih. Uji di meja memperlihatkan dua kelemahan: glitch tegangan sesaat dapat mengunci kendali manual, dan syarat pulih protV + 0,5 V = 12,4 V tidak tercapai oleh aki yang diam dengan beban siaga inverter ($\pm$0,8 A), sehingga proteksi tidak pernah lepas. Pada 18 November proteksi dipisah menjadi dua: (1) proteksi kanal AUTO, yang memicu bila tegangan mentah dan terfilter $\leq$ protV atau SoC \textless{} 50 \% bertahan 6 s, baru dinilai setelah 5 sampel stabil, dan pulih pada protV + 0,3 V dan SoC $\geq$ 55 \% selama 60 s; (2) pemutus keras kanal MANUAL pada 11,5 V selama 20 s tanpa penguncian. Batas DoD 50 \% terutama dijaga syarat SoC, sedangkan ambang tegangan menjadi cadangan (Subbab 4.3.3.2).
 
 Keterbatasan proteksi yang masih ada: (1) bila data INA226 hilang, kanal AUTO dimatikan tetapi kanal MANUAL dibiarkan, dengan LVD inverter sebagai pemutus terakhir; (2) kanal MANUAL baru diputus pada 11,5 V, yang pada beban kecil berarti SoC sudah di bawah 50 \%; (3) bila SoC belum punya acuan, proteksi dan pemulihan hanya memakai tegangan, sehingga pemulihan bisa terlalu cepat saat aki sedang diisi; dan (4) ambang tegangan tidak dikompensasi terhadap arus maupun suhu.
 

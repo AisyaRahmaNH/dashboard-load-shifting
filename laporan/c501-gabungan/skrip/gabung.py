@@ -11,6 +11,7 @@ from collections import OrderedDict, defaultdict
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from baca_docx import baca, teks  # noqa: E402
 from latexify import runs_ke_latex, teks_ke_latex, esc, TIDAK_DIKENAL  # noqa: E402
+from ref_gabung import REF_GABUNG, REF_BUANG, REF_TEKS, LAMPIRAN_D  # noqa: E402
 
 AKAR = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(AKAR, "out")
@@ -707,15 +708,8 @@ def main():
     os.makedirs(os.path.join(OUT, "thesis", "Main"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "thesis", "Isi_Laporan"), exist_ok=True)
     os.makedirs(os.path.join(OUT, "thesis", "Catatan_Revisi"), exist_ok=True)
-    for bab, tx in bab_tex.items():
-        with open(os.path.join(OUT, "thesis", "Isi_Laporan", f"BAB_{bab:02d}.tex"), "w", encoding="utf-8") as f:
-            f.write(f"% BAB {bab} -- digabung otomatis dari draf Zhafran, Ivan, Aisya, Heikmal\n" + tx + "\n")
-    with open(os.path.join(OUT, "thesis", "Main", "Intisari.tex"), "w", encoding="utf-8") as f:
-        f.write(blok_ke_latex(intisari.blocks, ctx[intisari.doc]) if intisari else "\\tanda{[ISI: Intisari]}")
-    with open(os.path.join(OUT, "thesis", "Main", "Ringkasan_Eksekutif.tex"), "w", encoding="utf-8") as f:
-        f.write(blok_ke_latex(ringkas.blocks, ctx[ringkas.doc]) if ringkas else "\\tanda{[ISI: Ringkasan Eksekutif]}")
-    with open(os.path.join(OUT, "thesis", "Catatan_Revisi", "Revisi_00.tex"), "w", encoding="utf-8") as f:
-        f.write(revisi_latex(revisi, ctx))
+    intisari_tex = blok_ke_latex(intisari.blocks, ctx[intisari.doc]) if intisari else "\\tanda{[ISI: Intisari]}"
+    ringkas_tex = blok_ke_latex(ringkas.blocks, ctx[ringkas.doc]) if ringkas else "\\tanda{[ISI: Ringkasan Eksekutif]}"
     # lampiran: urut A..F
     def kunci_lamp(s):
         m = re.search(r"LAMPIRAN\s+([A-Z])", s.judul.upper())
@@ -725,13 +719,56 @@ def main():
     for s in lampiran:
         huruf = kunci_lamp(s)
         judul = re.sub(r"^\s*LAMPIRAN\s+[A-Z]\.?\s*", "", s.judul, flags=re.I).strip()
+        blocks = s.blocks
+        if huruf == "D":
+            # pembagian tugas = dokumen "Pembagian Penulisan Laporan C501" (13 Nov 2026)
+            lam.append(f"\\lampiran{{D}}{{PEMBAGIAN TUGAS DAN TANGGUNG JAWAB TIM}}")
+            lam.append(LAMPIRAN_D)
+            LOG.append("Lampiran D diganti tabel dari dokumen Pembagian Penulisan Laporan C501")
+            continue
+        if huruf == "E":
+            # surat pernyataan dibuang; yang tersisa: pemetaan capaian pembelajaran (Tabel E.1)
+            k = next((n for n, b in enumerate(blocks) if b["t"] == "p" and RE_CAP_T.match(teks(b))), 0)
+            blocks = blocks[k:]
+            judul = "Pemetaan Capaian Pembelajaran"
+            LOG.append("Lampiran E: surat pernyataan proyek dibuang, pemetaan CPL dipertahankan")
         lam.append(f"\\lampiran{{{huruf}}}{{{teks_ke_latex(judul.upper())}}}")
-        lam.append(blok_ke_latex(s.blocks, ctx[s.doc]))
+        lam.append(blok_ke_latex(blocks, ctx[s.doc]))
+
+    # satukan referensi kembar, buang yang tidak perlu, perbaiki entri (lihat REF_GABUNG/REF_BUANG/REF_TEKS)
+    def rapikan_cite(tx):
+        def rep(m):
+            ks = []
+            for k in m.group(1).split(","):
+                k = REF_GABUNG.get(k, k)
+                if k in REF_BUANG or k in ks:
+                    continue
+                ks.append(k)
+            return "\\cite{" + ",".join(ks) + "}" if ks else ""
+        tx = re.sub(r"\\cite\{([^}]*)\}", rep, tx)
+        return re.sub(r"[ ~]+(?=[.,;:)])", "", re.sub(r" {2,}", " ", tx)) if False else tx.replace(" .", ".").replace(" ,", ",")
+    bab_tex = {b: rapikan_cite(t) for b, t in bab_tex.items()}
+    lam = [rapikan_cite(t) for t in lam]
+    intisari_tex, ringkas_tex = rapikan_cite(intisari_tex), rapikan_cite(ringkas_tex)
+    for k, t in REF_TEKS.items():
+        bib[k] = t
+    for k in list(bib):
+        bib[k] = re.sub(r"\s*\[VERIFIKASI[^\]]*\]", "", bib[k])
+
+    for bab, tx in bab_tex.items():
+        with open(os.path.join(OUT, "thesis", "Isi_Laporan", f"BAB_{bab:02d}.tex"), "w", encoding="utf-8") as f:
+            f.write(f"% BAB {bab} -- digabung otomatis dari draf Zhafran, Ivan, Aisya, Heikmal\n" + tx + "\n")
+    with open(os.path.join(OUT, "thesis", "Main", "Intisari.tex"), "w", encoding="utf-8") as f:
+        f.write(intisari_tex)
+    with open(os.path.join(OUT, "thesis", "Main", "Ringkasan_Eksekutif.tex"), "w", encoding="utf-8") as f:
+        f.write(ringkas_tex)
+    with open(os.path.join(OUT, "thesis", "Catatan_Revisi", "Revisi_00.tex"), "w", encoding="utf-8") as f:
+        f.write(revisi_latex(revisi, ctx))
     with open(os.path.join(OUT, "thesis", "Isi_Laporan", "LAMPIRAN.tex"), "w", encoding="utf-8") as f:
         # di lampiran gambar ditaruh tepat di tempatnya (tidak mengambang ke atas judul lampiran)
         f.write(("\n\n".join(lam) + "\n").replace("\\begin{figure}[!tbp]", "\\begin{figure}[H]"))
     # referensi: urut menurut kemunculan sitasi pertama
-    semua_tex = "\n".join(bab_tex[b] for b in sorted(bab_tex)) + "\n".join(lam)
+    semua_tex = intisari_tex + ringkas_tex + "\n".join(bab_tex[b] for b in sorted(bab_tex)) + "\n".join(lam)
     urutan = []
     for m in re.finditer(r"\\cite\{([^}]*)\}", semua_tex):
         for k in m.group(1).split(","):
@@ -739,7 +776,7 @@ def main():
                 urutan.append(k)
     tak_dirujuk = [k for k in bib if k not in urutan]
     with open(os.path.join(OUT, "thesis", "Main", "Referensi.tex"), "w", encoding="utf-8") as f:
-        for k in urutan + tak_dirujuk:
+        for k in urutan:   # referensi yang tidak dirujuk di teks gabungan tidak dicetak
             if k in bib:
                 f.write(f"\\bibitem{{{k}}} {bib[k]}\n\n")
             else:

@@ -27,7 +27,8 @@
 [h] catatan dibuang: KETERANGAN BAB (PIC Bab 6: Heikmal) | Pendukung: Ivan (keselamatan), Aisya (angka ekonomi 
 [h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Intisari ditulis paling akhir dan dice
 [h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Opsional (ada di laporan referensi F07
-[h] catatan dibuang: KETERANGAN untuk Heikmal (hapus sebelum digabung) | Format mengikuti C-251. Dua perbaikan:
-referensi: 120 dirujuk, 7 tidak dirujuk di teks gabungan
+Lampiran D diganti tabel dari dokumen Pembagian Penulisan Laporan C501
+Lampiran E: surat pernyataan proyek dibuang, pemetaan CPL dipertahankan
+referensi: 69 dirujuk, 58 tidak dirujuk di teks gabungan
 
 Karakter tidak dikenal: {}

@@ -21,7 +21,7 @@ Ambang dapat dipasang pada dua jenis besaran:
 
 \begin{itemize}
 \item \textbf{Ambang daya surplus}, yaitu S(t) = P\textsubscript{PV} $-$ P\textsubscript{beban} $-$ P\textsubscript{isi}. Cara ini dipakai C-251 dan menuntut pengukuran daya PV, daya beban, dan daya pengisian baterai.
-\item \textbf{Ambang kondisi baterai}, yaitu tegangan atau SoC baterai. Inverter \textit{off-grid} kelas atas sudah menyediakan cara ini dalam bentuk relai multifungsi yang menyalakan beban surplus atau generator berdasarkan kondisi baterai \cite{z-Z18,z-Z34}. Masukannya hanya tegangan dan arus baterai, tetapi fitur ini mahal dan terikat pada satu merek inverter.
+\item \textbf{Ambang kondisi baterai}, yaitu tegangan atau SoC baterai. Inverter \textit{off-grid} kelas atas sudah menyediakan cara ini dalam bentuk relai multifungsi yang menyalakan beban surplus atau generator berdasarkan kondisi baterai \cite{z-Z18}. Masukannya hanya tegangan dan arus baterai, tetapi fitur ini mahal dan terikat pada satu merek inverter.
 \end{itemize}
 Kelebihan metode ini adalah mudah diimplementasikan pada mikrokontroler, perilakunya dapat diprediksi dan diverifikasi langkah demi langkah, dan tidak memerlukan data pelatihan. Kelemahannya adalah kurang adaptif terhadap variasi harian dan memerlukan penalaan ambang. Bentuk paling sederhana, yaitu pewaktu (\textit{timer}) yang menyalakan beban pada jam tertentu, memang murah tetapi tidak membaca kondisi baterai, sehingga dapat meleset dari surplus atau justru menguras baterai \cite{z-Z29}. Kelemahan \textit{chattering} pada ambang tunggal diatasi dengan histeresis, waktu konfirmasi, dan waktu kunci (Subbab 2.6).
 
@@ -94,14 +94,14 @@ Pendekatan diskret memakai sensor analog terpisah untuk tiap besaran. Modul traf
 
 \begin{itemize}
 \item \textbf{Kelebihan}: murah dan fleksibel.
-\item \textbf{Kekurangan}: tiap kanal perlu kalibrasi, pengambilan sampel cepat, dan pengolahan sinyal sendiri. Akurasinya juga dibatasi ADC mikrokontroler, yang pada ESP32 dikenal tidak linear di ujung rentang \cite{i-22}. Untuk arus DC kecil di sekitar nol, \textit{offset} sensor efek Hall menjadi sumber galat yang menumpuk bila dipakai untuk \textit{Coulomb counting}.
+\item \textbf{Kekurangan}: tiap kanal perlu kalibrasi, pengambilan sampel cepat, dan pengolahan sinyal sendiri. Akurasinya juga dibatasi ADC mikrokontroler, yang pada ESP32 dikenal tidak linear di ujung rentang \cite{z-Z5}. Untuk arus DC kecil di sekitar nol, \textit{offset} sensor efek Hall menjadi sumber galat yang menumpuk bila dipakai untuk \textit{Coulomb counting}.
 \end{itemize}
 
 \setcounter{subsection}{1}
 
 \subsection{Modul Arus-Tegangan Digital INA226}\label{sec:3.2.2}
 
-INA226 mengukur tegangan \textit{shunt} dan tegangan bus dengan ADC 16 bit di dalam cip, lalu mengirim hasilnya melalui I\textsuperscript{2}C \cite{i-16}. Dengan \textit{shunt} eksternal 1,5~m$\Omega$, resolusi arusnya $\pm$1,7~mA pada rentang $\pm$54,6~A (Subbab~2.8.2). Pengukuran DC tidak memerlukan sampling cepat, dan rata-rata di dalam cip menekan derau tanpa membebani mikrokontroler.
+INA226 mengukur tegangan \textit{shunt} dan tegangan bus dengan ADC 16 bit di dalam cip, lalu mengirim hasilnya melalui I\textsuperscript{2}C \cite{z-Z24}. Dengan \textit{shunt} eksternal 1,5~m$\Omega$, resolusi arusnya $\pm$1,7~mA pada rentang $\pm$54,6~A (Subbab~2.8.2). Pengukuran DC tidak memerlukan sampling cepat, dan rata-rata di dalam cip menekan derau tanpa membebani mikrokontroler.
 
 \begin{itemize}
 \item \textbf{Kelebihan}: cocok untuk keputusan berbasis kondisi baterai. Tegangan diukur cukup teliti untuk membedakan tegangan \textit{float}, dan arus kecil di sekitar nol dapat dibaca untuk menentukan arus ekor dan menghitung muatan.
@@ -168,14 +168,14 @@ Metode komunikasi harus memenuhi lima kebutuhan: (1) mengirim telemetri setiap 2
 
 \subsection{Broker MQTT Publik}\label{sec:3.3.1}
 
-Broker publik, seperti broker.hivemq.com, test.mosquitto.org, atau broker.emqx.io, dapat dipakai tanpa akun. Penyiapannya paling mudah dan gratis. Namun broker publik tidak memiliki autentikasi maupun pemisahan topik antarpengguna: siapa pun yang mengetahui nama topik dapat membaca telemetri dan menerbitkan perintah. Pada sistem ini, artinya orang lain dapat menyalakan relai. Broker publik juga tidak menjamin ketersediaan dan hanya ditujukan untuk pengujian, sebagaimana dicatat pada C-251 \cite{z-Z26}.
+Broker publik, seperti broker.hivemq.com, test.mosquitto.org, atau broker.emqx.io, dapat dipakai tanpa akun. Penyiapannya paling mudah dan gratis. Namun broker publik tidak memiliki autentikasi maupun pemisahan topik antarpengguna: siapa pun yang mengetahui nama topik dapat membaca telemetri dan menerbitkan perintah. Pada sistem ini, artinya orang lain dapat menyalakan relai. Broker publik juga tidak menjamin ketersediaan dan hanya ditujukan untuk pengujian, sebagaimana dicatat pada C-251 \cite{i-1}.
 
 
 \setcounter{subsection}{1}
 
 \subsection{Broker MQTT Cloud Terkelola (EMQX Cloud, HiveMQ Cloud)}\label{sec:3.3.2}
 
-Broker terkelola disediakan penyedia layanan, lengkap dengan TLS, akun pengguna, dan ACL, sehingga tim tidak perlu merawat server. EMQX Cloud Serverless mewajibkan TLS (port 8883 dan 8084) dan memberikan kuota gratis 1 juta \textit{session minute} dan 1 GB lalu lintas per bulan; \textit{deployment} dihentikan bila kuota terlampaui \cite{z-Z10,z-Z11,z-Z12}. HiveMQ Cloud juga menyediakan paket Serverless gratis dengan TLS dan autentikasi; kuota yang tercantum di halaman harganya sekitar 100 sambungan dan 10 GB lalu lintas per bulan \cite{z-Z23}. Kelemahan kedua layanan adalah ketergantungan pada penyedia dan batas kuota paket gratis.
+Broker terkelola disediakan penyedia layanan, lengkap dengan TLS, akun pengguna, dan ACL, sehingga tim tidak perlu merawat server. EMQX Cloud Serverless mewajibkan TLS (port 8883 dan 8084) dan memberikan kuota gratis 1 juta \textit{session minute} dan 1 GB lalu lintas per bulan; \textit{deployment} dihentikan bila kuota terlampaui \cite{z-Z10}. HiveMQ Cloud juga menyediakan paket Serverless gratis dengan TLS dan autentikasi; kuota yang tercantum di halaman harganya sekitar 100 sambungan dan 10 GB lalu lintas per bulan \cite{z-Z23}. Kelemahan kedua layanan adalah ketergantungan pada penyedia dan batas kuota paket gratis.
 
 
 \setcounter{subsection}{2}
@@ -193,7 +193,7 @@ Sebagai pembanding tambahan, perintah dari \textit{dashboard} juga dapat dikirim
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1503\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Komparasi metode komunikasi IoT \cite{z-Z7,z-Z10,z-Z11,z-Z12,z-Z23}}\label{tab:z-3-2}\\
+\caption{Komparasi metode komunikasi IoT \cite{z-Z7,z-Z10,z-Z23}}\label{tab:z-3-2}\\
 \hline
 \rowcolor[gray]{0.92} \textbf{Faktor} & \textbf{Broker publik} & \textbf{EMQX Cloud Serverless} & \textbf{HiveMQ Cloud Serverless} & \textbf{Mosquitto self-hosted} & \textbf{HTTP polling} \\ \hline
 \endfirsthead
@@ -227,21 +227,21 @@ Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dengan dua piliha
 
 \subsection{Platform Cloud Siap Pakai (ThingSpeak)}\label{sec:3.4.1}
 
-ThingSpeak menyediakan pengumpulan, penyimpanan, dan visualisasi data mendekati \textit{real-time} \cite{a-A26}. Perangkat mengirim data melalui HTTP atau MQTT ke sebuah \textit{channel} yang berisi paling banyak delapan kolom (\textit{field}), lalu ThingSpeak menampilkan grafik setiap kolom dan dapat menjalankan analisis MATLAB. Keunggulannya adalah penyiapan yang sangat cepat dan tanpa server. Kelemahannya terletak pada lisensi gratis yang hanya untuk penggunaan nonkomersial, paling banyak 3 juta pesan per tahun dan 4 \textit{channel}, dengan selang pembaruan minimum 15 detik \cite{a-A27}, sehingga telemetri 2 detik tidak dapat diteruskan. Tampilan grafik juga baku dan tidak menyediakan kendali relai berperan.
+ThingSpeak menyediakan pengumpulan, penyimpanan, dan visualisasi data mendekati \textit{real-time} \cite{a-A24}. Perangkat mengirim data melalui HTTP atau MQTT ke sebuah \textit{channel} yang berisi paling banyak delapan kolom (\textit{field}), lalu ThingSpeak menampilkan grafik setiap kolom dan dapat menjalankan analisis MATLAB. Keunggulannya adalah penyiapan yang sangat cepat dan tanpa server. Kelemahannya terletak pada lisensi gratis yang hanya untuk penggunaan nonkomersial, paling banyak 3 juta pesan per tahun dan 4 \textit{channel}, dengan selang pembaruan minimum 15 detik \cite{a-A24}, sehingga telemetri 2 detik tidak dapat diteruskan. Tampilan grafik juga baku dan tidak menyediakan kendali relai berperan.
 
 
 \setcounter{subsection}{1}
 
 \subsection{Platform Self-Hosted (Node-RED)}\label{sec:3.4.2}
 
-Node-RED adalah alat pemrograman berbasis alur (\textit{flow-based}) di atas Node.js. Logika disusun dengan menyambungkan simpul (\textit{node}) secara visual, misalnya simpul MQTT, fungsi, basis data, dan simpul \textit{dashboard} untuk grafik serta tombol \cite{a-A28}. Bila dipasang bersama broker dan basis data di server sendiri, data sepenuhnya dimiliki pengguna dan logika otomasi sangat fleksibel. Kelemahannya, harus ada server yang menyala 24 jam (VPS berbayar atau komputer mini di rumah), pengelolaan keamanan dan pembaruan menjadi tanggung jawab tim, dan pengaturan hak akses per peran memerlukan konfigurasi tambahan. Studi PV \textit{monitoring} berbasis IoT menunjukkan pola serupa: Node-RED biasanya dipasangkan dengan broker Mosquitto, InfluxDB, dan Grafana di server sendiri \cite{a-A29}.
+Node-RED adalah alat pemrograman berbasis alur (\textit{flow-based}) di atas Node.js. Logika disusun dengan menyambungkan simpul (\textit{node}) secara visual, misalnya simpul MQTT, fungsi, basis data, dan simpul \textit{dashboard} untuk grafik serta tombol \cite{a-A26}. Bila dipasang bersama broker dan basis data di server sendiri, data sepenuhnya dimiliki pengguna dan logika otomasi sangat fleksibel. Kelemahannya, harus ada server yang menyala 24 jam (VPS berbayar atau komputer mini di rumah), pengelolaan keamanan dan pembaruan menjadi tanggung jawab tim, dan pengaturan hak akses per peran memerlukan konfigurasi tambahan. Studi PV \textit{monitoring} berbasis IoT menunjukkan pola serupa: Node-RED biasanya dipasangkan dengan broker Mosquitto, InfluxDB, dan Grafana di server sendiri \cite{a-A26}.
 
 
 \setcounter{subsection}{2}
 
 \subsection{Firebase dengan Dashboard Web Kustom}\label{sec:3.4.3}
 
-Pilihan ketiga menggabungkan layanan terkelola untuk akun dan penyimpanan (Firebase) dengan aplikasi web yang dibangun sendiri. Data langsung diterima \textit{dashboard} dari broker MQTT, sedangkan riwayat, log kejadian, pengaturan, dan peran pengguna disimpan di Realtime Database. Hak akses ditegakkan oleh Security Rules di server, dan aplikasi web statis di-\textit{hosting} gratis. Pola ESP32 dengan Firebase Realtime Database banyak dipakai pada sistem pemantauan dan kendali jarak jauh karena integrasinya mudah dan sinkronisasinya berlatensi rendah \cite{a-A30,a-A31}.
+Pilihan ketiga menggabungkan layanan terkelola untuk akun dan penyimpanan (Firebase) dengan aplikasi web yang dibangun sendiri. Data langsung diterima \textit{dashboard} dari broker MQTT, sedangkan riwayat, log kejadian, pengaturan, dan peran pengguna disimpan di Realtime Database. Hak akses ditegakkan oleh Security Rules di server, dan aplikasi web statis di-\textit{hosting} gratis. Pola ESP32 dengan Firebase Realtime Database banyak dipakai pada sistem pemantauan dan kendali jarak jauh karena integrasinya mudah dan sinkronisasinya berlatensi rendah \cite{a-A28,a-A29}.
 
 Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada satu penyedia (\textit{vendor lock-in}), dan paket gratis memiliki batas koneksi dan unduhan. Batas tersebut masih jauh di atas kebutuhan purwarupa: riwayat 1 catatan per menit berukuran $\pm$240 bita (dihitung dari format JSON yang ditulis firmware, termasuk kunci waktu) menghasilkan $\pm$0,35 MB per hari atau $\pm$10 MB per bulan, sehingga kuota 1 GB baru habis setelah bertahun-tahun.
 
@@ -427,7 +427,7 @@ EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,
 
 \subsection{Perbedaan Metode Terimplementasi dengan C-251}\label{sec:3.6.5}
 
-Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan C-251 beserta alasannya. Rincian bukti setiap perubahan tercatat dalam log perubahan tim \cite{z-Z25}. Uraian perubahan beserta hasil ujinya disajikan pada subbab \textit{Improvement} (Subbab 5.2).
+Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan C-251 beserta alasannya. Rincian bukti setiap perubahan tercatat dalam log perubahan tim \cite{a-A2}. Uraian perubahan beserta hasil ujinya disajikan pada subbab \textit{Improvement} (Subbab 5.2).
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.1574\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2221\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2407\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3055\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0743\linewidth-2\tabcolsep-1.2pt\relax}|}
