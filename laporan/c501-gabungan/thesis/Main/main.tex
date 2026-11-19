@@ -41,6 +41,9 @@
 \fi
 \sloppy
 \emergencystretch=3em
+% Tautan daftar isi/gambar/tabel, sitasi, dan URL dapat diklik (warna hitam agar rapi saat dicetak)
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,bookmarksnumbered=true,bookmarksopen=true,pdftitle={Laporan C-501 Kelompok A-02}}
+\input{HalamanAwal.tex}
 
 % Penanda: [ISI: ...] dan [CEK: ...] = data/keputusan yang belum ada (merah tebal)
 \providecommand{\isi}[1]{\textcolor{red}{\textbf{[ISI: #1]}}}
@@ -49,7 +52,7 @@
 \newcommand{\subjudul}[1]{\par\medskip\noindent{\bfseries #1}\par\nopagebreak\smallskip}
 % Lampiran
 \newcommand{\lampiran}[2]{%
-  \clearpage\chapter*{LAMPIRAN #1. #2}\suppressfloats[t]%
+  \clearpage\chapter*{LAMPIRAN #1. #2}\phantomsection\suppressfloats[t]%
   \addcontentsline{toc}{chapter}{LAMPIRAN #1\quad #2}%
   \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
   \renewcommand{\thefigure}{#1.\arabic{figure}}%

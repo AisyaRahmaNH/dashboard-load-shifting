@@ -13,7 +13,7 @@ OUT = os.path.join(AKAR, "out")
 TPL = os.path.join(AKAR, "tpl")
 
 shutil.copy(os.path.join(TPL, "thesis", "Main", "DTETI_CP_C501.cls"), os.path.join(OUT, "thesis", "Main"))
-for f in ("Logo_UGM.pdf", "Logo_UGM.eps", "Bukti_Bebas_Plagiasi.pdf"):
+for f in ("Logo_UGM.pdf", "Logo_UGM.eps"):
     shutil.copy(os.path.join(TPL, "fig", f), os.path.join(OUT, "fig"))
 
 # data anggota dari tabel pengesahan Zhafran
@@ -54,6 +54,123 @@ data = f"""% ===================================================================
 """
 with open(os.path.join(OUT, "thesis", "Main", "Data_Capstone.tex"), "w", encoding="utf-8") as f:
     f.write(data)
+
+# ---------------------------------------------------------------------------------------------------
+# Halaman judul + pengesahan mengikuti C-251 (urutan: Zhafran, Aisya, Ivan, Heikmal); tanpa Bukti Bebas Plagiasi
+# ---------------------------------------------------------------------------------------------------
+URUT = ["Zhafran", "Aisya", "Ivan", "Heikmal"]
+ang = sorted(anggota, key=lambda a: next((k for k, u in enumerate(URUT) if a[0].startswith(u)), 9))
+PERAN = ["KETUA KELOMPOK", "ANGGOTA 1", "ANGGOTA 2", "ANGGOTA 3"]
+JUDUL_ID = "[Judul final belum disepakati tim]"
+JUDUL_EN = "[Final title not yet agreed]"
+
+sampul_mhs = "\n".join(f"\\textbf{{{esc(a[0])}}} & \\textbf{{{esc(a[1])}}} \\\\" for a in ang)
+baris = []
+no = 7
+for peran, a in zip(PERAN, ang):
+    baris.append(f"""{no}. & {peran} & & \\hfill Tanda Tangan : \\\\
+ & \\quad a. Nama Lengkap & : & {esc(a[0])} \\\\
+ & \\quad b. NIM & : & {esc(a[1])} \\\\
+ & \\quad c. Prodi & : & {esc(a[2])} \\\\
+ & \\quad d. Email & : & {esc(a[3])} \\\\[2mm] \\hline""")
+    no += 1
+baris_mhs = "\n".join(baris)
+
+halaman_awal = r"""% ===================================================================
+% Halaman awal C-501 A-02: sampul dan halaman pengesahan mengikuti dokumen C-251 kelompok,
+% tanpa halaman Bukti Bebas Plagiasi. Menggantikan \maketitle bawaan kelas (kelas tidak diubah).
+% ===================================================================
+\makeatletter
+\renewcommand\maketitle{%
+  \captionsetup[figure]{labelfont={default},labelformat={default},labelsep=period,name={Gambar }}%
+  \captionsetup[table]{labelfont={default},labelformat={default},labelsep=period,name={Tabel }}%
+  \captionsetup[algorithm]{labelfont={bf},labelformat={default},labelsep=period,name={Algoritme }}%
+  \global\let\maketitle\relax
+  % ---------------- Sampul ----------------
+  \clearpage
+  \frontmatters
+  \pdfbookmark[0]{SAMPUL}{sampul}%
+  \begin{center}%
+    \singlespacing
+    {\Large\bfseries """ + esc(JUDUL_ID.upper()) + r"""\par}%
+    \vskip 8mm
+    {\Large\bfseries DOKUMEN C-501\par}%
+    \vskip 18mm
+    \includegraphics[width=75mm]{Logo_UGM.pdf}\par
+    \vskip 16mm
+    {\large\bfseries Disusun Oleh :\par}%
+    \vskip 5mm
+    {\large
+    \begin{tabular}{@{}l@{\hspace{2cm}}l@{}}
+""" + sampul_mhs + r"""
+    \end{tabular}\par}%
+    \vfill
+    \onehalfspacing
+    {\large\bfseries DOKUMENTASI \textit{CAPSTONE PROJECT}\par
+     DEPARTEMEN TEKNIK ELEKTRO DAN TEKNOLOGI INFORMASI\par
+     FAKULTAS TEKNIK\par
+     UNIVERSITAS GADJAH MADA\par
+     2026\par}%
+  \end{center}%
+  % ---------------- Halaman Pengesahan ----------------
+  \clearpage
+  \preface
+  \setcounter{page}{2}%
+  \phantomsection\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}%
+  \begin{center}{\large\bfseries HALAMAN PENGESAHAN\par}\end{center}
+  \vskip 4mm
+  {\singlespacing\normalsize
+  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}%
+  \noindent\begin{tabular}{|p{0.7cm} >{\raggedright\arraybackslash}p{5.0cm} p{0.25cm} p{9.7cm}|}
+  \hline
+  1. & USULAN JUDUL & : & """ + esc(JUDUL_ID) + r""" \\
+     &              & : & \textit{""" + esc(JUDUL_EN) + r"""} \\ \hline
+  2. & JENIS DOKUMEN & : & IMPLEMENTASI SOLUSI \\ \hline
+  3. & KODE DOKUMEN & : & C-501 \\ \hline
+  4. & NOMOR DOKUMEN & : & C-501-A\_02 \\ \hline
+  5. & NOMOR REVISI & : & 00 \\ \hline
+  6. & TANGGAL PENERBITAN & : & 20 November 2026 \\ \hline
+""" + baris_mhs + r"""
+  11. & DOSEN PEMBIMBING & & \hfill Tanda Tangan : \\
+      & \quad a. Nama Lengkap & : & Dr. Rian Fatah Mochamad, S.T., M.Eng. \\
+      & \quad b. NIP & : & 111 1990 09 2024 08 101 \\[2mm] \hline
+  12. & TEMPAT PELAKSANAAN & : & Departemen Teknik Elektro dan Teknologi Informasi \newline Fakultas Teknik \\ \hline
+  13. & JUMLAH HALAMAN & : & \pageref{LastPage} \\ \hline
+  \end{tabular}\par}
+  % ---------------- Daftar isi, gambar, tabel ----------------
+  \renewcommand{\contentsname}{{\uppercase{Daftar Isi}}}%
+  \renewcommand{\listfigurename}{{\uppercase{Daftar Gambar}}}%
+  \renewcommand{\listtablename}{{\uppercase{Daftar Tabel}}}%
+  \renewcommand\bibname{REFERENSI}%
+  \onehalfspacing{%
+    \newpage\chapter*{ }\centering\vspace*{-5.5em}\phantomsection\tableofcontents
+    \newpage\chapter*{ }\centering\vspace*{-5.5em}\phantomsection\listoffigures
+    \newpage\chapter*{ }\centering\vspace*{-5.5em}\phantomsection\listoftables
+  }%
+  % ---------------- Catatan revisi, intisari, ringkasan ----------------
+  \begin{revisi}
+    \noindent
+    \begin{longtable}{|D{1.5cm} | D{2.5cm} | M{11cm}|}
+      \hline
+      \textbf{VERSI} & \textbf{TANGGAL} & \multicolumn{1}{|D{11cm}|}{\textbf{PERBAIKAN}} \\
+      \hline
+      \input{../Catatan_Revisi/Revisi_00.tex}
+      \\ \hline
+    \end{longtable}
+  \end{revisi}
+  \begin{intisari}\setlength{\parindent}{20pt}\input{Intisari.tex}\end{intisari}
+  \begin{ringkasan}\setlength{\parindent}{20pt}\input{Ringkasan_Eksekutif.tex}\end{ringkasan}
+  \clearpage
+  \contents
+}
+% jangkar daftar isi untuk lingkungan bawaan kelas (agar tautan menuju halaman yang benar)
+\let\lsh@revisi\revisi \def\revisi{\clearpage\phantomsection\lsh@revisi}
+\let\lsh@intisari\intisari \def\intisari{\clearpage\phantomsection\lsh@intisari}
+\let\lsh@ringkasan\ringkasan \def\ringkasan{\clearpage\phantomsection\lsh@ringkasan}
+\makeatother
+"""
+with open(os.path.join(OUT, "thesis", "Main", "HalamanAwal.tex"), "w", encoding="utf-8") as f:
+    f.write(halaman_awal)
 
 BAB = [(1, "Pengantar", "chap:Pengantar"), (2, "Dasar Teori Pendukung", "chap:Dasar_Teori_Pendukung"),
        (3, "Analisis Studi Pustaka Kunci dan Pemilihan Metode", "chap:Analisis_Studi_Pustaka_Kunci_Pemilihan_Metode"),
@@ -110,6 +227,9 @@ main = r"""\documentclass{DTETI_CP_C501}
 \fi
 \sloppy
 \emergencystretch=3em
+% Tautan daftar isi/gambar/tabel, sitasi, dan URL dapat diklik (warna hitam agar rapi saat dicetak)
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,bookmarksnumbered=true,bookmarksopen=true,pdftitle={Laporan C-501 Kelompok A-02}}
+\input{HalamanAwal.tex}
 
 % Penanda: [ISI: ...] dan [CEK: ...] = data/keputusan yang belum ada (merah tebal)
 \providecommand{\isi}[1]{\textcolor{red}{\textbf{[ISI: #1]}}}
@@ -118,7 +238,7 @@ main = r"""\documentclass{DTETI_CP_C501}
 \newcommand{\subjudul}[1]{\par\medskip\noindent{\bfseries #1}\par\nopagebreak\smallskip}
 % Lampiran
 \newcommand{\lampiran}[2]{%
-  \clearpage\chapter*{LAMPIRAN #1. #2}\suppressfloats[t]%
+  \clearpage\chapter*{LAMPIRAN #1. #2}\phantomsection\suppressfloats[t]%
   \addcontentsline{toc}{chapter}{LAMPIRAN #1\quad #2}%
   \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
   \renewcommand{\thefigure}{#1.\arabic{figure}}%
