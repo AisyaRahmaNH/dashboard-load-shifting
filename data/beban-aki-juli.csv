@@ -1,0 +1,2 @@
+bulan,n_hari,beban_kwh,pv_kwh,aki_isi_kwh,aki_keluar_kwh,aki_v_rata,aki_v_min,aki_v_maks,beban_puncak_w,tanggal_awal,tanggal_akhir
+2026-07,28,17.202,21.316,13.394,12.223,49.599,48.343,51.514,2282.5,2026-07-01,2026-07-31

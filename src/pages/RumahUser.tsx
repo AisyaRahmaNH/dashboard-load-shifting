@@ -12,7 +12,7 @@ const DATA = [
   ["Inverter", "hybrid 48 V / 5 kVA"],
   ["Aki", "LFP 48 V (penuh ±52,5 V)"],
   ["Lokasi", "Yogyakarta"],
-  ["Data", "ekspor Dess Monitor, ±5 menit, Agu 2025 – Agu 2026"],
+  ["Data", "ekspor Dess Monitor ±5 menit, Juli 2026 (dianggap berulang setahun)"],
 ];
 
 export function RumahUser() {
@@ -20,7 +20,7 @@ export function RumahUser() {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Rumah PLTS 4,95 kWp"
-        desc="Data inverter rumah user sampel (Dess), bukan data purwarupa 50 Wp. Dipakai sebagai acuan pola beban, cuaca, dan pengisian aki."
+        desc="Data inverter rumah user sampel (Dess), bukan data purwarupa 50 Wp. Pola Juli 2026 dipakai sebagai acuan satu tahun (sama dengan basis Juli × 12 laporan C-501)."
       />
       <Card>
         <div className="flex flex-wrap items-start gap-x-8 gap-y-3">

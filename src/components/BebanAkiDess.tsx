@@ -1,15 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { fmt, fmtInt } from "../services/dataService";
-import { sekarang } from "../services/jam";
-import { tanggalWIB } from "../services/sumberAsli";
 import { Card, CardTitle, Skeleton, cx } from "./ui";
 
 /**
- * Rata-rata beban & aki rumah Dess (SPEC 5.3, 7.40, 7.45). Sumber: data/beban-aki-bulanan.csv dan
- * data/beban-aki-perjam.csv (hasil data/beban_aki_dess.py dari dess-bersih.csv). SEMUA angka = rata-rata data terukur
- * inverter, bukan prediksi. Periode "12 bulan terakhir" = 12 bulan terakhir yang ADA datanya (bergeser otomatis bila
- * ekspor Dess bulan baru ditambahkan). Bulan yang belum diunduh tidak diisi tebakan, hanya diberi keterangan.
+ * Rata-rata beban & aki rumah Dess (SPEC 5.3, 7.40, 7.45, 7.97). Sumber: data/beban-aki-juli.csv (rata-rata harian
+ * Juli 2026) dan data/beban-aki-perjam-juli.csv (rata-rata per jam Juli 2026), keduanya terukur inverter. Sesuai basis
+ * laporan C-501, satu tahun DIANGGAP berpola seperti Juli 2026: tiap bulan memakai rata-rata Juli (proyeksi, berlabel).
  * Satu grafik = satu satuan (tanpa sumbu ganda): energi kWh, daya W, tegangan V dipisah.
  */
 const BEBAN = "#1E88E5";
@@ -17,19 +14,13 @@ const ISI = "#15803D";
 const KELUAR = "#F59E0B";
 const TEGANGAN = "#475569";
 const NAMA_BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-/** Bulan dengan hari lengkap lebih sedikit dari ini digambar pucat (Agu–Sep 2025: data siang Dess hilang) */
+/** Bulan dengan hari lengkap lebih sedikit dari ini digambar pucat */
 const MIN_HARI = 10;
 
-type Periode = "12" | "semua";
 const NAMA_BULAN_PANJANG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
 /** "2025-09-01" → "1 September 2025" */
 const tglPanjang = (t: string) => `${Number(t.slice(8, 10))} ${NAMA_BULAN_PANJANG[Number(t.slice(5, 7)) - 1]} ${t.slice(0, 4)}`;
 /** "2026-09" → "September 2026" */
-const blnPanjang = (b: string) => `${NAMA_BULAN_PANJANG[Number(b.slice(5, 7)) - 1]} ${b.slice(0, 4)}`;
-const bulanBerikut = (b: string) => {
-  const [y, m] = b.split("-").map(Number);
-  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
-};
 
 type Bulan = { bulan: string; label: string; nHari: number; beban: number | null; pv: number | null; isi: number | null; keluar: number | null; v: number | null; vMin: number | null; vMaks: number | null; puncak: number | null; sedikit: boolean };
 type Jam = { periode: string; dari: string; sampai: string; jam: number; beban: number; aki: number; v: number };
@@ -102,11 +93,10 @@ function Angka({ judul, nilai, ket }: { judul: string; nilai: string; ket: strin
 
 export function BebanAkiDess() {
   const [data, setData] = useState<{ bulan: Bulan[]; jam: Jam[] } | null>(null);
-  const [periode, setPeriode] = useState<Periode>("12");
   const [lihatTabel, setLihatTabel] = useState(false);
   useEffect(() => {
     let hidup = true;
-    Promise.all([import("../../data/beban-aki-bulanan.csv?raw"), import("../../data/beban-aki-perjam.csv?raw")]).then(
+    Promise.all([import("../../data/beban-aki-juli.csv?raw"), import("../../data/beban-aki-perjam-juli.csv?raw")]).then(
       ([b, j]) => hidup && setData({ bulan: bacaBulan(b.default), jam: bacaJam(j.default) }),
     );
     return () => {
@@ -114,58 +104,34 @@ export function BebanAkiDess() {
     };
   }, []);
 
-  const { bulan, jam, ringkas, kosong } = useMemo(() => {
-    if (!data) return { bulan: [] as Bulan[], jam: [] as Jam[], ringkas: null, kosong: [] as string[] };
-    const mulai = periode === "12" ? data.bulan[Math.max(0, data.bulan.length - 12)].bulan : data.bulan[0].bulan;
-    const bulan = data.bulan.filter((b) => b.bulan >= mulai);
-    // Bulan penuh yang sudah lewat tetapi belum ada ekspor Dess-nya (mis. expo November → September & Oktober)
-    const kosong: string[] = [];
-    const bulanIni = tanggalWIB(sekarang()).slice(0, 7);
-    for (let b = bulanBerikut(data.bulan[data.bulan.length - 1].bulan); b < bulanIni; b = bulanBerikut(b)) kosong.push(b);
-    // Rata-rata berbobot jumlah hari lengkap = rata-rata semua hari lengkap pada periode
-    const n = bulan.reduce((a, b) => a + b.nHari, 0);
-    const rb = (k: keyof Bulan) => (n ? bulan.reduce((a, b) => a + ((b[k] as number | null) ?? 0) * b.nHari, 0) / n : null);
+  const { bulan, jam, ringkas } = useMemo(() => {
+    if (!data || !data.bulan.length) return { bulan: [] as Bulan[], jam: [] as Jam[], ringkas: null, kosong: [] as string[] };
+    // Proyeksi: 12 bulan dengan nilai rata-rata Juli 2026 (kunci P01..P12, label Jan..Des)
+    const juli = data.bulan[0];
+    const bulan: Bulan[] = NAMA_BULAN.map((nm, k) => ({ ...juli, bulan: `P${String(k + 1).padStart(2, "0")}`, label: nm, sedikit: false }));
+    const r = juli;
     return {
       bulan,
-      kosong,
-      jam: data.jam.filter((j) => j.periode === periode),
-      ringkas: { n, beban: rb("beban"), isi: rb("isi"), keluar: rb("keluar"), v: rb("v"), vMin: rb("vMin"), vMaks: rb("vMaks"), puncak: rb("puncak") },
+      kosong: [] as string[],
+      jam: data.jam,
+      ringkas: { n: r.nHari, beban: r.beban, isi: r.isi, keluar: r.keluar, v: r.v, vMin: r.vMin, vMaks: r.vMaks, puncak: r.puncak },
     };
-  }, [data, periode]);
+  }, [data]);
   const dari = jam[0]?.dari ?? "";
   const sampai = jam[0]?.sampai ?? "";
-  const PERIODE: { k: Periode; label: string }[] = [
-    { k: "12", label: "12 bulan terakhir" },
-    { k: "semua", label: `Semua (${data?.bulan.length ?? 0} bulan)` },
-  ];
+
 
   return (
     <Card>
-      <CardTitle
-        right={
-          <div className="flex rounded-lg bg-slate-100 p-1">
-            {PERIODE.map((p) => (
-              <button key={p.k} onClick={() => setPeriode(p.k)} className={cx("rounded-md px-3 py-1.5 text-sm font-bold transition", periode === p.k ? "bg-white text-ink shadow-card" : "text-slate-500 hover:text-ink")}>
-                {p.label}
-              </button>
-            ))}
-          </div>
-        }
-      >
+      <CardTitle right={<span className="rounded-md bg-warn/15 px-2.5 py-1 text-xs font-bold text-[#92400e]">Proyeksi pola Juli 2026</span>}>
         Rata-rata Beban &amp; Aki Rumah Dess
       </CardTitle>
       <p className="-mt-2 mb-4 text-sm text-slate-500">
-        <b className="text-ink">Data terukur, bukan prediksi</b>: inverter hybrid 48 V / 5 kVA rumah Dess (PLTS atap 4,95 kWp),{" "}
-        {dari ? <b className="text-ink">{tglPanjang(dari)} – {tglPanjang(sampai)}</b> : "…"}
-        {ringkas ? ` · ${ringkas.n} hari lengkap` : ""}.
+        Satu tahun <b className="text-ink">dianggap berpola seperti Juli 2026</b>: setiap bulan memakai rata-rata harian terukur inverter hybrid
+        48 V / 5 kVA rumah Dess (PLTS atap 4,95 kWp), {dari ? <b className="text-ink">{tglPanjang(dari)} – {tglPanjang(sampai)}</b> : "…"}
+        {ringkas ? ` (${ringkas.n} hari lengkap)` : ""}. Sama dengan basis Juli × 12 pada laporan C-501.
       </p>
-      {kosong.length > 0 && (
-        <p className="mb-4 border-l-4 border-warn bg-warn/10 px-3 py-2 text-sm text-[#92400e]">
-          Belum ada data Dess untuk <b>{kosong.length === 1 ? blnPanjang(kosong[0]) : `${blnPanjang(kosong[0])} – ${blnPanjang(kosong[kosong.length - 1])}`}</b>{" "}
-          (ekspor terakhir sampai {tglPanjang(sampai)}). Bulan itu tidak diisi tebakan. Untuk melengkapi: unduh ekspor Excel bulan itu dari Dess Monitor,
-          lalu jalankan ulang <code>bersihkan_dess.py</code> dan <code>beban_aki_dess.py</code> (SPEC 5.3); periode 12 bulan terakhir bergeser otomatis.
-        </p>
-      )}
+
       {!data || !ringkas ? (
         <Skeleton className="h-96 w-full" />
       ) : (
@@ -246,7 +212,7 @@ export function BebanAkiDess() {
 
             <div>
               <p className="font-bold">Tegangan aki per jam (V)</p>
-              <p className="mb-2 text-xs text-slate-500">Rata-rata semua sampel tiap jam pada periode yang sama · naik saat diisi siang</p>
+              <p className="mb-2 text-xs text-slate-500">Rata-rata semua sampel tiap jam, Juli 2026 · naik saat diisi siang</p>
               <div className="h-52">
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={jam} margin={{ top: 6, right: 12, left: 0, bottom: 0 }}>
@@ -295,8 +261,7 @@ export function BebanAkiDess() {
             </div>
           )}
           <p className="mt-3 text-xs text-slate-400">
-            Grafik per bulan: hanya hari dengan data ≥ 22 jam; energi dihitung dari selisih waktu asli antar sampel (±5 menit). Agustus–September 2025
-            hanya 1 hari lengkap (data siang Dess hilang), jadi digambar pucat. Grafik per jam: rata-rata semua sampel (±5 menit) pada jam itu selama periode. Yang ditampilkan tegangan, bukan &quot;Battery Capacity&quot; Dess,
+            Grafik per bulan: proyeksi, setiap bulan memakai rata-rata hari lengkap (data ≥ 22 jam) Juli 2026; energi dihitung dari selisih waktu asli antar sampel (±5 menit). Grafik per jam: rata-rata semua sampel (±5 menit) Juli 2026 pada jam itu. Yang ditampilkan tegangan, bukan &quot;Battery Capacity&quot; Dess,
             karena angka itu bukan SoC (aki LFP rumah penuh ±52,5 V). Skala ke purwarupa 50 Wp: bagi 99.
           </p>
         </>

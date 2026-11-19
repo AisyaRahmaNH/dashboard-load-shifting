@@ -156,7 +156,7 @@ export function SimulasiBeban({ sys }: { sys: SystemState }) {
         </div>
         <p className="mt-3 text-sm text-slate-500">
           Skala dari rasio panel ({RUMAH.panelWp} Wp ÷ {PURWARUPA.panelWp} Wp ≈ {SKALA}), dipakai untuk daya dan energi. Konsumsi harian ={" "}
-          {sim.kurvaHari ? "beban rumah pada contoh hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess setahun (${fmt(RUMAH.bebanHarianKwh, 1)} kWh)`}.
+          {sim.kurvaHari ? "beban rumah pada contoh hari simulasi (grafik di atas)" : `rata-rata beban rumah Dess Juli 2026 (${fmt(RUMAH.bebanHarianKwh, 1)} kWh/hari)`}.
         </p>
       </Card>
     </div>

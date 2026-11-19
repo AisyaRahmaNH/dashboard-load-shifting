@@ -13,13 +13,14 @@ import { jamDesimalWIB, sekarang } from "./jam";
  */
 export const SKALA = 99;
 // Batas bawaan 5,5 kW: CH1+CH2 (50 W) aman, ketiga kanal (60 W) lebih → demo langsung terlihat; 5 kW (50,5 W) terlalu mepet derau PZEM
-// Konsumsi bawaan 21,6 kWh/hari = rata-rata beban rumah terukur data Dess (299 hari lengkap, Agu 2025–Agu 2026), SPEC 7.37
-export const RUMAH = { panelWp: 4950, bebanHarianKwh: 21.6, batasW: 5500 };
+// Konsumsi bawaan 17,2 kWh/hari = rata-rata beban rumah terukur data Dess Juli 2026 (28 hari lengkap), SPEC 7.97:
+// sesuai basis laporan C-501, pola Juli 2026 dianggap berlaku sepanjang tahun
+export const RUMAH = { panelWp: 4950, bebanHarianKwh: 17.2, batasW: 5500 };
 export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
 
 /**
- * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.37) = rata-rata `load_w` per jam (W) beban rumah terukur inverter
- * Dess 48 V/5 kVA, 299 hari lengkap 1 Agu 2025–31 Agu 2026 (`data-dess/dess-bersih.csv`, di luar repo); titik jam h
+ * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.97) = rata-rata `load_w` per jam (W) beban rumah terukur inverter
+ * Dess 48 V/5 kVA, Juli 2026 (pola Juli dianggap berlaku setahun); titik jam h
  * = rata-rata h.00–h.59 ≈ pukul h.30. Kurva lain (MW) dibaca dari grafik kurva beban sistem 2014 kiriman Aisya (Hari Kerja 21 Okt, Tahun Baru,
  * HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt; Natal dihapus atas permintaan Aisya 3 Nov 2026), satu titik tiap jam xx.30,
  * ketelitian ±200 MW.
@@ -36,11 +37,11 @@ export interface Profil {
 }
 export const PROFIL: Profil[] = [
   {
-    id: "dess-agu26",
-    nama: "Rumah Dess · Agustus 2026",
+    id: "dess-jul26",
+    nama: "Rumah Dess · Juli 2026",
     warna: "#1561B8",
-    // rata-rata AC Output Active Power (W) per 30 menit, 31 hari lengkap 1–31 Agu 2026 (ekspor Excel inverter, SPEC 7.50)
-    mw: [1088, 1017, 946, 929, 864, 838, 835, 759, 782, 775, 753, 754, 838, 918, 956, 1031, 1175, 1343, 1299, 1166, 925, 867, 806, 803, 797, 707, 703, 784, 779, 718, 671, 745, 689, 640, 672, 728, 806, 872, 939, 991, 966, 1133, 1160, 1233, 1292, 1174, 1200, 1193],
+    // rata-rata load_w per jam (W), seluruh sampel 1–31 Juli 2026 (data/beban-aki-perjam-juli.csv), SPEC 7.97
+    mw: [1101, 997, 858, 759, 727, 681, 845, 996, 1100, 1003, 681, 437, 376, 329, 340, 340, 356, 353, 448, 543, 690, 872, 1234, 1225],
   },
 ];
 const rataMw = (p: Profil) => p.mw.reduce((a, x) => a + x, 0) / p.mw.length;
@@ -108,7 +109,7 @@ export interface KeadaanSim {
 
 let k: KeadaanSim = {
   aktif: false,
-  profil: "dess-agu26",
+  profil: "dess-jul26",
   kwhHarian: RUMAH.bebanHarianKwh,
   percepat: 1,
   jam: null,
