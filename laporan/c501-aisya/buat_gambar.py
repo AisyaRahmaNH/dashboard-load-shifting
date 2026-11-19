@@ -124,7 +124,7 @@ ax.text(3.42, 10, "umur\npakai", color=MERAH, fontsize=8, va="center")
 ax.set_yscale("log"); ax.set_ylim(1, 400)
 ax.set_xticks(range(4)); ax.set_xticklabels(nama)
 ax.set_ylabel("Waktu pengembalian modal (tahun, skala log)")
-ax.set_title(f"Basis kurtailmen Juli 2026 × 12 = {E['e_kurtail']:.0f} kWh/tahun (±Rp{E['nilai_kurtail']:,}/tahun)".replace(",", "."), fontsize=10)
+ax.set_title(f"Basis kurtailmen {E['e_kurtail']:.0f} kWh/tahun (±Rp{E['nilai_kurtail']:,}/tahun)".replace(",", "."), fontsize=10)
 fig.savefig(OUT + "as_alternatif_payback.png", dpi=200, bbox_inches="tight"); plt.close(fig)
 
 # ---------- 5. Sensitivitas S5 terhadap angka kurtailmen ----------
@@ -136,18 +136,23 @@ for e in ek:
     bersih = serap * E["tarif"] - E["S5"]["op"]
     pb.append(E["S5"]["inv"] / bersih if bersih > 0 else float("nan"))
 ax.plot(ek, pb, color=BIRU, lw=2)
-for k, label, warna_t, off in (("2", "2 bulan seperti Juli", NAVY, (10, 6)), ("3", "3 bulan seperti Juli", NAVY, (10, 6)),
-                                ("6", "6 bulan seperti Juli", NAVY, (8, 10)), ("12", "12 bulan seperti Juli (dasar)", "#C2410C", (-250, 74))):
+for k, label, warna_t, off in (("2", "Perkiraan 2 bulan", NAVY, (10, 6)), ("6", "Perkiraan 6 bulan", NAVY, (8, 10)),
+                                ("12", "Perkiraan 1 tahun (dasar)", "#C2410C", (6, -17))):
     v = E["S5_sens"][k]
     e = v["e"]
     ax.scatter([e], [v["payback"]], color=warna_t, zorder=3, marker="D" if k == "12" else "o", s=36)
-    ax.annotate(f"{label}: {e:.0f} kWh → {v['payback']:.1f} th".replace(".", ","), (e, v["payback"]),
-                textcoords="offset points", xytext=off, fontsize=8.5, color=warna_t)
+    teks = f"{label}: {e:.0f} kWh → {v['payback']:.1f} th".replace(".", ",")
+    if k == "12":   # label di kanan atas, garis tegak ke titik
+        ax.annotate(teks, (e, v["payback"]), xytext=(458, 13), textcoords="data", fontsize=8.5, color=warna_t, ha="right",
+                    arrowprops=dict(arrowstyle="-", color=warna_t, lw=0.8, relpos=(0.95, 0), shrinkA=1, shrinkB=4))
+    else:
+        ax.annotate(teks, (e, v["payback"]), textcoords="offset points", xytext=off, fontsize=8.5, color=warna_t)
 bulan_ax = ax.secondary_xaxis("top", functions=(lambda e: e / E["juli"]["e"], lambda m: m * E["juli"]["e"]))
-bulan_ax.set_xlabel("Jumlah bulan per tahun dengan pola seperti Juli 2026", fontsize=9)
-bulan_ax.set_xticks([1, 2, 3, 6, 9, 12])
+bulan_ax.set_xlabel("Perkiraan lama kurtailmen dalam setahun", fontsize=9)
+bulan_ax.set_xticks([2, 6, 12])
+bulan_ax.set_xticklabels(["2 bulan", "6 bulan", "1 tahun"])
 ax.axhline(8, color=MERAH, ls="--", lw=1.2)
-ax.text(455, 8.6, "batas umur modul kendali 8 tahun", ha="right", color=MERAH, fontsize=8)
+ax.text(150, 8.6, "batas umur modul kendali 8 tahun", ha="left", color=MERAH, fontsize=8)
 ax.set_xlabel("Energi terkurtailmen rumah studi kasus (kWh/tahun)")
 ax.set_ylabel("Payback S5 (tahun)")
 ax.set_ylim(0, 35)
