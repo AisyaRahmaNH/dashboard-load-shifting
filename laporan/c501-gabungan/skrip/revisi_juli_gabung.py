@@ -22,3 +22,9 @@ REVISI_BAB = {
 REF_TEKS_JULI = {
     "i-2": r"Kelompok Capstone A-02, ``Analisis data DESS-monitor rumah studi kasus Juli 2026 dan simulasi \textit{replay} logika firmware,'' laporan dan skrip internal (bukti-analisis), Yogyakarta, Okt.--Nov. 2026.",
 }
+
+from revisi_heikmal import BAB4, BAB6, LAMPIRAN, INTISARI, RINGKASAN, BAB1_TAMBAH  # noqa: E402
+REVISI_BAB[1] += BAB1_TAMBAH
+REVISI_BAB[4] = BAB4
+REVISI_BAB[6] = BAB6
+REVISI_LAIN = {"lampiran": LAMPIRAN, "intisari": INTISARI, "ringkasan": RINGKASAN}

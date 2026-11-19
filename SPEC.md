@@ -1981,6 +1981,12 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
   grafik bulanan = rata-rata Juli; Simulasi Beban: konsumsi bawaan 17,2 kWh/hari dan profil "Rumah Dess · Juli 2026".
   Hari contoh Simulasi Beban (29 Agu 2026) belum diganti.
 
+### 7.98 Basis Juli 2026 untuk bagian anggota lain, slide, dan hari demo (19 Nov 2026)
+
+- Gabungan C-501: Bab 4.1–4.2, Bab 6 (6.1.2, Tabel 6.1, emisi 6.3.2, kesimpulan), Lampiran A (R5–R8, R13, R14, B6), Intisari, dan Ringkasan Eksekutif memakai proyeksi Juli 2026 × 12 = 434 kWh/th (payback 1,8 th, NPV8 Rp2,96 jt, emisi ≤ 289 kg CO2/th). Revisi diterapkan otomatis oleh `laporan/c501-gabungan/skrip/revisi_heikmal.py`; skrip gagal bila teks draf lama berubah.
+- Presentasi: `laporan/c501-presentasi/PPT_C501_A-02_basis-Juli.pptx` (file terpisah; berkas PPT milik Aisya tidak ditimpa). Tabel A3 memakai sensitivitas 2/3/6/12 bulan seperti Juli; keputusan ke pembimbing diganti menjadi pilihan biaya modul C0.
+- Dashboard: hari demo grafik harian dan Simulasi Beban diganti dari 29 Agu 2026 ke 1 Jul 2026 (`data/dess-demo-5menit.csv`, `TANGGAL_DEMO` di `GrafikHarianDess.tsx`).
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2338,6 +2344,7 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Cek silang draf Zhafran/Ivan terbaru; catatan [CEK] usang di draf Aisya dirapikan. Temuan: kartu Latensi (79 pesan) masih ts per detik → ESP32 kemungkinan belum menjalankan firmware_a02 (3) (7.95) |
 | 19 Nov 2026 | Claude | `laporan/c501-gabungan/`: draf Zhafran, Ivan, Aisya, Heikmal digabung ke LaTeX template DTETI (skrip Python tanpa pandoc) + PDF 186 halaman dikompilasi Tectonic; subbab menurut pemilik di pembagian tugas, nomor subbab dipertahankan, gambar/tabel/sitasi dirujuk otomatis |
 | 19 Nov 2026 | Claude | Gabungan C-501: sampul & halaman pengesahan format C-251 (Zhafran, Aisya, Ivan, Heikmal; NIP pembimbing), Bukti Bebas Plagiasi dihapus, jangkar \phantomsection untuk tiap entri daftar isi + hypersetup (tautan & bookmark benar), 181 halaman |
+| 19 Nov 2026 | Claude | Basis Juli 2026 diperluas: bagian Heikmal (Bab 4.1–4.2, Bab 6, Lampiran A, Intisari, Ringkasan), slide presentasi basis Juli, hari demo Simulasi Beban 1 Jul 2026 (7.98) |
 | 19 Nov 2026 | Claude | Laporan Aisya: Subbab 4.4.3 RAB modul kendali rumah (harga RAB asli + pasar: Rp1.369.740, Rp1.082.540 tanpa sensor DC; payback S5 2,4 th). Gabungan: Lampiran D = pembagian tugas resmi, surat pernyataan dihapus, referensi 127 -> 69 (kembar disatukan, dicek daring, 3 koreksi), 178 halaman |
 | 19 Nov 2026 | Claude | `laporan/c501-presentasi/`: presentasi 43 slide untuk dosen pembimbing dari laporan gabungan, gaya template sidang A-02 (dibangun via PowerPoint COM), lampiran A1–A7 berisi perhitungan |
 | 19 Nov 2026 | Claude | Basis Juli 2026: laporan Bab 1/Bab 4 Aisya tanpa data 12 bulan, sensitivitas per jumlah bulan seperti Juli, indeks awan Juli; dashboard menu Rumah & Simulasi Beban memakai pola Juli (7.97) |

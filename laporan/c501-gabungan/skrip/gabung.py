@@ -749,15 +749,29 @@ def main():
         return re.sub(r"[ ~]+(?=[.,;:)])", "", re.sub(r" {2,}", " ", tx)) if False else tx.replace(" .", ".").replace(" ,", ",")
     bab_tex = {b: rapikan_cite(t) for b, t in bab_tex.items()}
     # revisi teks anggota lain: basis laporan hanya data Juli 2026 (revisi_juli_gabung.py)
-    from revisi_juli_gabung import REVISI_BAB, REF_TEKS_JULI
+    from revisi_juli_gabung import REVISI_BAB, REF_TEKS_JULI, REVISI_LAIN
     for b, pasangan in REVISI_BAB.items():
         for lama, baru in pasangan:
             if lama not in bab_tex[b]:
                 raise SystemExit(f"Revisi BAB {b} gagal, teks lama tidak ditemukan: {lama[:80]}")
             bab_tex[b] = bab_tex[b].replace(lama, baru)
     REF_TEKS.update(REF_TEKS_JULI)
+    def _terapkan(teks, pasangan, nama):
+        for lama, baru in pasangan:
+            if lama not in teks:
+                raise SystemExit(f"Revisi {nama} gagal, teks lama tidak ditemukan: {lama[:80]}")
+            teks = teks.replace(lama, baru)
+        return teks
     lam = [rapikan_cite(t) for t in lam]
     intisari_tex, ringkas_tex = rapikan_cite(intisari_tex), rapikan_cite(ringkas_tex)
+    for lama, baru in REVISI_LAIN["lampiran"]:
+        idx = [i for i, t in enumerate(lam) if lama in t]
+        if not idx:
+            raise SystemExit(f"Revisi lampiran gagal, teks lama tidak ditemukan: {lama[:80]}")
+        for i in idx:
+            lam[i] = lam[i].replace(lama, baru)
+    intisari_tex = _terapkan(intisari_tex, REVISI_LAIN["intisari"], "intisari")
+    ringkas_tex = _terapkan(ringkas_tex, REVISI_LAIN["ringkasan"], "ringkasan")
     for k, t in REF_TEKS.items():
         bib[k] = t
     for k in list(bib):

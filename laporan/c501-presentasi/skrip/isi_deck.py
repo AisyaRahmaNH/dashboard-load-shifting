@@ -95,10 +95,10 @@ add({"kind": "content", "title": "Profil Pengguna dan Sistem Terpasang",
                    ["Tarif listrik", "Rp1.444,70/kWh", "R-1/TR 1.300–2.200 VA"]]},
          note(0.5, 4.7, 7.6, 1.55, "Inti masalah",
               "Kapasitas baterai bukan terlalu kecil untuk setiap hari. Surplus muncul pada hari radiasi tinggi dan konsumsi siang rendah, ketika baterai penuh sebelum sore dan inverter menahan produksi PV."),
-         stat(8.5, 1.5, 4.3, 1.4, "21,3", "kWh/hari", "produksi PV rata-rata (299 hari data lengkap)"),
+         stat(8.5, 1.5, 4.3, 1.4, "21,3", "kWh/hari", "produksi PV rata-rata Juli 2026"),
          stat(8.5, 3.05, 4.3, 1.4, "4,85", "kWh/kWp", "rasio baterai terhadap panel, paket vendor"),
          stat(8.5, 4.6, 4.3, 1.65, "16,8 ± 1,1", "kWh", "kapasitas aki terpakai sampai back-to-grid 48 V (9 kejadian)"),
-         sumber("Sumber: wawancara Narasumber 1 dan data DESS-monitor Agustus 2025–Agustus 2026 (Subbab 1.1.1).")],
+         sumber("Sumber: wawancara Narasumber 1 dan data DESS-monitor rumah studi kasus (Subbab 1.1.1).")],
      "notes": "Narasumber 1 memasang PLTS hybrid pada 30 Desember 2024. Kapasitas ditetapkan vendor dalam bentuk paket tanpa pengukuran profil beban."})
 add({"kind": "content", "title": "Mekanisme Pemotongan Daya PV",
      "sub": "Begitu baterai penuh, inverter menurunkan daya PV sampai sebesar beban rumah",
@@ -121,7 +121,7 @@ add({"kind": "content", "title": "Juli 2026: 13 Hari Baterai Penuh, 36,19 kWh PV
          stat(3.4, 3.0, 2.75, 1.35, "7,33", "kWh", "hari terburuk"),
          note(0.5, 4.5, 5.65, 1.95, "Cara membaca angka ini",
               ["Metode B memakai profil hari cerah 8 Juli sebagai acuan potensi; Metode A memberi 28,53 kWh.",
-               "Data 12 bulan aktual hanya ±62 kWh/tahun: Juli bulan paling ekstrem (99 % sampel tanpa PLN)."], size=12.5),
+               "Hanya satu bulan data: angka tahunan pada Subbab 1.5 adalah proyeksi Juli × 12 dan diuji dengan sensitivitas jumlah bulan."], size=12.5),
          img("z_01.png", 6.4, 1.5, 6.4, 4.95, border=True),
          sumber("Rumus Metode B dan perhitungan nilai rupiah: Lampiran A1.")],
      "notes": "Ukuran masalah = energi PV terbuang E_buang: energi yang sebenarnya dapat dihasilkan panel tetapi tidak diambil inverter karena baterai penuh."})
@@ -138,7 +138,7 @@ add({"kind": "content", "title": "Kendala Rancangan",
 # ---------------------------------------------------------------- 3 alternatif & metode
 add({"kind": "divider", "n": 3, "desc": "Enam alternatif dibandingkan secara ekonomi; metode kendali, komunikasi, dan penyimpanan dipilih."})
 add({"kind": "content", "title": "Enam Alternatif Solusi",
-     "sub": "Basis kurtailmen Juli 2026 × 12 = 434 kWh/tahun (batas atas), tarif Rp1.444,70/kWh",
+     "sub": "Basis kurtailmen Juli 2026 × 12 = 434 kWh/tahun (setiap bulan dianggap seperti Juli), tarif Rp1.444,70/kWh",
      "els": [
          {"t": "table", "x": 0.5, "y": 1.5, "w": 12.3, "colw": [3.3, 2.1, 2.5, 1.6, 2.8], "size": 13, "rowh": 0.5,
           "align": ["l", "r", "r", "c", "l"],
@@ -154,7 +154,7 @@ add({"kind": "content", "title": "Enam Alternatif Solusi",
               "Satu-satunya alternatif yang mendeteksi aki penuh tanpa mengukur daya PV, menjaga aki (beban dilepas begitu tidak penuh), dan mengubah surplus menjadi kerja produktif. Manfaat S5 = 97,7 % surplus terserap (simulasi replay) − konsumsi modul 2,5 W.", size=12.5)],
      "notes": "S5 bersih = 0,977 × 434 × 1.444,70 − 31.639 = Rp581.592 per tahun. Rincian di Lampiran A2."})
 add({"kind": "content", "title": "Ekonomi S5 Bergantung pada Angka Kurtailmen",
-     "sub": "Pada pola Juli payback 1,8 tahun; dengan data 12 bulan aktual 18,8 tahun",
+     "sub": "Payback 1,8 tahun bila setiap bulan seperti Juli; 8,6 tahun bila hanya 3 bulan per tahun",
      "els": [
          img("a_02.png", 0.5, 1.45, 7.5, 4.0, border=True),
          stat(8.3, 1.45, 2.2, 1.3, "2,96", "jt", "NPV₈ (r 6 %)"),
@@ -162,7 +162,7 @@ add({"kind": "content", "title": "Ekonomi S5 Bergantung pada Angka Kurtailmen",
          stat(8.3, 2.9, 2.2, 1.3, "3,8", "", "rasio B/C"),
          stat(10.6, 2.9, 2.2, 1.3, "115", "kWh", "kurtailmen minimum agar payback ≤ 8 th"),
          card(8.3, 4.35, 4.5, 2.1, "Biaya modul rumah (RAB 4.4.3)", ["Rp1.369.740 → payback 2,4 th", "Rp1.082.540 bila tegangan aki dibaca dari inverter"], size=12.5),
-         note(0.5, 5.6, 7.5, 0.85, None, "Bab 6 masih memakai basis 180 kWh/tahun (payback 4,7 th): perlu satu basis yang disepakati.", size=12.5),
+         note(0.5, 5.6, 7.5, 0.85, None, "Modal kembali dalam umur modul (8 th) bila setidaknya ±3,2 bulan per tahun berpola seperti Juli.", size=12.5),
          sumber("Arus kas terdiskonto dan sensitivitas: Lampiran A2–A3.")]})
 add({"kind": "content", "title": "Pemilihan Metode",
      "sub": "Setiap subsistem dipilih dengan matriks keputusan berbobot (Bab 3)",
@@ -283,7 +283,7 @@ add({"kind": "content", "title": "Improvement C-251 → C-501",
      "sub": "Perubahan dipicu temuan data dan kendala alat, bukan sekadar penggantian komponen",
      "els": [{"t": "table", "x": 0.5, "y": 1.45, "w": 12.3, "colw": [2.2, 3.0, 3.4, 3.7], "size": 12, "rowh": 0.46,
               "rows": [["Aspek", "C-251", "C-501", "Alasan"],
-                       ["Kuantifikasi", "936 kWh/tahun", "36,19 kWh Juli; ±62 kWh/th 12 bulan", "data 13 bulan, bukan ekstrapolasi 10 hari"],
+                       ["Kuantifikasi", "936 kWh/tahun", "36,19 kWh Juli; ±434 kWh/th (Juli × 12)", "data logger sebulan penuh, bukan ekstrapolasi 10 hari"],
                        ["Deteksi surplus", "daya terukur PZEM", "kondisi aki (INA226, float)", "daya PV tidak terukur pada purwarupa"],
                        ["Kendali", "CSTC, gerbang SoC 95/85 %", "CSTC v2: 98/90 %, proteksi", "menekan pengambilan isi aki"],
                        ["SCC dan aki", "MPPT 20 A; aki 7 Ah", "PWM 30 A; 3 × 9 Ah", "harga; durasi beban sebelum DoD 50 %"],
@@ -307,18 +307,18 @@ add({"kind": "content", "title": "Dampak Solusi",
      "sub": "Pada satu rumah dampaknya kecil; berarti bila diterapkan pada sistem dengan surplus besar",
      "els": [card(0.5, 1.5, 6.05, 2.4, "Ekonomi", ["Modul Rp1,05 jt kembali modal dalam umurnya bila kurtailmen ≥ ±115 kWh/th", "Relevan untuk PLTS off-grid desa yang tidak bisa membuang surplus"], size=14),
              card(6.78, 1.5, 6.05, 2.4, "Keselamatan", ["Koordinasi sekring IB ≤ In ≤ IZ", "Proteksi aki dua lapis (AUTO 11,9 V, MANUAL 11,5 V)", "Akses jarak jauh lewat akun dan TLS"], size=14),
-             card(0.5, 4.1, 6.05, 2.35, "Lingkungan", ["Batas atas emisi dihindari ±134 kg CO₂/tahun (basis Bab 6)", "Pinjaman isi aki dibatasi; aki bekas dikelola sebagai B3"], size=14),
+             card(0.5, 4.1, 6.05, 2.35, "Lingkungan", ["Batas atas emisi dihindari ±289 kg CO₂/tahun (Juli × 12)", "Pinjaman isi aki dibatasi; aki bekas dikelola sebagai B3"], size=14),
              card(6.78, 4.1, 6.05, 2.35, "Sosial dan SDGs", ["Kendali tetap di tangan pengguna (MANUAL, log)", "Tamu hanya melihat; identitas narasumber dijaga", "SDGs 7, 9, 11, 12"], size=14)]})
 add({"kind": "content", "title": "Kesimpulan",
      "sub": "JDSS EMS bekerja sebagai proof of concept pada purwarupa dan satu hari uji di rumah",
      "els": (baris_ikon(0.6, 1.6, 12.2, 1, "Dibangun", "Purwarupa PLTS 12 V dengan PCB ESP32, INA226, PZEM-004T, tiga kanal relai, firmware CSTC v2, dan dashboard web ber-MQTT TLS dan Firebase.", h=1.05, size=15)
              + baris_ikon(0.6, 2.85, 12.2, 2, "Terbukti", "Akurasi sensor sesuai target, urutan tambah–lepas dan jeda 6 s pada mode tes, 22 fitur dashboard, dan di rumah: terpangkas 3,2 jam → ±5 menit dengan 0,53 kWh terserap.", h=1.05, size=15)
-             + baris_ikon(0.6, 4.1, 12.2, 3, "Masalah nyata tetapi kecil per rumah", "Juli 2026: 36,19 kWh terbuang (5,2 %); 12 bulan ±62 kWh/th. Kelayakan ekonomi bergantung pada pola surplus.", h=1.05, size=15)
+             + baris_ikon(0.6, 4.1, 12.2, 3, "Masalah nyata tetapi kecil per rumah", "Juli 2026: 36,19 kWh terbuang (5,2 %). Kelayakan ekonomi bergantung pada berapa bulan per tahun berpola seperti Juli.", h=1.05, size=15)
              + baris_ikon(0.6, 5.35, 12.2, 4, "Belum dibuktikan", "Lepas bertingkat 98/90 %, proteksi tegangan rendah di alat, latensi telemetri milidetik, dan uptime 24 jam.", h=1.05, size=15))})
 add({"kind": "content", "title": "Hal yang Perlu Diputuskan Bersama Pembimbing",
      "sub": "Agar laporan C-501 konsisten sebelum dikumpulkan",
      "els": [card(0.5, 1.5, 6.05, 1.55, "1  Judul final", ["Sampul dan pengesahan masih [ISI]"], size=15, bullets=False),
-             card(6.78, 1.5, 6.05, 1.55, "2  Satu basis angka kurtailmen", ["Bab 1.5: 434 kWh/th (Juli × 12) · Bab 6: 180 · data 12 bulan: 62"], size=15, bullets=False),
+             card(6.78, 1.5, 6.05, 1.55, "2  Biaya modul C₀", ["Rp1.050.000 (C-251) atau RAB rumah Rp1.369.740 / Rp1.082.540?"], size=15, bullets=False),
              card(0.5, 3.25, 6.05, 1.55, "3  Before–after", ["Cukup satu hari di rumah, atau ditambah uji beberapa minggu?"], size=15, bullets=False),
              card(6.78, 3.25, 6.05, 1.55, "4  Uji yang belum dilakukan", ["Proteksi, lepas 98/90 %, uptime 24 jam: diuji atau dinyatakan keterbatasan?"], size=15, bullets=False),
              card(0.5, 5.0, 6.05, 1.45, "5  Firmware terpasang", ["Pastikan ESP32 memakai firmware (3) (ts milidetik, pompa 90 %)"], size=15, bullets=False),
@@ -365,7 +365,7 @@ add({"kind": "content", "title": "A1  Perhitungan Energi PV Terbuang (Metode B)"
                    ["E_buang Metode B", "36,19 kWh"], ["E_buang Metode A", "28,53 kWh"], ["Rata-rata per hari penuh", "36,19 ÷ 13 = 2,78 kWh"],
                    ["Porsi potensi", "36,19 ÷ 695,46 = 5,2 %"]]},
          note(0.5, 5.0, 12.3, 1.45, "Nilai rupiah dan proyeksi",
-              ["36,19 kWh × Rp1.444,70 = Rp52.284 per bulan; Juli × 12 = 434 kWh/tahun = Rp627.398/tahun (batas atas, karena bulan lain jauh lebih jarang penuh)."], size=13)]})
+              ["36,19 kWh × Rp1.444,70 = Rp52.284 per bulan; Juli × 12 = 434 kWh/tahun = Rp627.398/tahun (proyeksi dengan anggapan setiap bulan seperti Juli; diuji pada A3)."], size=13)]})
 NPV = [[1, 596045, 0.9434, 562306, -487694], [2, 610856, 0.89, 543660, 55966], [3, 626036, 0.8396, 525632, 581598], [4, 641593, 0.7921, 508202, 1089800],
        [5, 657537, 0.7473, 491350, 1581149], [6, 673876, 0.705, 475056, 2056206], [7, 690622, 0.6651, 459303, 2515509], [8, 707784, 0.6274, 444073, 2959582]]
 rp = lambda x: ("−" if x < 0 else "") + f"{abs(x):,}".replace(",", ".")
@@ -386,10 +386,11 @@ add({"kind": "content", "title": "A3  Sensitivitas Payback S5",
      "els": [img("a_02.png", 0.5, 1.45, 6.6, 3.5, border=True),
              {"t": "table", "x": 7.35, "y": 1.45, "w": 5.45, "colw": [2.35, 1.0, 1.25, 0.85], "size": 12.5, "rowh": 0.45, "align": ["l", "r", "r", "r"],
               "rows": [["Skenario", "kWh/th", "Bersih (Rp)", "Payback"],
-                       ["Data 12 bulan aktual", "62", "55.910", "18,8 th"], ["Batas atas selubung", "180", "222.535", "4,7 th"],
-                       ["Juli × 12, Metode A", "342", "451.871", "2,3 th"], [{"t": "Juli × 12, Metode B", "b": True}, {"t": "434", "b": True}, {"t": "581.592", "b": True}, {"t": "1,8 th", "b": True}]]},
+                       ["2 bulan seperti Juli", "72", "70.566", "14,9 th"], ["3 bulan seperti Juli", "109", "121.669", "8,6 th"],
+                       ["6 bulan seperti Juli", "217", "274.976", "3,8 th"], ["12 bulan, Metode A", "342", "451.871", "2,3 th"],
+                       [{"t": "12 bulan, Metode B", "b": True}, {"t": "434", "b": True}, {"t": "581.592", "b": True}, {"t": "1,8 th", "b": True}]]},
              box(0.5, 5.1, 12.3, 1.35, [
-                 P([R("Batas kritis: ", b=True, c=NAVY), R("E_kritis = [(C₀/n + O) / tarif] / rasio serap.  Payback ≤ 8 th (umur modul): (1.050.000/8 + 31.639) / 1.444,70 / 0,977 ≈ 115 kWh/th.  Payback ≤ 2 th (kriteria C-251): ≈ 394 kWh/th.")])],
+                 P([R("Batas kritis: ", b=True, c=NAVY), R("E_kritis = [(C₀/n + O) / tarif] / rasio serap.  Payback ≤ 8 th (umur modul): (1.050.000/8 + 31.639) / 1.444,70 / 0,977 ≈ 115 kWh/th ≈ 3,2 bulan seperti Juli.  Payback ≤ 2 th (kriteria C-251): ≈ 394 kWh/th ≈ 10,9 bulan.")])],
                  size=14, color=DARK, shape="round", fill=CARD, margin=0.16)]})
 add({"kind": "content", "title": "A4  SoC Coulomb Counting dan Ambang Kendali",
      "sub": "Konstanta firmware 18 November 2026 (aki 3 × 9 Ah = 27 Ah)",

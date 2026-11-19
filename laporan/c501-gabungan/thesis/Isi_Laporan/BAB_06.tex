@@ -17,37 +17,37 @@ Realisasi biaya purwarupa adalah Rp2.994.562, di bawah plafon Rp3.000.000 (Subba
 
 \subsection{Manfaat Ekonomi pada Rumah Studi Kasus}\label{sec:6.1.2}
 
-Dengan energi terkurtailmen paling banyak $\pm$180 kWh/tahun dan tarif Rp1.444,70/kWh, nilai energi yang terbuang di rumah studi kasus paling banyak $\pm$Rp260.046 per tahun. Simulasi \textit{replay} logika firmware pada data inverter memperlihatkan tiga beban menyerap 97,7 \% surplus (Subbab 1.5.4), sehingga surplus terserap $\pm$175,9 kWh/tahun. Simulasi itu memakai ambang lepas 98 \%, sama dengan firmware 18 November, tetapi tidak memodelkan syarat V \textless{} 12,7 V (log H9). Setelah dikurangi biaya daya modul sendiri (2,5 W, Rp31.639/tahun), manfaat bersihnya $\pm$Rp222.535/tahun.
+Dengan energi terkurtailmen $\pm$434 kWh/tahun (data Juli 2026 dengan anggapan setiap bulan berpola seperti Juli) dan tarif Rp1.444,70/kWh, nilai energi yang terbuang di rumah studi kasus $\pm$Rp627.398 per tahun. Simulasi \textit{replay} logika firmware pada data inverter memperlihatkan tiga beban menyerap 97,7 \% surplus (Subbab 1.5.4), sehingga surplus terserap $\pm$424,5 kWh/tahun. Simulasi itu memakai ambang lepas 98 \%, sama dengan firmware 18 November, tetapi tidak memodelkan syarat V \textless{} 12,7 V (log H9). Setelah dikurangi biaya daya modul sendiri (2,5 W, Rp31.639/tahun), manfaat bersihnya $\pm$Rp581.592/tahun.
 
-Dengan asumsi yang sama dengan C-251 (diskonto 6 \%, eskalasi tarif 3 \%, degradasi 0,5 \% per tahun), modul Rp1.050.000 diproyeksikan kembali modal dalam $\pm$4,7 tahun (terdiskonto $\pm$5,2 tahun), dengan NPV delapan tahun $\pm$Rp484.189, IRR $\pm$16 \%, dan rasio B/C $\pm$1,46 \textbf{\tanda{[CEK: cocokkan dengan keluaran hitung\_ekonomi.py Aisya]}}. Modul masih kembali modal dalam umur pakainya, tetapi jauh dari klaim C-251 (\textit{payback} 10,8 bulan, NPV Rp7,01 juta), dan tidak memenuhi kriteria ekonomi C-251 yaitu \textit{payback} $\leq$ 2 tahun, yang membutuhkan kurtailmen $\pm$394 kWh/tahun (Subbab 1.5.5).
+Dengan asumsi yang sama dengan C-251 (diskonto 6 \%, eskalasi tarif 3 \%, degradasi 0,5 \% per tahun), modul Rp1.050.000 diproyeksikan kembali modal dalam $\pm$1,8 tahun (terdiskonto $\pm$1,9 tahun), dengan NPV delapan tahun $\pm$Rp2.959.582, IRR $\pm$57 \%, dan rasio B/C $\pm$3,82, sama dengan Subbab 1.5.5. Angka ini memenuhi kriteria ekonomi C-251 (\textit{payback} $\leq$ 2 tahun, yang membutuhkan kurtailmen $\pm$394 kWh/tahun), tetapi tetap di bawah klaim C-251 (\textit{payback} 10,8 bulan, NPV Rp7,01 juta).
 
 Angka ekonomi rumah studi kasus dirangkum pada Tabel~\ref{tab:h-6-1}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.4096\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3641\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2262\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Ringkasan ekonomi S5 pada rumah studi kasus (basis kurtailmen paling banyak $\pm$180 kWh/tahun)}\label{tab:h-6-1}\\
+\caption{Ringkasan ekonomi S5 pada rumah studi kasus (basis kurtailmen Juli 2026 $\times$ 12 = $\pm$434 kWh/tahun)}\label{tab:h-6-1}\\
 \hline
 \rowcolor[gray]{0.92} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
 \endfirsthead
 \hline
 \rowcolor[gray]{0.92} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
 \endhead
-Kurtailmen tahunan (batas atas) & $\leq$ $\pm$180 kWh ($\pm$2,3 \% produksi PV) & Lampiran A R5 \\ \hline
-Nilai energi terbuang & $\leq$ $\pm$Rp260.046/tahun & 180 $\times$ Rp1.444,70 \\ \hline
-Surplus terserap (rasio simulasi 97,7 \%) & $\pm$175,9 kWh/tahun & R8 \\ \hline
+Kurtailmen tahunan (Juli $\times$ 12) & $\pm$434 kWh ($\pm$5,2 \% potensi PV) & Lampiran A R5 \\ \hline
+Nilai energi terbuang & $\pm$Rp627.398/tahun & 434 $\times$ Rp1.444,70 \\ \hline
+Surplus terserap (rasio simulasi 97,7 \%) & $\pm$424,5 kWh/tahun & R8 \\ \hline
 Biaya daya modul sendiri (2,5 W) & 21,9 kWh = Rp31.639/tahun & R10 \\ \hline
-Manfaat bersih & $\pm$Rp222.535/tahun & R13 \\ \hline
+Manfaat bersih & $\pm$Rp581.592/tahun & R13 \\ \hline
 Investasi modul kendali & Rp1.050.000 & R9 \\ \hline
-\textit{Payback} sederhana; terdiskonto & $\pm$4,7 tahun; $\pm$5,2 tahun & hitung\_ekonomi.py \\ \hline
-NPV\textsubscript{8}; IRR; rasio B/C & $\pm$Rp484.189; $\pm$16 \%; $\pm$1,46 & hitung\_ekonomi.py \\ \hline
-Kurtailmen minimum agar kembali modal dalam 8 tahun & $\pm$115 kWh/tahun & Subbab 1.5.5 \\ \hline
+\textit{Payback} sederhana; terdiskonto & $\pm$1,8 tahun; $\pm$1,9 tahun & hitung\_ekonomi.py \\ \hline
+NPV\textsubscript{8}; IRR; rasio B/C & $\pm$Rp2.959.582; $\pm$57 \%; $\pm$3,82 & hitung\_ekonomi.py \\ \hline
+Kurtailmen minimum agar kembali modal dalam 8 tahun & $\pm$115 kWh/tahun ($\pm$3,2 bulan seperti Juli) & Subbab 1.5.5 \\ \hline
 Kurtailmen untuk kriteria C-251 (\textit{payback} $\leq$ 2 tahun) & $\pm$394 kWh/tahun & Subbab 1.5.5 \\ \hline
-Tambahan impor PLN akibat beban AUTO & $\pm$10 kWh/tahun (basis 62); $\pm$30 kWh/tahun (diskalakan ke 180, kasar) & Log Lampiran 1; R14 \\ \hline
+Tambahan impor PLN akibat beban AUTO & $\pm$70 kWh/tahun ($\pm$16,5 \% surplus terserap, kasar) & Log Lampiran 1; R14 \\ \hline
 \end{longtable}
 \endgroup
-Karena 180 kWh/tahun adalah batas atas metode selubung, angka-angka ini adalah proyeksi kondisi terbaik bagi S5. Bila kurtailmen sebenarnya lebih kecil, \textit{payback} memanjang; modal baru tidak kembali dalam umur modul bila kurtailmen di bawah $\pm$115 kWh/tahun (Subbab 1.5.5). Selain itu, sebagian energi beban AUTO dipinjam dari aki dan baru diganti PLN pada malam hari. Simulasi dengan ambang 98 \% memperkirakan tambahan impor PLN $\pm$10 kWh/tahun pada basis 62 kWh; bila diskalakan sebanding ke basis 180 kWh, nilainya $\pm$30 kWh/tahun. Uji lapangan 14 November 2026 (0,53 kWh dalam 25 menit) tidak dapat diubah menjadi angka tahunan.
+Karena 434 kWh/tahun menganggap setiap bulan berpola seperti Juli 2026, angka-angka ini adalah proyeksi kondisi terbaik bagi S5. Bila hanya sebagian bulan berpola seperti Juli, \textit{payback} memanjang; modal baru tidak kembali dalam umur modul bila kurtailmen di bawah $\pm$115 kWh/tahun, setara $\pm$3,2 bulan seperti Juli (Subbab 1.5.5). Selain itu, sebagian energi beban AUTO dipinjam dari aki dan baru diganti PLN pada malam hari. Simulasi dengan ambang 98 \% memperkirakan tambahan impor PLN sebesar $\pm$16,5 \% dari surplus terserap, atau $\pm$70 kWh/tahun pada basis 434 kWh. Uji lapangan 14 November 2026 (0,53 kWh dalam 25 menit) tidak dapat diubah menjadi angka tahunan.
 
-Kesimpulannya, dari sisi tagihan listrik JDSS EMS di rumah studi kasus berada di batas layak: kembali modal dalam umur modul hanya bila kurtailmen mendekati batas atasnya. Penyebabnya bukan biaya alat, melainkan masalahnya yang tidak besar: produksi PV harian rumah ini (21,3 kWh) hampir sama dengan konsumsinya (21,6 kWh), sehingga aki jarang penuh. Manfaat lain yang tidak tercermin di tarif adalah air terpompa dan air hangat dari energi yang semula terbuang, serta aki yang tidak lagi tertahan penuh berjam-jam di tegangan tinggi.
+Kesimpulannya, dari sisi tagihan listrik JDSS EMS di rumah studi kasus layak bila pola Juli 2026 sering berulang, tetapi kelayakannya bergantung kuat pada jumlah bulan berpola seperti Juli: modal kembali dalam umur modul bila setidaknya $\pm$3,2 bulan per tahun berpola seperti Juli. Penyebabnya bukan biaya alat, melainkan masalahnya yang tidak besar: pada Juli 2026 produksi PV harian rumah ini (21,3 kWh) hanya sedikit di atas keluaran AC inverter (16,7 kWh/hari) ditambah rugi pengisian aki, sehingga aki penuh pada 13 dari 31 hari. Manfaat lain yang tidak tercermin di tarif adalah air terpompa dan air hangat dari energi yang semula terbuang, serta aki yang tidak lagi tertahan penuh berjam-jam di tegangan tinggi.
 
 
 \setcounter{subsection}{2}
@@ -154,7 +154,7 @@ Pemanfaatan surplus mengurangi emisi hanya bila energi itu menggantikan listrik 
 \end{equation}
 dengan FE\textsubscript{grid} faktor emisi sistem Jawa-Madura-Bali. Dari ESDM didapat angka 0,87 tCO\textsubscript{2}/MWh \cite{h-H16}. Konsumsi modul sendiri 2,5 W setara 21,9 kWh/tahun.
 
-Dengan $\pm$175,9 kWh/tahun terserap dan 21,9 kWh/tahun konsumsi modul: m\textsubscript{CO2} $\leq$ (175,9 $-$ 21,9) $\times$ 0,87 $\approx$ 134 kg CO\textsubscript{2}/tahun, sebelum dikurangi tambahan impor PLN. Bila taksiran kasar tambahan impor $\pm$30 kWh/tahun (Subbab 6.1.2) ikut dikurangi, batas atasnya menjadi (175,9 $-$ 21,9 $-$ 29,9) $\times$ 0,87 $\approx$ 108 kg CO\textsubscript{2}/tahun. Angka ini batas atas, karena memakai batas atas kurtailmen dan menganggap seluruh energi terserap menggantikan listrik PLN. Konsumsi modul sendiri memakan $\pm$12 \% manfaat itu, sehingga Spesifikasi No. 7 penting: modul penyerap surplus yang boros dapat meniadakan manfaat lingkungannya sendiri. Bagian terbesar konsumsi itu berasal dari regulator linear (Tabel~\ref{tab:h-4-5}); modul \textit{step-down} akan menghemat $\pm$1 W atau $\pm$8,8 kWh/tahun.
+Dengan $\pm$424,5 kWh/tahun terserap dan 21,9 kWh/tahun konsumsi modul: m\textsubscript{CO2} $\leq$ (424,5 $-$ 21,9) $\times$ 0,87 $\approx$ 350 kg CO\textsubscript{2}/tahun, sebelum dikurangi tambahan impor PLN. Bila taksiran kasar tambahan impor $\pm$70 kWh/tahun (Subbab 6.1.2) ikut dikurangi, batas atasnya menjadi (424,5 $-$ 21,9 $-$ 70,0) $\times$ 0,87 $\approx$ 289 kg CO\textsubscript{2}/tahun. Angka ini batas atas, karena memakai proyeksi Juli $\times$ 12 dan menganggap seluruh energi terserap menggantikan listrik PLN. Konsumsi modul sendiri memakan $\pm$5 \% manfaat itu, sehingga Spesifikasi No. 7 penting: modul penyerap surplus yang boros dapat meniadakan manfaat lingkungannya sendiri. Bagian terbesar konsumsi itu berasal dari regulator linear (Tabel~\ref{tab:h-4-5}); modul \textit{step-down} akan menghemat $\pm$1 W atau $\pm$8,8 kWh/tahun.
 
 Pada PLTS \textit{off-grid} yang didukung genset, surplus yang menggantikan bahan bakar diesel menghindari emisi pembakaran secara langsung.
 

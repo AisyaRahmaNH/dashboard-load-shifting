@@ -16,16 +16,16 @@ R1 & Kapasitas PV & 4,95 kWp (9 $\times$ 550 Wp) & Inventaris pengguna; C-251 A1
 R2 & Kapasitas baterai & 24 kWh (5 $\times$ 48 V $\times$ 100 Ah) \textbf{\tanda{[CEK: LFP 15 sel?]}} & C-251 A2 \\ \hline
 R3 & Setelan \textit{bulk} dan \textit{float} inverter & 52,5 V & Data DESS; C-251 A10b \\ \hline
 R4 & Tarif listrik R-1/TR 1.300--2.200 VA & Rp1.444,70/kWh & \cite{a-A3} \textbf{[VERIFIKASI: tarif triwulan IV 2026]} \\ \hline
-R5 & Kurtailmen tahunan & $\leq$ $\pm$180 kWh ($\pm$0,49 kWh/hari; $\pm$2,3 \% produksi) & Batas atas metode selubung, data inverter Sep 2025--Agu 2026 \cite{i-2}; keputusan tim 17 Nov. C-251: 936 kWh (gugur) \\ \hline
-R6 & Produksi PV tahunan & $\pm$7,7 MWh (21,3 kWh/hari) & Data inverter, 299 hari lengkap \\ \hline
-R7 & Hari kurtailmen & 33 hari ($\geq$ 30 menit) per tahun & \cite{i-2} \\ \hline
-R8 & Surplus terserap per tahun & $\pm$175,9 kWh (97,7 \% $\times$ R5) & Rasio serapan simulasi \textit{replay} ambang 98 \% (= firmware 18 Nov); syarat V \textless{} 12,7 V tidak dimodelkan \\ \hline
+R5 & Kurtailmen tahunan & $\pm$434 kWh (36,19 kWh/bulan $\times$ 12; $\pm$5,2 \% potensi PV) & Data logger Juli 2026, Metode B, dengan anggapan setiap bulan seperti Juli \cite{i-2}. C-251: 936 kWh (gugur) \\ \hline
+R6 & Produksi PV tahunan & $\pm$7,9 MWh (659,27 kWh/bulan $\times$ 12) & Data inverter Juli 2026 \\ \hline
+R7 & Hari baterai penuh & 13 dari 31 hari (Juli 2026) & \cite{i-2} \\ \hline
+R8 & Surplus terserap per tahun & $\pm$424,5 kWh (97,7 \% $\times$ R5) & Rasio serapan simulasi \textit{replay} ambang 98 \% (= firmware 18 Nov); syarat V \textless{} 12,7 V tidak dimodelkan \\ \hline
 R9 & Investasi modul kendali rumah & Rp1.050.000 \textbf{\tanda{[CEK]}} & C-251 Tabel 1.8 \\ \hline
 R10 & Daya parasit modul & 2,5 W $\rightarrow$ 21,9 kWh/tahun $\rightarrow$ Rp31.639/tahun & C-251 A19--A20 \\ \hline
 R11 & Diskonto, eskalasi tarif, degradasi PV & 6 \%, 3 \%, 0,5 \% per tahun & C-251 A25b--d \\ \hline
 R12 & Harga modul baterai 4,8 kWh & Rp12.000.000 & Keterangan pemilik; C-251 A17 \\ \hline
-R13 & Manfaat bersih S5; \textit{payback}; NPV\textsubscript{8} & $\pm$Rp222.535/tahun; $\pm$4,7 tahun; $\pm$Rp484.189 & R8 $\times$ R4 $-$ R10; Subbab 6.1.2 \textbf{\tanda{[CEK: hitung\_ekonomi.py]}} \\ \hline
-R14 & Tambahan impor PLN akibat beban AUTO & $\pm$10,3 kWh/tahun (basis 62); $\pm$30 kWh/tahun bila diskalakan ke basis 180 (kasar) & Log Lampiran 1; Subbab 6.1.2 \textbf{\tanda{[CEK]}} \\ \hline
+R13 & Manfaat bersih S5; \textit{payback}; NPV\textsubscript{8} & $\pm$Rp581.592/tahun; $\pm$1,8 tahun; $\pm$Rp2.959.582 & R8 $\times$ R4 $-$ R10; Subbab 1.5.5 dan 6.1.2 \\ \hline
+R14 & Tambahan impor PLN akibat beban AUTO & $\pm$70 kWh/tahun ($\pm$16,5 \% $\times$ R8, kasar) & Rasio simulasi \textit{replay}; Subbab 6.1.2 \\ \hline
 \multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Purwarupa}} \\ \hline
 P1 & Panel surya & 50 Wp; V\textsubscript{mp} 18,24 V; I\textsubscript{mp} 2,75 A; I\textsubscript{sc} 2,87 A & Lembar data ST Solar SP050W-36-M \\ \hline
 P2 & Kapasitas aki & 3 $\times$ 12 V 9 Ah = 27 Ah ($\pm$324--346 Wh) & Firmware KAPASITAS\_AH \\ \hline
@@ -71,7 +71,7 @@ B2 & Titik ukur INA226 dan PZEM-004T terhadap multimeter (sebelum expo) & X-Bann
 B3 & Jeda \textit{dashboard} $\rightarrow$ relai 0,09 s & \textbf{\tanda{[ISI: cara ukur dan jumlah ulangan]}} & 5.1.8 & \textbf{\tanda{[ISI]}} \\ \hline
 B4 & Log kejadian Firebase 28 Okt--7 Nov 2026 (1.882 kejadian) & Realtime Database kejadian; CSV & 5.1.10 & Ada \\ \hline
 B5 & Data inverter rumah 8 dan 14 Nov 2026 & Ekspor DESS & 5.1.11 & Ada; \textbf{\tanda{[ISI: lampirkan tabel 5 menit]}} \\ \hline
-B6 & Data inverter rumah Agu 2025--Agu 2026 & bukti-analisis/ & 1.1.2, 1.5 & Ada (berkas besar; cukup ringkasan) \\ \hline
+B6 & Data inverter rumah Juli 2026 & bukti-analisis/ & 1.1.2, 1.5 & Ada (berkas besar; cukup ringkasan) \\ \hline
 B7 & Riwayat Firebase uji ulang (ac\_w, on1--on3) & Ekspor via ekspor\_riwayat.py & 5.1.3, 5.1.9, 5.1.11 & Belum ada (tidak ada uji ulang, keputusan 16 Nov) \\ \hline
 B8 & Foto pengukuran dan alat & --- & Bab 5 & \textbf{\tanda{[ISI]}} \\ \hline
 \end{longtable}
