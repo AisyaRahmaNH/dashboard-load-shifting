@@ -189,7 +189,7 @@ Selama $\pm$9 menit uji terjadi empat operasi relai yang dipicu logika (dua pena
 S1 & Siang cerah, aki penuh oleh PV, beban bertambah & \textbf{Terbukti} (rumah) & Rumah 14 Nov: aki penuh 10.03, beban prioritas ON 10.08 dan 10.13 dengan PV yang sebelumnya dipangkas (Subbab 5.1.11) \\ \hline
 S2 & Surplus hilang (beban besar / awan), beban dilepas & \textbf{Terbukti} & Purwarupa (Tabel~\ref{tab:z-5-1}) dan rumah 14 Nov pukul 10.33 \\ \hline
 S3 & Malam: tidak ada penambahan walau SoC tinggi & Belum diuji & Didukung analisis: tegangan tidak dapat tertahan pada \textit{float} tanpa PV \\ \hline
-S4 & Proteksi tegangan rendah (kanal AUTO) dan pemutus keras kanal MANUAL (firmware 18 Nov) & Belum diuji & Prosedur tersedia (log Lampiran 3); sesuaikan dengan perubahan 18 Nov \\ \hline
+S4 & Proteksi tegangan rendah (kanal AUTO) dan pemutus keras kanal MANUAL (firmware 18 Nov) & Belum diuji & Prosedur tersedia (Subbab 4.3.3.1); sesuaikan dengan perubahan 18 Nov \\ \hline
 S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal AUTO padam setelah \textgreater{} 10 s tanpa data \\ \hline
 \end{longtable}
 \endgroup
@@ -250,6 +250,35 @@ S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal 
 22 & Deploy Vercel & -- & Push ke main $\rightarrow$ situs diperbarui; build gagal tidak menimpa & Berhasil (sejak Okt) & Berhasil (18 Nov 2026) \\ \hline
 \end{longtable}
 \endgroup
+
+Gambar~\ref{fig:a-5-web1}--\ref{fig:a-5-web5} adalah bukti pendukung Tabel~\ref{tab:a-5-1} yang tidak ditampilkan pada Subbab 4.3.5: pesan galat saat masuk, mode gelap, log kejadian, tampilan ponsel, dan koneksi ESP32 serta \textit{dashboard} ke broker EMQX. Semua tangkapan layar diambil dari \url{https://lsh-a02.vercel.app} saat terhubung ke ESP32 asli pada 18 November 2026.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth,height=0.6\textheight,keepaspectratio]{a_16.png}
+\caption{Halaman Masuk menampilkan pesan galat Bahasa Indonesia saat kata sandi salah, bukti fitur 1 Tabel~\ref{tab:a-5-1} (alamat surel disamarkan) (18 November 2026)}\label{fig:a-5-web1}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_17.png}
+\caption{Beranda dalam mode gelap saat terhubung ke ESP32 asli, bukti fitur 21 Tabel~\ref{tab:a-5-1} (18 November 2026)}\label{fig:a-5-web2}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_18.png}
+\caption{Log Kejadian di halaman Riwayat Data dengan tombol unduh CSV data rentang dan log kejadian (18 November 2026)}\label{fig:a-5-web3}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.45\linewidth,height=0.6\textheight,keepaspectratio]{a_19.png}
+\caption{Tampilan Beranda di layar ponsel (lebar 375 px): navigasi menjadi tombol Menu (18 November 2026)}\label{fig:a-5-web4}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_20.png}
+\caption{EMQX Cloud Console, deployment lsh-a02 $\rightarrow$ Monitor $\rightarrow$ Clients: ESP32 (esp32-a02-000000, akun esp32-a02) dan tiga sesi dashboard (akun dashboard-a02) berstatus Connected; alamat IP disamarkan (18 November 2026)}\label{fig:a-5-web5}
+\end{figure}
+
 Bukti fitur 9, 10, dan 14 diambil dari log kejadian Realtime Database (rumah/rumah1/kejadian) yang mencatat setiap perintah dari \textit{dashboard} beserta uid pengirim dan setiap pelepasan otomatis dari firmware. Ringkasannya per hari ditunjukkan pada Tabel~\ref{tab:a-5-2}. Data dari simulator diberi tanda palsu dan tidak ikut dihitung.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}

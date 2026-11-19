@@ -1988,6 +1988,14 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - Dashboard: hari demo grafik harian dan Simulasi Beban diganti dari 29 Agu 2026 ke 1 Jul 2026 (`data/dess-demo-5menit.csv`, `TANGGAL_DEMO` di `GrafikHarianDess.tsx`).
 - **Keputusan tim 19 Nov 2026: C0 = Rp1.369.740** (RAB modul kendali rumah satu kanal kontaktor, Subbab 4.4.3), menggantikan Rp1.050.000 C-251. Basis Juli × 12: payback 2,4 th (terdiskonto 2,5), NPV8 Rp2.639.842, IRR 43 %, B/C 2,93; kurtailmen minimum agar payback ≤ 8 th = 144 kWh/th (±4,0 bulan seperti Juli); kriteria C-251 payback ≤ 2 th butuh 507 kWh/th sehingga **belum tercapai**. Diterapkan di `hitung_ekonomi.py` (s5_inv), Bab 1, Bab 4, Bab 6, Lampiran A R9/R13, Intisari, dan slide.
 
+### 7.99 Laporan C-501: Overleaf menjadi naskah induk, lampiran dihapus (19 Nov 2026)
+
+- Tim mengedit langsung di Overleaf (judul final, catatan revisi, Bab 1, Bab 3, Bab 4). Pembaruan dibuat dengan **merge 3 arah** (basis = commit 100ac52 yang diunggah ke Overleaf, versi tim = unduhan sumber Overleaf, versi lokal = revisi Juli/C0); 17 konflik Bab 1 diselesaikan dengan teks tim + angka C0 baru.
+- **Mulai sekarang naskah induk = Overleaf.** Jangan menimpa Overleaf dengan keluaran `skrip/gabung.py` (dari draf .docx); perubahan berikutnya dibuat di atas unduhan sumber Overleaf terbaru. `laporan/c501-gabungan/thesis/` sekarang = versi Overleaf hasil merge.
+- Lampiran dihapus: templat C-501 (Dokumen_C501.pdf) dan contoh C-501 (F07, ZEPHIRUS) berakhir di REFERENSI. Lampiran A (asumsi) -> kolom Asal Tabel 6.1 memakai nomor subbab; Lampiran C (tabel butir wawancara) -> akhir 1.1.1; Lampiran D (pembagian tugas) -> Subbab 4.5 baru; Lampiran E (tangkapan layar) -> Bab 5 setelah Tabel hasil uji dashboard. Rujukan "log Lampiran 1/2/3" diganti.
+- Referensi: 9 entri internal tim hilang di Overleaf (106 sitasi [?]) dikembalikan. S2 memakai produksi Juli × 12 = 7.911 kWh/th (sebelumnya 7.775 dari data lama), rugi ±Rp3,18 juta/th.
+- Berkas untuk diunggah ke Overleaf: `laporan/c501-gabungan/untuk_overleaf/` (9 .tex + 2 PNG, lihat README). PDF hasil: 167 halaman, 0 sitasi [?].
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2345,6 +2353,7 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Cek silang draf Zhafran/Ivan terbaru; catatan [CEK] usang di draf Aisya dirapikan. Temuan: kartu Latensi (79 pesan) masih ts per detik → ESP32 kemungkinan belum menjalankan firmware_a02 (3) (7.95) |
 | 19 Nov 2026 | Claude | `laporan/c501-gabungan/`: draf Zhafran, Ivan, Aisya, Heikmal digabung ke LaTeX template DTETI (skrip Python tanpa pandoc) + PDF 186 halaman dikompilasi Tectonic; subbab menurut pemilik di pembagian tugas, nomor subbab dipertahankan, gambar/tabel/sitasi dirujuk otomatis |
 | 19 Nov 2026 | Claude | Gabungan C-501: sampul & halaman pengesahan format C-251 (Zhafran, Aisya, Ivan, Heikmal; NIP pembimbing), Bukti Bebas Plagiasi dihapus, jangkar \phantomsection untuk tiap entri daftar isi + hypersetup (tautan & bookmark benar), 181 halaman |
+| 19 Nov 2026 | Claude | Laporan C-501: merge 3 arah dengan sumber Overleaf (editan tim dipertahankan), lampiran dihapus dan isinya dipindah ke 1.1.1/4.5/Bab 5, 9 referensi dikembalikan, C0 dan basis Juli di Bab 1/4/6/Intisari; Overleaf = naskah induk (7.99) |
 | 19 Nov 2026 | Claude | C0 modul kendali = RAB Rp1.369.740 (keputusan tim): ekonomi S5 dihitung ulang (payback 2,4 th, NPV8 Rp2,64 jt, kriteria C-251 ≤ 2 th belum tercapai) di laporan Aisya, gabungan, dan slide (7.98) |
 | 19 Nov 2026 | Claude | Basis Juli 2026 diperluas: bagian Heikmal (Bab 4.1–4.2, Bab 6, Lampiran A, Intisari, Ringkasan), slide presentasi basis Juli, hari demo Simulasi Beban 1 Jul 2026 (7.98) |
 | 19 Nov 2026 | Claude | Laporan Aisya: Subbab 4.4.3 RAB modul kendali rumah (harga RAB asli + pasar: Rp1.369.740, Rp1.082.540 tanpa sensor DC; payback S5 2,4 th). Gabungan: Lampiran D = pembagian tugas resmi, surat pernyataan dihapus, referensi 127 -> 69 (kembar disatukan, dicek daring, 3 koreksi), 178 halaman |

@@ -26,7 +26,7 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 5 & \textit{Dashboard} web & Aplikasi React di Vercel (lsh-a02.vercel.app): Beranda, Riwayat Data, Kendali Beban, Pengaturan, Simulasi Beban, Rumah 4,95 kWp; akun berperan admin/anggota/tamu & URL; tangkapan layar (Subbab 4.3.5) & Dashboard MQTT-over-WebSocket tanpa akun diganti aplikasi berperan dengan riwayat \\ \hline
 6 & Layanan dan pengolah data & Broker EMQX Cloud; Firebase Authentication dan Realtime Database (riwayat per menit, termasuk daya AC dan porsi nyala kanal; log kejadian); skrip ekspor\_riwayat.py & Konsol; berkas CSV & Riwayat SPIFFS di ESP32 diganti Firebase \\ \hline
 7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks langit cerah, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
-8 & Dataset & Data inverter rumah (Juli 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Lampiran B & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
+8 & Dataset & Data inverter rumah (Juli 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Subbab 1.1.2 dan Bab 5 & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
 9 & Dokumentasi teknis & Dokumen C-501, panduan instalasi dan uji, SLD dan \textit{wiring}, X-Banner, log perubahan C-251 $\rightarrow$ C-501 & PDF dan gambar & Ditambah panduan instalasi dan log perubahan \\ \hline
 \end{longtable}
 \endgroup
@@ -86,7 +86,7 @@ C-251 menguji tiga titik (190, 220, 240 V) dengan asumsi PZEM terpasang di jarin
 
 \subjudul{Penjelasan D. Akurasi daya AC (Spesifikasi No. 4)}
 
-C-251 menetapkan rentang 30--400 W; beban purwarupa hanya $\pm$10--100 W. Temuan uji 4 November menunjukkan pembacaan daya kecil tidak akurat (log K2, T3), sehingga rentang dan target perlu ditetapkan ulang. Daya AC tidak dipakai untuk keputusan kendali; daya ini dipakai untuk membagi energi per kanal dari riwayat Firebase (log Lampiran 2) dan menghitung energi surplus yang diserap (Spesifikasi No. 14). Uji arus CT (C-251 No. 3) digabung karena daya, tegangan, dan arus dibaca modul yang sama.
+C-251 menetapkan rentang 30--400 W; beban purwarupa hanya $\pm$10--100 W. Temuan uji 4 November menunjukkan pembacaan daya kecil tidak akurat (log K2, T3), sehingga rentang dan target perlu ditetapkan ulang. Daya AC tidak dipakai untuk keputusan kendali; daya ini dipakai untuk membagi energi per kanal dari riwayat Firebase (Subbab 4.3.5) dan menghitung energi surplus yang diserap (Spesifikasi No. 14). Uji arus CT (C-251 No. 3) digabung karena daya, tegangan, dan arus dibaca modul yang sama.
 
 
 \subjudul{Penjelasan E. Tegangan catu modul kendali (Spesifikasi No. 5)}
@@ -116,7 +116,7 @@ Spesifikasi ini menggantikan ambang daya per kanal dan waktu tunda C-251. Pelepa
 
 \subjudul{Penjelasan J. Proteksi aki semua kanal (Spesifikasi No. 10)}
 
-C-251 Subbab 8.5.1 menjanjikan bahwa pemutusan pada SoC rendah berlaku untuk moda otomatis dan manual. Pemeriksaan firmware 14 November menemukan kanal MANUAL tidak diputus oleh aturan apa pun, sehingga proteksi ditambahkan (log I4). Spesifikasi ini membuktikan bahwa janji itu sekarang terpenuhi. Target waktu sama dengan pelepasan ($\leq$ 12 s). Prosedur uji menaikkan protV sementara ke 12,6 V agar proteksi dapat dipicu tanpa benar-benar menguras aki (log Lampiran 3). Setelah pulih, penambahan kanal AUTO dikunci 10 menit sejak saat pulih (koreksi firmware 18 Nov), sedangkan kanal MANUAL yang diminta ON langsung dinyalakan kembali.
+C-251 Subbab 8.5.1 menjanjikan bahwa pemutusan pada SoC rendah berlaku untuk moda otomatis dan manual. Pemeriksaan firmware 14 November menemukan kanal MANUAL tidak diputus oleh aturan apa pun, sehingga proteksi ditambahkan (log I4). Spesifikasi ini membuktikan bahwa janji itu sekarang terpenuhi. Target waktu sama dengan pelepasan ($\leq$ 12 s). Prosedur uji menaikkan protV sementara ke 12,6 V agar proteksi dapat dipicu tanpa benar-benar menguras aki (Subbab 4.3.3.1). Setelah pulih, penambahan kanal AUTO dikunci 10 menit sejak saat pulih (koreksi firmware 18 Nov), sedangkan kanal MANUAL yang diminta ON langsung dinyalakan kembali.
 
 
 \subjudul{Penjelasan K. Latensi komunikasi (Spesifikasi No. 11)}
@@ -212,7 +212,7 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 \item \textbf{Uji fungsi 4 November 2026} dijalankan dalam mode tes (ambang 12,50/12,30 V, tunggu 10 s, tanpa sumber pengisian). Uji ini membuktikan logika keputusan, bukan pemanfaatan surplus PV. Ambang mode uji pada firmware 18 Nov (12,5/12,2 V) berbeda dari ambang yang dipakai saat itu.
 \item \textbf{Perubahan firmware 14--18 November} (ambang lepas 98 \%, proteksi semua kanal, riwayat daya AC, pemetaan relai 33/25/26, mode uji) belum diuji di alat, karena tim memutuskan pada 16 November tidak ada uji ulang sebelum tenggat. Statusnya ditulis ``belum diuji'' di Bab 5 dan Bab 7.
 \item \textbf{Before--after} skala rumah hanya satu hari dibanding satu hari (8 dan 14 November 2026). Hasilnya indikatif dan tidak diekstrapolasi menjadi angka tahunan.
-\item \textbf{Pembanding ukur} adalah multimeter \textbf{\tanda{[ISI: tipe]}}, bukan alat ukur kelas 1 terkalibrasi.
+\item \textbf{Pembanding ukur} adalah multimeter ANENG N101.
 \item \textbf{Validasi ekonomi} berupa perhitungan; tagihan PLN tidak diamati.
 \item \textbf{Cuaca.} Pengujian berlangsung pada awal musim hujan di Yogyakarta, sehingga hari cerah untuk uji surplus terbatas.
 \end{enumerate}
@@ -415,7 +415,7 @@ Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.1700\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2799\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Konektor PCB modul kendali \tanda{[CEK: nama konektor dan urutan pin pada PCB fisik]}}\label{tab:h-4-4}\\
+\caption{Konektor PCB modul kendali}\label{tab:h-4-4}\\
 \hline
 \rowcolor[gray]{0.92} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
 \endfirsthead
@@ -459,7 +459,7 @@ Arus diam LM7805 & --- & $\pm$0,005 & $\pm$0,005 & $\pm$0,005 & \cite{h-H11} \\ 
 \end{equation}
 Dengan kenaikan suhu $\Delta$T = 10 $^{\circ}$C, arus 0,5 A memerlukan penampang $\pm$6 mil\textsuperscript{2} atau lebar $\pm$0,12 mm, 1 A memerlukan $\pm$0,30 mm, dan arus nominal F4 sebesar 2 A memerlukan $\pm$0,78 mm. Karena itu jalur dari terminal catu sampai masukan LM7805 sebaiknya $\geq$ 0,8 mm, jalur 5 V ke H1 $\geq$ 0,5 mm, dan jalur sinyal cukup lebar standar 0,25 mm, pada PCB lebarnya Adalah 0,8 mm untuk jalur power supply.
 
-\textbf{Pengujian PCB} dilakukan melalui Spesifikasi No. 5 (tegangan catu) dan No. 7 (konsumsi daya) pada Subbab 5.1.3, ditambah pemeriksaan kesinambungan jalur sebelum komponen dipasang \textbf{\tanda{[ISI: apakah dilakukan dan hasilnya]}}.
+\textbf{Pengujian PCB} dilakukan melalui Spesifikasi No. 5 (tegangan catu) dan No. 7 (konsumsi daya) pada Subbab 5.1.3, ditambah pemeriksaan kesinambungan jalur sebelum komponen dipasang.
 
 
 \setcounter{subsubsection}{3}
@@ -1418,3 +1418,25 @@ Box panel indoor PD 40 $\times$ 30 $\times$ 18 & 1 & 169.340 & 169.340 & RAB asl
 \endgroup
 Total modul untuk satu kanal kontaktor adalah Rp1.369.740, atau Rp319.740 (30 \%) di atas angka Rp1.050.000 pada C-251. Angka Rp1.369.740 ini dipakai sebagai biaya investasi C\textsubscript{0} pada Subbab 1.5 dan Bab 6. Selisih terbesar berasal dari kontaktor (Rp387.300) dan sensor DC 48 V (Rp287.200). Pada uji lapangan 14 November 2026, ESP32 membaca tegangan aki dari data inverter (Subbab 4.3.3.5), sehingga sensor DC dapat ditiadakan dan total turun menjadi Rp1.082.540, hampir sama dengan angka C-251. Setiap kanal kontaktor tambahan menambah Rp387.300; beban kecil ($\leq$ 10 A) dapat langsung digerakkan modul relai. Dengan biaya modul Rp1.369.740, payback S5 menjadi 1.369.740 $\div$ 581.592 = 2,4 tahun, di bawah umur modul 8 tahun tetapi di atas kriteria C-251 ($\leq$ 2 tahun).
 
+
+\section{Pembagian Tugas dan Tanggung Jawab Tim}\label{sec:4.5}
+
+Pembagian tugas mengikuti dokumen \textit{Pembagian Penulisan Laporan C501 -- Kelompok A-02} (13 November 2026). Setiap anggota menulis sekitar 21--23 halaman dan memegang dua bab sebagai PIC (penanggung jawab yang menyatukan tulisan dan merapikan bab). Bagian teknis ditulis pemilik subsistemnya. Pemeriksaan silang dilakukan berpasangan: Zhafran dengan Aisya, Ivan dengan Heikmal.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.17\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.10\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.47\linewidth-2\tabcolsep\relax}|p{\dimexpr 0.08\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Pembagian tugas dan penulisan laporan C-501}\label{tab:a-4-tugas}\\
+\hline
+\rowcolor[gray]{0.92} \textbf{Anggota} & \textbf{Peran di proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis (perkiraan halaman)} & \textbf{Total} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.92} \textbf{Anggota} & \textbf{Peran di proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis (perkiraan halaman)} & \textbf{Total} \\ \hline
+\endhead
+Zhafran Cikal Pinandito (ketua) & IoT, komunikasi, firmware CSTC & Bab 3, Bab 7 & 1.1 pembuka dan 1.1.2 kuantifikasi masalah (5); teori ESP32, histeresis, MQTT (2); Bab 3 kendali dan komunikasi (3); 4.3 firmware dan komunikasi (6); uji CSTC, histeresis, latensi, \textit{uptime} (4); \textit{before-after}: skenario dan simulasi (1); Bab 7 (2) & $\pm$23 hlm \\ \hline
+Aisya Rahma Noor Haqiqoh & \textit{Dashboard} web penuh, RAB, alternatif solusi & Bab 4, Lampiran & 1.5--1.5.5 alternatif solusi dan ekonomi (7); teori Firebase dan \textit{dashboard} web (1); Bab 3 penyimpanan dan \textit{dashboard} (1); 4.3 \textit{dashboard} web (6); 4.4 RAB (2); uji fungsi \textit{dashboard} (2); \textit{before-after}: data riwayat dan grafik (1); kompilasi \LaTeX{} ($\pm$2) & $\pm$22 hlm \\ \hline
+Ivan De Guru & Fisik alat (PLTS mini, baterai, box, beban), IoT bersama Zhafran & Bab 2, Bab 5 & 1.1.1 profil pengguna dan 1.1.3 mekanisme pemotongan (4); teori PLTS, SCC, aki, kurtailmen, sensor, relai, catu daya (5); Bab 3 pengukuran daya (1); 4.3 \textit{hardware} fisik dan integrasi (6); uji perangkat keras (4); \textit{before-after}: uji alat fisik (1); 5.2 \textit{Improvement} (2) & $\pm$23 hlm \\ \hline
+Heikmal Imana Mutawali & PCB, diagram blok, dan \textit{flowchart} & Bab 1, Bab 6 & 1.2--1.4 (4); 1.5.6--1.5.7 kelayakan dan sasaran C-501 (1); Bab 3 alasan tanpa peramalan (1); 4.1--4.2 luaran, spesifikasi, batasan (4); 4.3 arsitektur, \textit{flowchart}, PCB (3); Bab 6 (2); Lampiran A--E (3); Intisari dan Ringkasan Eksekutif (3) & $\pm$21 hlm \\ \hline
+\end{longtable}
+\endgroup
+
+Latar belakang (1.1) ditulis penuh oleh Zhafran dan Ivan; uji \textit{before-after} dikerjakan bersama oleh Aisya, Zhafran, dan Ivan. Bagian umum lain (1.2--1.4, 4.1--4.2, Bab 6, Intisari, dan Lampiran A--E) dipegang Heikmal agar beban kerja tetap rata. Heikmal menjadi PIC Bab 1 walaupun sebagian besar isinya ditulis anggota lain, supaya angka di Subbab 1.1 dan 1.5 tetap sama; Aisya menjadi PIC Lampiran karena sekaligus menyusun \LaTeX{}. Lampiran A--E yang semula direncanakan tidak dipakai pada versi akhir karena templat C-501 tidak memuat lampiran; isinya dilebur ke bab terkait.

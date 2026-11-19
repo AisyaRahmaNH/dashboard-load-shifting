@@ -32,17 +32,17 @@ Angka ekonomi rumah studi kasus dirangkum pada Tabel~\ref{tab:h-6-1}.
 \hline
 \rowcolor[gray]{0.92} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
 \endhead
-Kurtailmen tahunan (Juli $\times$ 12) & $\pm$434 kWh ($\pm$5,2 \% potensi PV) & Lampiran A R5 \\ \hline
+Kurtailmen tahunan (Juli $\times$ 12) & $\pm$434 kWh ($\pm$5,2 \% potensi PV) & Subbab 1.1.2 dan 1.5.1 \\ \hline
 Nilai energi terbuang & $\pm$Rp627.398/tahun & 434 $\times$ Rp1.444,70 \\ \hline
-Surplus terserap (rasio simulasi 97,7 \%) & $\pm$424,5 kWh/tahun & R8 \\ \hline
-Biaya daya modul sendiri (2,5 W) & 21,9 kWh = Rp31.639/tahun & R10 \\ \hline
-Manfaat bersih & $\pm$Rp581.592/tahun & R13 \\ \hline
-Investasi modul kendali (RAB Subbab 4.4.3) & Rp1.369.740 & R9 \\ \hline
+Surplus terserap (rasio simulasi 97,7 \%) & $\pm$424,5 kWh/tahun & Subbab 1.5.4 \\ \hline
+Biaya daya modul sendiri (2,5 W) & 21,9 kWh = Rp31.639/tahun & Subbab 1.5.2 \\ \hline
+Manfaat bersih & $\pm$Rp581.592/tahun & Subbab 1.5.5 \\ \hline
+Investasi modul kendali (RAB Subbab 4.4.3) & Rp1.369.740 & Subbab 4.4.3 \\ \hline
 \textit{Payback} sederhana; terdiskonto & $\pm$2,4 tahun; $\pm$2,5 tahun & hitung\_ekonomi.py \\ \hline
 NPV\textsubscript{8}; IRR; rasio B/C & $\pm$Rp2.639.842; $\pm$43 \%; $\pm$2,93 & hitung\_ekonomi.py \\ \hline
 Kurtailmen minimum agar kembali modal dalam 8 tahun & $\pm$144 kWh/tahun ($\pm$4,0 bulan seperti Juli) & Subbab 1.5.5 \\ \hline
 Kurtailmen untuk kriteria C-251 (\textit{payback} $\leq$ 2 tahun) & $\pm$507 kWh/tahun ($>$ 12 bulan seperti Juli) & Subbab 1.5.5 \\ \hline
-Tambahan impor PLN akibat beban AUTO & $\pm$70 kWh/tahun ($\pm$16,5 \% surplus terserap, kasar) & Log Lampiran 1; R14 \\ \hline
+Tambahan impor PLN akibat beban AUTO & $\pm$70 kWh/tahun ($\pm$16,5 \% surplus terserap, kasar) & Simulasi \textit{replay} \cite{a-A6} \\ \hline
 \end{longtable}
 \endgroup
 Karena 434 kWh/tahun menganggap setiap bulan berpola seperti Juli 2026, angka-angka ini adalah proyeksi kondisi terbaik bagi S5. Bila hanya sebagian bulan berpola seperti Juli, \textit{payback} memanjang; modal baru tidak kembali dalam umur modul bila kurtailmen di bawah $\pm$144 kWh/tahun, setara $\pm$4,0 bulan seperti Juli (Subbab 1.5.5). Selain itu, sebagian energi beban AUTO dipinjam dari aki dan baru diganti PLN pada malam hari. Simulasi dengan ambang 98 \% memperkirakan tambahan impor PLN sebesar $\pm$16,5 \% dari surplus terserap, atau $\pm$70 kWh/tahun pada basis 434 kWh. Uji lapangan 14 November 2026 (0,53 kWh dalam 25 menit) tidak dapat diubah menjadi angka tahunan.
@@ -88,7 +88,7 @@ Setiap relai memutus kabel fasa keluaran inverter ke satu stop kontak, dan warna
 
 Sebelum perbaikan 14 November 2026, kanal yang dinyalakan secara manual tetap menyala sampai inverter memutus sendiri pada $\pm$10,5 V. Untuk aki VRLA, tegangan itu sudah jauh melewati batas DoD 50 \%; pengosongan sedalam itu mempercepat sulfasi dan memperpendek umur aki. Setelah proteksi semua kanal ditambahkan, semua beban diputus begitu V $\leq$ protV atau SoC \textless{} 50 \%, dan beban AUTO sudah dilepas jauh lebih awal oleh ambang lepas 98 \% dan syarat V \textless{} 12,7 V. Perlindungan ini tidak dapat dimatikan dari \textit{dashboard}: protV hanya dapat diatur dalam rentang 10,8--12,6 V.
 
-Uji 4 November mengukur resistansi sambungan aki $\pm$90 m$\Omega$, sehingga pada arus 7,6 A tegangan turun $\pm$0,68 V. Dengan sambungan seperti itu, proteksi dapat aktif pada SoC yang masih tinggi ketika pemanas menyala. Perbaikan sambungan karena itu juga syarat agar perlindungan bekerja wajar (log Lampiran 3).
+Uji 4 November mengukur resistansi sambungan aki $\pm$90 m$\Omega$, sehingga pada arus 7,6 A tegangan turun $\pm$0,68 V. Dengan sambungan seperti itu, proteksi dapat aktif pada SoC yang masih tinggi ketika pemanas menyala. Perbaikan sambungan karena itu juga syarat agar perlindungan bekerja wajar (Subbab 4.3.3.1).
 
 
 \setcounter{subsection}{3}
