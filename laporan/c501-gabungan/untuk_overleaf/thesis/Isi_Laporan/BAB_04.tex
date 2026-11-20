@@ -14,19 +14,19 @@ Subbab ini memuat perincian dari luaran yang dihasilkan pada sub-bagian 4.1.1 da
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Luaran \textit{Capstone Project} C-501}\label{tab:h-4-1}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Jenis luaran} & \centering\arraybackslash \textbf{Deskripsi} & \centering\arraybackslash \textbf{Bukti / representasi} & \centering\arraybackslash \textbf{Perubahan dari Tabel 6.1 dokumen C-251} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Jenis luaran} & \centering\arraybackslash \textbf{Deskripsi} & \centering\arraybackslash \textbf{Bukti / representasi} & \centering\arraybackslash \textbf{Perubahan dari Tabel 6.1 dokumen C-251} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
 \endhead
-1 & Modul kendali JDSS EMS & PCB ESP32 buatan tim (catu LM7805/LM1117, konektor relai, INA226, PZEM-004T), modul relai 4 kanal, INA226 + \textit{shunt} 50 A/75 mV, PZEM-004T + CT, PZEM-015 sebagai meter tampilan, sekring F1--F5, dalam box plat besi 40 $\times$ 30 $\times$ 18 cm & Box panel; foto; berkas Gerber PCB & Kotak 20 $\times$ 15 $\times$ 8 cm dengan ESP32 DevKit dan adaptor AC-DC diganti PCB sendiri berpencatu aki; ditambah sensor DC \\ \hline
+1 & Modul kendali\textit{load shifting} & PCB ESP32 buatan tim (catu LM7805/LM1117, konektor relai, INA226, PZEM-004T), modul relai 4 kanal, INA226 + \textit{shunt} 50 A/75 mV, PZEM-004T + CT, PZEM-015 sebagai meter tampilan, sekring F1--F5, dalam box plat besi 40 $\times$ 30 $\times$ 18 cm & Box panel, foto, berkas Gerber PCB & Kotak 20 $\times$ 15 $\times$ 8 cm dengan ESP32 DevKit dan adaptor AC-DC diganti PCB sendiri berpencatu aki, ditambah sensor DC \\ \hline
 2 & PLTS mini \textit{off-grid} 12 V & Panel 50 Wp pada rangka las, SCC PWM 30 A, 3 $\times$ VRLA 12 V 9 Ah paralel, inverter 300 W, charger aki sebagai cadangan pengisian & Purwarupa terpasang (Subbab 4.3.2.1--4.3.2.2) & SCC MPPT 20 A, aki 7 Ah, inverter 500 W, dan lampu halogen 500 W tidak dipakai \\ \hline
-3 & Beban penyerap surplus & CH1 pompa akuarium, CH2 pemanas akuarium, CH3 LED 10 W (wakil pengisian EV), CH4 cadangan; moda AUTO dan MANUAL per kanal & Tiga stop kontak beban & Simulasi pompa perkebunan menjadi pompa akuarium prioritas 1 (Subbab 1.5.7) \\ \hline
-4 & Firmware ESP32 & CSTC v2 (deteksi surplus dari kondisi aki), SoC \textit{Coulomb counting}, pelepasan bertingkat (pemanas dan LED pada SoC \textless{} 98 \%, pompa pada SoC \textless{} 90 \% atau V \textless{} 12,7 V), proteksi tegangan rendah kanal AUTO dan pemutus keras kanal MANUAL 11,5 V, mode uji (Serial), MQTT TLS, riwayat Firebase, NVS & firmware\_a02.ino; repositori & CSTC berbasis surplus terukur di atas FreeRTOS diganti logika berbasis kondisi aki dalam satu loop() \\ \hline
-5 & \textit{Dashboard} web & Aplikasi React di Vercel (lsh-a02.vercel.app): Beranda, Riwayat Data, Kendali Beban, Pengaturan, Simulasi Beban, Rumah 4,95 kWp; akun berperan admin/anggota/tamu & URL; tangkapan layar (Subbab 4.3.5) & Dashboard MQTT-over-WebSocket tanpa akun diganti aplikasi berperan dengan riwayat \\ \hline
-6 & Layanan dan pengolah data & Broker EMQX Cloud; Firebase Authentication dan Realtime Database (riwayat per menit, termasuk daya AC dan porsi nyala kanal; log kejadian); skrip ekspor\_riwayat.py & Konsol; berkas CSV & Riwayat SPIFFS di ESP32 diganti Firebase \\ \hline
-7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks produksi PV, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
-8 & Dataset & Data inverter rumah (Juli 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Subbab~\ref{sec:5.1.10} & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
+3 & Beban penyerap surplus & CH1 pompa akuarium, CH2 pemanas akuarium, CH3 LED 10 W (wakil pengisian EV), CH4 cadangan, mode AUTO dan MANUAL per kanal & Tiga stop kontak beban & Simulasi pompa perkebunan menjadi pompa akuarium prioritas 1 (Subbab 1.5.7) \\ \hline
+4 & Firmware ESP32 & CSTC v2 (deteksi surplus dari kondisi aki), SoC \textit{Coulomb counting}, pelepasan satu per satu pada SoC \textless{} 98 \% atau V \textless{} 12,7 V, proteksi tegangan rendah semua kanal, mode uji (Serial), MQTT TLS, riwayat Firebase, NVS & firmware\_a02.ino, repositori & CSTC berbasis surplus terukur di atas FreeRTOS diganti logika berbasis kondisi aki dalam satu loop() \\ \hline
+5 & \textit{Dashboard} web & Aplikasi React di Vercel (lsh-a02.vercel.app): Beranda, Riwayat Data, Kendali Beban, Pengaturan, Simulasi Beban, Rumah 4,95 kWp, akun berperan admin/anggota/tamu & URL, tangkapan layar pada Subbab 4.3.5 & Dashboard MQTT-over-WebSocket tanpa akun diganti aplikasi berperan dengan riwayat \\ \hline
+6 & Layanan dan pengolah data & Broker EMQX Cloud, Firebase Authentication dan Realtime Database (riwayat per menit, termasuk daya AC dan porsi nyala kanal, log kejadian), skrip ekspor\_riwayat.py & Konsol, berkas CSV & Riwayat SPIFFS di ESP32 diganti Firebase \\ \hline
+7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks langit cerah, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
+8 & Dataset & Data inverter rumah (Juli 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Subbab 5.1.9 & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
 9 & Dokumentasi teknis & Dokumen C-501, panduan instalasi dan uji, SLD dan \textit{wiring}, X-Banner, log perubahan C-251 $\rightarrow$ C-501 & PDF dan gambar & Ditambah panduan instalasi dan log perubahan \\ \hline
 \end{longtable}
 \endgroup
@@ -35,120 +35,45 @@ Subbab ini memuat perincian dari luaran yang dihasilkan pada sub-bagian 4.1.1 da
 
 \subsection{Spesifikasi Luaran}\label{sec:4.1.2}
 
-Lima belas spesifikasi luaran dirinci pada Tabel~\ref{tab:h-4-2}.
+Jenis luaran yang diperoleh pada Tabel 4.1 diturunkan menjadi 15 spesifikasi. Setiap spesifikasi dirinci pada Tabel~\ref{tab:h-4-2}, yang memuat target yang harus dicapai beserta metode verifikasi untuk membuktikan bahwa target tersebu dapat terpenuhi.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0700\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1501\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Spesifikasi luaran}\label{tab:h-4-2}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Spesifikasi} & \centering\arraybackslash \textbf{Target} & \centering\arraybackslash \textbf{Metode / pembanding} & \centering\arraybackslash \textbf{Uji} & \centering\arraybackslash \textbf{Asal} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Metode / pembanding} & \textbf{Uji} & \textbf{Asal} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Spesifikasi} & \centering\arraybackslash \textbf{Target} & \centering\arraybackslash \textbf{Metode / pembanding} & \centering\arraybackslash \textbf{Uji} & \centering\arraybackslash \textbf{Asal} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Metode / pembanding} & \textbf{Uji} & \textbf{Asal} \\ \hline
 \endhead
-\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{A. Pengukuran}} \\* \hline
-1 & Akurasi tegangan aki (INA226) & Selisih $\leq$ 0,10 V terhadap multimeter pada 11,5--14,4 V & Multimeter digital Aneng N101; $\geq$ 10 titik saat istirahat, mengisi, membuang & 5.1.1 & Baru \\ \hline
-2 & Akurasi arus aki (INA226) & Galat $\leq$ $\pm$2 \% pada 1--8 A; \textit{offset} $\leq$ 0,05 A pada arus nol & Tang ampere DC atau multimeter seri; beban tunggal dan kombinasi & 5.1.1 & Baru \\ \hline
+\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{A. Pengukuran}} \\ \hline
+1 & Akurasi tegangan aki (INA226) & Selisih $\leq$ 0,10 V terhadap multimeter pada 11,5--14,4 V & Multimeter digital Aneng N101, $\geq$ 10 titik saat istirahat, mengisi, membuang & 5.1.1 & Baru \\ \hline
+2 & Akurasi arus aki (INA226) & Galat $\leq$ $\pm$2 \% pada 1--8 A, \textit{offset} $\leq$ 0,05 A pada arus nol & Tang ampere DC atau multimeter seri, beban tunggal dan kombinasi & 5.1.1 & Baru \\ \hline
 3 & Akurasi tegangan AC (PZEM-004T) & $\pm$0,5 \% pada tegangan keluaran inverter & Multimeter \textit{true-RMS} & 5.1.2 & No. 2 \\ \hline
-4 & Akurasi daya AC (PZEM-004T) & Akurasi $\geq$ 98 \% (galat $\leq$ 2 \%) pada beban tunggal dan kombinasi 10--100 W & --- & 5.1.2 & No. 1 dan 3 \\ \hline
-\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{B. Perangkat keras modul kendali}} \\* \hline
+4 & Akurasi daya AC (PZEM-004T) & Akurasi $\geq$ 98 \% (galat $\leq$ 2 \%) pada beban tunggal dan kombinasi 10--100 W & Perbandingan Hasil Hitung Data Multimeter & 5.1.2 & No. 1 dan 3 \\ \hline
+\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{B. Perangkat keras modul kendali}} \\ \hline
 5 & Tegangan catu modul kendali & 5 V $\pm$ 5 \% dan 3,3 V $\pm$ 5 \% saat 3 relai ON dan Wi-Fi aktif, dicatu dari aki 11,5--14,4 V tanpa USB & Multimeter pada H1 dan pin ESP32 & 5.1.3 & No. 8 \\ \hline
-6 & Rating relai & $\geq$ 10 A/250 V AC per kanal; arus beban $\leq$ 60 \% rating & Lembar data; arus beban terukur & 5.1.4 & No. 9 \\ \hline
-7 & Konsumsi daya modul kendali & $\leq$ 2,5 W rata-rata saat semua relai OFF; dilaporkan juga saat 3 relai ON & INA226 atau multimeter seri pada jalur F4 & 5.1.3 & Baru \\ \hline
-\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{C. Kendali dan perlindungan aki}} \\* \hline
+6 & Rating relai & $\geq$ 10 A/250 V AC per kanal, arus beban $\leq$ 60 \% rating & Lembar data, arus beban terukur & 5.1.4 & No. 9 \\ \hline
+7 & Konsumsi daya modul kendali & $\leq$ 2,5 W rata-rata saat semua relai OFF, dilaporkan juga saat 3 relai ON & INA226 atau multimeter seri pada jalur F4 & 5.1.3 & Baru \\ \hline
+\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{C. Kendali dan perlindungan aki}} \\ \hline
 8 & Waktu eksekusi logika kendali & $\leq$ 100 ms per siklus 2 s (tanpa pengiriman MQTT/Firebase, yang diukur terpisah) & micros() & 5.1.5 & No. 7 \\ \hline
-9 & Respons kendali beban & Tambah satu kanal per waitSec sesuai prioritas; lepas $\leq$ 12 s setelah syarat lepas terpenuhi; tidak ada penambahan selama kunci 10 menit & Log Serial dan log kejadian & 5.1.6 & Baru \\ \hline
-10 & Proteksi aki & Kanal AUTO OFF $\leq$ 12 s setelah V $\leq$ protV atau SoC \textless{} 50 \%; kanal MANUAL diputus bila V $\leq$ 11,5 V selama 20 s; pulih bila V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \% selama 60 s & Prosedur uji dengan protV dinaikkan sementara ke 12,6 V & 5.1.7 & Baru (janji C-251 8.5.1) \\ \hline
-\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{D. Komunikasi dan antarmuka}} \\* \hline
-11 & Latensi komunikasi & Sensor $\rightarrow$ \textit{dashboard} $\leq$ 2 s (P95, $\geq$ 100 pesan); \textit{dashboard} $\rightarrow$ relai $\leq$ 2 s & Cap waktu ESP32 (resolusi ms) vs waktu terima peramban & 5.1.8 & No. 4 \\ \hline
-12 & \textit{Uptime} & $\geq$ 24 jam tanpa kegagalan: 1.440 entri riwayat per hari, tanpa \textit{restart} tak terjadwal, sambung ulang Wi-Fi/MQTT $\leq$ 60 s & Riwayat Firebase, LWT, Serial & Belum diuji & No. 6 \\ \hline
-13 & Fungsionalitas \textit{dashboard} & Semua fitur pada Tabel~\ref{tab:a-5-1} berhasil untuk peran yang berhak; tamu tidak dapat mengendalikan & Uji kotak hitam per peran & 5.1.9 & Baru \\ \hline
-\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{E. Manfaat dan biaya}} \\* \hline
-14 & Pemanfaatan surplus (\textit{before--after}) & Lama aki tertahan penuh dengan PV terpangkas tanpa beban penyerap turun $\geq$ 70 \% dibanding hari tanpa EMS dengan produksi panel setara; energi beban AUTO saat aki penuh dilaporkan (Wh/hari) & Purwarupa: riwayat Firebase (limit, on1--on3, ac\_w); rumah: data inverter & 5.1.10 & Mengganti no. 5 (SCR) \\ \hline
+9 & Respons kendali beban & Tambah satu kanal per waitSec sesuai prioritas, lepas $\leq$ 12 s setelah syarat lepas terpenuhi, tidak ada penambahan selama kunci 10 menit & Log Serial dan log kejadian & 5.1.6 & Baru \\ \hline
+10 & Proteksi aki semua kanal & Semua kanal OFF $\leq$ 12 s setelah V $\leq$ protV atau SoC \textless{} 50 \%, MANUAL ON ditahan, pulih hanya bila V $\geq$ protV + 0,5 V dan SoC $\geq$ 55 \% selama 60 s & Prosedur K6 (protV dinaikkan sementara ke 12,6 V) & 5.1.7 & Baru (janji C-251 8.5.1) \\ \hline
+\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{D. Komunikasi dan antarmuka}} \\ \hline
+11 & Latensi komunikasi & Sensor $\rightarrow$ \textit{dashboard} $\leq$ 2 s (P95, $\geq$ 100 pesan), \textit{dashboard} $\rightarrow$ relai $\leq$ 2 s & Cap waktu ESP32 (resolusi ms) vs waktu terima peramban & 5.1.8 & No. 4 \\ \hline
+12 & \textit{Uptime} & $\geq$ 24 jam tanpa kegagalan: 1.440 entri riwayat per hari, tanpa \textit{restart} tak terjadwal, sambung ulang Wi-Fi/MQTT $\leq$ 60 s & Riwayat Firebase, LWT, Serial & 5.1.9 & No. 6 \\ \hline
+13 & Fungsionalitas \textit{dashboard} & Semua fitur pada Tabel 5.1 berhasil untuk peran yang berhak, tamu tidak dapat mengendalikan & Uji kotak hitam per peran & 5.1.9 & Baru \\ \hline
+\multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{E. Manfaat dan biaya}} \\ \hline
+14 & Pemanfaatan surplus (\textit{before--after}) & Lama aki tertahan penuh dengan PV terpangkas tanpa beban penyerap turun $\geq$ 70 \% dibanding hari tanpa EMS dengan cuaca setara, energi beban AUTO saat aki penuh dilaporkan (Wh/hari) & Purwarupa: riwayat Firebase (limit, on1--on3, ac\_w), rumah: data inverter & 5.1.10 & Mengganti no. 5 (SCR) \\ \hline
 15 & Biaya purwarupa & $\leq$ Rp3.000.000 & Rekap nota & 4.4.2 & No. 10 \\ \hline
 \end{longtable}
 \endgroup
-
-\subjudul{Penjelasan Akurasi tegangan aki (Spesifikasi No. 1 Tabel~\ref{tab:h-4-2} A)}
-
-Tegangan aki adalah masukan semua keputusan: sinkron penuh (floatV $-$ 0,1 V = 13,5 V), pelepasan (12,7 V), dan proteksi (protV = 11,9 V). Jarak terkecil antara sebuah ambang dan tegangan yang hendak dibedakannya adalah 0,1 V, yaitu antara tegangan \textit{float} dan ambang sinkron, sehingga galat ukur harus tidak lebih dari 0,1 V. Galat penguatan tegangan bus INA226 paling besar $\pm$0,1 \% \cite{z-Z24}, atau $\pm$0,014 V pada 14,4 V; sisanya berasal dari kabel dan sambungan. Pengukuran awal sebelum expo memberi selisih 0,06 V (sekitar 0,5 \%) pada satu kondisi; uji ulang mencakup rentang 11,5--14,4 V.
-
-
-\subjudul{Penjelasan Akurasi arus aki (Spesifikasi No. 2 Tabel~\ref{tab:h-4-2} A)}
-
-Arus dipakai untuk menghitung SoC dan untuk syarat sinkron penuh (arus $\leq$ 0,54 A). \textit{Offset} 10 mA yang tidak terkoreksi menumpuk menjadi 0,24 Ah per hari atau sekitar 0,9 \% kapasitas (Subbab 4.3.3.3), sehingga \textit{offset} harus di bawah \textit{deadband} firmware 0,05 A. Galat penguatan 2 \% berarti SoC bergeser 2 \% dari muatan yang mengalir; dengan pita 98--100 \% yang sempit, galat itu dikoreksi setiap kali sinkron penuh. Resolusi arus INA226 dengan \textit{shunt} 1,5 m$\Omega$ adalah sekitar 1,67 mA \cite{z-Z24}.
-
-
-\subjudul{Penjelasan Akurasi tegangan AC (Spesifikasi No. 3 Tabel~\ref{tab:h-4-2} A)}
-
-C-251 menguji tiga titik (190, 220, 240 V) dengan asumsi PZEM terpasang di jaringan PLN. Pada purwarupa, PZEM-004T membaca keluaran inverter yang tegangannya tidak dapat divariasikan, sehingga pengujian dilakukan pada satu titik. Karena inverter menghasilkan gelombang sinus termodifikasi, pembanding harus multimeter \textit{true-RMS}; multimeter biasa akan membaca salah dan membuat galat tampak lebih besar. Pengukuran awal memberi selisih 0,6 V (sekitar 0,3 \%).
-
-
-\subjudul{Penjelasan Akurasi daya AC (Spesifikasi No. 4 Tabel~\ref{tab:h-4-2} A)}
-
-C-251 menetapkan rentang 30--400 W; beban purwarupa hanya sekitar 10--100 W. Temuan uji 4 November menunjukkan pembacaan daya kecil tidak akurat (log perubahan tim \cite{a-A2}), sehingga rentang dan target perlu ditetapkan ulang. Daya AC tidak dipakai untuk keputusan kendali; daya ini dipakai untuk membagi energi per kanal dari riwayat Firebase dan menghitung energi surplus yang diserap (Spesifikasi No. 14). Uji arus CT (C-251 No. 3) digabung karena daya, tegangan, dan arus dibaca modul yang sama.
-
-
-\subjudul{Penjelasan Tegangan catu modul kendali (Spesifikasi No. 5 Tabel~\ref{tab:h-4-2} B)}
-
-Pada C-251, catu 5 V berasal dari adaptor AC-DC. Pada C-501, catu diambil dari BUS aki melalui F4 dan regulator linear di PCB (Subbab 4.3.2.3), sehingga harus diuji pada rentang tegangan aki yang mungkin, yaitu dari sekitar 11,5 V saat beban berat sampai 14,4 V saat pengisian. LM7805 memerlukan \textit{dropout} sekitar 2 V, sehingga 5 V tetap terjaga selama tegangan masukan di atas sekitar 7 V. ESP32 rawan \textit{brownout} bila tegangannya turun, terutama ketika tiga kumparan relai (3 $\times$ 71,4 mA) dan pemancar Wi-Fi menarik arus bersamaan. Uji dilakukan tanpa USB, karena USB mencatu ESP32 dari sumber lain dan menutupi masalah catu.
-
-
-\subjudul{Penjelasan Rating relai (Spesifikasi No. 6 Tabel~\ref{tab:h-4-2} B)}
-
-Arus beban terbesar purwarupa dibatasi inverter 300 W: 300 $\div$ 230 $\approx$ 1,30 A, atau 13 \% rating relai 10 A; beban yang benar-benar terpasang (sekitar 100 W) hanya sekitar 0,43 A. Batas \textit{derating} 60 \% (6 A) baru terlewati oleh beban di atas sekitar 1.380 W, sehingga pada instalasi riil beban di atas 1 kW wajib melalui relai berating $\geq$ 30 A (batas 60 \% = 18 A, setara sekitar 4 kW) atau kontaktor; rumah studi kasus memakai modul relai 30 A (Subbab 4.4.3).
-
-
-\subjudul{Penjelasan Konsumsi daya modul kendali (Spesifikasi No. 7 Tabel~\ref{tab:h-4-2} B)}
-
-Alat yang dimaksudkan menyerap surplus tidak boleh boros sendiri. Karena catunya regulator linear, daya yang diambil dari aki kira-kira $V_\mathrm{aki}$ $\times$ $I_\mathrm{PCB}$, terlepas dari tegangan keluarannya. Target 2,5 W saat relai OFF diambil dari asumsi daya parasit modul kendali pada C-251 (A19), yang juga dipakai sebagai biaya operasional di Subbab 1.5. Konsumsi inverter tanpa beban (sekitar 0,43 A terukur, Tabel~\ref{tab:i-4-1}) dilaporkan terpisah karena inverter adalah bagian PLTS, bukan modul kendali. Perkiraan dari lembar data (Tabel~\ref{tab:h-4-5}) memberi sekitar 1,9--2,1 W saat semua relai OFF, sehingga target ini diperkirakan terpenuhi dengan margin kecil; saat tiga relai ON konsumsinya sekitar 4,6--5,2 W.
-
-
-\subjudul{Penjelasan Waktu eksekusi logika kendali (Spesifikasi No. 8 Tabel~\ref{tab:h-4-2} C)}
-
-Target 100 ms dipertahankan dari C-251, walaupun siklus kini 2 s, bukan 10 s; 100 ms sama dengan 5 \% siklus. Pengukuran dengan micros() hanya mencakup logika (baca INA226, tapis, SoC, keputusan). Pengiriman MQTT dan penulisan Firebase lewat HTTPS diukur terpisah, karena penulisan HTTPS dapat menahan loop() sampai batas waktu 15 s (Subbab 5.1.5).
-
-
-\subjudul{Penjelasan Respons kendali beban (Spesifikasi No. 9 Tabel~\ref{tab:h-4-2} C)}
-
-Spesifikasi ini menggantikan ambang daya per kanal dan waktu tunda C-251. Pelepasan memerlukan tiga sampel berurutan (6 s); ditambah penapis EMA dan rata-rata INA226, pelepasan terjadi sekitar 10--12 s setelah tegangan mentah melewati ambang (Subbab 4.3.3.1), sehingga target ditetapkan $\leq$ 12 s. Selama 12 s dengan arus 7,6 A, aki hanya kehilangan 7,6 $\times$ 12/3.600 $\approx$ 0,025 Ah. Penguncian 10 menit diuji dengan memastikan tidak ada penambahan walaupun aki kembali PENUH. Setelah satu kanal dilepas, pelepasan berikutnya memerlukan tiga sampel baru, sehingga bila syarat terus terpenuhi ketiga kanal lepas dalam sekitar 18 s setelah kanal pertama.
-
-
-\subjudul{Penjelasan Proteksi aki (Spesifikasi No. 10 Tabel~\ref{tab:h-4-2} C)}
-
-C-251 Subbab 8.5.1 menjanjikan bahwa pemutusan pada SoC rendah berlaku untuk moda otomatis dan manual. Firmware akhir (18 November) memenuhinya dengan dua lapis: proteksi tegangan rendah melepas semua kanal AUTO dan menahan penambahan beban, sedangkan kanal MANUAL diputus oleh batas keras 11,5 V selama 20 s, di atas LVD (\textit{low voltage disconnect}) inverter sekitar 10,5 V. Kanal MANUAL sengaja tidak dikunci oleh proteksi agar gangguan bacaan sesaat tidak mengunci kendali manual \cite{a-A2}. Target waktu pelepasan kanal AUTO sama dengan pelepasan biasa ($\leq$ 12 s). Prosedur uji menaikkan protV sementara ke 12,6 V agar proteksi dapat dipicu tanpa benar-benar menguras aki. Setelah pulih (V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \% selama 60 s), penambahan kanal AUTO dikunci 10 menit sejak saat pulih.
-
-
-\subjudul{Penjelasan Latensi komunikasi (Spesifikasi No. 11 Tabel~\ref{tab:h-4-2} D)}
-
-Target 2 s dari C-251 dipertahankan. Pengukuran arah sensor $\rightarrow$ \textit{dashboard} membutuhkan cap waktu ESP32 beresolusi milidetik dan jam yang tersinkron NTP. Sejak firmware 18 November, ts diisi dari gettimeofday() sehingga beresolusi milidetik; sebelumnya ts diisi time() $\times$ 1000 dan hanya beresolusi 1 s (log perubahan tim \cite{a-A2}). Arah \textit{dashboard} $\rightarrow$ relai ditambahkan karena kendali manual adalah luaran wajib; hasil awalnya 0,09 s. Latensi tidak memengaruhi kendali otomatis karena keputusan diambil di ESP32.
-
-
-\subjudul{Penjelasan Uptime (Spesifikasi No. 12 Tabel~\ref{tab:h-4-2} D)}
-
-Pengamatan 30 hari pada C-251 dipindah ke saran karena waktu. Bukti \textit{uptime} 24 jam diambil dari riwayat Firebase, yang semestinya berisi tepat 1.440 entri per hari, ditambah status LWT di broker dan pesan \textit{restart} pada Serial. Riwayat dan log kejadian dari firmware baru tertulis setelah kunci Firebase diisi pada firmware awal November 2026. Riwayat yang gagal terkirim tidak diantrekan, sehingga menit tanpa internet langsung tampak sebagai entri yang hilang.
-
-
-\subjudul{Penjelasan Fungsionalitas dashboard (Spesifikasi No. 13 Tabel~\ref{tab:h-4-2} D)}
-
-\textit{Dashboard} berperan tidak ada pada C-251, sehingga spesifikasi ini baru. Kriterianya adalah kesesuaian fungsional per peran sesuai Tabel~\ref{tab:a-5-1}, termasuk penolakan tulis oleh \textit{Security Rules} untuk peran tamu.
-
-
-\subjudul{Penjelasan Pemanfaatan surplus (Spesifikasi No. 14 Tabel~\ref{tab:h-4-2} E)}
-
-C-251 menargetkan kenaikan SCR minimal +20 \%. Indikator ini tidak dipakai karena dua alasan. Pertama, SCR membutuhkan energi PV potensial, padahal daya yang dipangkas SCC tidak dapat diukur oleh purwarupa. Kedua, dengan kurtailmen 36,2 kWh dari 659,3 kWh produksi PV Juli 2026, SCR rumah studi kasus pada bulan itu sudah 94,8 \% sejak awal (Subbab 1.5.4), sehingga kenaikan +20 \% mustahil. Sebagai gantinya dipakai lama aki tertahan penuh sementara PV terpangkas tanpa beban penyerap, yang dapat dibaca langsung dari status limit pada riwayat purwarupa dan dari tegangan serta arus aki pada data inverter rumah. Target penurunan 70 \% meniru target reduksi kurtailmen pada C-251. Energi beban AUTO selama aki penuh dan energi yang diambil dari aki setelah status penuh lepas dilaporkan bersama, agar terlihat apakah beban benar-benar memakai surplus. Uji lapangan rumah memberi gambaran awal: 3,1 jam pada 8 November menjadi sekitar 5 menit pada 14 November.
-
-
-\subjudul{Penjelasan Biaya purwarupa (Spesifikasi No. 15 Tabel~\ref{tab:h-4-2} E)}
-
-Plafon Rp3.000.000 tetap menjadi batas keras dan mencakup kebutuhan expo. Realisasi menurut rekap nota adalah Rp2.994.562 (Subbab 4.4.2). Aki ketiga adalah pinjaman pribadi anggota dan tidak masuk anggaran; bila ikut dihitung, nilai komponen sekitar Rp3,15 juta, sedikit di atas plafon. Nilai ini dicantumkan agar realisasi anggaran dapat ditelusuri. Angka ini berbeda dari biaya modul kendali skala rumah (Rp1.001.910, Subbab 4.4.3), yang dipakai pada perhitungan ekonomi; keduanya tidak saling menggantikan.
-
 
 \setcounter{section}{1}
 
 \section{Batasan Masalah}\label{sec:4.2}
 
-Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar hasilnya ditafsirkan pada lingkup yang benar.
+Batasan masalah ditetapkan untuk menjaga agar proyek dapat diselesaikan dalam waktu pelaksanaan Capstone dan agar hasilnya ditafsirkan pada lingkup yang tepat. Tanpa batasan yang jelas, cakupan pekerjaan dapat meluas melebihi waktu, biaya, dan sumber daya yang tersedia, sehingga hasil yang dicapai sulit dinilai terhadap tujuan yang ditetapkan.
 
 
 \setcounter{subsection}{0}
@@ -156,11 +81,11 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 \subsection{Batasan Perangkat Keras dan Skala Sistem}\label{sec:4.2.1}
 
 \begin{enumerate}
-\item \textbf{Skala eksperimental.} Pengujian fisik dilakukan pada purwarupa PLTS \textit{off-grid} 12 V: panel 50 Wp, aki 3 $\times$ 12 V 9 Ah (27 Ah, sekitar 324 Wh pada tegangan nominal 12 V (346 Wh bila dihitung pada 12,8 V) atau sekitar 162 Wh pada DoD 50 \%), SCC PWM 30 A, dan inverter 300 W sinus termodifikasi. Rumah studi kasus (4,95 kWp, 24 kWh, 48 V) dipakai untuk kuantifikasi masalah dari data inverter dan satu hari uji lapangan dengan varian firmware yang membaca tegangan dan arus aki dari data inverter rumah, bukan dari INA226.
+\item \textbf{Skala eksperimental.} Pengujian fisik dilakukan pada purwarupa PLTS \textit{off-grid} 12 V: panel 50 Wp, aki 3 $\times$ 12 V 9 Ah (27 Ah, $\pm$324 Wh nominal atau $\pm$162 Wh pada DoD 50 \%), SCC PWM 30 A, dan inverter 300 W sinus termodifikasi. Rumah studi kasus (4,95 kWp, 24 kWh, 48 V) dipakai untuk kuantifikasi masalah dari data inverter dan satu hari uji lapangan dengan varian firmware yang membaca data inverter dengan menggunakan PZEM-004T.
 \item \textbf{Pengukuran.} Keputusan kendali hanya memakai INA226 di sisi DC aki. Satu PZEM-004T mengukur total daya AC semua beban. Daya PV, daya pengisian, dan daya yang dipangkas SCC tidak diukur. PZEM-015 di pintu box hanya meter tampilan dan tidak dibaca ESP32.
-\item \textbf{SCC PWM.} Panel bekerja pada tegangan aki, sehingga daya yang dapat diambil lebih kecil dari 50 Wp (sekitar 37 W pada 13,6 V $\times$ 2,75 A).
-\item \textbf{Beban AC saja.} Seluruh beban tersambung ke keluaran inverter; tidak ada beban DC. Total daya label beban di bawah 100 W (sekitar 125 W terukur saat ketiganya menyala), sehingga purwarupa tidak memakai kontaktor.
-\item \textbf{Pengaman.} Hanya sekring (F1 5 A, F3 15 A, F4 2 A, F5 1 A; F2 dihapus). Tidak ada MCB, sakelar utama (sistem diputus dengan mencabut F3), maupun sekring per aki; risiko sisa ini diterima secara sadar (Subbab 4.3.2.6).
+\item \textbf{SCC PWM.} Panel bekerja pada tegangan aki, sehingga daya yang dapat diambil lebih kecil dari 50 Wp ($\pm$37 W pada 13,6 V $\times$ 2,75 A).
+\item \textbf{Beban AC saja.} Seluruh beban tersambung ke keluaran inverter, tidak ada beban DC. Total beban \textless{} 100 W, sehingga purwarupa tidak memakai kontaktor.
+\item \textbf{Pengaman.} Hanya sekring (F1 5 A, F3 15 A, F4 2 A, F5 1 A, F2 dihapus). Tidak ada MCB, sakelar utama (sistem diputus dengan mencabut F3), maupun sekring per aki, risiko sisa ini diterima secara sadar (Subbab 4.3.2.6).
 \item \textbf{Catu modul kendali.} Regulator linear dari BUS aki tanpa catu cadangan. Bila F3 atau F4 putus, modul kendali mati dan semua relai OFF.
 \end{enumerate}
 
@@ -169,11 +94,11 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 \subsection{Batasan Skenario Pengalihan Beban}\label{sec:4.2.2}
 
 \begin{enumerate}
-\item \textbf{Tiga kanal aktif.} CH1 pompa, CH2 pemanas, CH3 LED; CH4 dicadangkan. Aktuasi biner (ON/OFF) tanpa pengaturan daya kontinu.
-\item \textbf{Urutan prioritas.} Bawaan pompa $\rightarrow$ pemanas $\rightarrow$ LED, disimpan di NVS ESP32 dan ditampilkan di \textit{dashboard}. Pelepasan bertingkat: bila SoC \textless{} 98 \% atau V \textless{} 12,7 V selama 6 s, kanal AUTO prioritas terendah yang menyala dilepas lebih dulu dan kanal berikutnya 6 s kemudian, tetapi kanal prioritas 1 (pompa) disisakan sampai SoC \textless{} 90 \% atau V \textless{} 12,7 V.
+\item \textbf{Tiga kanal aktif.} CH1 pompa, CH2 pemanas, CH3 LED, CH4 dicadangkan. Aktuasi biner (ON/OFF) tanpa pengaturan daya kontinu.
+\item \textbf{Urutan prioritas.} Bawaan pompa $\rightarrow$ pemanas $\rightarrow$ LED, dapat diubah dari \textit{dashboard}. Bila syarat lepas terpenuhi (SoC \textless{} 98 \% atau V \textless{} 12,7 V selama 6 s), kanal AUTO prioritas terendah yang menyala dilepas lebih dulu. Kanal berikutnya dilepas setelah 6 s lagi bila syarat masih terpenuhi. 
 \item \textbf{Beban wakil.} Pompa akuarium mewakili pompa tandon/irigasi, pemanas akuarium mewakili pemanas air, dan LED 10 W mewakili pengisian kendaraan listrik. Dayanya tidak sebanding dengan beban rumah. Pemanas bertermostat dapat mati sendiri walaupun relainya ON.
 \item \textbf{Pompa perkebunan berdaya penuh} berada di luar lingkup purwarupa dan menjadi saran.
-\item \textbf{Demonstrasi dalam ruangan} memakai halaman Simulasi Beban yang memutar data rumah 1 Juli 2026 yang diskalakan; hasil simulasi tidak dipakai sebagai hasil uji.
+\item \textbf{Demonstrasi dalam ruangan} memakai halaman Simulasi Beban yang memutar data rumah 1 Juli 2026 yang diskalakan. hasil simulasi tidak dipakai sebagai hasil uji.
 \end{enumerate}
 
 \setcounter{subsection}{2}
@@ -182,14 +107,14 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 
 \begin{enumerate}
 \item \textbf{Kerangka kendali.} CSTC v2 berbasis aturan dengan deteksi surplus dari kondisi aki. Firmware tidak memakai jendela waktu, tenggat layanan, maupun beban oportunistik.
-\item \textbf{Tanpa peramalan} (Subbab 3.5).
-\item \textbf{Estimasi SoC.} \textit{Coulomb counting} dengan taksiran awal dari tabel OCV generik timbal-asam (sekitar 25 $^{\circ}$C). Tidak ada kompensasi suhu, dan ambang tegangan tidak dikompensasi penurunan tegangan I $\times$ R.
-\item \textbf{Konstanta.} Diturunkan dari fisika aki dan SCC. floatV, waitSec, protV, dan prioritas dapat diubah melalui pesan MQTT \textit{config} dan disimpan di NVS; \textit{dashboard} versi akhir tidak mengirim pesan tersebut, sehingga nilainya ditetapkan di firmware. Konstanta lain tetap di firmware.
-\item \textbf{Kehilangan data sensor.} Bila tidak ada sampel INA226 valid selama lebih dari 10 s, kanal AUTO dimatikan, tetapi kanal MANUAL dibiarkan; pemutus terakhirnya adalah proteksi tegangan rendah inverter (sekitar 10,5 V).
+\item \textbf{Tanpa peramalan} Seperti pada Subbab 3.5, peramalan tidak lagi digunakan setelah ditinjau dari konsekuensi kesalahan yang ringan dan kecilnya nilai tambah peramalan terhadap kendali reaktif.
+\item \textbf{Estimasi SoC.} \textit{Coulomb counting} dengan taksiran awal dari tabel OCV generik timbal-asam ($\pm$25 $^{\circ}$C). Tidak ada kompensasi suhu, dan ambang tegangan tidak dikompensasi penurunan tegangan I $\times$ R.
+\item \textbf{Konstanta.} Diturunkan dari fisika aki dan SCC. Hanya floatV, waitSec, protV, dan prioritas yang dapat diubah dari \textit{dashboard}, konstanta lain tetap di firmware.
+\item \textbf{Kehilangan data sensor.} Bila tidak ada sampel INA226 valid selama lebih dari 10 s, kanal AUTO dimatikan, tetapi kanal MANUAL dibiarkan, pemutus terakhirnya adalah proteksi tegangan rendah inverter ($\pm$10,5 V).
 \item \textbf{Proteksi tanpa acuan SoC.} Bila SoC belum punya acuan, proteksi dan pemulihan hanya memakai tegangan, sehingga pemulihan dapat terlalu cepat saat aki sedang diisi.
-\item \textbf{Struktur program.} Satu loop() non-blocking tanpa \textit{task} FreeRTOS buatan sendiri; penulisan Firebase lewat HTTPS dapat menahan loop() sampai 15 s.
-\item \textbf{Varian rumah 48 V} membaca data aki dari inverter setiap sekitar 5 menit, sehingga keputusan paling cepat satu kali per selang tersebut.
-\item \textbf{Mode uji.} Perintah Serial uji on mengganti syarat tambah/lepas dengan ambang tegangan 12,5/12,2 V dan waktu tunggu 10 s tanpa memakai SoC. Mode ini hanya tersimpan di RAM dan hilang saat \textit{restart}; proteksi tegangan rendah tetap berlaku. Data yang direkam dalam mode uji tidak dipakai sebagai bukti pemanfaatan surplus.
+\item \textbf{Struktur program.} Satu loop() non-blocking tanpa \textit{task} FreeRTOS buatan sendiri, penulisan Firebase lewat HTTPS dapat menahan loop() sampai 15 s.
+\item \textbf{Varian rumah 48 V} membaca data aki dari inverter setiap $\pm$5 menit, sehingga keputusan paling cepat satu kali per selang tersebut.
+\item \textbf{Mode uji.} Perintah Serial uji on mengganti syarat tambah/lepas dengan ambang tegangan 12,5/12,2 V dan waktu tunggu 10 s tanpa memakai SoC. Mode ini hanya tersimpan di RAM dan hilang saat \textit{restart}, proteksi tegangan rendah tetap berlaku. Data yang direkam dalam mode uji tidak dipakai sebagai bukti pemanfaatan surplus.
 \end{enumerate}
 
 \setcounter{subsection}{3}
@@ -197,11 +122,11 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 \subsection{Batasan Komunikasi dan Dashboard}\label{sec:4.2.4}
 
 \begin{enumerate}
-\item \textbf{Jaringan.} Wi-Fi 2,4 GHz internal ESP32; saat uji tersambung ke \textit{hotspot} ponsel.
+\item \textbf{Jaringan.} Wi-Fi 2,4 GHz internal ESP32, saat uji tersambung ke \textit{hotspot} ponsel.
 \item \textbf{Broker.} EMQX Cloud paket Serverless gratis, MQTT di port 8883 dengan TLS. Koneksi terenkripsi, tetapi verifikasi sertifikat server belum diaktifkan (setInsecure(), juga untuk penulisan Firebase lewat HTTPS), dan kredensial Wi-Fi, MQTT, serta akun Firebase masih tertulis di kode sumber.
-\item \textbf{Penyimpanan.} Firebase paket gratis; riwayat tersimpan per menit, bukan per 2 s.
+\item \textbf{Penyimpanan.} Firebase paket gratis, riwayat tersimpan per menit, bukan per 2 s.
 \item \textbf{Otonomi tepi.} \textit{Dashboard} hanya untuk pemantauan, kendali manual, dan pengaturan. Lintasan keputusan otomatis dan proteksi berjalan di ESP32 dan tetap bekerja tanpa internet. Riwayat per menit yang gagal terkirim saat internet putus tidak diantrekan sehingga hilang, sedangkan log kejadian AUTO ON/OFF diantrekan sampai 12 kejadian di RAM dan dikirim setelah tersambung lagi.
-\item \textbf{Notifikasi} berupa banner dan log kejadian di \textit{dashboard}; notifikasi pesan instan belum dibuat.
+\item \textbf{Notifikasi} berupa banner dan log kejadian di \textit{dashboard}, notifikasi pesan instan belum dibuat.
 \end{enumerate}
 
 \setcounter{subsection}{4}
@@ -210,11 +135,10 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 
 \begin{enumerate}
 \item \textbf{Uji fungsi 4 November 2026} dijalankan dalam mode tes (ambang 12,50/12,30 V, tunggu 10 s, tanpa sumber pengisian). Uji ini membuktikan logika keputusan, bukan pemanfaatan surplus PV. Ambang mode uji pada firmware 18 Nov (12,5/12,2 V) berbeda dari ambang yang dipakai saat itu.
-\item \textbf{Perubahan firmware 14--18 November} (pelepasan bertingkat 98/90 \%, proteksi kanal AUTO dan pemutus keras kanal MANUAL, riwayat daya AC, pemetaan relai 33/25/26, mode uji) belum diuji dengan prosedur Bab 5, karena tim memutuskan pada 16 November tidak ada uji ulang sebelum tenggat. Firmware 18 November hanya dijalankan pada alat untuk pemeriksaan singkat lewat Serial dan uji fungsi \textit{dashboard} (Subbab~\ref{sec:5.1.9}); pemeriksaan itu tidak menggantikan uji proteksi dan uji pelepasan bertingkat. Statusnya ditulis ``belum diuji'' di Bab 5 dan Bab 7.
-\item \textbf{Before--after} skala rumah hanya satu hari dibanding satu hari (8 dan 14 November 2026). Hasilnya indikatif dan tidak diekstrapolasi menjadi angka tahunan.
+\item \textbf{\textit{Before--after}} skala rumah hanya satu hari dibanding satu hari (8 dan 14 November 2026). Hasilnya indikatif dan tidak diekstrapolasi menjadi angka tahunan.
 \item \textbf{Pembanding ukur} adalah multimeter ANENG N101.
-\item \textbf{Validasi ekonomi} berupa perhitungan; tagihan PLN tidak diamati.
-\item \textbf{Waktu pengujian.} Pengujian berlangsung pada November 2026, ketika hari dengan surplus PV yang cukup untuk uji terbatas.
+\item \textbf{Validasi ekonomi} berupa perhitungan, tagihan PLN tidak diamati.
+\item \textbf{Cuaca.} Pengujian berlangsung pada awal musim hujan di Yogyakarta, sehingga hari cerah untuk uji surplus terbatas.
 \end{enumerate}
 
 \setcounter{section}{2}
@@ -225,12 +149,12 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 
 \subsection{Arsitektur Keseluruhan Sistem}\label{sec:4.3.1}
 
-Gambar~\ref{fig:h-4-1} memperlihatkan diagram blok JDSS EMS. Sistem terdiri atas tiga bagian: sisi daya purwarupa, modul kendali, dan layanan \textit{cloud}. Garis merah tebal adalah aliran daya, garis biru adalah sinyal ke ESP32, dan garis ungu adalah komunikasi data. Dibanding Gambar 8.1 dokumen C-251, perubahan pentingnya adalah INA226 di sisi DC menjadi masukan keputusan, sedangkan PZEM-004T di sisi AC hanya untuk pemantauan; catu modul kendali diambil dari aki; dan Firebase ditambahkan untuk riwayat, akun, dan log kejadian.
+Gambar~\ref{fig:h-4-1} memperlihatkan diagram blok \textit{load shifting}. Sistem terdiri atas tiga bagian: sisi daya purwarupa, modul kendali, dan layanan awan. Garis merah tebal adalah aliran daya, garis biru adalah sinyal ke ESP32, dan garis ungu adalah komunikasi data. Dibanding C-251 Gambar 8.1, perubahan pentingnya adalah INA226 di sisi DC menjadi masukan keputusan, sedangkan PZEM-004T di sisi AC hanya untuk pemantauan, catu modul kendali diambil dari aki. Firebase ditambahkan untuk riwayat, akun, dan log kejadian.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{Flowchart_Sistem_Rev1.png}
-\caption{Diagram blok sistem JDSS EMS (purwarupa 12 V)}\label{fig:h-4-1}
+\caption{Diagram blok sistem\textit{load shifting} (purwarupa 12 V)}\label{fig:h-4-1}
 \end{figure}
 Arsitektur perangkat lunaknya tetap berlapis empat seperti C-251 Subbab 8.3, dengan isi yang diperbarui (Tabel~\ref{tab:h-4-3}).
 
@@ -238,23 +162,23 @@ Arsitektur perangkat lunaknya tetap berlapis empat seperti C-251 Subbab 8.3, den
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Lapisan arsitektur sistem}\label{tab:h-4-3}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Lapisan} & \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Fungsi} & \centering\arraybackslash \textbf{Perubahan dari C-251} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Komponen} & \textbf{Fungsi} & \textbf{Perubahan dari C-251} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Lapisan} & \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Fungsi} & \centering\arraybackslash \textbf{Perubahan dari C-251} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Komponen} & \textbf{Fungsi} & \textbf{Perubahan dari C-251} \\ \hline
 \endhead
-Perangkat keras & INA226 + \textit{shunt}, PZEM-004T + CT, modul relai, PCB catu & Mengukur tegangan dan arus aki, daya AC; menggerakkan relai & Pembagi tegangan diganti INA226 dan \textit{Coulomb counting} \\ \hline
-Aplikasi / kendali (firmware ESP32) & CSTC v2, SoC, proteksi, NVS & Mengambil semua keputusan setiap 2 s, secara lokal & Satu loop() non-blocking menggantikan \textit{task} FreeRTOS; siklus 10 s menjadi 2 s \\ \hline
-Komunikasi & MQTT TLS (EMQX Cloud), HTTPS (Firebase) & Telemetri, status, perintah manual, pengaturan, riwayat & Broker publik/HiveMQ diganti EMQX Cloud; ditambah Firebase \\ \hline
+Perangkat keras & INA226 + \textit{shunt}, PZEM-004T + CT, modul relai, PCB catu & Mengukur tegangan dan arus aki, daya AC, menggerakkan relai & Pembagi tegangan diganti INA226 dan \textit{Coulomb counting} \\ \hline
+Aplikasi / kendali (firmware ESP32) & CSTC v2, SoC, proteksi, NVS & Mengambil semua keputusan setiap 2 s, secara lokal & Satu loop() non-blocking menggantikan \textit{task} FreeRTOS, siklus 10 s menjadi 2 s \\ \hline
+Komunikasi & MQTT TLS (EMQX Cloud), HTTPS (Firebase) & Telemetri, status, perintah manual, pengaturan, riwayat & Broker publik/HiveMQ diganti EMQX Cloud, ditambah Firebase \\ \hline
 Presentasi & \textit{Dashboard} web React di Vercel & Pemantauan, kendali manual, pengaturan, riwayat, simulasi & Ditambah akun berperan dan halaman riwayat \\ \hline
 \end{longtable}
 \endgroup
-Gambar~\ref{fig:h-4-2} memperlihatkan alur kerja sistem dalam dua jalur. \textbf{Jalur lokal} berjalan sepenuhnya di ESP32: setelah persiapan, setiap 2 s ESP32 membaca aki, memperbarui SoC dan status PENUH, lalu menilai aturan secara berurutan dari yang paling aman: kesegaran data INA226 lebih dulu (tanpa data valid lebih dari 10 s, kanal AUTO dimatikan), lalu proteksi aki, baru kemudian CSTC v2 untuk kanal AUTO. Hasilnya langsung menjadi keluaran GPIO, tanpa menunggu server. \textbf{Jalur jarak jauh} dimulai dari pengguna yang masuk ke \textit{dashboard}. Perintah dari halaman Kendali Beban atau Pengaturan diterbitkan ke broker, diterima ESP32, lalu diperiksa: perintah MANUAL tetap dijalankan walaupun proteksi tegangan rendah aktif, karena proteksi hanya melepas kanal AUTO; kanal MANUAL diputus oleh pemutus keras bila tegangan aki $\leq$ 11,5 V selama 20 s. Telemetri, status, dan riwayat mengalir balik ke broker dan Firebase untuk ditampilkan di Beranda dan Riwayat Data.
+Gambar~\ref{fig:h-4-2} memperlihatkan alur kerja sistem dalam dua jalur. \textbf{Jalur lokal} berjalan sepenuhnya di ESP32: setelah persiapan, setiap 2 s ESP32 membaca aki, memperbarui SoC dan status PENUH, lalu menilai aturan secara berurutan dari yang paling aman: kesegaran data INA226 lebih dulu (tanpa data valid lebih dari 10 s, kanal AUTO dimatikan), lalu proteksi aki, baru kemudian CSTC v2 untuk kanal AUTO. Hasilnya langsung menjadi keluaran GPIO, tanpa menunggu server. \textbf{Jalur jarak jauh} dimulai dari pengguna yang masuk ke \textit{dashboard}. Perintah dari halaman Kendali Beban atau Pengaturan diterbitkan ke broker, diterima ESP32. Telemetri, status, dan riwayat mengalir balik ke broker dan Firebase untuk ditampilkan di Beranda dan Riwayat Data.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{Flowchart_JDSS_Rev1.png}
-\caption{Diagram alir sistem JDSS EMS: jalur keputusan lokal di ESP32 dan jalur jarak jauh melalui layanan \textit{cloud}}\label{fig:h-4-2}
+\caption{Diagram alir sistem\textit{load shifting}: jalur keputusan lokal di ESP32 dan jalur jarak jauh melalui layanan awan}\label{fig:h-4-2}
 \end{figure}
 Pemisahan dua jalur ini adalah keputusan arsitektur yang sama dengan C-251: putusnya internet hanya menghentikan pemantauan dan kendali manual, tidak menghentikan kendali otomatis maupun perlindungan aki. Rincian satu siklus kendali dijelaskan pada Subbab 4.3.3.1.
 
@@ -263,36 +187,36 @@ Pemisahan dua jalur ini adalah keputusan arsitektur yang sama dengan C-251: putu
 
 \subsection{Implementasi Hardware}\label{sec:4.3.2}
 
-Purwarupa adalah PLTS \textit{off-grid} 12~V skala meja yang dilengkapi modul kendali. Gambar~\ref{fig:i-4-1} memperlihatkan \textit{single line diagram}-nya. Sisi DC menghubungkan panel, SCC, aki, \textit{shunt}, BUS DC, inverter, dan PCB kendali. Sisi AC menghubungkan inverter, CT PZEM-004T, relai, dan tiga stop kontak beban. Seluruh fuse, SCC, \textit{shunt}, terminal, PCB, dan relai berada di dalam box panel. Aki dan inverter berada di luar box, di papan dasar di sebelahnya, karena berat aki (sekitar 7,5~kg untuk tiga unit) dan kebutuhan ventilasi aki VRLA serta inverter \cite{i-6}.
+Purwarupa adalah PLTS \textit{off-grid} 12~V skala meja yang dilengkapi modul kendali. Gambar~4.1 memperlihatkan \textit{single line diagram}-nya. Sisi DC menghubungkan panel, SCC, aki, \textit{shunt}, BUS DC, inverter, dan PCB kendali. Sisi AC menghubungkan inverter, CT PZEM-004T, relai, dan tiga stop kontak beban. Seluruh fuse, SCC, \textit{shunt}, terminal, PCB, dan relai berada di dalam box panel. Aki dan inverter berada di luar box, di papan dasar di sebelahnya, karena berat aki ($\pm$7,5~kg untuk tiga unit) dan kebutuhan ventilasi aki VRLA serta inverter \cite{i-6}.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{i_03.png}
-\caption{Diagram satu garis purwarupa JDSS EMS 12~V (revisi 18 November 2026: F2 dihapus, F3 15~A, relai CH1/CH2/CH3 pada GPIO33/25/26)}\label{fig:i-4-1}
+\caption{Diagram satu garis purwarupa\textit{load shifting} 12~V (revisi 18 November 2026: F2 dihapus, F3 15~A, relai CH1/CH2/CH3 pada GPIO33/25/26)}\label{fig:i-4-1}
 \end{figure}
 \textbf{Alasan pemilihan komponen.}
 
-Tabel~\ref{tab:i-4-1} merangkum alasan pemilihan tiap komponen fisik, alternatif yang dipertimbangkan, dan keterbatasan yang diterima. Pemilihan ESP32 dan catu PCB dibahas pada bagian firmware dan PCB.
+Tabel~4.1 merangkum alasan pemilihan tiap komponen fisik, alternatif yang dipertimbangkan, dan keterbatasan yang diterima. Pemilihan ESP32 dan catu PCB dibahas pada bagian firmware dan PCB.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Justifikasi pemilihan komponen fisik purwarupa}\label{tab:i-4-1}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Alternatif} & \centering\arraybackslash \textbf{Alasan dipilih} & \centering\arraybackslash \textbf{Keterbatasan yang diterima} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Alternatif} & \centering\arraybackslash \textbf{Alasan dipilih} & \centering\arraybackslash \textbf{Keterbatasan yang diterima} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
 \endhead
-Panel 50~Wp monokristal 36 sel & Panel 20~Wp; panel 100~Wp & $V_\mathrm{mp}$ 18,2~V cocok untuk aki 12~V; arus $\leq$ 3~A aman untuk kabel 2,5~mm\textsuperscript{2} dan SCC; cukup untuk mengisi aki 27~Ah dan memunculkan kondisi aki penuh dalam beberapa jam produksi panel penuh; ukuran muat di maket & Daya kecil; surplus yang bisa diserap hanya puluhan watt \\ \hline
-SCC PWM 30~A & SCC MPPT & Unit yang tersedia; deteksi surplus tidak bergantung pada MPPT karena memakai tegangan \textit{float} dan arus aki & Panel bekerja pada tegangan aki sehingga daya ambil \textless{} 50~Wp (Subbab~2.2.3) \\ \hline
-Aki 3 $\times$ 12~V 9~Ah VRLA paralel & Satu aki 7~Ah (C-251); LiFePO\textsubscript{4} & Energi pakai 162~Wh pada DoD 50 \% cukup untuk sekitar 1,3 jam bila ketiga beban menyala (sekitar 125~W terukur); bebas perawatan; tegangan \textit{float} 13,6~V mudah dikenali & Umur siklus pendek; tegangan turun saat beban besar sehingga ambang tegangan perlu jeda dan filter \\ \hline
-Inverter 300~W sinus termodifikasi & Inverter sinus murni & Murah dan cukup untuk beban 60~W; meniru rumah yang bebannya AC & Konsumsi diam sekitar 0,43~A; gelombang mengganggu akurasi daya PZEM \\ \hline
-INA226 + \textit{shunt} 50~A/75~mV & ACS712, INA219 & Resolusi 16-bit, mengukur tegangan dan arus aki sekaligus (dasar SoC dan deteksi aki penuh); \textit{shunt} dipakai bersama PZEM-015 (Subbab~3.2) & \textit{Offset} arus belum dikalibrasi \\ \hline
-PZEM-004T + CT & Sensor diskret ZMPT101B + SCT-013 & Modul siap pakai (V, I, P, kWh) lewat UART; CT tidak memutus kabel 220~V & Kurang akurat pada beban kecil dan gelombang sinus termodifikasi; hanya untuk pemantauan \\ \hline
-PZEM-015 & Tanpa tampilan lokal & Tampilan DC di pintu box tanpa membuka laptop; berbagi \textit{shunt} & Bukan acuan independen untuk INA226 \\ \hline
-Modul relai 4 kanal 10~A & SSR & Murah, kontak 10~A jauh di atas beban \textless{} 0,5~A AC, isolasi optocoupler; memutus L sesuai praktik instalasi & Kontak mekanis berbunyi dan aus; CH4 tidak dipakai \\ \hline
-Sekring F1--F5, tanpa MCB & MCB DC & Murah dan cukup untuk arus purwarupa; rating dihitung per jalur (Tabel~\ref{tab:i-4-4}) & Tidak ada sakelar utama; pemutusan dengan mencabut F3 \\ \hline
-Beban akuarium (pompa sekitar 18~W, pemanas, lampu LED rumah 10~W) & Lampu halogen; pompa kebun (C-251) & Aman di meja, daya sesuai panel 50~Wp, mewakili beban fleksibel rumah; LED mewakili pengisian EV & Daya kecil; label pemanas (25~W) tidak sesuai daya nyata, sehingga daya dipakai dari hasil ukur \\ \hline
+Panel 50~Wp monokristal 36 sel & Panel 20~Wp, panel 100~Wp & $V_\mathrm{mp}$ 18,2~V cocok untuk aki 12~V, arus $\leq$ 3~A aman untuk kabel 2,5~mm\textsuperscript{2} dan SCC, cukup untuk mengisi aki 27~Ah dan memunculkan kondisi aki penuh dalam beberapa jam cerah, ukuran muat di maket & Daya kecil, surplus yang bisa diserap hanya puluhan watt \\ \hline
+SCC PWM 30~A & SCC MPPT & Unit yang tersedia, deteksi surplus tidak bergantung pada MPPT karena memakai tegangan \textit{float} dan arus aki & Panel bekerja pada tegangan aki sehingga daya ambil \textless{} 50~Wp (Subbab~2.2.3) \\ \hline
+Aki 3 $\times$ 12~V 9~Ah VRLA paralel & Satu aki 7~Ah, LiFePO\textsubscript{4} & Kapasitas 324~Wh memberi $\pm$2 jam beban penuh sampai DoD 50 \%, bebas perawatan, tegangan \textit{float} 13,6~V mudah dikenali & Umur siklus pendek, tegangan turun saat beban besar sehingga ambang tegangan perlu jeda dan filter \\ \hline
+Inverter 300~W sinus termodifikasi & Inverter sinus murni & Murah dan cukup untuk beban 60~W, meniru rumah yang bebannya AC & Konsumsi diam $\pm$0,43~A, gelombang mengganggu akurasi daya PZEM \\ \hline
+INA226 + \textit{shunt} 50~A/75~mV & ACS712, INA219 & Resolusi 16-bit, mengukur tegangan dan arus aki sekaligus (dasar SoC dan deteksi aki penuh), \textit{shunt} dipakai bersama PZEM-015 (Subbab~3.2) & \textit{Offset} arus belum dikalibrasi \\ \hline
+PZEM-004T + CT & Sensor diskret ZMPT101B + SCT-013 & Modul siap pakai (V, I, P, kWh) lewat UART, CT tidak memutus kabel 220~V & Kurang akurat pada beban kecil dan gelombang sinus termodifikasi, hanya untuk pemantauan \\ \hline
+PZEM-015 & Tanpa tampilan lokal & Tampilan DC di pintu box tanpa membuka laptop, berbagi \textit{shunt} & Bukan acuan independen untuk INA226 \\ \hline
+Modul relai 4 kanal 10~A & SSR & Murah, kontak 10~A jauh di atas beban \textless{} 0,5~A AC, isolasi optocoupler, memutus L sesuai praktik instalasi & Kontak mekanis berbunyi dan aus, CH4 tidak dipakai \\ \hline
+Sekring F1--F5, tanpa MCB & MCB DC & Murah dan cukup untuk arus purwarupa, rating dihitung per jalur (Tabel~4.4) & Tidak ada sakelar utama, pemutusan dengan mencabut F3 \\ \hline
+Beban akuarium (pompa $\pm$18~W, pemanas, lampu LED rumah 10~W) & Lampu halogen, pompa kebun (C-251) & Aman di meja, daya sesuai panel 50~Wp, mewakili beban fleksibel rumah, LED mewakili pengisian EV & Daya kecil, label pemanas (25~W) tidak sesuai daya nyata, sehingga daya dipakai dari hasil ukur \\ \hline
 \end{longtable}
 \endgroup
 
@@ -301,38 +225,38 @@ Beban akuarium (pompa sekitar 18~W, pemanas, lampu LED rumah 10~W) & Lampu halog
 \subsubsection{PLTS Mini: Panel Surya, SCC, dan Aki}\label{sec:4.3.2.1}
 
 
-Komponen utama sisi daya dirangkum pada Tabel~\ref{tab:i-4-2}.
+Komponen utama sisi daya dirangkum pada Tabel~4.2.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komponen sisi daya purwarupa}\label{tab:i-4-2}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Tipe} & \centering\arraybackslash \textbf{Spesifikasi dan keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Tipe} & \textbf{Spesifikasi dan keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Tipe} & \centering\arraybackslash \textbf{Spesifikasi dan keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Tipe} & \textbf{Spesifikasi dan keterangan} \\ \hline
 \endhead
-Panel surya & ST Solar SP050W-36-M, monokristal 36 sel & 50~Wp; $V_\mathrm{mp}$ 18,24~V; $I_\mathrm{mp}$ 2,75~A; $V_\mathrm{oc}$ 21,8~V; $I_\mathrm{sc}$ 2,87~A; 670 $\times$ 400 $\times$ 25~mm \\ \hline
-SCC & Mitsuyama MS-SC30A (PWM) & 12/24~V otomatis, 30~A, PV maks. 50~V. Terminal LOAD tidak dipakai; PV- tidak disambung ke BUS- \\ \hline
-Aki & 3 $\times$ Baole 6-DFM-8 12~V 9~Ah (VRLA) & Paralel model bintang: 27~Ah, sekitar 324~Wh; energi pakai pada DoD 50 \% sekitar 162~Wh \\ \hline
-Inverter & VOZ 300~W, sinus termodifikasi & 12~V DC ke 220~V AC; konsumsi tanpa beban sekitar 0,3--0,5~A \\ \hline
-Charger aki & 12~V 2~A & Cadangan pengisian saat uji dalam ruangan atau saat produksi panel rendah \\ \hline
+Panel surya & ST Solar SP050W-36-M, monokristal 36 sel & 50~Wp, $V_\mathrm{mp}$ 18,24~V, $I_\mathrm{mp}$ 2,75~A, $V_\mathrm{oc}$ 21,8~V, $I_\mathrm{sc}$ 2,87~A, 670 $\times$ 400 $\times$ 25~mm \\ \hline
+SCC & Mitsuyama MS-SC30A (PWM) & 12/24~V otomatis, 30~A, PV maks. 50~V. Terminal LOAD tidak dipakai, PV- tidak disambung ke BUS- \\ \hline
+Aki & 3 $\times$ Baole 6-DFM-8 12~V 9~Ah (VRLA) & Paralel model bintang: 27~Ah, $\pm$324~Wh, energi pakai pada DoD 50 \% $\pm$162~Wh \\ \hline
+Inverter & VOZ 300~W, sinus termodifikasi & 12~V DC ke 220~V AC, konsumsi tanpa beban $\pm$0,3--0,5~A \\ \hline
+Charger aki & 12~V 2~A & Cadangan pengisian saat uji dalam ruangan atau cuaca mendung \\ \hline
 \end{longtable}
 \endgroup
-Panel dihubungkan ke SCC dengan kabel 2,5~mm\textsuperscript{2} sepanjang sekitar 2~m. Rugi tegangannya 2,75 A $\times$ (7,4 m$\Omega$/m $\times$ 4 m) $\approx$ 0,08~V atau 0,4 \% \cite{i-6}. Aki dihubungkan ke terminal blok AKI dengan kabel 4~mm\textsuperscript{2} yang sama panjang untuk tiap aki, lalu melewati F3 ke BUS DC.
+Panel dihubungkan ke SCC dengan kabel 2,5~mm\textsuperscript{2} sepanjang $\pm$2~m. Rugi tegangannya 2,75 A $\times$ (7,4 m$\Omega$/m $\times$ 4 m) $\approx$ 0,08~V atau 0,4 \% \cite{i-6}. Aki dihubungkan ke terminal blok AKI dengan kabel 4~mm\textsuperscript{2} yang sama panjang untuk tiap aki, lalu melewati F3 ke BUS DC.
 
-Konsekuensi pemakaian SCC PWM dijelaskan pada Subbab~2.2.3: panel bekerja pada tegangan aki, sehingga daya yang dapat diambil lebih kecil daripada 50~Wp. Daya pemanas ternyata jauh di atas labelnya: arus aki naik sekitar 6,5~A (sekitar 76~W) ketika kanal pemanas menyala \cite{i-13}. Dengan ketiga beban dan beban diam inverter, arus aki terukur sekitar 10~A atau sekitar 125~W. Kapasitas pakai 27~Ah sampai DoD 50 \% (sekitar 162~Wh) karena itu memberi waktu nyala sekitar 1,3 jam pada beban penuh, dan lebih lama bila hanya pompa atau LED yang menyala.
+Konsekuensi pemakaian SCC PWM dijelaskan pada Subbab~2.2.3: panel bekerja pada tegangan aki, sehingga daya yang dapat diambil lebih kecil daripada 50~Wp. Daya pemanas ternyata jauh di atas labelnya: arus aki naik $\pm$6,5~A ($\pm$76~W) ketika kanal pemanas menyala \cite{i-13}. Dengan ketiga beban dan beban diam inverter, arus aki terukur $\pm$10~A atau $\pm$125~W. Kapasitas pakai 27~Ah sampai DoD 50 \% ($\pm$162~Wh) karena itu memberi waktu nyala $\pm$1,3 jam pada beban penuh, dan lebih lama bila hanya pompa atau LED yang menyala.
 
 
 \setcounter{subsubsection}{1}
 
 \subsubsection{Box Panel dan Dudukan}\label{sec:4.3.2.2}
 
-Box panel adalah kotak plat besi 0,7~mm berlapis \textit{powder coating} RAL~7032, berukuran tinggi 40~cm, lebar 30~cm, dan dalam 18~cm, dengan pintu berengsel dan kunci \textit{camlock} \cite{i-6}. Isi box (Gambar~\ref{fig:i-4-2}) disusun pada plat dudukan:
+Box panel adalah kotak plat besi 0,7~mm berlapis \textit{powder coating} RAL~7032, berukuran tinggi 40~cm, lebar 30~cm, dan dalam 18~cm, dengan pintu berengsel dan kunci \textit{camlock} \cite{i-6}. Isi box (Gambar~4.2) disusun pada plat dudukan:
 
 \begin{itemize}
-\item terminal blok AC di bagian atas, diikuti modul relai;
-\item SCC dan PCB ESP32 di tengah;
+\item terminal blok AC di bagian atas, diikuti modul relai,
+\item SCC dan PCB ESP32 di tengah,
 \item terminal blok AKI dan BUS, \textit{shunt}, serta rumah sekring di bagian bawah.
 \end{itemize}
 PZEM-015 dipasang di pintu sehingga tegangan dan arus aki dapat dibaca tanpa membuka box. Kabel keluar-masuk melalui lubang di dasar box.
@@ -340,9 +264,9 @@ PZEM-015 dipasang di pintu sehingga tegangan dan arus aki dapat dibaca tanpa mem
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{i_04.jpg}
-\caption{Isi box panel purwarupa: relai, SCC, PCB ESP32, terminal blok, dan sekring; PZEM-015 di pintu}\label{fig:i-4-2}
+\caption{Isi box panel purwarupa: relai, SCC, PCB ESP32, terminal blok, dan sekring, PZEM-015 di pintu}\label{fig:i-4-2}
 \end{figure}
-Box berdiri di atas rangka besi las yang juga menopang panel surya di bagian atas (Gambar~\ref{fig:i-4-3}). Gambar kerja dudukan ditunjukkan pada Gambar~\ref{fig:i-4-4}.
+Box berdiri di atas rangka besi las yang juga menopang panel surya di bagian atas (Gambar~4.3). Gambar kerja dudukan ditunjukkan pada Gambar~4.4.
 
 \begin{figure}[!tbp]
 \centering
@@ -359,34 +283,34 @@ Box berdiri di atas rangka besi las yang juga menopang panel surya di bagian ata
 
 \subsubsection{PCB Modul Kendali}\label{sec:4.3.2.3}
 
-PCB modul kendali dirancang tim untuk menggantikan susunan ESP32 DevKit, kabel jumper, dan adaptor AC-DC pada rancangan C-251. PCB ini menyatukan tiga fungsi: (1) catu 5 V dan 3,3 V dari BUS aki, (2) dudukan ESP32 DevKitC V4, dan (3) konektor ke modul relai, INA226, dan PZEM-004T. Dengan PCB, sambungan menjadi tetap dan tidak mudah lepas karena getaran, dan modul kendali tidak lagi membutuhkan stop kontak 230 V untuk adaptor. PCB dua lapis berukuran 6 $\times$ 10 cm (Subbab~\ref{sec:4.4.2}) dirancang dengan EasyEDA dan dipasang di tengah plat dudukan box panel (Subbab~\ref{sec:4.3.2.2}).
+PCB modul kendali dirancang tim untuk menggantikan susunan ESP32 DevKit, kabel jumper, dan adaptor AC-DC pada rancangan C-251. PCB ini menyatukan tiga fungsi: (1) catu 5 V dan 3,3 V dari BUS aki, (2) dudukan ESP32 DevKitC V4, dan (3) konektor ke modul relai, INA226, dan PZEM-004T. Dengan PCB, sambungan menjadi tetap dan tidak mudah lepas karena getaran, dan modul kendali tidak lagi membutuhkan stop kontak 220 V untuk adaptor. PCB berukuran 6 $\times$ 10 cm (RAB, Subbab 4.4.2) 2 layer pada Easy EDA dan dipasang di tengah plat dudukan box panel (Subbab 4.3.2.2).
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{h_03.png}
-\caption{Skematik PCB modul kendali JDSS EMS}\label{fig:h-4-3}
+\caption{Skematik PCB modul kendali\textit{load shifting}}\label{fig:h-4-3}
 \end{figure}
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{h_04.png}
-\caption{Routing PCB modul kendali JDSS EMS Top Layer}\label{fig:h-4-4}
+\caption{Routing PCB modul kendali\textit{load shifting} Top Layer}\label{fig:h-4-4}
 \end{figure}
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{h_05.png}
-\caption{Routing PCB modul kendali JDSS EMS Bottom Layer}\label{fig:h-4-5}
+\caption{Routing PCB modul kendali\textit{load shifting} Bottom Layer}\label{fig:h-4-5}
 \end{figure}
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{h_06.png}
-\caption{Render 3D PCB modul kendali JDSS EMS}\label{fig:h-4-6}
+\caption{Render 3D PCB modul kendali\textit{load shifting}}\label{fig:h-4-6}
 \end{figure}
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{h_07.png}
 \caption{PCB modul kendali terpasang}\label{fig:h-4-7}
 \end{figure}
-\textbf{Pohon catu daya.} Gambar~\ref{fig:h-4-8} memperlihatkan jalur catu. BUS DC dialirkan melalui sekring F4 2 A ke terminal catu PCB. Regulator linear LM7805 menurunkan tegangan aki menjadi 5 V untuk kumparan relai, dan LM1117-3.3 menurunkan 5 V menjadi 3,3 V untuk INA226 dan PZEM-004T. Regulator linear dipilih menggantikan modul \textit{step-down} LM2596 pada C-251. Regulator linear dipilih karena tidak menghasilkan derau pensaklaran di dekat jalur sense shunt yang sinyalnya hanya beberapa milivolt, komponen sedikit, lebih ekonomis, dan mudah disolder. Konsekuensinya, selisih tegangan masukan dan keluaran menjadi panas.
+\textbf{Pohon catu daya.} Gambar~\ref{fig:h-4-8} memperlihatkan jalur catu. BUS DC dialirkan melalui sekring F4 2 A ke terminal catu PCB. Regulator linear LM7805 menurunkan tegangan aki menjadi 5 V untuk kumparan relai, dan LM1117-3.3 menurunkan 5 V menjadi 3,3 V untuk INA226 dan PZEM-004T. Regulator linear dipilih menggantikan modul \textit{step-down} LM2596 pada C-251. Alasan keputusan menggunakan regulator linear karena tanpa derau pensaklaran di dekat jalur sense shunt yang sinyalnya hanya beberapa milivolt, komponen sedikit, lebih ekonomis, dan mudah disolder. Konsekuensinya, selisih tegangan masukan dan keluaran menjadi panas.
 
 \begin{figure}[!tbp]
 \centering
@@ -408,49 +332,49 @@ Dengan suhu udara dalam box $T_\mathrm{A}$ = 40 $^{\circ}$C, $\theta_\mathrm{JC}
 \begin{equation}\label{eq:h-4-3}
 \theta_\mathrm{SA} \le \frac{125 - 40}{4{,}2} - 5{,}5 \approx 14{,}7\ {}^{\circ}\text{C/W}
 \end{equation}
-Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim, tetapi praktis tanpa margin pada kondisi terburuk. Dengan heatsink 10 $^{\circ}$C/W, $T_\mathrm{J}$ $\approx$ 40 + 4,2 $\times$ 15,5 $\approx$ 105 $^{\circ}$C. Tanpa heatsink ($\theta_\mathrm{JA}$ kemasan TO-220 sekitar 50--65 $^{\circ}$C/W), regulator akan masuk perlindungan termal internalnya. Bila itu terjadi, keluaran 5 V terputus, ESP32 dan relai padam, dan beban ikut OFF; kegagalan ini aman bagi aki dan beban, tetapi menghentikan kendali. Karena itu disarankan heatsink $\leq$ 10 $^{\circ}$C/W, dan suhu heatsink diukur saat tiga relai ON pada uji catu (Spesifikasi No. 5).
+Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim, tetapi praktis tanpa margin pada kondisi terburuk. Dengan heatsink 10 $^{\circ}$C/W, $T_\mathrm{J}$ $\approx$ 40 + 4,2 $\times$ 15,5 $\approx$ 105 $^{\circ}$C. Tanpa heatsink ($\theta_\mathrm{JA}$ kemasan TO-220 sekitar 50--65 $^{\circ}$C/W), regulator akan masuk perlindungan termal internalnya. Bila itu terjadi, keluaran 5 V terputus, ESP32 dan relai padam, dan beban ikut OFF, kegagalan ini aman bagi aki dan beban, tetapi menghentikan kendali. Karena itu disarankan heatsink $\leq$ 10 $^{\circ}$C/W, dan suhu heatsink diukur saat tiga relai ON pada uji catu (Spesifikasi No. 5).
 
-\textbf{Disipasi LM1117.} Untuk jalur 3,3 V, $P_\mathrm{D}$ = (5,0 $-$ 3,3) $\times$ $I_\mathrm{3V3}$. Dengan beban INA226 dan PZEM-004T saja, arusnya puluhan miliampere dan disipasinya kecil; bila ESP32 juga dicatu dari jalur ini, arus puncaknya dapat mencapai sekitar 0,5 A dan disipasinya sekitar 0,85 W.
+\textbf{Disipasi LM1117.} Untuk jalur 3,3 V, $P_\mathrm{D}$ = (5,0 $-$ 3,3) $\times$ $I_\mathrm{3V3}$. Dengan beban INA226 dan PZEM-004T saja, arusnya puluhan miliampere dan disipasinya kecil, bila ESP32 juga dicatu dari jalur ini, arus puncaknya dapat mencapai $\pm$0,5 A dan disipasinya $\pm$0,85 W.
 
-\textbf{Konektor.} Sambungan PCB dirangkum pada Tabel~\ref{tab:h-4-4}. Pemetaan pin mengikuti firmware (Subbab 4.3.2.6). Masukan relai aktif-LOW; firmware menulis HIGH sebelum pin dijadikan keluaran, sehingga relai tidak menyala sesaat ketika ESP32 baru menyala.
+\textbf{Konektor.} Sambungan PCB dirangkum pada Tabel~\ref{tab:h-4-4}. Pemetaan pin mengikuti firmware (Subbab 4.3.2.6). Masukan relai aktif-LOW, firmware menulis HIGH sebelum pin dijadikan keluaran, sehingga relai tidak menyala sesaat ketika ESP32 baru menyala.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2799\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Konektor PCB modul kendali}\label{tab:h-4-4}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Konektor} & \centering\arraybackslash \textbf{Ke} & \centering\arraybackslash \textbf{Sinyal dan catu} & \centering\arraybackslash \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Konektor} & \centering\arraybackslash \textbf{Ke} & \centering\arraybackslash \textbf{Sinyal dan catu} & \centering\arraybackslash \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
 \endhead
-Terminal catu KF301 2 pin (RAB) & BUS+ melalui F4 2 A, BUS$-$ & Masukan 10,5--14,4 V & F4 dicabut saat mengunggah firmware lewat USB, agar catu USB dan LM7805 tidak saling konflik daya \\ \hline
+Terminal catu KF301 2 pin (RAB) & BUS+ melalui F4 2 A, BUS$-$ & Masukan 10,5--14,4 V & F4 dicabut saat mengunggah firmware lewat USB, agar catu USB dan LM7805 tidak saling konflik daya \textbf{} \\ \hline
 H1 & Modul relai 4 kanal & 5 V, GND, IN1 GPIO33 (pompa), IN2 GPIO25 (pemanas), IN3 GPIO26 (LED), IN4 GPIO27 (cadangan) & Aktif-LOW \\ \hline
 H2 & PZEM-004T v3 & 3,3 V (pin 1), GND, RX2 GPIO16, TX2 GPIO17 & UART2, Modbus-RTU 9600 baud \\ \hline
-H5 & INA226 & 3,3 V, GND, SDA GPIO21, SCL GPIO22 & $I^2$C alamat 0x40; \textit{shunt} eksternal, resistor R100 modul dilepas \\ \hline
+H5 & INA226 & 3,3 V, GND, SDA GPIO21, SCL GPIO22 & $I^2$C alamat 0x40, \textit{shunt} eksternal, resistor R100 modul dilepas \\ \hline
 \end{longtable}
 \endgroup
-\textbf{Neraca arus dan daya catu.} Karena kedua regulator linear, arus yang diambil dari BUS aki praktis sama dengan jumlah arus semua beban catu ditambah arus diam LM7805 (sekitar 5 mA), terlepas dari tegangan keluarannya. Daya yang diambil dari aki karena itu
+\textbf{Neraca arus dan daya catu.} Karena kedua regulator linear, arus yang diambil dari BUS aki praktis sama dengan jumlah arus semua beban catu ditambah arus diam LM7805 ($\pm$5 mA), terlepas dari tegangan keluarannya. Daya yang diambil dari aki karena itu
 
 \begin{equation}\label{eq:h-4-4}
 P_\mathrm{aki} = V_\mathrm{aki} \times \left(I_\mathrm{5V} + I_\mathrm{3V3} + I_\mathrm{Q}\right)
 \end{equation}
-Tabel~\ref{tab:h-4-5} merangkum perkiraannya dari lembar data. Hasilnya dipakai di tiga tempat: arus puncak sekitar 0,48 A cocok dengan asumsi 0,45 A pada pemilihan F4 dan Persamaan~\ref{eq:h-4-1}; konsumsi saat relai OFF sekitar 1,9--2,1 W masih di bawah target 2,5 W Spesifikasi No. 7; dan konsumsi saat tiga relai ON sekitar 4,6--5,2 W memperlihatkan harga regulator linear. Dengan modul \textit{step-down} berefisiensi sekitar 85 \%, catu yang sama hanya menarik sekitar 0,9 W saat relai OFF, sehingga pilihan regulator linear menambah sekitar 1 W beban parasit; konsekuensi ini dicatat pada Subbab 6.3.2. Angka di tabel adalah perkiraan, bukan hasil ukur.
+Tabel~\ref{tab:h-4-5} merangkum perkiraannya dari lembar data. Hasilnya dipakai di tiga tempat: arus puncak $\pm$0,48 A cocok dengan asumsi 0,45 A pada pemilihan F4 dan Persamaan 4.1, konsumsi saat relai OFF $\pm$1,9--2,1 W masih di bawah target 2,5 W Spesifikasi No. 7, dan konsumsi saat tiga relai ON $\pm$4,6--5,2 W memperlihatkan harga regulator linear. Dengan modul \textit{step-down} berefisiensi $\pm$85 \%, catu yang sama hanya menarik $\pm$0,9 W saat relai OFF, sehingga pilihan regulator linear menambah $\pm$1 W beban parasit, konsekuensi ini dicatat pada Subbab 6.3.2. Angka di tabel adalah perkiraan, bukan hasil ukur.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2731\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1024\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1195\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1479\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2319\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2731\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1024\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1195\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1479\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2319\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perkiraan neraca arus dan daya catu modul kendali}\label{tab:h-4-5}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Beban catu} & \centering\arraybackslash \textbf{Jalur tegangan} & \centering\arraybackslash \textbf{Relai OFF (A)} & \centering\arraybackslash \textbf{3 relai ON (A)} & \centering\arraybackslash \textbf{Puncak (A)} & \centering\arraybackslash \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Beban catu} & \textbf{Rel} & \textbf{Relai OFF (A)} & \textbf{3 relai ON (A)} & \textbf{Puncak (A)} & \textbf{Sumber} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Beban catu} & \centering\arraybackslash \textbf{Jalur tegangan} & \centering\arraybackslash \textbf{Relai OFF (A)} & \centering\arraybackslash \textbf{3 relai ON (A)} & \centering\arraybackslash \textbf{Puncak (A)} & \centering\arraybackslash \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Beban catu} & \textbf{Rel} & \textbf{Relai OFF (A)} & \textbf{3 relai ON (A)} & \textbf{Puncak (A)} & \textbf{Sumber} \\ \hline
 \endhead
-ESP32 DevKitC V4, Wi-Fi tersambung & 5 V/3,3 V & $\approx$0,13 & $\approx$0,13 & sekitar 0,25 (memancar) & Lembar data ESP32 \cite{z-Z5} \\ \hline
+ESP32 DevKitC V4, Wi-Fi tersambung & 5 V/3,3 V & $\pm$0,13 & $\pm$0,13 & $\pm$0,25 (memancar) & Lembar data ESP32 \cite{z-Z5} \\ \hline
 Kumparan relai SRD-05VDC (71,4 mA/kanal) & 5 V & 0 & 0,214 & 0,214 & \cite{i-19} \\ \hline
 INA226 dan antarmuka PZEM-004T & 3,3 V & \textless{} 0,01 & \textless{} 0,01 & \textless{} 0,01 & \cite{z-Z24,i-17} \\ \hline
-Arus diam LM7805 & --- & $\approx$0,005 & $\approx$0,005 & $\approx$0,005 & \cite{h-H11} \\ \hline
-\textbf{Total dari BUS aki} & --- & \textbf{$\approx$0,15} & \textbf{$\approx$0,36} & \textbf{$\approx$0,48} & Penjumlahan \\ \hline
-\textbf{Daya dari aki pada 12,8--14,4 V} & --- & \textbf{$\approx$1,9--2,1 W} & \textbf{$\approx$4,6--5,2 W} & \textbf{sekitar 6,9 W pada 14,4 V} & Persamaan~\ref{eq:h-4-4} \\ \hline
+Arus diam LM7805 & --- & $\pm$0,005 & $\pm$0,005 & $\pm$0,005 & \cite{h-H11} \\ \hline
+\textbf{Total dari BUS aki} & --- & \textbf{$\pm$0,15} & \textbf{$\pm$0,36} & \textbf{$\pm$0,48} & Penjumlahan \\ \hline
+\textbf{Daya dari aki pada 12,8--14,4 V} & --- & \textbf{$\pm$1,9--2,1 W} & \textbf{$\pm$4,6--5,2 W} & \textbf{$\pm$6,9 W pada 14,4 V} & Persamaan 4.4 \\ \hline
 \end{longtable}
 \endgroup
 \textbf{Lebar jalur.} Jalur tembaga harus mampu mengalirkan arus kerjanya tanpa panas berlebih, dan jalur sebelum regulator tidak boleh lebih lemah daripada sekring yang melindunginya (prinsip $I_\mathrm{B}$ $\leq$ $I_\mathrm{n}$ $\leq$ $I_\mathrm{Z}$ yang sama dengan pemilihan sekring). Untuk jalur luar dengan tembaga 1 oz (35 $\mu$m), IPC-2221 \cite{h-H25} memberi hubungan
@@ -458,7 +382,7 @@ Arus diam LM7805 & --- & $\approx$0,005 & $\approx$0,005 & $\approx$0,005 & \cit
 \begin{equation}\label{eq:h-4-5}
 I = 0{,}048 \, \Delta T^{0{,}44} \, A^{0{,}725}, \qquad A \text{ dalam mil}^2
 \end{equation}
-Dengan kenaikan suhu $\Delta$T = 10 $^{\circ}$C, arus 0,5 A memerlukan penampang sekitar 6 mil\textsuperscript{2} atau lebar sekitar 0,12 mm, 1 A memerlukan sekitar 0,30 mm, dan arus nominal F4 sebesar 2 A memerlukan sekitar 0,78 mm. Karena itu jalur dari terminal catu sampai masukan LM7805 sebaiknya $\geq$ 0,8 mm, jalur 5 V ke H1 $\geq$ 0,5 mm, dan jalur sinyal cukup memakai lebar standar 0,25 mm. Pada PCB yang dibuat, jalur catu daya selebar 0,8 mm.
+Dengan kenaikan suhu $\Delta$T = 10 $^{\circ}$C, arus 0,5 A memerlukan penampang $\pm$6 mil\textsuperscript{2} atau lebar $\pm$0,12 mm, 1 A memerlukan $\pm$0,30 mm, dan arus nominal F4 sebesar 2 A memerlukan $\pm$0,78 mm. Karena itu jalur dari terminal catu sampai masukan LM7805 sebaiknya $\geq$ 0,8 mm, jalur 5 V ke H1 $\geq$ 0,5 mm, dan jalur sinyal cukup lebar standar 0,25 mm, jalur \textit{power supply} pada PCB lebarnya sebesar 0,8 mm.
 
 \textbf{Pengujian PCB} dilakukan melalui Spesifikasi No. 5 (tegangan catu) dan No. 7 (konsumsi daya) pada Subbab 5.1.3, ditambah pemeriksaan kesinambungan jalur sebelum komponen dipasang.
 
@@ -475,33 +399,33 @@ Sensor dipasang sebagai berikut:
 \item \textbf{PZEM-004T} terhubung ke UART2 ESP32 (RX GPIO16, TX GPIO17) dengan catu 3,3~V. CT-nya melingkupi kabel fasa keluaran inverter sebelum percabangan ke tiga kanal, sehingga yang terukur adalah \textbf{total} daya semua beban ditambah pembacaan dasar tanpa beban.
 \item \textbf{PZEM-015} di pintu box hanya menampilkan tegangan, arus, dan energi aki secara lokal.
 \end{itemize}
-Pada saat beban 6~A, tegangan \textit{shunt} hanya sekitar 9~mV. Karena itu kabel \textit{sense} dibuat pendek dan dipilin agar tidak menangkap derau dari relai dan inverter.
+Pada saat beban 6~A, tegangan \textit{shunt} hanya $\pm$9~mV. Karena itu kabel \textit{sense} dibuat pendek dan dipilin agar tidak menangkap derau dari relai dan inverter.
 
 
 \setcounter{subsubsection}{4}
 
 \subsubsection{Modul Relai dan Beban Akuarium}\label{sec:4.3.2.5}
 
-Pemetaan kanal ditunjukkan pada Tabel~\ref{tab:i-4-3}. Relai mendapat catu 5~V dari header H1 PCB, dan masukannya aktif-LOW. Setiap relai memutus kabel fasa (L) keluaran inverter ke satu stop kontak; kabel netral langsung ke semua stop kontak \cite{i-6}.
+Pemetaan kanal ditunjukkan pada Tabel~4.3. Relai mendapat catu 5~V dari header H1 PCB, dan masukannya aktif-LOW. Setiap relai memutus kabel fasa (L) keluaran inverter ke satu stop kontak, kabel netral langsung ke semua stop kontak \cite{i-6}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Pemetaan kanal relai dan beban purwarupa}\label{tab:i-4-3}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kanal} & \centering\arraybackslash \textbf{GPIO} & \centering\arraybackslash \textbf{Beban} & \centering\arraybackslash \textbf{Daya label} & \centering\arraybackslash \textbf{Mewakili beban rumah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kanal} & \textbf{GPIO} & \textbf{Beban} & \textbf{Daya label} & \textbf{Mewakili beban rumah} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kanal} & \centering\arraybackslash \textbf{GPIO} & \centering\arraybackslash \textbf{Beban} & \centering\arraybackslash \textbf{Daya label} & \centering\arraybackslash \textbf{Mewakili beban rumah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kanal} & \textbf{GPIO} & \textbf{Beban} & \textbf{Daya label} & \textbf{Mewakili beban rumah} \\ \hline
 \endhead
-CH1 & 33 & Pompa akuarium & sekitar 18~W & Pompa tandon/irigasi (prioritas 1) \\ \hline
-CH2 & 25 & Pemanas akuarium & label 25~W; melonjak hingga sekitar 76~W di sisi aki & Pemanas air (prioritas 2) \\ \hline
+CH1 & 33 & Pompa akuarium & $\pm$18~W & Pompa tandon/irigasi (prioritas 1) \\ \hline
+CH2 & 25 & Pemanas akuarium & label 25~W, melonjak hingga $\pm$76~W di sisi aki & Pemanas air (prioritas 2) \\ \hline
 CH3 & 26 & Lampu LED rumah (maket EV) & 10~W & Pengisian kendaraan listrik (prioritas 3) \\ \hline
 CH4 & 27 & Cadangan, dijaga padam & -- & -- \\ \hline
 \end{longtable}
 \endgroup
-Pemetaan GPIO di atas sama dengan firmware yang dipakai saat Capstone Expo dan firmware akhir (RELAY\_PINS = \{33, 25, 26\}). Dokumen PCB awal menulis IN1 GPIO26, IN2 GPIO25, IN3 GPIO33, IN4 GPIO32; pemetaan pada Tabel~\ref{tab:i-4-3} mengikuti firmware 18 November.
+Pemetaan GPIO di atas sama dengan firmware yang dipakai saat Capstone Expo dan firmware akhir (RELAY\_PINS = \{33, 25, 26\}). IN1 GPIO26, IN2 GPIO25, IN3 GPIO33, IN4 GPIO32. 
 
-Pompa, pemanas, dan LED dipakai sebagai pengganti beban rumah berdaya besar karena daya panel 50~Wp. Urutan prioritas bawaan dan alasannya dibahas pada Subbab~4.3.3. Urutan disimpan di NVS ESP32 dan ditampilkan di \textit{dashboard}.
+Pompa, pemanas, dan LED dipakai sebagai pengganti beban rumah berdaya besar karena daya panel 50~Wp. Urutan prioritas bawaan dan alasannya dibahas pada Subbab~4.3.3. Urutan dapat diubah dari \textit{dashboard}.
 
 
 \setcounter{subsubsection}{5}
@@ -510,12 +434,12 @@ Pompa, pemanas, dan LED dipakai sebagai pengganti beban rumah berdaya besar kare
 
 % --- bagian Ivan ---
 
-\textit{Wiring} sisi DC dan sisi AC ditunjukkan pada Gambar~\ref{fig:i-4-5} dan Gambar~\ref{fig:i-4-6}. Warna kabel dibuat konsisten:
+\textit{Wiring} sisi DC dan sisi AC ditunjukkan pada Gambar~4.5 dan Gambar~4.6. Warna kabel dibuat konsisten:
 
 \begin{itemize}
-\item DC: merah (+), hitam (-);
-\item catu 5~V: oranye;
-\item \textit{sense} \textit{shunt}: ungu berpilin;
+\item DC: merah (+), hitam (-),
+\item catu 5~V: oranye,
+\item \textit{sense} \textit{shunt}: ungu berpilin,
 \item AC: cokelat (L), biru (N).
 \end{itemize}
 Kuning-hijau tidak dipakai karena merupakan warna arde \cite{h-H6}.
@@ -532,7 +456,7 @@ Kuning-hijau tidak dipakai karena merupakan warna arde \cite{h-H6}.
 \end{figure}
 \textbf{Pengaman.}
 
-Purwarupa tidak memakai MCB maupun kontaktor; pengamannya hanya sekring (Tabel~\ref{tab:i-4-4}). Rating dipilih agar arus kerja $I_\mathrm{B}$ tidak memutus sekring, sementara sekring tetap memutus sebelum kabel di belakangnya melewati kemampuan hantarnya $I_\mathrm{Z}$ \cite{h-H13}:
+Purwarupa tidak memakai MCB maupun kontaktor, pengamannya hanya sekring (Tabel~4.4). Rating dipilih agar arus kerja $I_\mathrm{B}$ tidak memutus sekring, sementara sekring tetap memutus sebelum kabel di belakangnya melewati kemampuan hantarnya $I_\mathrm{Z}$ \cite{h-H13}:
 
 \begin{equation}\label{eq:i-4-1}
 I_\mathrm{B} \le I_\mathrm{n} \le I_\mathrm{Z}, \qquad I_2 \le 1{,}45 \, I_\mathrm{Z}
@@ -541,17 +465,17 @@ dengan $I_\mathrm{n}$ arus nominal sekring dan $I_2$ arus yang menjamin sekring 
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Sekring purwarupa (keputusan tim 2 November 2026)}\label{tab:i-4-4}\\
+\caption{Sekring purwarupa}\label{tab:i-4-4}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Jalur} & \centering\arraybackslash \textbf{Dasar pemilihan} & \centering\arraybackslash \textbf{Rating} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Jalur} & \textbf{Dasar pemilihan} & \textbf{Rating} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Jalur} & \centering\arraybackslash \textbf{Dasar pemilihan} & \centering\arraybackslash \textbf{Rating} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Jalur} & \textbf{Dasar pemilihan} & \textbf{Rating} \\ \hline
 \endhead
 F1 & Panel $\rightarrow$ SCC & $I_\mathrm{sc}$ $\times$ 1,25 = 2,87 $\times$ 1,25 = 3,6~A & 5~A \\ \hline
 F2 & SCC $\rightarrow$ BUS+ & Dihapus: kabel 2,5~mm\textsuperscript{2} ($I_\mathrm{Z}$ 25~A) sudah terlindungi F3 & -- \\ \hline
-F3 & AKI+ $\rightarrow$ BUS+ (utama) & Arus terburuk 8,8~A (75~W AC / 0,9 + 4~W pada 10,5~V + PCB 0,45~A); $I_\mathrm{B}$ = 1,25 $\times$ 8,8 = 11~A; ukuran standar terkecil $\geq$ 11~A; kabel 4~mm\textsuperscript{2}; arus hubung singkat bank aki sekitar 1~kA sehingga dipilih keramik & 15~A keramik 6,3 $\times$ 32~mm \\ \hline
-F4 & BUS+ $\rightarrow$ PCB & sekitar 0,45~A (ESP32 + tiga kumparan relai); melindungi kabel 0,75~mm\textsuperscript{2} & 2~A kaca 5 $\times$ 20~mm \\ \hline
+F3 & AKI+ $\rightarrow$ BUS+ (utama) & Arus terburuk 8,8~A (75~W AC / 0,9 + 4~W pada 10,5~V + PCB 0,45~A), $I_\mathrm{B}$ = 1,25 $\times$ 8,8 = 11~A, ukuran standar terkecil $\geq$ 11~A, kabel 4~mm\textsuperscript{2}, arus hubung singkat bank aki $\pm$1~kA sehingga dipilih keramik & 15~A keramik 6,3 $\times$ 32~mm \\ \hline
+F4 & BUS+ $\rightarrow$ PCB & $\pm$0,45~A (ESP32 + tiga kumparan relai), melindungi kabel 0,75~mm\textsuperscript{2} & 2~A kaca 5 $\times$ 20~mm \\ \hline
 F5 & BUS+ $\rightarrow$ \textit{sense} INA226/PZEM-015 & \textless{} 10~mA & 1~A kaca 5 $\times$ 20~mm \\ \hline
 \end{longtable}
 \endgroup
@@ -581,18 +505,18 @@ Tabel~\ref{tab:z-4-1} merangkum sambungan antara ESP32 dan perangkat masukan--ke
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1747\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1941\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1455\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1747\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3110\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Sambungan ESP32 ke sensor dan relai}\label{tab:z-4-1}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Fungsi} & \centering\arraybackslash \textbf{Perangkat} & \centering\arraybackslash \textbf{Pin ESP32} & \centering\arraybackslash \textbf{Antarmuka} & \centering\arraybackslash \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Fungsi} & \textbf{Perangkat} & \textbf{Pin ESP32} & \textbf{Antarmuka} & \textbf{Catatan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Fungsi} & \centering\arraybackslash \textbf{Perangkat} & \centering\arraybackslash \textbf{Pin ESP32} & \centering\arraybackslash \textbf{Antarmuka} & \centering\arraybackslash \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Fungsi} & \textbf{Perangkat} & \textbf{Pin ESP32} & \textbf{Antarmuka} & \textbf{Catatan} \\ \hline
 \endhead
-Tegangan dan arus aki & INA226 (modul, header H5) & GPIO21 (SDA), GPIO22 (SCL) & $I^2$C, alamat 0x40 & Catu 3,3 V; \textit{shunt} eksternal 50 A/75 mV di kabel negatif aki, resistor R100 modul dilepas \\ \hline
-Daya AC beban & PZEM-004T v3 & GPIO16 (RX2, ke TX PZEM), GPIO17 (TX2, ke RX PZEM) & UART2, Modbus-RTU 9600 baud (bawaan pustaka) & Catu 3,3 V (H2 pin 1); CT pada fasa keluaran inverter sebelum percabangan \\ \hline
+Tegangan dan arus aki & INA226 (modul, header H5) & GPIO21 (SDA), GPIO22 (SCL) & $I^2$C, alamat 0x40 & Catu 3,3 V, \textit{shunt} eksternal 50 A/75 mV di kabel negatif aki, resistor R100 modul dilepas \\ \hline
+Daya AC beban & PZEM-004T v3 & GPIO16 (RX2, ke TX PZEM), GPIO17 (TX2, ke RX PZEM) & UART2, Modbus-RTU 9600 baud (bawaan pustaka) & Catu 3,3 V (H2 pin 1), CT pada fasa keluaran inverter sebelum percabangan \\ \hline
 Relai CH1: pompa & Modul relai 4 kanal & GPIO33 & Keluaran digital, aktif-LOW, terminal NO & Prioritas 1 bawaan \\ \hline
 Relai CH2: pemanas & Modul relai 4 kanal & GPIO25 & Keluaran digital, aktif-LOW, terminal NO & Prioritas 2 bawaan \\ \hline
 Relai CH3: LED (wakil EV) & Modul relai 4 kanal & GPIO26 & Keluaran digital, aktif-LOW, terminal NO & Prioritas 3 bawaan \\ \hline
 Relai CH4: cadangan & Modul relai 4 kanal & GPIO27 & Keluaran digital & Tidak dipakai, dijaga padam \\ \hline
-Catu & PCB: LM7805 (5 V), LM1117 (3,3 V) & 5V/3V3, GND & --- & Dari BUS 12 V melalui F4 2 A; F4 dicabut saat mengunggah firmware lewat USB \\ \hline
+Catu & PCB: LM7805 (5 V), LM1117 (3,3 V) & 5V/3V3, GND & --- & Dari BUS 12 V melalui F4 2 A, F4 dicabut saat mengunggah firmware lewat USB \\ \hline
 \end{longtable}
 \endgroup
 Karena masukan relai aktif-LOW, setup() menulis HIGH (relai padam) ke setiap pin relai \textbf{sebelum} mengatur pin itu sebagai keluaran. Dengan urutan ini relai tidak menyala sesaat ketika ESP32 baru menyala.
@@ -602,7 +526,7 @@ Karena masukan relai aktif-LOW, setup() menulis HIGH (relai padam) ke setiap pin
 
 \subsection{Implementasi Firmware}\label{sec:4.3.3}
 
-Firmware JDSS EMS ditulis dengan \textit{core} Arduino untuk ESP32 dan dikompilasi dengan arduino-cli untuk papan esp32:esp32:esp32; ukurannya 84 \% dari ruang program \cite{a-A2}. Pustaka yang dipakai adalah PubSubClient (MQTT), ArduinoJson versi 7 (JSON), PZEM004Tv30 (PZEM-004T), dan INA226\_WE (INA226), ditambah pustaka bawaan papan ESP32: WiFi, WiFiClientSecure, HTTPClient, dan Preferences. Jam disinkronkan ke NTP (pool.ntp.org, time.google.com) dengan zona WIB, karena cap waktu telemetri, tanggal riwayat, dan TLS membutuhkan jam yang benar.
+Firmware dikembangkan menggunakan \textit{core} Arduino untuk ESP32 dan dikompilasi dengan arduino-cli untuk papan ESP32 Dev Module (\texttt{esp32:esp32:esp32}). Hasil kompilasinya menempati 84~\% ruang memori program yang tersedia \cite{a-A2}. Selain pustaka bawaan papan ESP32, yaitu WiFi, WiFiClientSecure, HTTPClient, dan Preferences, firmware ini memakai empat pustaka tambahan. PubSubClient digunakan untuk komunikasi MQTT, ArduinoJson versi 7 untuk menyusun dan membaca data JSON, PZEM004Tv30 untuk membaca PZEM-004T, dan INA226\_WE untuk membaca INA226. Jam pada ESP32 disinkronkan ke server NTP (pool.ntp.org dan time.google.com) dengan zona waktu WIB, karena cap waktu telemetri, tanggal pada data riwayat, dan proses TLS memerlukan waktu yang akurat.
 
 Seluruh logika berjalan dalam satu fungsi loop(). Setiap tugas dijadwalkan dengan membandingkan millis() terhadap waktu eksekusi terakhirnya (Tabel~\ref{tab:z-4-2}). Tidak ada \textit{task} FreeRTOS yang dibuat sendiri.
 
@@ -610,19 +534,19 @@ Seluruh logika berjalan dalam satu fungsi loop(). Setiap tugas dijadwalkan denga
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4446\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Penjadwalan tugas dalam loop() firmware}\label{tab:z-4-2}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Tugas} & \centering\arraybackslash \textbf{Selang} & \centering\arraybackslash \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tugas} & \textbf{Selang} & \textbf{Keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Tugas} & \centering\arraybackslash \textbf{Selang} & \centering\arraybackslash \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tugas} & \textbf{Selang} & \textbf{Keterangan} \\ \hline
 \endhead
 Baca INA226, perbarui SoC, logika kendali, baca PZEM-004T, telemetri MQTT & 2 s & Satu siklus (INTERVAL\_SENSOR) \\ \hline
 Layani MQTT (mqtt.loop()) & Setiap putaran loop() & Perintah manual dan pengaturan \\ \hline
 Status relai ke MQTT & Saat berubah & Topik status, \textit{retained} \\ \hline
 Riwayat Firebase & 60 s & Rata-rata satu menit, HTTPS PUT \\ \hline
 Log kejadian Firebase & Paling sering 1 per 3 s & Antrean maksimal 12 kejadian AUTO ON/OFF \\ \hline
-Login ulang Firebase & 50 menit & Token berlaku 60 menit; coba ulang tiap 30 s bila gagal \\ \hline
+Login ulang Firebase & 50 menit & Token berlaku 60 menit, coba ulang tiap 30 s bila gagal \\ \hline
 Sambung ulang Wi-Fi / MQTT & 10 s / 5 s & Hanya bila terputus \\ \hline
-Simpan SoC ke NVS & $\geq$ 1 menit bila berubah $\geq$ 1 \%; tiap 10 menit bila berubah $\geq$ 0,05 \% & Dipaksa saat sinkron penuh atau taksiran OCV \\ \hline
+Simpan SoC ke NVS & $\geq$ 1 menit bila berubah $\geq$ 1 \%, tiap 10 menit bila berubah $\geq$ 0,05 \% & Dipaksa saat sinkron penuh atau taksiran OCV \\ \hline
 \end{longtable}
 \endgroup
 
@@ -634,36 +558,36 @@ Gambar~\ref{fig:z-4-1} memperlihatkan alur satu siklus kendali. Langkah-langkahn
 
 \begin{enumerate}
 \item \textbf{Persiapan (setup()).} Relai dipadamkan, pengaturan (muatPengaturan()) dan SoC terakhir (muatSoC()) dibaca dari NVS, lalu INA226, Wi-Fi, NTP, dan MQTT disiapkan. Status PENUH tidak ikut dipulihkan dari NVS dan harus dibuktikan ulang lewat sinkron penuh.
-\item \textbf{Akuisisi (bacaBaterai()).} Setiap 2 s, tegangan bus dan arus dibaca dari INA226. Chip merata-ratakan 256 konversi, sehingga satu pembacaan mewakili sekitar 2,1 s. Bila terjadi galat $I^2$C, sampel dilewati dan INA226 diinisialisasi ulang pada siklus berikutnya.
-\item \textbf{Validasi.} Sampel yang tegangannya melompat lebih dari 2 V dari sampel sebelumnya dibuang, paling banyak dua kali berturut-turut; setelah itu dianggap nyata. Tegangan di luar 9--16,5 V (misalnya 0 V saat INA226 baru menyala) juga dibuang sebelum masuk tapis, dan penghitung sampel stabil diulang dari nol. Arus dianggap tidak valid bila tegangan \textit{shunt} mendekati batas ukur. Bila tidak ada sampel valid selama lebih dari 10 s, semua kanal AUTO dimatikan (\textit{fail-safe}).
+\item \textbf{Akuisisi (bacaBaterai()).} Setiap 2 s, tegangan bus dan arus dibaca dari INA226. Chip merata-ratakan 256 konversi, sehingga satu pembacaan mewakili $\pm$2,1 s. Bila terjadi galat $I^2$C, sampel dilewati dan INA226 diinisialisasi ulang pada siklus berikutnya.
+\item \textbf{Validasi.} Sampel yang tegangannya melompat lebih dari 2 V dari sampel sebelumnya dibuang, paling banyak dua kali berturut-turut, setelah itu dianggap nyata. Tegangan di luar 9--16,5 V (misalnya 0 V saat INA226 baru menyala) juga dibuang sebelum masuk tapis, dan penghitung sampel stabil diulang dari nol. Arus dianggap tidak valid bila tegangan \textit{shunt} mendekati batas ukur. Bila tidak ada sampel valid selama lebih dari 10 s, semua kanal AUTO dimatikan (\textit{fail-safe}).
 \item \textbf{Penapisan.} Tegangan ditapis EMA ($\alpha$ = 0,3) dan hanya dipakai untuk keputusan. Arus ditapis EMA ($\alpha$ = 0,2) hanya untuk syarat sinkron penuh. Telemetri dan riwayat memakai nilai mentah.
 \item \textbf{SoC (perbaruiSoC()).} SoC diperbarui dengan \textit{Coulomb counting} dari arus mentah dan selang waktu nyata (Subbab 4.3.3.3).
 \item \textbf{Sinkron penuh (cekSinkronPenuh()).} Bila tegangan terfilter $\geq$ floatV $-$ 0,1 V dan arus terfilter $\leq$ 0,54 A (2 \%C) bertahan 3 menit, SoC disetel 100 \% dan aki berstatus PENUH. Penghitung waktu dibatalkan bila arus naik di atas 0,70 A. Status PENUH lepas ketika SoC \textless{} 98 \%.
-\item \textbf{Pemutus keras kanal MANUAL (jalankanPutusManual()).} Bila tegangan mentah dan terfilter sama-sama $\leq$ 11,5 V bertahan 10 sampel (20 s), kanal MANUAL yang menyala dimatikan. Tidak ada penguncian: perintah MANUAL ON berikutnya diterima lagi. Batas 11,5 V dipilih di atas LVD inverter (sekitar 10,5 V), yang terlalu dalam untuk VRLA.
-\item \textbf{Proteksi tegangan rendah (jalankanProteksi()).} Proteksi baru dinilai setelah 5 sampel valid berturut-turut (sekitar 10 s), agar bacaan awal saat \textit{boot} tidak memicunya. Bila tegangan mentah \textbf{dan} terfilter $\leq$ protV, atau SoC \textless{} 50 \%, bertahan 3 sampel (6 s), kanal AUTO dimatikan dan penambahan AUTO ditahan. Kanal MANUAL tidak dikunci proteksi ini; kanal MANUAL dilindungi pemutus keras di atas. Proteksi pulih bila V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \% bertahan 30 sampel (60 s); kunci penambahan 10 menit dihitung sejak pulih.
-\item \textbf{Pelepasan bertingkat (firmware 17 Nov).} Bila SoC \textless{} 98 \% atau V \textless{} 12,7 V bertahan 3 sampel (6 s), satu kanal AUTO berprioritas terendah yang menyala dilepas, lalu penambahan dikunci 10 menit. Selama 90 \% $\leq$ SoC \textless{} 98 \% dan V $\geq$ 12,7 V, kanal AUTO terakhir yang masih menyala (bawaan: pompa) disisakan; bila SoC \textless{} 90 \% atau V \textless{} 12,7 V, pelepasan berlanjut satu per satu sampai semua kanal AUTO padam. Karena EMA dan rata-rata INA226, pelepasan terjadi sekitar 10--12 s setelah tegangan mentah turun di bawah ambang.
+\item \textbf{Pemutus keras kanal MANUAL (jalankanPutusManual()).} Bila tegangan mentah dan terfilter sama-sama $\leq$ 11,5 V bertahan 10 sampel (20 s), kanal MANUAL yang menyala dimatikan. Tidak ada penguncian: perintah MANUAL ON berikutnya diterima lagi. Batas 11,5 V dipilih di atas LVD inverter ($\pm$10,5 V), yang terlalu dalam untuk VRLA.
+\item \textbf{Proteksi tegangan rendah (jalankanProteksi()).} Proteksi baru dinilai setelah 5 sampel valid berturut-turut ($\pm$10 s), agar bacaan awal saat \textit{boot} tidak memicunya. Bila tegangan mentah \textbf{dan} terfilter $\leq$ protV, atau SoC \textless{} 50 \%, bertahan 3 sampel (6 s), kanal AUTO dimatikan dan penambahan AUTO ditahan. Kanal MANUAL tidak dikunci proteksi ini, kanal MANUAL dilindungi pemutus keras di atas. Proteksi pulih bila V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \% bertahan 30 sampel (60 s), kunci penambahan 10 menit dihitung sejak pulih.
+\item \textbf{Pelepasan bertingkat.} Bila SoC \textless{} 98 \% atau V \textless{} 12,7 V bertahan 3 sampel (6 s), satu kanal AUTO berprioritas terendah yang menyala dilepas, lalu penambahan dikunci 10 menit. Selama 90 \% $\leq$ SoC \textless{} 98 \% dan V $\geq$ 12,7 V, kanal AUTO terakhir yang masih menyala (bawaan: pompa) disisakan, bila SoC \textless{} 90 \% atau V \textless{} 12,7 V, pelepasan berlanjut satu per satu sampai semua kanal AUTO padam. Karena EMA dan rata-rata INA226, pelepasan terjadi $\pm$10--12 s setelah tegangan mentah turun di bawah ambang.
 \item \textbf{Penambahan.} Bila aki PENUH dan tegangan terfilter $\geq$ floatV $-$ 0,1 V bertahan waitSec, dan tidak sedang dikunci, satu kanal AUTO berprioritas tertinggi yang masih padam dinyalakan. Penghitung lalu diulang dari nol, sehingga penambahan berikutnya menunggu waitSec lagi.
-\item \textbf{Publikasi.} Telemetri dikirim ke broker setiap 2 s (ditunda bila jam NTP belum tersinkron); riwayat per menit ditulis ke Firebase setiap 60 s; kejadian AUTO ON/OFF dikirim dari antrean.
+\item \textbf{Publikasi.} Telemetri dikirim ke broker setiap 2 s (ditunda bila jam NTP belum tersinkron), riwayat per menit ditulis ke Firebase setiap 60 s, kejadian AUTO ON/OFF dikirim dari antrean.
 \end{enumerate}
-Selain mode normal di atas, firmware menyediakan \textbf{mode uji} yang dinyalakan dengan perintah Serial uji on. Pada mode ini syarat tambah adalah V $\geq$ 12,5 V, syarat lepas V \textless{} 12,2 V, dan waktu tunggu 10 s; SoC dan status PENUH tidak dipakai maupun diubah. Mode uji hanya tersimpan di RAM sehingga hilang saat \textit{restart}, proteksi tegangan rendah tetap berlaku, dan perintah uji off mematikan semua kanal AUTO. Mode ini dipakai untuk menguji urutan tambah--lepas tanpa matahari; karena itu data yang direkam dalam mode uji tidak dapat dipakai sebagai bukti surplus.
+Selain mode normal di atas, firmware menyediakan \textbf{mode uji} yang dinyalakan dengan perintah Serial uji on. Pada mode ini syarat tambah adalah V $\geq$ 12,5 V, syarat lepas V \textless{} 12,2 V, dan waktu tunggu 10 s, SoC dan status PENUH tidak dipakai maupun diubah. Mode uji hanya tersimpan di RAM sehingga hilang saat \textit{restart}, proteksi tegangan rendah tetap berlaku, dan perintah uji off mematikan semua kanal AUTO. Mode ini dipakai untuk menguji urutan tambah--lepas tanpa matahari, karena itu data yang direkam dalam mode uji tidak dapat dipakai sebagai bukti surplus.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.75\linewidth,height=0.6\textheight,keepaspectratio]{z_02.png}
-\caption{Diagram alir satu siklus kendali CSTC v2 pada firmware JDSS EMS}\label{fig:z-4-1}
+\caption{Diagram alir satu siklus kendali CSTC v2 pada firmware \textit{load shifting}}\label{fig:z-4-1}
 \end{figure}
 Pseudocode berikut merangkum logika kendali pada satu siklus.
 
 \par\medskip\noindent\rule{\linewidth}{0.4pt}\par\nopagebreak
 {\setlength{\parindent}{0pt}\ttfamily\footnotesize\raggedright
 setiap 2 s:\par
-\hspace*{1.0em}sampelBaru \textless{}- bacaBaterai()   // V, I mentah; lonjakan \textgreater{} 2 V dibuang\par
+\hspace*{1.0em}sampelBaru \textless{}- bacaBaterai()   // V, I mentah, lonjakan \textgreater{} 2 V dibuang\par
 \hspace*{1.0em}jika sampelBaru:\par
 \hspace*{3.0em}Vf \textless{}- Vf + 0.3*(V - Vf)          // EMA tegangan, untuk keputusan\par
 \hspace*{3.0em}If \textless{}- If + 0.2*(I - If)          // EMA arus, khusus sinkron penuh\par
 \hspace*{3.0em}SoC \textless{}- coulombCounting(SoC, I mentah, dt nyata)\par
 \hspace*{3.0em}jika Vf \textgreater{}= floatV-0.1 dan \textbar{}If\textbar{} \textless{}= 0.54 bertahan 180 s:\par
-\hspace*{5.0em}SoC \textless{}- 100; PENUH \textless{}- benar\par
+\hspace*{5.0em}SoC \textless{}- 100, PENUH \textless{}- benar\par
 \hspace*{3.0em}jika SoC \textless{} 98: PENUH \textless{}- salah\par
 \hspace*{0.5em}\par
 \hspace*{1.0em}jika tidak ada sampel valid \textgreater{} 10 s:\par
@@ -677,7 +601,7 @@ setiap 2 s:\par
 \hspace*{7.0em}kunciSampai \textless{}- sekarang + 10 menit\par
 \hspace*{3.0em}sebaliknya jika stabil \textgreater{}= 5 dan\par
 \hspace*{7.0em}((V dan Vf \textless{}= protV) atau SoC \textless{} 50) bertahan 3 sampel:\par
-\hspace*{5.0em}proteksiAktif \textless{}- benar; matikan kanal AUTO\par
+\hspace*{5.0em}proteksiAktif \textless{}- benar, matikan kanal AUTO\par
 \hspace*{5.0em}kunciSampai \textless{}- sekarang + 10 menit\par
 \hspace*{3.0em}sebaliknya:\par
 \hspace*{5.0em}jika (SoC \textless{} 98 atau Vf \textless{} 12.7) bertahan 3 sampel dan\par
@@ -687,7 +611,7 @@ setiap 2 s:\par
 \hspace*{5.0em}sebaliknya jika PENUH dan Vf \textgreater{}= floatV-0.1\par
 \hspace*{9.0em}bertahan waitSec dan sekarang \textgreater{}= kunciSampai:\par
 \hspace*{7.0em}nyalakan kanal AUTO padam dgn prioritas tertinggi\par
-\hspace*{1.0em}bacaPzem(); kirimTelemetriMQTT()\par
+\hspace*{1.0em}bacaPzem(), kirimTelemetriMQTT()\par
 \hspace*{0.5em}\par
 setiap 60 s: tulisRiwayatFirebase()   // rata-rata 1 menit\par
 }\nopagebreak\noindent\rule{\linewidth}{0.4pt}\par\medskip
@@ -698,50 +622,84 @@ setiap 60 s: tulisRiwayatFirebase()   // rata-rata 1 menit\par
 
 Tabel~\ref{tab:z-4-3} memuat konstanta pengendali sebagaimana tertulis di firmware. Berbeda dengan C-251, tidak ada konstanta yang diturunkan dari statistik daya atau jam kurtailmen. Konstanta diturunkan dari fisika aki dan perilaku SCC, dan empat di antaranya dapat diatur dari halaman Pengaturan \textit{dashboard} tanpa memprogram ulang ESP32. Jendela waktu operasi tidak dipakai: pesan pengaturan dari \textit{dashboard} masih membawa windowStart, windowEnd, dan kurasA, tetapi ketiganya diabaikan firmware.
 
-\begingroup\hyphenpenalty=10000\small\renewcommand{\arraystretch}{1.2}
+\begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1557\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Konstanta pengendali firmware JDSS EMS}\label{tab:z-4-3}\\
+\caption{Konstanta pengendali firmware\textit{load shifting}}\label{tab:z-4-3}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Konstanta (nama di kode)} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Dasar penurunan} & \centering\arraybackslash \textbf{Atur lewat MQTT \textit{config}} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konstanta (nama di kode)} & \textbf{Nilai} & \textbf{Dasar penurunan} & \textbf{Atur dari dashboard} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Konstanta (nama di kode)} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Dasar penurunan} & \centering\arraybackslash \textbf{Atur lewat MQTT \textit{config}} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konstanta (nama di kode)} & \textbf{Nilai} & \textbf{Dasar penurunan} & \textbf{Atur dari dashboard} \\ \hline
 \endhead
-Siklus kendali (\texttt{INTERVAL\_\allowbreak{}SENSOR}) & 2 s & Sejalan waktu rata-rata INA226 (sekitar 2,13 s); cepat dibanding perubahan daya panel & Tidak \\ \hline
-Rata-rata INA226 & 256 $\times$ 4,156 ms $\times$ 2 & $\approx$ 2,13 s; pulsa PWM SCC dan lonjakan beban ikut terhitung & Tidak \\ \hline
-EMA tegangan (\texttt{ALPHA\_\allowbreak{}V}) & 0,3 & $\tau$ $\approx$ 5,6 s (Persamaan~\ref{eq:z-2-4}); hanya untuk keputusan & Tidak \\ \hline
-EMA arus (\texttt{ALPHA\_\allowbreak{}A\_\allowbreak{}SINKRON}) & 0,2 & $\tau$ $\approx$ 9,0 s; hanya untuk syarat sinkron penuh & Tidak \\ \hline
-Penolak lonjakan (\texttt{LONJAKAN\_\allowbreak{}V\_\allowbreak{}MAKS, TOLAK\_\allowbreak{}BERTURUT\_\allowbreak{}MAKS}) & \textgreater{} 2 V; maks 2 sampel & Tegangan aki 12 V tidak mungkin berubah 2 V dalam 2 s; setelah 2 kali dianggap nyata & Tidak \\ \hline
-Kapasitas aki (\texttt{KAPASITAS\_\allowbreak{}AH}) & 27 Ah & 3 $\times$ 9 Ah paralel (C20 datasheet) & Tidak \\ \hline
-Efisiensi pengisian (\texttt{EFISIENSI\_\allowbreak{}CAS}) & 0,90 & Efisiensi coulomb aki timbal-asam 0,85--0,95 & Tidak \\ \hline
-Peukert (\texttt{PEUKERT\_\allowbreak{}K, ARUS\_\allowbreak{}RATING\_\allowbreak{}A}) & 1,15; 1,35 A & VRLA umumnya 1,10--1,25; $I_{20}$ = 27 Ah $\div$ 20 h & Tidak \\ \hline
-\textit{Deadband} arus (\texttt{ARUS\_\allowbreak{}DEADBAND\_\allowbreak{}A}) & 0,05 A & Arus lebih kecil dianggap nol agar \textit{offset} tidak menumpuk & Tidak \\ \hline
-Tegangan \textit{float} (floatV) & 13,6 V (diterima 12,5--15,0 V) & Setelan \textit{float} SCC; ambang dipakai floatV $-$ 0,1 = 13,5 V sebagai margin galat ukur & Ya \\ \hline
-Arus ekor sinkron (\texttt{ARUS\_\allowbreak{}EKOR\_\allowbreak{}A, ARUS\_\allowbreak{}EKOR\_\allowbreak{}BATAL\_\allowbreak{}A}) & Mulai $\leq$ 0,54 A; batal \textgreater{} 0,70 A; 3 menit & 2 \%C dan 2,6 \%C; histeresis agar penghitung tidak batal karena derau & Tidak \\ \hline
-Batas SoC hitungan (\texttt{MAKS\_\allowbreak{}SOC\_\allowbreak{}HITUNG}) & 99,5 \% & Hanya sinkron penuh yang boleh menyatakan 100 \% & Tidak \\ \hline
-Batas PENUH dan ambang lepas (\texttt{BATAS\_\allowbreak{}PENUH\_\allowbreak{}SOC, BATAS\_\allowbreak{}LEPAS\_\allowbreak{}SOC}) & 98 \% & 2 \% kapasitas; sama dengan batas status PENUH. Di bawah batas ini pemanas dan LED dilepas satu per satu, kanal AUTO terakhir disisakan (Subbab~\ref{sec:5.2.7}) & Tidak \\ \hline
-Batas lepas semua kanal AUTO (\texttt{BATAS\_\allowbreak{}MATI\_\allowbreak{}SOC}) & 90 \% & Di bawah batas ini kanal AUTO terakhir (pompa) ikut dilepas; pinjaman pompa paling banyak 10 \% kapasitas (Subbab~\ref{sec:5.2.7}) & Tidak \\ \hline
-Tegangan aman (\texttt{TEGANGAN\_\allowbreak{}AMAN, SAMPEL\_\allowbreak{}TURUN}) & 12,7 V; 3 sampel (6 s) & OCV aki penuh = 12,73 V (tabel OCV); tegangan di bawahnya berarti PV tidak lagi menahan aki & Tidak \\ \hline
+Siklus kendali (INTERVAL\_SENSOR) & 2 s & Sejalan waktu rata-rata INA226 ($\pm$2,13 s), cepat dibanding perubahan awan & Tidak \\ \hline
+Rata-rata INA226 & 256 $\times$ 4,156 ms $\times$ 2 & $\approx$ 2,13 s, pulsa PWM SCC dan lonjakan beban ikut terhitung & Tidak \\ \hline
+EMA tegangan (ALPHA\_V) & 0,3 & $\tau$ $\approx$ 5,6 s (Persamaan 2.4), hanya untuk keputusan & Tidak \\ \hline
+EMA arus (ALPHA\_A\_SINKRON) & 0,2 & $\tau$ $\approx$ 9,0 s, hanya untuk syarat sinkron penuh & Tidak \\ \hline
+Penolak lonjakan (LONJAKAN\_V\_MAKS, TOLAK\_BERTURUT\_MAKS) & \textgreater{} 2 V, maks 2 sampel & Tegangan aki 12 V tidak mungkin berubah 2 V dalam 2 s, setelah 2 kali dianggap nyata & Tidak \\ \hline
+Kapasitas aki (KAPASITAS\_AH) & 27 Ah & 3 $\times$ 9 Ah paralel (C20 datasheet) & Tidak \\ \hline
+Efisiensi pengisian (EFISIENSI\_CAS) & 0,90 & Efisiensi coulomb aki timbal-asam 0,85--0,95 & Tidak \\ \hline
+Peukert (PEUKERT\_K, ARUS\_RATING\_A) & 1,15, 1,35 A & VRLA umumnya 1,10--1,25, $I_{20}$ = 27 Ah $\div$ 20 h & Tidak \\ \hline
+\textit{Deadband} arus (ARUS\_DEADBAND\_A) & 0,05 A & Arus lebih kecil dianggap nol agar \textit{offset} tidak menumpuk & Tidak \\ \hline
+Tegangan \textit{float} (floatV) & 13,6 V (diterima 12,5--15,0 V) & Setelan \textit{float} SCC, ambang dipakai floatV $-$ 0,1 = 13,5 V sebagai margin galat ukur & Ya \\ \hline
+Arus ekor sinkron (ARUS\_EKOR\_A, ARUS\_EKOR\_BATAL\_A) & Mulai $\leq$ 0,54 A, batal \textgreater{} 0,70 A, 3 menit & 2 \%C dan 2,6 \%C, histeresis agar penghitung tidak batal karena derau & Tidak \\ \hline
+Batas SoC hitungan (MAKS\_SOC\_HITUNG) & 99,5 \% & Hanya sinkron penuh yang boleh menyatakan 100 \% & Tidak \\ \hline
+Batas PENUH dan ambang lepas (BATAS\_PENUH\_SOC, BATAS\_LEPAS\_SOC) & 98 \% & 2 \% kapasitas, sama dengan batas status PENUH. Di bawah batas ini pemanas dan LED dilepas satu per satu, kanal AUTO terakhir disisakan (Subbab 5.2.5) & Tidak \\ \hline
+Batas lepas semua kanal AUTO (BATAS\_MATI\_SOC) & 90 \% & Di bawah batas ini kanal AUTO terakhir (pompa) ikut dilepas, pinjaman pompa paling banyak 10 \% kapasitas (Subbab 5.2.5) & Tidak \\ \hline
+Tegangan aman (TEGANGAN\_AMAN, SAMPEL\_TURUN) & 12,7 V, 3 sampel (6 s) & OCV aki penuh = 12,73 V (tabel OCV), tegangan di bawahnya berarti PV tidak lagi menahan aki & Tidak \\ \hline
 Waktu tunggu (waitSec) & 60 s (diterima 5--3.600 s) & Jeda antarpenambahan agar SCC sempat merespons beban baru & Ya \\ \hline
-Waktu kunci (\texttt{JEDA\_\allowbreak{}SETELAH\_\allowbreak{}LEPAS}) & 10 menit & Membatasi siklus relai (Persamaan~\ref{eq:z-2-3}) & Tidak \\ \hline
-Prioritas (priority) & ch1 $\rightarrow$ ch2 $\rightarrow$ ch3 & Pompa $\rightarrow$ pemanas $\rightarrow$ LED (Subbab~\ref{sec:4.3.5.7}) & Ya \\ \hline
-Tegangan proteksi (protV) & 11,9 V (diterima 10,8--12,6 V) & Cadangan bila SoC belum punya acuan; batas atas 12,6 V karena di atasnya AUTO sudah lepas di 12,7 V & Ya \\ \hline
-Proteksi SoC dan pemulihan (\texttt{BATAS\_\allowbreak{}PROTEKSI\_\allowbreak{}SOC, PROT\_\allowbreak{}PULIH\_\allowbreak{}DV}) & \textless{} 50 \%; pulih $\geq$ 55 \% dan V $\geq$ protV + 0,3 V selama 30 sampel & Batas DoD 50 \% (C-251 2.3.1); histeresis 5 \% dan 0,3 V. Pita 0,5 V diturunkan 18 Nov karena 12,4 V tidak tercapai aki yang diam dengan arus siaga sekitar 0,8 A (inverter tanpa beban sekitar 0,43 A ditambah modul kendali dengan tiga relai ON sekitar 0,36 A), sehingga proteksi terkunci & Tidak \\ \hline
-Syarat penilaian proteksi (\texttt{SAMPEL\_\allowbreak{}STABIL\_\allowbreak{}PROT, V\_\allowbreak{}VALID\_\allowbreak{}MIN/MAKS}) & 5 sampel valid; V 9--16,5 V & Bacaan awal saat \textit{boot} atau glitch catu tidak boleh memicu proteksi & Tidak \\ \hline
-Pemutus keras MANUAL (\texttt{V\_\allowbreak{}PUTUS\_\allowbreak{}MANUAL, SAMPEL\_\allowbreak{}PUTUS\_\allowbreak{}MANUAL}) & $\leq$ 11,5 V; 10 sampel (20 s) & Di atas LVD inverter sekitar 10,5 V; tanpa kunci agar glitch sesaat tidak mengunci kendali manual & Tidak \\ \hline
-Mode uji (\texttt{V\_\allowbreak{}UJI\_\allowbreak{}TAMBAH, V\_\allowbreak{}UJI\_\allowbreak{}LEPAS, WAIT\_\allowbreak{}UJI\_\allowbreak{}SEC}) & 12,5 V; 12,2 V; 10 s & Hanya untuk menguji urutan tambah--lepas tanpa matahari (perintah Serial) & Tidak \\ \hline
-Batas data hilang (\texttt{BATT\_\allowbreak{}DATA\_\allowbreak{}TIMEOUT}) & 10 s & Lewat dari ini kanal AUTO dimatikan & Tidak \\ \hline
-Taksiran OCV (\texttt{ARUS\_\allowbreak{}ISTIRAHAT\_\allowbreak{}A, T\_\allowbreak{}ISTIRAHAT\_\allowbreak{}MS}) & \textbar{}I\textbar{} $\leq$ 0,81 A selama 30 menit; V \textless{} 13,0 V; hasil maks 95 \% & Hanya bila SoC belum punya acuan sama sekali & Tidak \\ \hline
+Waktu kunci (JEDA\_SETELAH\_LEPAS) & 10 menit & Membatasi siklus relai (Persamaan 2.3) & Tidak \\ \hline
+Prioritas (priority) & ch1 $\rightarrow$ ch2 $\rightarrow$ ch3 & Pompa $\rightarrow$ pemanas $\rightarrow$ LED (Subbab 5.2.5) & Ya \\ \hline
+Tegangan proteksi (protV) & 11,9 V (diterima 10,8--12,6 V) & Cadangan bila SoC belum punya acuan, batas atas 12,6 V karena di atasnya AUTO sudah lepas di 12,7 V & Ya \\ \hline
+Proteksi SoC dan pemulihan (BATAS\_PROTEKSI\_SOC, PROT\_PULIH\_DV) & \textless{} 50 \%, pulih $\geq$ 55 \% dan V $\geq$ protV + 0,3 V selama 30 sampel & Batas DoD 50 \% (C-251 2.3.1), histeresis 5 \% dan 0,3 V. Pita 0,5 V diturunkan 18 Nov karena 12,4 V tidak tercapai aki yang diam dengan beban siaga inverter ($\pm$0,8 A), sehingga proteksi terkunci & Tidak \\ \hline
+Syarat penilaian proteksi (SAMPEL\_STABIL\_PROT, V\_VALID\_MIN/MAKS) & 5 sampel valid, V 9--16,5 V & Bacaan awal saat \textit{boot} atau glitch catu tidak boleh memicu proteksi & Tidak \\ \hline
+Pemutus keras MANUAL (V\_PUTUS\_MANUAL, SAMPEL\_PUTUS\_MANUAL) & $\leq$ 11,5 V, 10 sampel (20 s) & Di atas LVD inverter $\pm$10,5 V, tanpa kunci agar glitch sesaat tidak mengunci kendali manual & Tidak \\ \hline
+Mode uji (V\_UJI\_TAMBAH, V\_UJI\_LEPAS, WAIT\_UJI\_SEC) & 12,5 V, 12,2 V, 10 s & Hanya untuk menguji urutan tambah--lepas tanpa matahari (perintah Serial) & Tidak \\ \hline
+Batas data hilang (BATT\_DATA\_TIMEOUT) & 10 s & Lewat dari ini kanal AUTO dimatikan & Tidak \\ \hline
+Taksiran OCV (ARUS\_ISTIRAHAT\_A, T\_ISTIRAHAT\_MS) & \textbar{}I\textbar{} $\leq$ 0,81 A selama 30 menit, V \textless{} 13,0 V, hasil maks 95 \% & Hanya bila SoC belum punya acuan sama sekali & Tidak \\ \hline
 \end{longtable}
 \endgroup
-Tiga konstanta memerlukan penjelasan lebih rinci.
+Tiga konstanta berikut memerlukan penjelasan lebih rinci.
 
-\textbf{Arus ekor dan arus laju.} Arus ekor 2 \%C untuk C = 27 Ah adalah 0,02 $\times$ 27 = 0,54 A, dan batas batalnya 0,026 $\times$ 27 = 0,70 A. Arus laju 20 jam untuk koreksi Peukert adalah $I_{20}$ = 27 $\div$ 20 = 1,35 A.
+\subjudul{Arus ekor dan arus laju}
 
-\textbf{Ambang lepas bertingkat 98 \% dan 90 \%.} Energi yang "dipinjam" dari aki sebelum beban dilepas adalah (100 \% $-$ ambang) $\times$ kapasitas. Untuk purwarupa (27 Ah $\times$ 12 V = 324 Wh), pita 98 \% meminjam paling banyak sekitar 6,5 Wh, sedangkan pita 90 \% sekitar 32 Wh. Pemanas dan LED dilepas begitu SoC \textless{} 98 \%. Pompa, sebagai kanal AUTO terakhir, disisakan sampai SoC \textless{} 90 \%: dengan arus sekitar 1,1 A pompa dapat terus menyala paling lama sekitar 2,5 jam setelah surplus hilang, dibanding sekitar 30 menit bila dilepas pada 98 \% \cite{a-A2}. Alasan lengkapnya disajikan pada Subbab~\ref{sec:5.2.7}.
+Arus ekor dipakai untuk memastikan aki benar-benar penuh. Nilainya ditetapkan 2~\%C, sehingga untuk aki 27~Ah diperoleh
+\begin{equation}\label{eq:z-4-k1}
+I_\mathrm{ekor} = 0{,}02 \times 27~\text{Ah} = 0{,}54~\text{A}
+\end{equation}
+Jika arus naik melewati 0,026C, yaitu sekitar 0,70~A, penandaan aki penuh dibatalkan. Untuk koreksi Peukert, firmware memakai arus laju 20 jam sebagai acuan:
+\begin{equation}\label{eq:z-4-k2}
+I_{20} = \frac{27~\text{Ah}}{20~\text{jam}} = 1{,}35~\text{A}
+\end{equation}
+Koreksi Peukert hanya diterapkan ketika arus keluar aki melebihi nilai tersebut.
 
-\textbf{protV 11,9 V.} Menurut tabel OCV firmware (Tabel~\ref{tab:z-4-4}), SoC 50 \% setara 12,10 V dan 11,96 V setara SoC 40 \%, sehingga 11,9 V istirahat setara SoC sekitar 36 \%. Batas DoD 50 \% karena itu dijaga terutama oleh syarat SoC \textless{} 50 \%, sedangkan ambang tegangan menjadi cadangan bila SoC belum punya acuan. Saat berbeban, tegangan turun sebesar I $\times$ $R_\mathrm{dalam}$, sehingga 11,9 V berbeban tercapai pada SoC yang lebih tinggi. Pada beban kecil (pompa saja) tegangan hampir tidak turun, sehingga hanya syarat SoC yang bekerja. Bila tim ingin ambang tegangan juga menjaga 50 \% pada beban kecil, protV perlu sekitar 12,1 V, dengan konsekuensi proteksi lebih cepat aktif saat beban besar \cite{a-A2}
+\subjudul{Ambang lepas bertingkat 98~\% dan 90~\%}
 
+Beban tidak langsung padam pada saat surplus hilang, sehingga sebagian kecil isi aki ikut terpakai sebelum beban dilepas. Besarnya energi yang ``dipinjam'' dari aki ini bergantung pada ambang lepas yang dipakai:
+\begin{equation}\label{eq:z-4-k3}
+E_\mathrm{pinjam} = (100~\% - \text{ambang}) \times E_\mathrm{aki}
+\end{equation}
+dengan $E_\mathrm{aki}$ adalah kapasitas energi aki, yaitu 27~Ah $\times$ 12,8~V $\approx$ 346~Wh pada purwarupa. Perbandingan kedua ambang ditunjukkan pada Tabel~\ref{tab:z-4-ambang}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Perbandingan ambang lepas 98~\% dan 90~\% pada purwarupa}\label{tab:z-4-ambang}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Ambang lepas} & \textbf{Energi maksimum yang dipinjam} & \textbf{Lama pompa ($\pm$1,1~A) dapat menyala setelah surplus hilang} & \textbf{Kanal yang dilepas} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Ambang lepas} & \textbf{Energi maksimum yang dipinjam} & \textbf{Lama pompa ($\pm$1,1~A) dapat menyala setelah surplus hilang} & \textbf{Kanal yang dilepas} \\ \hline
+\endhead
+SoC \textless{} 98~\% & $\pm$7~Wh & $\pm$30 menit & Pemanas dan LED \\ \hline
+SoC \textless{} 90~\% & $\pm$35~Wh & $\pm$2,5 jam & Pompa \\ \hline
+\end{longtable}
+\endgroup
+Pemanas dan LED dilepas begitu SoC turun di bawah 98~\%. Pompa diperlakukan berbeda karena merupakan kanal AUTO terakhir dan energinya tersimpan dalam bentuk air yang sudah terangkat. Dengan ambang 90~\%, pompa masih dapat menyala sekitar 2,5 jam setelah surplus hilang, jauh lebih lama daripada sekitar 30 menit bila ikut dilepas pada 98~\% \cite{a-A2}. Pertimbangan lengkapnya dibahas pada Subbab~\ref{sec:5.2.5}.
+
+\subjudul{Ambang tegangan proteksi (protV) 11,9~V}
+
+Berdasarkan Tabel~\ref{tab:z-4-4}, tegangan istirahat 12,10~V setara dengan SoC 50~\%, sedangkan 11,96~V setara dengan SoC 40~\%. Dengan kemiringan yang sama, tegangan istirahat 11,9~V berada di sekitar SoC 36~\%, sehingga ambang ini sebenarnya lebih rendah daripada batas DoD 50~\%. Oleh karena itu, batas DoD 50~\% dijaga terutama oleh syarat SoC \textless{} 50~\%, sedangkan ambang tegangan berfungsi sebagai cadangan ketika SoC belum memiliki acuan.
+
+Kerja ambang tegangan juga dipengaruhi oleh besar beban. Saat aki dibebani, tegangannya turun sebesar $I \times R_\mathrm{dalam}$, sehingga 11,9~V sudah tercapai pada SoC yang lebih tinggi. Sebaliknya, pada beban kecil seperti pompa saja, penurunan tegangannya hampir tidak ada, sehingga hanya syarat SoC yang bekerja. Jika ambang tegangan juga diharapkan menjaga batas 50~\% pada beban kecil, protV perlu dinaikkan menjadi sekitar 12,1~V. Konsekuensinya, proteksi akan lebih cepat aktif ketika beban besar menyala \cite{a-A2}.
 
 \setcounter{subsubsection}{2}
 
@@ -754,7 +712,7 @@ INA226 mengukur tegangan pada \textit{shunt} eksternal 50 A/75 mV di kabel negat
 \end{equation}
 Pada firmware, nilai CAL dan Current\_LSB dihitung otomatis oleh pustaka INA226\_WE dari $R_\mathrm{shunt}$ = 0,0015 $\Omega$ melalui fungsi setResistorRange(). Chip diatur pada mode kontinu dengan rata-rata 256 konversi dan waktu konversi 4,156 ms untuk tegangan \textit{shunt} maupun bus, sehingga satu hasil mewakili 256 $\times$ 2 $\times$ 4,156 ms $\approx$ 2,13 s. Dengan begitu, pulsa PWM dari SCC dan lonjakan beban ikut terhitung dalam rata-rata. Konfigurasi sebelumnya (16 $\times$ 1,1 ms $\times$ 2 $\approx$ 35 ms) hanya mencuplik sebagian kecil dari setiap 2 s.
 
-\textbf{SoC dengan} \textbf{\textit{Coulomb counting}}\textbf{.} Setiap ada sampel valid, muatan aki diperbarui dari arus \textbf{mentah} I (positif saat mengisi) dan selang waktu nyata $\Delta$t sejak sampel sebelumnya, diukur dengan millis(). Selang nyata dipakai agar muatan tetap terhitung ketika loop() sempat tertahan oleh komunikasi HTTPS; selang yang lebih dari 60 s dipotong menjadi 60 s karena datanya dianggap hilang.
+\textbf{SoC dengan} \textbf{\textit{Coulomb counting}}\textbf{.} Setiap ada sampel valid, muatan aki diperbarui dari arus mentah I positif saat mengisi dan selang waktu nyata $\Delta$t sejak sampel sebelumnya, diukur dengan millis(). Selang nyata dipakai agar muatan tetap terhitung ketika loop() sempat tertahan oleh komunikasi HTTPS; selang yang lebih dari 60 s dipotong menjadi 60 s karena datanya dianggap hilang.
 
 \begin{equation}\label{eq:z-4-2}
 Q_k = Q_{k-1} + \eta \, I \, \Delta t, \qquad \text{untuk } I \ge 0{,}05\ \text{A (mengisi)}
@@ -765,20 +723,20 @@ Q_k = Q_{k-1} - I_\mathrm{eff} \, \Delta t, \qquad \text{untuk } I \le -0{,}05\ 
 \begin{equation}\label{eq:z-4-4}
 I_\mathrm{eff} = \begin{cases} I_{20} \left(\dfrac{|I|}{I_{20}}\right)^{k}, & |I| > I_{20} \\ |I|, & |I| \le I_{20} \end{cases}
 \end{equation}
-dengan Q muatan tersisa (Ah, disimpan sebagai \textit{double} agar tambahan kecil tiap 2 s tidak hilang karena pembulatan), $\eta$ = 0,90, k = 1,15, $I_{20}$ = 1,35 A, dan SoC = Q $\div$ 27 Ah $\times$ 100 \%. Arus dengan \textbar{}I\textbar{} \textless{} 0,05 A tidak dihitung. Koreksi Peukert hanya diterapkan di atas arus laju 20 jam, sehingga arus kecil tidak memberi "bonus" kapasitas. Sebelum sinkron penuh, hasil hitungan dibatasi 99,5 \%; hanya sinkron penuh yang boleh menyatakan aki 100 \%.
+dengan Q muatan tersisa (Ah, disimpan sebagai \textit{double} agar tambahan kecil tiap 2 s tidak hilang karena pembulatan), $\eta$ = 0,90, k = 1,15, $I_{20}$ = 1,35 A, dan SoC = Q $\div$ 27 Ah $\times$ 100 \%. Arus dengan \textbar{}I\textbar{} \textless{} 0,05 A tidak dihitung. Sebelum sinkron penuh, hasil hitungan dibatasi 99,5 \%, hanya sinkron penuh yang boleh menyatakan aki 100 \%.
 
-Galat \textit{Coulomb counting} menumpuk seiring waktu, terutama akibat \textit{offset} arus: \textit{offset} 10 mA yang tidak dikoreksi menumpuk menjadi 0,24 Ah per hari atau sekitar 0,9 \% kapasitas. Karena itu SoC disinkronkan ke 100 \% setiap kali aki terdeteksi penuh, dan selama kondisi penuh bertahan SoC dijaga tepat 100 \%. Konstanta OFFSET\_ARUS\_A (saat ini 0) diisi dari hasil kalibrasi (Subbab 5.1.1).
+Galat \textit{Coulomb counting} menumpuk seiring waktu, terutama akibat \textit{offset} 10 mA yang tidak dikoreksi menumpuk menjadi 0,24 Ah per hari atau $\pm$0,9 \% kapasitas. Karena itu SoC disinkronkan ke 100 \% setiap kali aki terdeteksi penuh, dan selama kondisi penuh bertahan SoC dijaga tepat 100 \%.
 
-\textbf{Taksiran awal dari OCV.} Bila SoC belum punya acuan sama sekali, misalnya pada pemakaian pertama atau setelah perintah Serial soc reset, SoC ditaksir dari tegangan istirahat dengan interpolasi linier Tabel~\ref{tab:z-4-4}. Taksiran hanya dibuat setelah aki istirahat 30 menit (\textbar{}I\textbar{} $\leq$ 0,81 A, sudah mencakup arus diam inverter) dan tegangan di bawah 13,0 V (di atasnya tegangan masih ditahan SCC). Hasilnya dibatasi 95 \% karena taksiran OCV tidak boleh menyatakan aki penuh. Selama SoC belum punya acuan (socValid salah), syarat yang memakai SoC diabaikan.
+Taksiran awal dari OCV. Bila SoC belum punya acuan sama sekali, misalnya pada pemakaian pertama atau setelah perintah Serial soc reset, SoC ditaksir dari tegangan istirahat dengan interpolasi linier Tabel~\ref{tab:z-4-4}. Taksiran hanya dibuat setelah aki istirahat 30 menit (\textbar{}I\textbar{} $\leq$ 0,81 A, sudah mencakup arus diam inverter) dan tegangan di bawah 13,0 V (di atasnya tegangan masih ditahan SCC). Hasilnya dibatasi 95 \% karena taksiran OCV tidak boleh menyatakan aki penuh. Selama SoC belum punya acuan (socValid salah), syarat yang memakai SoC diabaikan.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1269\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Tabel OCV aki timbal-asam 12 V saat istirahat pada firmware (perkiraan umum, sekitar 25 $^{\circ}$C)}\label{tab:z-4-4}\\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1269\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Tabel OCV aki timbal-asam 12 V saat istirahat pada firmware (perkiraan umum, $\pm$25 $^{\circ}$C)}\label{tab:z-4-4}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{OCV (V)} & \centering\arraybackslash \textbf{11,36} & \centering\arraybackslash \textbf{11,51} & \centering\arraybackslash \textbf{11,66} & \centering\arraybackslash \textbf{11,81} & \centering\arraybackslash \textbf{11,96} & \centering\arraybackslash \textbf{12,10} & \centering\arraybackslash \textbf{12,24} & \centering\arraybackslash \textbf{12,37} & \centering\arraybackslash \textbf{12,50} & \centering\arraybackslash \textbf{12,62} & \centering\arraybackslash \textbf{12,73} \\ \hline
+\rowcolor[gray]{0.82} \textbf{OCV (V)} & \textbf{11,36} & \textbf{11,51} & \textbf{11,66} & \textbf{11,81} & \textbf{11,96} & \textbf{12,10} & \textbf{12,24} & \textbf{12,37} & \textbf{12,50} & \textbf{12,62} & \textbf{12,73} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{OCV (V)} & \centering\arraybackslash \textbf{11,36} & \centering\arraybackslash \textbf{11,51} & \centering\arraybackslash \textbf{11,66} & \centering\arraybackslash \textbf{11,81} & \centering\arraybackslash \textbf{11,96} & \centering\arraybackslash \textbf{12,10} & \centering\arraybackslash \textbf{12,24} & \centering\arraybackslash \textbf{12,37} & \centering\arraybackslash \textbf{12,50} & \centering\arraybackslash \textbf{12,62} & \centering\arraybackslash \textbf{12,73} \\ \hline
+\rowcolor[gray]{0.82} \textbf{OCV (V)} & \textbf{11,36} & \textbf{11,51} & \textbf{11,66} & \textbf{11,81} & \textbf{11,96} & \textbf{12,10} & \textbf{12,24} & \textbf{12,37} & \textbf{12,50} & \textbf{12,62} & \textbf{12,73} \\ \hline
 \endhead
 SoC (\%) & 0 & 10 & 20 & 30 & 40 & 50 & 60 & 70 & 80 & 90 & 100 \\ \hline
 \end{longtable}
@@ -788,21 +746,21 @@ SoC (\%) & 0 & 10 & 20 & 30 & 40 & 50 & 60 & 70 & 80 & 90 & 100 \\ \hline
 
 \subsubsection{Penyimpanan Pengaturan (NVS) dan Konfigurasi Jarak Jauh}\label{sec:4.3.3.4}
 
-SoC dan pengaturan disimpan di NVS memakai pustaka Preferences dengan \textit{namespace} lsh, sehingga tidak hilang ketika daya padam atau ESP32 direset \cite{z-Z6}. Pengaturan dapat diterima melalui topik \textit{config}, misalnya dari klien MQTT admin; \textit{dashboard} versi akhir tidak mengirim pesan ke topik ini (Subbab~\ref{sec:4.3.5.6}). Setiap nilai divalidasi terhadap rentangnya; nilai di luar rentang diabaikan. NVS hanya ditulis bila ada nilai yang benar-benar berubah, lalu penghitung penambahan beban dan penghitung sinkron penuh diulang dengan nilai baru.
+SoC dan pengaturan disimpan di NVS memakai pustaka Preferences dengan \textit{namespace} lsh, sehingga tidak hilang ketika daya padam atau ESP32 direset \cite{z-Z6}. Pengaturan diterima dari halaman Pengaturan \textit{dashboard} melalui topik config. Setiap nilai divalidasi terhadap rentangnya, nilai di luar rentang diabaikan. NVS hanya ditulis bila ada nilai yang benar-benar berubah, lalu penghitung penambahan beban dan penghitung sinkron penuh diulang dengan nilai baru.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1558\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1558\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Pengaturan yang disimpan di NVS}\label{tab:z-4-5}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kunci NVS} & \centering\arraybackslash \textbf{Kunci MQTT} & \centering\arraybackslash \textbf{Isi} & \centering\arraybackslash \textbf{Rentang diterima} & \centering\arraybackslash \textbf{Bawaan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci NVS} & \textbf{Kunci MQTT} & \textbf{Isi} & \textbf{Rentang diterima} & \textbf{Bawaan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kunci NVS} & \centering\arraybackslash \textbf{Kunci MQTT} & \centering\arraybackslash \textbf{Isi} & \centering\arraybackslash \textbf{Rentang diterima} & \centering\arraybackslash \textbf{Bawaan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci NVS} & \textbf{Kunci MQTT} & \textbf{Isi} & \textbf{Rentang diterima} & \textbf{Bawaan} \\ \hline
 \endhead
 floatV & floatV & Tegangan \textit{float} SCC (V) & 12,5--15,0 & 13,6 \\ \hline
 waitSec & waitSec & Jeda antarpenambahan beban (s) & 5--3.600 & 60 \\ \hline
 protV & protV & Tegangan proteksi (V) & 10,8--12,6 & 11,9 \\ \hline
-prio & priority & Urutan kanal; di NVS berupa teks "012", di MQTT berupa larik ["ch1","ch2","ch3"] & Tiga kanal berbeda & ch1, ch2, ch3 \\ \hline
+prio & priority & Urutan kanal, di NVS berupa teks "012", di MQTT berupa larik ["ch1","ch2","ch3"] & Tiga kanal berbeda & ch1, ch2, ch3 \\ \hline
 soc & --- & SoC terakhir (\%) & 0--100 & --- \\ \hline
 \end{longtable}
 \endgroup
@@ -813,32 +771,36 @@ Memori \textit{flash} memiliki batas jumlah siklus hapus. Pustaka NVS meratakan 
 
 \subsubsection{Varian Firmware untuk Rumah Studi Kasus (48 V)}\label{sec:4.3.3.5}
 
-Untuk pemasangan di rumah studi kasus, logika CSTC v2 dipertahankan, tetapi sumber data dan angkanya disesuaikan dengan sistem 48 V. ESP32 tidak membaca aki dengan INA226, melainkan memakai tegangan serta arus cas dan buang aki dari inverter, yang diperbarui setiap sekitar 5 menit. Karena itu syarat waktu yang pada purwarupa dihitung per 2 s diterjemahkan menjadi per sampel baru: sinkron penuh dinyatakan bila syaratnya terpenuhi pada dua sampel berurutan ($\geq$ 5 menit), satu beban ditambah per sampel baru selama aki tetap penuh (waktu tunggu efektif 300 s), dan pelepasan dilakukan pada sampel pertama yang memenuhi syarat lepas.
+Untuk pemasangan di rumah studi kasus, logika CSTC v2 dipertahankan, tetapi sumber data dan angkanya disesuaikan dengan sistem 48 V. ESP32 tidak membaca aki dengan INA226, melainkan memakai tegangan serta arus cas dan buang aki dari inverter, yang diperbarui setiap $\pm$5 menit. Karena itu syarat waktu yang pada purwarupa dihitung per 2 s diterjemahkan menjadi per sampel baru: sinkron penuh dinyatakan bila syaratnya terpenuhi pada dua sampel berurutan ($\geq$ 5 menit), satu beban ditambah per sampel baru selama aki tetap penuh (waktu tunggu efektif 300 s), dan pelepasan dilakukan pada sampel pertama yang memenuhi syarat lepas.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3002\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Penyesuaian parameter untuk rumah studi kasus 48 V}\label{tab:z-4-6}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Purwarupa 12 V} & \centering\arraybackslash \textbf{Rumah 48 V} & \centering\arraybackslash \textbf{Dasar} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Purwarupa 12 V} & \textbf{Rumah 48 V} & \textbf{Dasar} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Purwarupa 12 V} & \centering\arraybackslash \textbf{Rumah 48 V} & \centering\arraybackslash \textbf{Dasar} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Purwarupa 12 V} & \textbf{Rumah 48 V} & \textbf{Dasar} \\ \hline
 \endhead
 Kapasitas aki & 3 $\times$ 12 V 9 Ah paralel = 27 Ah (VRLA) & 5 $\times$ 48 V 100 Ah paralel = 500 Ah (24 kWh) & Spesifikasi aki terpasang \\ \hline
 Tegangan penuh (floatV) & 13,6 V & 52,5 V & Setelan \textit{bulk} = \textit{float} inverter rumah (DESS) \\ \hline
 Ambang sinkron dan surplus & floatV $-$ 0,1 V & floatV $-$ 0,1 V = 52,4 V & DESS 8 Nov menahan aki di 52,4 V selama aki penuh \\ \hline
 Arus ekor sinkron & 2 \%C = 0,54 A (batal 0,70 A) & 2 \%C = 10 A (batal 2,6 \%C = 13 A) & Arus cas saat penuh 0--2 A pada data DESS, jauh di bawah 10 A \\ \hline
-Lepas beban AUTO & SoC \textless{} 98 \% (pompa disisakan); semua lepas bila SoC \textless{} 90 \% atau V \textless{} 12,7 V & SoC \textless{} 98 \% atau V \textless{} 52,0 V & 14 Nov: tegangan turun 52,5 $\rightarrow$ 50,3 V begitu PV tak lagi menutup beban \\ \hline
+Lepas beban AUTO & SoC \textless{} 98 \% (pompa disisakan), semua lepas bila SoC \textless{} 90 \% atau V \textless{} 12,7 V & SoC \textless{} 98 \% atau V \textless{} 52,0 V & 14 Nov: tegangan turun 52,5 $\rightarrow$ 50,3 V begitu PV tak lagi menutup beban \\ \hline
 Proteksi kanal AUTO (protV) & 11,9 V & 48,5 V & Di atas Back-To-Grid inverter 48,0 V \\ \hline
 Pemutus keras kanal MANUAL & 11,5 V selama 20 s & 46,5 V selama satu sampel & Di atas \textit{cut-off} inverter 45,5 V \\ \hline
 Taksiran SoC dari OCV & Aktif & Dimatikan & Kurva tegangan LFP terlalu datar (Subbab 1.1.2--1.1.3) \\ \hline
-Selang data & 2 s (INA226) & sekitar 5 menit (inverter) & Jeda pelepasan paling lama satu selang \\ \hline
+Selang data & 2 s (INA226) & $\pm$5 menit (inverter) & Jeda pelepasan paling lama satu selang \\ \hline
 \end{longtable}
 \endgroup
 
 \setcounter{subsection}{3}
 
 \subsection{Implementasi Komunikasi}\label{sec:4.3.4}
+
+Komunikasi pada sistem ini menghubungkan ESP32 dengan \textit{dashboard} web melalui dua jalur dengan fungsi yang berbeda. Jalur pertama adalah MQTT melalui broker EMQX Cloud dengan koneksi TLS. Jalur ini dipakai untuk data yang perlu sampai dengan cepat, yaitu telemetri setiap 2 detik, status kanal, dan tanda ESP32 sedang tersambung atau tidak. Pada arah sebaliknya, \textit{dashboard} mengirim perintah manual dan perubahan pengaturan ke ESP32 melalui jalur yang sama. Jalur kedua adalah HTTPS ke Firebase Realtime Database. Melalui jalur ini, ESP32 menyimpan riwayat data per menit dan log kejadian dengan masuk menggunakan akun perangkat, sehingga data tetap tersedia walaupun \textit{dashboard} sedang tidak dibuka.
+
+Kedua jalur tersebut hanya berfungsi untuk pemantauan, pencatatan, dan kendali manual. Keputusan menyalakan dan melepas beban tetap diambil langsung oleh ESP32, sehingga logika kendali dan proteksi aki tetap berjalan walaupun koneksi internet terputus. Struktur topik dan isi pesan MQTT dibahas pada Subbab~\ref{sec:4.3.4.1}, sedangkan konfigurasi broker, Firebase, dan akun perangkat dibahas pada Subbab~\ref{sec:4.3.4.2}.
 
 \setcounter{subsubsection}{0}
 
@@ -848,40 +810,40 @@ Semua topik memakai awalan lsh/a02-demo/. Tabel~\ref{tab:z-4-7} merangkum topik 
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0889\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0891\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Topik MQTT JDSS EMS}\label{tab:z-4-7}\\
+\caption{Topik MQTT\textit{load shifting}}\label{tab:z-4-7}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Topik} & \centering\arraybackslash \textbf{Arah} & \centering\arraybackslash \textbf{Isi} & \centering\arraybackslash \textbf{QoS} & \centering\arraybackslash \textbf{Retain} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Topik} & \textbf{Arah} & \textbf{Isi} & \textbf{QoS} & \textbf{Retain} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Topik} & \centering\arraybackslash \textbf{Arah} & \centering\arraybackslash \textbf{Isi} & \centering\arraybackslash \textbf{QoS} & \centering\arraybackslash \textbf{Retain} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Topik} & \textbf{Arah} & \textbf{Isi} & \textbf{QoS} & \textbf{Retain} \\ \hline
 \endhead
 lsh/a02-demo/telemetri & ESP32 $\rightarrow$ broker & Telemetri tiap 2 s (Tabel~\ref{tab:z-4-8}) & 0 & Tidak \\ \hline
 lsh/a02-demo/status & ESP32 $\rightarrow$ broker & Mode dan status tiap kanal, status proteksi; dikirim saat berubah dan saat tersambung & 0 & Ya \\ \hline
-lsh/a02-demo/online & ESP32 $\rightarrow$ broker & "1" saat tersambung; "0" dikirim broker sebagai LWT bila ESP32 putus mendadak & LWT: 1 & Ya \\ \hline
+lsh/a02-demo/online & ESP32 $\rightarrow$ broker & "1" saat tersambung, "0" dikirim broker sebagai LWT bila ESP32 putus mendadak & LWT: 1 & Ya \\ \hline
 lsh/a02-demo/cmd/ch1--ch3 & \textit{Dashboard} $\rightarrow$ ESP32 & Perintah mode AUTO atau MANUAL ON/OFF (dilanggani dengan cmd/+) & 1 & --- \\ \hline
-lsh/a02-demo/config & Klien MQTT admin $\rightarrow$ ESP32 (tidak dipakai \textit{dashboard} versi akhir) & floatV, waitSec, protV, priority & 1 & --- \\ \hline
+lsh/a02-demo/config & \textit{Dashboard} $\rightarrow$ ESP32 & floatV, waitSec, protV, priority & 1 & --- \\ \hline
 \end{longtable}
 \endgroup
-QoS pada kolom ESP32 $\rightarrow$ broker adalah QoS penerbitan; pustaka PubSubClient hanya menerbitkan dengan QoS 0. QoS pada kolom \textit{dashboard} $\rightarrow$ ESP32 adalah QoS langganan ESP32.
+QoS pada kolom ESP32 $\rightarrow$ broker adalah QoS penerbitan, pustaka PubSubClient hanya menerbitkan dengan QoS 0. QoS pada kolom \textit{dashboard} $\rightarrow$ ESP32 adalah QoS langganan ESP32.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.5110\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2890\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Isi payload telemetri}\label{tab:z-4-8}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kunci} & \centering\arraybackslash \textbf{Arti} & \centering\arraybackslash \textbf{Satuan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci} & \textbf{Arti} & \textbf{Satuan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kunci} & \centering\arraybackslash \textbf{Arti} & \centering\arraybackslash \textbf{Satuan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci} & \textbf{Arti} & \textbf{Satuan} \\ \hline
 \endhead
 v, i, p & Tegangan, arus (+ mengisi), dan daya aki, nilai mentah & V, A, W \\ \hline
 limit & Aki PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V (ada surplus) & benar/salah \\ \hline
 kuras & Syarat lepas terpenuhi (SoC \textless{} 98 \% atau V \textless{} 12,7 V) & benar/salah \\ \hline
-ts & Cap waktu ESP32 (epoch dalam milidetik; resolusi 1 ms sejak firmware 18 Nov, sebelumnya 1 s) & ms \\ \hline
-soc & SoC; hanya dikirim bila sudah punya acuan & \% \\ \hline
-uji & Hanya dikirim (true) selama mode uji; data itu bukan bukti surplus & benar \\ \hline
-ac\_v, ac\_w, ac\_kwh, ac\_pf & Tegangan, daya, energi kumulatif, dan faktor daya AC dari PZEM-004T; hanya dikirim bila PZEM terbaca & V, W, kWh, --- \\ \hline
+ts & Cap waktu ESP32 (epoch dalam milidetik, resolusi 1 ms sejak firmware 18 Nov, sebelumnya 1 s) & ms \\ \hline
+soc & SoC, hanya dikirim bila sudah punya acuan & \% \\ \hline
+uji & Hanya dikirim (true) selama mode uji, data itu bukan bukti surplus & benar \\ \hline
+ac\_v, ac\_w, ac\_kwh, ac\_pf & Tegangan, daya, energi kumulatif, dan faktor daya AC dari PZEM-004T, hanya dikirim bila PZEM terbaca & V, W, kWh, --- \\ \hline
 load\_w & Taksiran daya beban sisi DC = ac\_w $\div$ 0,9 (efisiensi inverter) & W \\ \hline
-pv\_w & Taksiran daya PV yang dipanen = p + load\_w + 4 W (daya diam inverter); bukan pengukuran & W \\ \hline
+pv\_w & Taksiran daya PV yang dipanen = p + load\_w + 4 W (daya diam inverter), bukan pengukuran & W \\ \hline
 \end{longtable}
 \endgroup
 Status relai tidak ikut telemetri, melainkan dikirim terpisah lewat topik status hanya ketika berubah, misalnya:
@@ -901,7 +863,7 @@ Kunci want menyimpan perintah MANUAL terakhir. Pada contoh ini proteksi aktif ka
 \begin{equation}\label{eq:z-4-5}
 E_\mathrm{trafik} \approx 1.296.000 \times B \times (1 + n)
 \end{equation}
-Contoh payload lengkap dengan data PZEM berukuran sekitar 167 byte; ditambah topik (22 byte) dan header MQTT, satu pesan sekitar 195 byte, atau sekitar 225 byte bila \textit{overhead} rekaman TLS ikut dihitung. Dengan B = 225 byte, lalu lintas bulanan sekitar 0,58 GB untuk satu \textit{dashboard} yang terbuka terus, sekitar 0,87 GB untuk dua, dan sekitar 1,17 GB untuk tiga, sedangkan kuota gratis EMQX Cloud Serverless 1 GB/bulan. Bila kuota terlampaui, \textit{deployment} dihentikan sampai bulan berikutnya \cite{z-Z10}. Kuota \textit{session minute} tidak menjadi masalah: ESP32 dan satu \textit{dashboard} yang tersambung terus hanya memakai sekitar 86.400 dari 1 juta \textit{session minute} per bulan.
+Contoh payload lengkap dengan data PZEM berukuran $\pm$167 byte, ditambah topik (22 byte) dan header MQTT, satu pesan $\pm$195 byte, atau $\pm$225 byte bila \textit{overhead} rekaman TLS ikut dihitung. Dengan B = 225 byte, lalu lintas bulanan $\pm$0,58 GB untuk satu \textit{dashboard} yang terbuka terus, $\pm$0,87 GB untuk dua, dan $\pm$1,17 GB untuk tiga, sedangkan kuota gratis EMQX Cloud Serverless 1 GB/bulan. Bila kuota terlampaui, \textit{deployment} dihentikan sampai bulan berikutnya \cite{z-Z10}. Kuota \textit{session minute} tidak menjadi masalah: ESP32 dan satu \textit{dashboard} yang tersambung terus hanya memakai $\pm$86.400 dari 1 juta \textit{session minute} per bulan.
 
 
 \setcounter{subsubsection}{1}
@@ -912,31 +874,68 @@ Contoh payload lengkap dengan data PZEM berukuran sekitar 167 byte; ditambah top
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.7112\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Konfigurasi komunikasi ESP32}\label{tab:z-4-9}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Nilai} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Nilai} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} \\ \hline
 \endhead
 Region & region Asia Tenggara (asia-southeast1) \\ \hline
 Alamat broker & Nama host *.emqxsl.com (nama host, bukan IP, agar SNI terkirim) \\ \hline
 Port ESP32 & 8883 (MQTT di atas TLS) \\ \hline
 Port \textit{dashboard} & 8084 (MQTT di atas WebSocket aman) \\ \hline
-Sertifikat CA & \textbf{Belum dipasang}: TLS tanpa verifikasi server (setInsecure()); opsi PAKAI\_CA\_EMQX sudah tersedia \\ \hline
-Autentikasi & Akun broker khusus ESP32; \\ \hline
+Autentikasi & Akun broker khusus ESP32, \\ \hline
 Client ID & esp32-a02- + 6 digit terakhir alamat MAC \\ \hline
-\textit{Keep-alive}, LWT & 60 s; LWT "0" (QoS 1, \textit{retained}) pada topik online \\ \hline
-Penyangga dan batas waktu & Penyangga PubSubClient 1.024 byte; batas waktu soket 10 s; jabat tangan TLS 15 s \\ \hline
+\textit{Keep-alive}, LWT & 60 s, LWT "0" (QoS 1, \textit{retained}) pada topik online \\ \hline
+Penyangga dan batas waktu & Penyangga PubSubClient 1.024 byte, batas waktu soket 10 s, jabat tangan TLS 15 s \\ \hline
 Penyambungan ulang & Wi-Fi dicoba tiap 10 s, MQTT tiap 5 s, hanya setelah jam NTP valid \\ \hline
-Firebase & Login akun perangkat (email/kata sandi) lewat Identity Toolkit; token diperbarui tiap 50 menit; HTTPS tanpa verifikasi sertifikat \\ \hline
+Firebase & Login akun perangkat (email/kata sandi) lewat Identity Toolkit, token diperbarui tiap 50 menit, HTTPS tanpa verifikasi sertifikat \\ \hline
 Jalur riwayat & rumah/\textless{}rumah\textgreater{}/telemetri/\textless{}YYYY-MM-DD WIB\textgreater{}/\textless{}detik unix\textgreater{} tiap 60 s \\ \hline
-Jalur kejadian & rumah/\textless{}rumah\textgreater{}/kejadian (POST): ts, kanal, jenis (AUTO ON/OFF), sumber; perintah MANUAL dicatat oleh \textit{dashboard} \\ \hline
+Jalur kejadian & rumah/\textless{}rumah\textgreater{}/kejadian (POST): ts, kanal, jenis (AUTO ON/OFF), sumber, perintah MANUAL dicatat oleh \textit{dashboard} \\ \hline
 \end{longtable}
 \endgroup
-Langkah penyiapan broker adalah: (1) membuat \textit{deployment} di konsol EMQX Cloud; (2) menambahkan akun klien pada menu autentikasi; (3) mengisi alamat, port, dan kredensial di firmware serta \textit{dashboard}; dan (4) menguji sambungan dengan klien MQTT sebelum memprogram ESP32. Langkah pemasangan sertifikat CA ke firmware belum dilakukan dan diajukan sebagai saran.
+Langkah penyiapan broker adalah (1) membuat \textit{deployment} di konsol EMQX Cloud, (2) menambahkan akun klien pada menu autentikasi, (3) mengisi alamat, port, dan kredensial di firmware serta \textit{dashboard}, dan (4) menguji sambungan dengan klien MQTT sebelum memprogram ESP32. Langkah pemasangan sertifikat CA ke firmware belum dilakukan dan diajukan sebagai saran.
 
-Penyambungan ulang Wi-Fi dan MQTT dijadwalkan dengan millis(), sehingga logika kendali dan proteksi tetap berjalan ketika internet terputus; yang hilang hanya pemantauan jarak jauh dan perintah manual. Namun setiap percobaan sambung MQTT dan setiap penulisan Firebase lewat HTTPS dapat menahan loop() beberapa detik: jabat tangan TLS dibatasi 15 s, serta sambungan dan pembacaan HTTP masing-masing 8 s. Selama tertahan, keputusan kendali tertunda, tetapi muatan aki tetap terhitung karena \textit{Coulomb counting} memakai selang waktu nyata. Besarnya penundaan diukur pada Subbab 5.1.5.
+Penyambungan ulang Wi-Fi dan MQTT dijadwalkan dengan millis(), sehingga logika kendali dan proteksi tetap berjalan ketika internet terputus, yang hilang hanya pemantauan jarak jauh dan perintah manual. Namun setiap percobaan sambung MQTT dan setiap penulisan Firebase lewat HTTPS dapat menahan loop() beberapa detik: jabat tangan TLS dibatasi 15 s, serta sambungan dan pembacaan HTTP masing-masing 8 s. Selama tertahan, keputusan kendali tertunda, tetapi muatan aki tetap terhitung karena \textit{Coulomb counting} memakai selang waktu nyata. Besarnya penundaan diukur pada Subbab 5.1.5.
 
 
+\setcounter{subsection}{4}
+
+\subsection{Implementasi Dashboard Web}\label{sec:4.3.5}
+
+\textit{Dashboard}\textit{load shifting} adalah aplikasi web untuk memantau purwarupa, melihat riwayat, mengendalikan kanal beban secara manual, dan menampilkan data rumah studi kasus. Aplikasi dapat dibuka di lsh-a02.vercel.app dari laptop maupun ponsel. C-251 Subbab 4.8 dan 8.3 merancang \textit{dashboard} yang hanya berlangganan broker melalui MQTT-over-WebSocket (lapisan presentasi), tanpa akun pengguna dan dengan riwayat disimpan di ESP32. Implementasi C-501 menambahkan menu akun berperan, penyimpanan riwayat di Firebase, mode historis, dan halaman Simulasi Beban untuk demo.
+
+
+\setcounter{subsubsection}{0}
+
+\subsubsection{Arsitektur Frontend dan Backend}\label{sec:4.3.5.1}
+
+Arsitektur perangkat lunak ditunjukkan pada Gambar~\ref{fig:a-4-1}. Logika kendali tetap berjalan di ESP32, sehingga purwarupa bekerja penuh walaupun internet atau \textit{dashboard} tidak tersedia. \textit{Dashboard} menerima data melalui dua jalur:
+
+\begin{itemize}
+\item \textbf{Jalur langsung (MQTT).} ESP32 menerbitkan telemetri tiap 2 detik dan status kanal setiap kali berubah ke broker EMQX Cloud. Peramban berlangganan topik yang sama melalui WebSocket Secure, sehingga angka dan status relai bergerak tanpa memuat ulang halaman. Jalur yang sama dipakai untuk mengirim perintah kanal dari \textit{dashboard} ke ESP32. Broker HiveMQ pada C-251 diganti EMQX Cloud Serverless (Subbab~\ref{sec:5.2.5}).
+\item \textbf{Jalur riwayat (Firebase).} Tiap 60 detik ESP32 menulis satu catatan riwayat dan setiap pergantian AUTO dicatat sebagai kejadian, langsung ke Realtime Database melalui REST API. \textit{Dashboard} membaca riwayat ini untuk grafik harian, energi teralihkan, dan log kejadian.
+\end{itemize}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_03.png}
+\caption{Arsitektur perangkat lunak\textit{load shifting}: ESP32, EMQX Cloud, Firebase, dashboard web, dan Vercel}\label{fig:a-4-1}
+\end{figure}
+Sistem tidak memiliki server \textit{backend} milik sendiri. Peran \textit{backend} dijalankan tiga layanan terkelola: Firebase (akun, penyimpanan, aturan akses), EMQX Cloud (pertukaran pesan langsung), dan Vercel (penyajian halaman). Teknologi yang dipakai dirangkum pada Tabel~\ref{tab:a-4-1}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3720\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4421\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Teknologi penyusun dashboard}\label{tab:a-4-1}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Teknologi (versi)} & \textbf{Kegunaan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Teknologi (versi)} & \textbf{Kegunaan} \\ \hline
+\endhead
+Antarmuka & React 19, TypeScript 5.7 & Komponen halaman dan kartu, tipe data payload \\ \hline
+Build \& gaya & Vite 8, Tailwind CSS 4 & Server pengembangan, build statis, gaya tampilan \\ \hline
+Grafik \& ikon & Recharts 3, lucide-react & Grafik tegangan, arus, daya, energi; ikon \\ \hline
+Data langsung & MQTT.js 5 $\rightarrow$ EMQX Cloud (WSS) & Telemetri 2 s, status kanal, perintah \\ \hline
+Akun \& riwayat & Firebase JS SDK 13 (Auth + Realtime Database) & Login, peran, riwayat per menit, kejadian, pengaturan \\ \hline
 \setcounter{subsection}{4}
 
 \subsection{Implementasi Dashboard Web}\label{sec:4.3.5}
@@ -1178,7 +1177,7 @@ Pompa + pemanas & $\approx$7,6 A & $\approx$17 menit \\ \hline
 Pompa + pemanas + LED & $\approx$10 A & $\approx$13 menit \\ \hline
 \end{longtable}
 \endgroup
-Arus dua baris pertama berasal dari uji fungsi 4 November 2026. Baris ketiga memakai arus aki terukur saat ketiga beban menyala, sekitar 10 A (Subbab~\ref{sec:4.3.2.1}). Tambahan arus karena LED, sekitar 2,5 A, jauh di atas perkiraan dari labelnya (10 W $\div$ 12 V $\div$ 0,85 $\approx$ 1,0 A) dan sejalan dengan pengukuran pada Subbab~\ref{sec:5.1.4}, sehingga arus terukur yang dipakai. Kombinasi lain, seperti pompa + LED atau pemanas saja, tidak muncul pada mode AUTO karena firmware menyalakan beban bertingkat menurut prioritas (pompa $\rightarrow$ pemanas $\rightarrow$ LED) dan melepasnya dalam urutan terbalik, sehingga kanal prioritas lebih rendah tidak pernah menyala tanpa kanal di atasnya. Kombinasi seperti itu hanya terjadi bila pengguna menyalakan kanal secara MANUAL. Urutan prioritas disimpan di firmware; dashboard hanya menampilkannya. Kekurangannya perlu dinyatakan terbuka: di rentang 98--90 \% pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 \% membatasi pinjaman itu paling banyak 10 \% kapasitas aki (sekitar 32 Wh) per kejadian.
+Arus dua baris pertama berasal dari uji fungsi 4 November 2026. Baris ketiga memakai arus aki terukur saat ketiga beban menyala, sekitar 10 A (Subbab~\ref{sec:4.3.2.1}). Tambahan arus karena LED, sekitar 2,5 A, jauh di atas perkiraan dari labelnya (10 W $\div$ 12 V $\div$ 0,85 $\approx$ 1,0 A) dan sejalan dengan pengukuran pada Subbab~\ref{sec:5.1.4}, sehingga arus terukur yang dipakai. Kombinasi lain, seperti pompa + LED atau pemanas saja, tidak muncul pada mode AUTO karena \textit{firmware} menyalakan beban bertingkat menurut prioritas (pompa $\rightarrow$ pemanas $\rightarrow$ LED) dan melepasnya dalam urutan terbalik, sehingga kanal prioritas lebih rendah tidak pernah menyala tanpa kanal di atasnya. Kombinasi seperti itu hanya terjadi bila pengguna menyalakan kanal secara MANUAL. Urutan prioritas disimpan di \textit{firmware}. \textit{Dashboard} hanya menampilkannya. Tantangannya adalah di rentang 98--90 \% pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 \% membatasi pinjaman itu paling banyak 10 \% kapasitas aki (sekitar 32 Wh) per kejadian.
 
 \subjudul{Taksiran Potensi PV untuk Halaman Simulasi Beban}
 Halaman Simulasi Beban memerlukan potensi PV rumah per 15 menit. Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara \textbf{potensi PV} dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari profil PV acuan dan indeks produksi PV berikut \cite{z-Z29}.

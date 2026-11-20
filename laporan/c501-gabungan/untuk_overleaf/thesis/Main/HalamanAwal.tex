@@ -2,8 +2,6 @@
 % Halaman awal C-501 A-02: sampul dan halaman pengesahan mengikuti dokumen C-251 kelompok,
 % tanpa halaman Bukti Bebas Plagiasi. Menggantikan \maketitle bawaan kelas (kelas tidak diubah).
 % ===================================================================
-% Halaman pengesahan dari berkas PDF hasil pindaian
-\usepackage{pdfpages}
 \makeatletter
 \renewcommand\maketitle{%
   \captionsetup[figure]{labelfont={default},labelformat={default},labelsep=period,name={Gambar }}%
@@ -41,16 +39,9 @@
      2026\par}%
   \end{center}%
   % ---------------- Halaman Pengesahan ----------------
-  % Hasil pindaian bertanda tangan (20 Nov 2026), berkas fig/Halaman_Pengesahan.pdf.
-  % Nomor halaman "ii" sudah tercetak pada pindaian, jadi LaTeX tidak menambah nomor halaman.
   \clearpage
   \preface
   \setcounter{page}{2}%
-  \includepdf[pages=1,pagecommand={\thispagestyle{empty}\phantomsection\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}}]{Halaman_Pengesahan.pdf}
-  % ---- Versi tabel lama (nonaktif). Hapus \iffalse dan \fi untuk memakainya lagi. ----
-  \iffalse
-  \clearpage
-  \preface
   \phantomsection\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}%
   \begin{center}{\large\bfseries HALAMAN PENGESAHAN\par}\end{center}
   \vskip 4mm
@@ -91,7 +82,6 @@
   12. & TEMPAT PELAKSANAAN & : & Departemen Teknik Elektro dan Teknologi Informasi \newline Fakultas Teknik \\ \hline
   13. & JUMLAH HALAMAN & : & \pageref{LastPage} \\ \hline
   \end{tabular}\par}
-  \fi
   % ---------------- Daftar isi, gambar, tabel ----------------
   \renewcommand{\contentsname}{{\uppercase{Daftar Isi}}}%
   \renewcommand{\listfigurename}{{\uppercase{Daftar Gambar}}}%

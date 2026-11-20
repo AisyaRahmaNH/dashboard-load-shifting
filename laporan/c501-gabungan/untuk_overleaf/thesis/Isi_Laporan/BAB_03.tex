@@ -71,8 +71,6 @@ Dapat diwujudkan pada purwarupa & Tidak: $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ ti
 \end{longtable}
 \endgroup
 
-Pemilihan metode kendali yang dipakai pada alat dibahas pada Subbab~\ref{sec:3.6}.
-
 \setcounter{section}{1}
 
 \section{Metode Pengukuran dan Sensing Daya Listrik}\label{sec:3.2}
@@ -147,26 +145,24 @@ Beban pengolahan di ESP32 & Tinggi (sampling, RMS) & Rendah ($I^2$C) & Rendah (U
 Kalibrasi & Per kanal & Hanya \textit{offset} arus & Tidak perlu (pabrik) \\ \hline
 \end{longtable}
 \endgroup
-Pemilihan metode pengukuran yang dipakai pada alat dibahas pada Subbab~\ref{sec:3.6}.
-
 
 \setcounter{section}{2}
 
 \section{Metode Komunikasi IoT}\label{sec:3.3}
 
-Metode komunikasi harus memenuhi lima kebutuhan: (1) mengirim telemetri setiap 2 s ke \textit{dashboard}; (2) menerima perintah manual dan pengaturan dari \textit{dashboard} tanpa \textit{polling}; (3) aman, karena perintah tersebut menggerakkan relai beban 220 V; (4) dapat bekerja dari jaringan Wi-Fi mana pun, karena ESP32 tidak memiliki alamat IP publik; dan (5) tanpa biaya langganan dan tanpa server yang harus dirawat tim. Kebutuhan (2) dan (4) mengarah ke MQTT dengan broker di internet, sehingga pilihan utamanya adalah jenis broker.
+Metode komunikasi harus memenuhi lima kebutuhan: (1) mengirim telemetri setiap 2 s ke \textit{dashboard}; (2) menerima perintah manual dan pengaturan dari \textit{dashboard} tanpa \textit{polling}; (3) aman, karena perintah tersebut menggerakkan relai beban 220 V; (4) dapat bekerja dari jaringan Wi-Fi mana pun, karena ESP32 tidak memiliki alamat IP publik; dan (5) tanpa biaya langganan dan tanpa server yang harus dirawat tim.
 
 
 \setcounter{subsection}{0}
 
 \subsection{Broker MQTT Publik}\label{sec:3.3.1}
 
-Broker publik, seperti broker.hivemq.com, test.mosquitto.org, atau broker.emqx.io, dapat dipakai tanpa akun. Penyiapannya paling mudah dan gratis. Namun broker publik tidak memiliki autentikasi maupun pemisahan topik antarpengguna: siapa pun yang mengetahui nama topik dapat membaca telemetri dan menerbitkan perintah. Pada sistem ini, artinya orang lain dapat menyalakan relai. Broker publik juga tidak menjamin ketersediaan dan hanya ditujukan untuk pengujian, sebagaimana dicatat pada C-251 \cite{i-1}.
+Broker publik, seperti broker.hivemq.com, test.mosquitto.org, atau broker.emqx.io, dapat dipakai tanpa akun. Penyiapannya paling mudah dan gratis. Namun broker publik tidak memiliki autentikasi maupun pemisahan topik antarpengguna siapa pun yang mengetahui nama topik dapat membaca telemetri dan menerbitkan perintah. Pada sistem ini, artinya orang lain dapat menyalakan relai. Broker publik juga tidak menjamin ketersediaan dan hanya ditujukan untuk pengujian, sebagaimana dicatat pada C-251 \cite{i-1}.
 
 
 \setcounter{subsection}{1}
 
-\subsection{Broker MQTT Cloud Terkelola (EMQX Cloud, HiveMQ Cloud)}\label{sec:3.3.2}
+\subsection{Broker MQTT Cloud}\label{sec:3.3.2}
 
 Broker terkelola disediakan penyedia layanan, lengkap dengan TLS, akun pengguna, dan ACL, sehingga tim tidak perlu merawat server. EMQX Cloud Serverless mewajibkan TLS (port 8883 dan 8084) dan memberikan kuota gratis 1 juta \textit{session minute} dan 1 GB lalu lintas per bulan; \textit{deployment} dihentikan bila kuota terlampaui \cite{z-Z10}. HiveMQ Cloud juga menyediakan paket Serverless gratis dengan TLS dan autentikasi; kuota yang tercantum di halaman harganya sekitar 100 sambungan dan 10 GB lalu lintas per bulan \cite{z-Z23}. Kelemahan kedua layanan adalah ketergantungan pada penyedia dan batas kuota paket gratis.
 
@@ -203,7 +199,6 @@ Perintah ke ESP32 & Didorong broker & Didorong broker & Didorong broker & Didoro
 Akses dari peramban & WebSocket & WebSocket aman (8084) & WebSocket aman & Perlu dikonfigurasi & HTTPS \\ \hline
 \end{longtable}
 \endgroup
-Pemilihan metode komunikasi yang dipakai pada alat dibahas pada Subbab~\ref{sec:3.6}.
 
 \setcounter{section}{3}
 
@@ -324,7 +319,7 @@ Pada C-251, data historis dipakai sebagai analisis waktu perancangan untuk menur
 
 \subsection{Kendala Pemilihan}\label{sec:3.6.1}
 
-Pemilihan dilakukan dengan mempertimbangkan empat kendala: (1) \textbf{masukan yang tersedia}, yaitu hanya tegangan dan arus aki dari INA226 dan daya AC beban dari PZEM-004T; (2) \textbf{komputasi ESP32}, dengan siklus kendali 2 s dan target waktu eksekusi $\leq$ 100 ms; (3) \textbf{waktu pengerjaan}, karena firmware harus selesai dan diuji sebelum Capstone Expo dan tenggat C-501; serta (4) \textbf{anggaran} purwarupa paling banyak Rp3.000.000. Kendala pertama tidak ada di C-251 dan baru diketahui ketika purwarupa dirakit.
+Pemilihan dilakukan dengan mempertimbangkan empat kendala: (1) masukan yang tersedia, yaitu hanya tegangan dan arus aki dari INA226 dan daya AC beban dari PZEM-004T; (2) \textbf{komputasi ESP32}, dengan siklus kendali 2 s dan target waktu eksekusi $\leq$ 100 ms; (3) \textbf{waktu pengerjaan}, karena firmware harus selesai dan diuji sebelum Capstone Expo dan tenggat C-501; serta (4) \textbf{anggaran} purwarupa paling banyak Rp3.000.000. Kendala pertama tidak ada di C-251 dan baru diketahui ketika purwarupa dirakit.
 
 
 \setcounter{subsection}{1}
@@ -465,128 +460,63 @@ Risiko integrasi dan jadwal (0,20) & 4 & 5 & 3 & 2 \\ \hline
 \textbf{Skor terbobot} & \textbf{2,80} & \textbf{4,60} & \textbf{4,40} & \textbf{2,80} \\ \hline
 \end{longtable}
 \endgroup
-EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,40). Keduanya setara dalam keamanan dan biaya. HiveMQ Cloud unggul pada kuota lalu lintas, sedangkan EMQX Cloud unggul karena sudah terintegrasi dan teruji pada purwarupa sebelum Capstone Expo. Selisih yang kecil ini dicatat terbuka: bila kuota 1 GB/bulan terbukti terlampaui (perhitungan pada Subbab 4.3.4.1), HiveMQ Cloud menjadi alternatif pertama.
+EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,40). Keduanya setara dalam keamanan dan biaya. HiveMQ Cloud unggul pada kuota lalu lintas, sedangkan EMQX Cloud unggul karena sudah terintegrasi dan teruji pada purwarupa sebelum Capstone Expo. Apabila kuota 1 GB/bulan terbukti terlampaui (perhitungan pada Subbab 4.3.4.1), HiveMQ Cloud menjadi alternatif pertama.
 
 
 \setcounter{subsection}{3}
 
-\subsection{Matriks Keputusan Platform Penyimpanan dan \textit{Dashboard}}\label{sec:3.6.4}
+\subsection{Justifikasi Pemilihan Metode}\label{sec:3.6.4}
 
-Matriks keputusan berbobot untuk platform penyimpanan dan \textit{dashboard} disusun dengan enam kriteria yang diturunkan dari kebutuhan pada Subbab~\ref{sec:3.4} dan skor 1--5. Keamanan dan kendali manual diberi bobot terbesar (masing-masing 0,25) karena perintah dari \textit{dashboard} menggerakkan relai beban 230 V, sehingga hanya pengguna berwenang yang boleh mengendalikannya. Biaya dan kemudahan pengembangan diberi bobot 0,15 karena berkaitan dengan anggaran dan jadwal, sedangkan riwayat dan tampilan diberi bobot 0,10. Skor setiap platform mengikuti rubrik pada Tabel~\ref{tab:a-3-2r}.
+Dengan mempertimbangkan kendala pada Subbab~\ref{sec:3.6.1}, kedua matriks keputusan, dan perbandingan pada Subbab~\ref{sec:3.1} sampai \ref{sec:3.4}, metode yang dipakai pada alat ditetapkan sebagai berikut.
 
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Rubrik penilaian platform penyimpanan dan \textit{dashboard}}\label{tab:a-3-2r}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
-\endhead
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Keamanan dan hak akses per peran (bobot 0,25)}} \\ \hline
-5 & Hak akses per peran ditegakkan di server secara bawaan \\ \hline
-4 & Hak akses per peran tersedia, tetapi perlu konfigurasi tambahan yang sudah teruji \\ \hline
-3 & Pembatasan per peran harus disusun sendiri dan belum teruji \\ \hline
-2 & Hanya kunci API atau kanal privat tanpa pemisahan peran \\ \hline
-1 & Tanpa pengamanan akses \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Kendali manual \textit{real-time} dan integrasi MQTT (bobot 0,25)}} \\ \hline
-5 & Kendali kanal dua arah langsung melalui MQTT dan dibatasi per peran \\ \hline
-4 & Kendali kanal melalui MQTT tersedia, tetapi tanpa pembatasan peran bawaan \\ \hline
-3 & Kendali tersedia, tetapi dengan jeda atau melalui perantara tambahan \\ \hline
-2 & Hanya pemantauan dengan kendali sangat terbatas \\ \hline
-1 & Tidak ada kendali kanal \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Biaya operasional (bobot 0,15)}} \\ \hline
-5 & Rp0 dalam kuota gratis yang jauh di atas kebutuhan \\ \hline
-4 & Gratis, tetapi kuotanya mendekati kebutuhan \\ \hline
-3 & Biaya berlangganan kecil \\ \hline
-2 & Memerlukan server berbayar atau perangkat yang menyala 24 jam \\ \hline
-1 & Biaya tinggi \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Kemudahan pengembangan dan pemeliharaan (bobot 0,15)}} \\ \hline
-5 & Siap pakai tanpa pemrograman dan tanpa server \\ \hline
-4 & Sedikit konfigurasi dan tanpa server \\ \hline
-3 & Aplikasi harus ditulis sendiri, tetapi tanpa server yang dirawat \\ \hline
-2 & Server, broker, dan basis data harus dirawat sendiri \\ \hline
-1 & Seluruh infrastruktur harus dikembangkan dan dirawat sendiri \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Penyimpanan riwayat (bobot 0,10)}} \\ \hline
-5 & Tanpa batas praktis karena basis datanya milik sendiri \\ \hline
-4 & Leluasa dalam kuota yang jauh di atas kebutuhan \\ \hline
-3 & Dibatasi kuota pesan atau selang minimum \\ \hline
-2 & Riwayat sangat terbatas \\ \hline
-1 & Tanpa riwayat \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Fleksibilitas tampilan (bobot 0,10)}} \\ \hline
-5 & Tampilan dapat dirancang bebas \\ \hline
-4 & Komponen baku yang dapat dikustomisasi luas \\ \hline
-3 & Simpul \textit{dashboard} baku dengan kustomisasi terbatas \\ \hline
-2 & Grafik baku per kolom data \\ \hline
-1 & Tanpa tampilan \\ \hline
-\end{longtable}
-\endgroup
+\begin{enumerate}
+\item \textbf{Metode kendali \textit{rule-based} berbasis kondisi aki (CSTC v2)}\\
+Alat ini memakai metode \textit{rule-based} berbasis kondisi aki yang diberi nama CSTC v2 (\textit{Cascaded SoC--Surplus Threshold Control} versi 2). Metode ini memperoleh skor tertinggi pada Tabel~\ref{tab:z-3-3} karena hanya membutuhkan besaran yang benar-benar terukur, cukup ringan untuk ESP32, dan perilakunya deterministik sehingga setiap keputusan dapat ditelusuri kembali dari log. Nama CSTC berasal dari rancangan C-251 dan tetap dipakai karena struktur utamanya tidak berubah, yaitu urutan prioritas beban yang bertingkat, batas SoC, dan histeresis. Perubahan pada versi kedua terletak pada cara mengenali surplus, yang dijelaskan pada butir berikutnya.
 
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2097\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Matriks keputusan berbobot platform penyimpanan dan \textit{dashboard}}\label{tab:a-3-2}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{ThingSpeak} & \centering\arraybackslash \textbf{Node-RED} & \centering\arraybackslash \textbf{Firebase + kustom} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{ThingSpeak} & \centering\arraybackslash \textbf{Node-RED} & \centering\arraybackslash \textbf{Firebase + kustom} \\ \hline
-\endhead
-Keamanan dan hak akses per peran (0,25) & 2 & 3 & 5 \\ \hline
-Kendali manual \textit{real-time} dan integrasi MQTT (0,25) & 1 & 4 & 5 \\ \hline
-Biaya operasional (0,15) & 5 & 2 & 5 \\ \hline
-Kemudahan pengembangan dan pemeliharaan (0,15) & 5 & 2 & 3 \\ \hline
-Penyimpanan riwayat (0,10) & 3 & 5 & 4 \\ \hline
-Fleksibilitas tampilan (0,10) & 2 & 3 & 5 \\ \hline
-\textbf{Skor terbobot} & \textbf{2,75} & \textbf{3,15} & \textbf{4,60} \\ \hline
-\end{longtable}
-\endgroup
-\begin{equation}\label{eq:a-3-1}
-(0{,}25 \times 5) + (0{,}25 \times 5) + (0{,}15 \times 5) + (0{,}15 \times 3) + (0{,}10 \times 4) + (0{,}10 \times 5) = 4{,}60
-\end{equation}
-Firebase dengan \textit{dashboard} kustom memperoleh skor tertinggi (4,60), jauh di atas Node-RED (3,15) dan ThingSpeak (2,75). ThingSpeak paling mudah disiapkan dan gratis, tetapi tidak memiliki hak akses per peran maupun kendali kanal. Node-RED unggul dalam penyimpanan riwayat karena basis datanya milik sendiri, tetapi memerlukan server yang menyala 24 jam beserta biaya dan perawatannya. Firebase hanya kalah pada kemudahan pengembangan, karena aplikasi webnya harus ditulis sendiri.
+\item \textbf{Deteksi surplus dari kondisi baterai}\\
+Ketika aki penuh, SCC PWM memotong arus panel dan menahan tegangan aki pada setelan \textit{float}. Tegangan yang tertahan pada \textit{float} dengan arus ekor yang kecil menjadi tanda langsung bahwa daya panel sedang dipangkas. Daya yang dipangkas itu sendiri tidak dapat diukur oleh sensor apa pun karena memang tidak pernah dihasilkan, dan purwarupa juga tidak memiliki sensor daya PV maupun daya pengisian. Daya PV yang benar-benar dipanen sebenarnya masih dapat ditaksir dari neraca energi, yaitu $P_\mathrm{PV} \approx P_\mathrm{aki} + P_\mathrm{AC}/\eta_\mathrm{inv} + P_\mathrm{diam}$, dan taksiran ini ditampilkan di \textit{dashboard} sebagai pv\_w. Akan tetapi, jika taksiran tersebut dimasukkan ke rumus surplus C-251, $S = P_\mathrm{PV} - P_\mathrm{beban} - P_\mathrm{isi}$, hasilnya akan selalu sama dengan daya diam inverter, karena $P_\mathrm{PV}$ dihitung dari dua besaran lainnya.
 
+\item \textbf{Sistem tanpa peramalan}\\
+Kondisi pemicu dapat diamati langsung, dan kesalahan akibat bertindak reaktif sudah dibatasi oleh ambang lepas bertingkat. Pemanas dan LED dilepas ketika SoC turun di bawah 98~\%, sehingga isi aki yang terpakai paling banyak 2~\% kapasitas, sedangkan pompa paling lambat dilepas pada SoC di bawah 90~\%, atau paling banyak 10~\% kapasitas. Argumen lengkapnya telah dibahas pada Subbab~\ref{sec:3.5}.
+
+\item \textbf{INA226 untuk keputusan kendali dan PZEM-004T untuk pemantauan}\\
+Keputusan kendali bergantung pada tegangan \textit{float}, arus ekor, dan SoC, dan ketiganya hanya dapat diperoleh dari sisi DC. Oleh karena itu, INA226 dengan \textit{shunt} 50~A/75~mV dipakai sebagai sensor utama untuk keputusan kendali (Tabel~\ref{tab:i-3-1}). PZEM-004T tetap dipasang, tetapi perannya bergeser dari masukan kendali seperti pada rencana C-251 menjadi pemantau daya AC dan pencatat energi beban. Karena hanya ada satu CT untuk semua beban, energi tiap kanal dihitung dari riwayat per menit berdasarkan porsi waktu nyala tiap kanal dan rata-rata daya AC. Sensor diskret tidak digunakan karena kebutuhan kalibrasi dan pengolahan sinyalnya tidak sebanding dengan manfaatnya pada skala purwarupa. Adapun PZEM-015 dipasang di pintu box sebagai tampilan lokal sekaligus pembanding independen bagi INA226, tanpa dibaca oleh ESP32. Kronologi perubahan dari rencana C-251 dijelaskan pada Subbab~5.2.
+
+\item \textbf{Komunikasi MQTT melalui EMQX Cloud dengan TLS}\\
+Pilihan ini memperoleh skor tertinggi pada Tabel~\ref{tab:z-3-4} karena TLS-nya wajib dan dilengkapi akun serta ACL, gratis selama masih dalam kuota, tidak memerlukan server yang dirawat tim, dan sudah teruji pada purwarupa. HTTP(S) hanya dipakai untuk mengirim riwayat per menit ke Firebase.
+
+\item \textbf{Penyimpanan data dengan Firebase dan \textit{dashboard} web kustom}\\
+Hak akses tiap peran ditegakkan di server melalui Security Rules, sehingga akun tamu tidak dapat mengendalikan kanal atau mengubah pengaturan meskipun mengakses basis data secara langsung. Telemetri 2 detik dari ESP32 diteruskan broker langsung ke peramban, sedangkan riwayat per menit disimpan sendiri oleh ESP32 melalui REST API, sehingga tidak ada server perantara yang harus menyala 24 jam. Layanan yang dipakai, yaitu Firebase Spark, Vercel Hobby, dan EMQX Serverless, tersedia gratis, sehingga tidak ada biaya operasionalnya. Tampilan \textit{dashboard} juga dapat dirancang khusus untuk menjelaskan logika sistem, seperti alur energi, status logika SoC, dan data rumah studi kasus. ThingSpeak tidak dipilih karena selang pembaruannya terlalu lambat untuk telemetri 2 detik dan tidak menyediakan kendali berbasis peran, sementara Node-RED membutuhkan server 24 jam yang harus dirawat sendiri.
+
+\item \textbf{Firmware dalam satu loop tanpa pemblokiran}\\
+Firmware disusun sebagai satu \texttt{loop()} dengan siklus 2 detik. Rancangan ini berbeda dari C-251 yang merencanakan \textit{task} FreeRTOS berprioritas tinggi pada inti kedua. Logika CSTC v2 cukup ringan untuk dijalankan dalam satu \texttt{loop()} yang dijadwalkan dengan \texttt{millis()}, sementara tumpukan Wi-Fi sudah berjalan di inti lain pada \textit{core} Arduino ESP32. Dengan susunan ini, firmware lebih mudah diuji dan di-\textit{debug}. Syaratnya, operasi jaringan tidak boleh menahan \texttt{loop()} terlalu lama.
+\end{enumerate}
 
 \setcounter{subsection}{4}
 
-\subsection{Justifikasi Pemilihan Metode}\label{sec:3.6.5}
+\subsection{Perbedaan Metode Terimplementasi dengan C-251}\label{sec:3.6.5}
 
-Berdasarkan kendala pada Subbab~\ref{sec:3.6.1}, ketiga matriks keputusan, dan perbandingan pada Subbab~\ref{sec:3.1} sampai \ref{sec:3.4}, metode yang dipakai pada alat ditetapkan sebagai berikut.
-
-\begin{enumerate}
-\item \textbf{Metode kendali: CSTC v2, metode} \textbf{\textit{rule-based}} \textbf{berbasis kondisi aki.} Metode ini memperoleh skor tertinggi pada Tabel~\ref{tab:z-3-3}, hanya membutuhkan besaran yang benar-benar terukur, dapat dijalankan pada ESP32 dengan beban komputasi kecil, dan perilakunya deterministik sehingga setiap keputusan dapat ditelusuri dari log. Nama CSTC (\textit{Cascaded SoC--Surplus Threshold Control}) dipertahankan karena struktur kaskade prioritas, gerbang SoC, dan histeresisnya tetap. Yang berubah adalah cara mendeteksi surplus (justifikasi 2).
-\item \textbf{Deteksi surplus dari kondisi aki, bukan dari daya.} Ketika aki penuh, SCC PWM memotong arus panel dan menahan tegangan aki pada setelan \textit{float}. Tegangan yang tertahan pada \textit{float} dengan arus ekor kecil adalah tanda langsung bahwa SCC sedang memangkas daya panel. Sebaliknya, daya yang dipangkas tidak dapat diukur sensor mana pun karena memang tidak dihasilkan, dan purwarupa tidak memiliki sensor daya PV maupun daya pengisian. Daya PV yang benar-benar dipanen memang dapat ditaksir dari neraca energi (daya aki + daya beban AC $\div$ efisiensi inverter + daya diam inverter), dan taksiran ini ditampilkan di \textit{dashboard} sebagai pv\_w. Namun bila taksiran itu dimasukkan ke rumus surplus C-251, S = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$, hasilnya selalu sama dengan daya diam inverter, karena $P_\mathrm{PV}$ sendiri dihitung dari kedua besaran lainnya. Rumus C-251 karena itu tidak dapat memberi informasi tentang daya yang dipangkas.
-\item \textbf{Tanpa peramalan.} Kondisi pemicu teramati langsung, dan kesalahan karena bertindak reaktif dibatasi ambang lepas bertingkat: pemanas dan LED dilepas pada SoC \textless{} 98 \% (paling banyak 2 \% kapasitas aki), pompa paling lambat pada SoC \textless{} 90 \% (paling banyak 10 \%). Rincian argumen pada Subbab 3.5.
-\item \textbf{Pengukuran: INA226 untuk keputusan, PZEM-004T untuk pemantauan.} Logika kendali membutuhkan tegangan \textit{float}, arus ekor, dan SoC, dan hanya pengukuran di sisi DC yang dapat memberikannya. Karena itu, INA226 dengan \textit{shunt} 50~A/75~mV dipakai sebagai sensor keputusan kendali (Tabel~\ref{tab:i-3-1}). PZEM-004T tetap dipakai, tetapi perannya bergeser dari masukan kendali seperti pada rencana C-251 menjadi pemantauan daya AC dan pencatatan energi beban. Karena hanya ada satu CT untuk semua beban, energi tiap kanal dihitung dari riwayat per menit, yaitu porsi waktu nyala tiap kanal dan rata-rata daya AC. Sensor diskret tidak dipakai karena kebutuhan kalibrasi dan pengolahan sinyalnya tidak memberi keunggulan dibandingkan modul digital pada skala purwarupa. PZEM-015 dipasang di pintu box sebagai tampilan lokal sekaligus pembanding independen INA226, tetapi tidak dibaca ESP32. Perubahan dari rencana C-251 ini dijelaskan secara kronologis pada Subbab~5.2.
-\item \textbf{Komunikasi: MQTT melalui EMQX Cloud dengan TLS.} Skor tertinggi pada Tabel~\ref{tab:z-3-4}: TLS wajib dengan akun dan ACL, gratis dalam kuota, tanpa server yang dirawat, dan sudah teruji pada purwarupa. HTTP(S) tetap dipakai, tetapi hanya untuk mengirim riwayat per menit ke Firebase. Verifikasi sertifikat server belum diaktifkan di firmware dan dicatat sebagai pekerjaan lanjutan (Subbab 2.9.5).
-\item \textbf{Penyimpanan dan} \textbf{\textit{dashboard}}\textbf{: Firebase dengan} \textbf{\textit{dashboard}} \textbf{web kustom.} Platform ini memperoleh skor tertinggi pada Tabel~\ref{tab:a-3-2} (4,60) dan paling sesuai dengan kebutuhan pada Subbab~\ref{sec:3.4}. Hak akses per peran ditegakkan di server oleh Security Rules, sehingga tamu tidak dapat mengendalikan kanal atau mengubah pengaturan walaupun mengakses basis data secara langsung. Telemetri 2 detik dari ESP32 diteruskan broker langsung ke peramban, sedangkan riwayat per menit disimpan ESP32 sendiri melalui REST API, sehingga tidak ada server perantara yang harus menyala 24 jam. Biaya operasionalnya Rp0 karena Firebase Spark, Vercel Hobby, dan EMQX Serverless dapat dipakai gratis, sesuai Subbab 9.2 C-251. Tampilannya juga dapat dirancang khusus untuk menjelaskan logika sistem, misalnya alur energi, status logika SoC, dan data rumah studi kasus. ThingSpeak tidak dipilih karena selang pembaruannya terlalu lambat untuk telemetri 2 detik dan tidak menyediakan kendali berperan, sedangkan Node-RED memerlukan server 24 jam yang harus dirawat sendiri.
-\item \textbf{Arsitektur firmware: satu loop() tanpa pemblokiran dengan siklus 2 s.} C-251 merencanakan \textit{task} FreeRTOS berprioritas tinggi pada inti kedua. Logika CSTC v2 cukup ringan untuk dijalankan dalam satu loop() yang dijadwalkan dengan millis(), sementara tumpukan Wi-Fi sudah berjalan di inti lain pada \textit{core} Arduino ESP32. Rancangan ini lebih sederhana untuk diuji dan di-\textit{debug}. Syaratnya, setiap operasi jaringan tidak boleh menahan loop() terlalu lama, dan hal ini diperiksa pada uji waktu eksekusi (Subbab 5.1.5).
-\end{enumerate}
-
-\setcounter{subsection}{5}
-
-\subsection{Perbedaan Metode Terimplementasi dengan C-251}\label{sec:3.6.6}
-
-Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan C-251 beserta alasannya. Rincian bukti setiap perubahan tercatat dalam log perubahan tim \cite{a-A2}. Uraian perubahan beserta hasil ujinya disajikan pada subbab \textit{Improvement} (Subbab 5.2).
+Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan C-251 beserta alasannya. Rincian bukti setiap perubahan tercatat dalam log perubahan tim \cite{a-A2}. Uraian perubahan beserta hasil ujinya disajikan pada subbab \textit{Improvement}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1574\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2221\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2407\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3055\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0743\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1760\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2407\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2593\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3240\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perbedaan metode C-251 dan C-501 beserta justifikasinya}\label{tab:z-3-5}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} & \textbf{Kode log} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} & \textbf{Kode log} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} \\ \hline
 \endhead
-Deteksi surplus & Dihitung dari daya: S(t) = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$ & Dari kondisi aki: status PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V selama waitSec & $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur; tegangan tertahan adalah tanda langsung pemangkasan SCC & D1, D2 \\ \hline
-Ambang daya per kanal & $\alpha_\mathrm{on}$ = 1,15 $P_\mathrm{rated}$; $\alpha_\mathrm{off}$ = 0,80 $\alpha_\mathrm{on}$ & Dihapus; beban ditambah satu per satu tiap waitSec selama tegangan tertahan & Tidak ada surplus dalam watt yang dapat dibandingkan & D4 \\ \hline
-Gerbang SoC & Nyala $\geq$ 95 \%; padam $\leq$ 85 \% & Tambah hanya saat PENUH (100 \% sinkron); lepas satu per satu bila SoC \textless{} 98 \% (pompa disisakan); semua lepas bila SoC \textless{} 90 \% atau V \textless{} 12,7 V; masing-masing 6 s & Pemanas dan LED hanya berjalan selama aki dianggap penuh (pinjaman $\pm$7 Wh pada purwarupa); pompa, yang menyimpan energi sebagai air, boleh berlanjut sampai SoC 90 \% ($\pm$35 Wh) & D3, D11 \\ \hline
-Jendela waktu & 09.00--15.30 & Tidak dipakai & Tegangan hanya dapat tertahan pada \textit{float} bila ada PV, sehingga jendela waktu berlebihan & D5 \\ \hline
-Waktu tunda & Nyala minimum 10 menit per kanal & Penambahan dikunci 10 menit setelah pelepasan; jeda antarpenambahan waitSec (60 s) & Tetap melindungi relai tanpa memaksa beban menyala saat aki terkuras & D6 \\ \hline
-Urutan prioritas & EV $\rightarrow$ pemanas $\rightarrow$ pompa (r = P $\times$ t) & Pompa $\rightarrow$ pemanas $\rightarrow$ EV (LED); dapat diubah dari \textit{dashboard} & Beban terkecil dan produktif didahulukan agar muat di surplus kecil & D7 \\ \hline
-Siklus dan penapis & 10 s; rata-rata bergerak N = 6 & 2 s; EMA tegangan $\alpha$ 0,3 (keputusan) dan arus $\alpha$ 0,2 (sinkron penuh); INA226 rata-rata 256 sampel; penolak lonjakan \textgreater{} 2 V & Respons lebih cepat, tahan derau & D8 \\ \hline
-Asal konstanta & Statistik data historis (P10/P90, distribusi SoC) & Fisika aki dan SCC (\textit{float}, arus ekor 2 \%C, Peukert); dapat diatur dari \textit{dashboard} & Konstanta berbasis daya dan jendela waktu tidak dipakai lagi & D9 \\ \hline
-Proteksi aki pada mode manual & Dijanjikan berlaku di kedua mode & 14 Nov: V $\leq$ protV atau SoC \textless{} 50 \% $\rightarrow$ semua kanal OFF. 18 Nov: proteksi hanya mematikan kanal AUTO; kanal MANUAL diputus batas keras 11,5 V selama 20 s & Firmware awal tidak memutus kanal MANUAL sama sekali & I4 \\ \hline
-Arsitektur firmware & FreeRTOS dua \textit{task}, siklus 10 s & Satu loop() tanpa pemblokiran, 2 s; SoC di NVS & Lebih sederhana; logika ringan & D12 \\ \hline
-Komunikasi & Broker publik/HiveMQ; MQTT-over-WebSocket & EMQX Cloud, TLS 8883 (CA belum dipasang) dan WSS 8084; Firebase untuk riwayat & Keamanan perintah relai & D14 \\ \hline
+Deteksi surplus & Dihitung dari daya: S(t) = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$ & Dari kondisi aki: status PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V selama waitSec & $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur; tegangan tertahan adalah tanda langsung pemangkasan SCC \\ \hline
+Ambang daya per kanal & $\alpha_\mathrm{on}$ = 1,15 $P_\mathrm{rated}$; $\alpha_\mathrm{off}$ = 0,80 $\alpha_\mathrm{on}$ & Dihapus; beban ditambah satu per satu tiap waitSec selama tegangan tertahan & Tidak ada surplus dalam watt yang dapat dibandingkan \\ \hline
+Gerbang SoC & Nyala $\geq$ 95 \%; padam $\leq$ 85 \% & Tambah hanya saat PENUH (100 \% sinkron); lepas satu per satu bila SoC \textless{} 98 \% (pompa disisakan); semua lepas bila SoC \textless{} 90 \% atau V \textless{} 12,7 V; masing-masing 6 s & Pemanas dan LED hanya berjalan selama aki dianggap penuh (pinjaman $\pm$7 Wh pada purwarupa); pompa, yang menyimpan energi sebagai air, boleh berlanjut sampai SoC 90 \% ($\pm$35 Wh) \\ \hline
+Jendela waktu & 09.00--15.30 & Tidak dipakai & Tegangan hanya dapat tertahan pada \textit{float} bila ada PV, sehingga jendela waktu berlebihan \\ \hline
+Waktu tunda & Nyala minimum 10 menit per kanal & Penambahan dikunci 10 menit setelah pelepasan; jeda antarpenambahan waitSec (60 s) & Tetap melindungi relai tanpa memaksa beban menyala saat aki terkuras \\ \hline
+Urutan prioritas & EV $\rightarrow$ pemanas $\rightarrow$ pompa (r = P $\times$ t) & Pompa $\rightarrow$ pemanas $\rightarrow$ EV (LED); dapat diubah dari \textit{dashboard} & Beban terkecil dan produktif didahulukan agar muat di surplus kecil \\ \hline
+Siklus dan penapis & 10 s; rata-rata bergerak N = 6 & 2 s; EMA tegangan $\alpha$ 0,3 (keputusan) dan arus $\alpha$ 0,2 (sinkron penuh); INA226 rata-rata 256 sampel; penolak lonjakan \textgreater{} 2 V & Respons lebih cepat, tahan derau \\ \hline
+Asal konstanta & Statistik data historis (P10/P90, distribusi SoC) & Fisika aki dan SCC (\textit{float}, arus ekor 2 \%C, Peukert); dapat diatur dari \textit{dashboard} & Konstanta berbasis daya dan jendela waktu tidak dipakai lagi \\ \hline
+Proteksi aki pada mode manual & Dijanjikan berlaku di kedua mode & 14 Nov: V $\leq$ protV atau SoC \textless{} 50 \% $\rightarrow$ semua kanal OFF. 18 Nov: proteksi hanya mematikan kanal AUTO; kanal MANUAL diputus batas keras 11,5 V selama 20 s & Firmware awal tidak memutus kanal MANUAL sama sekali \\ \hline
+Arsitektur firmware & FreeRTOS dua \textit{task}, siklus 10 s & Satu loop() tanpa pemblokiran, 2 s; SoC di NVS & Lebih sederhana; logika ringan \\ \hline
+Komunikasi & Broker publik/HiveMQ; MQTT-over-WebSocket & EMQX Cloud, TLS 8883 (CA belum dipasang) dan WSS 8084; Firebase untuk riwayat & Keamanan perintah relai \\ \hline
 \end{longtable}
 \endgroup

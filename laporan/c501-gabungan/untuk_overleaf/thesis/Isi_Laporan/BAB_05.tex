@@ -254,10 +254,10 @@ Pengujian ini bertujuan memastikan bahwa setiap fitur \textit{dashboard} bekerja
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2100\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Hasil pengujian fungsionalitas \textit{dashboard}}\label{tab:a-5-1}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Halaman atau fitur} & \centering\arraybackslash \textbf{Peran} & \centering\arraybackslash \textbf{Hasil yang diharapkan} & \centering\arraybackslash \textbf{Hasil} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Halaman atau fitur} & \textbf{Peran} & \textbf{Hasil yang diharapkan} & \textbf{Hasil} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Halaman atau fitur} & \centering\arraybackslash \textbf{Peran} & \centering\arraybackslash \textbf{Hasil yang diharapkan} & \centering\arraybackslash \textbf{Hasil} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Halaman atau fitur} & \textbf{Peran} & \textbf{Hasil yang diharapkan} & \textbf{Hasil} \\ \hline
 \endhead
 1 & Masuk dengan surel dan kata sandi & Semua & Masuk ke Beranda; pesan galat berbahasa Indonesia bila salah & Berhasil \\ \hline
 2 & Penolakan akun perangkat & Perangkat & Muncul pesan bahwa akun perangkat (ESP32) tidak dapat dipakai & Berhasil \\ \hline
@@ -278,21 +278,21 @@ Pengujian ini bertujuan memastikan bahwa setiap fitur \textit{dashboard} bekerja
 17 & Aturan keamanan: tamu menulis pengaturan & Tamu (permintaan langsung ke basis data) & Ditolak & Berhasil \\ \hline
 18 & Riwayat menerima kunci baru ac\_w, ac\_kwh, ac\_n, dan on1--on3 & Perangkat & Serial menulis ``[FB] Riwayat tersimpan.''; kunci tampil pada konsol & Berhasil \\ \hline
 19 & Simulasi Beban (demonstrasi sidang) & Admin, anggota & Urutan penyalaan dan pelepasan tampil; relai purwarupa ikut bergerak bila diizinkan & Berhasil \\ \hline
-20 & Menu Rumah 4,95~kWp & Semua & Grafik beban dan aki tampil & Berhasil \\ \hline
+20 & Menu Rumah 4,95~kWp & Semua & Grafik beban, aki, dan kartu cuaca tampil & Berhasil \\ \hline
 21 & Tampilan responsif dan mode gelap & Semua & Isi tidak meluber pada 1366 $\times$ 768, 1536 $\times$ 730, dan ponsel; kontras $\geq$ 4,5 : 1 \cite{a-A39} & Berhasil \\ \hline
 22 & Penayangan melalui Vercel & --- & Perubahan yang dikirim ke cabang utama memperbarui situs; pembangunan yang gagal tidak menimpa versi sebelumnya & Berhasil \\ \hline
 \end{longtable}
 \endgroup
-Seluruh 22 fitur berhasil pada pengujian 18 November 2026. Bukti fitur 9, 10, dan 14 diambil dari log kejadian Realtime Database (rumah/rumah1/kejadian), yang mencatat setiap perintah dari \textit{dashboard} beserta identitas pengirim dan setiap pelepasan otomatis dari firmware. Ringkasan log per hari ditunjukkan pada Tabel~\ref{tab:a-5-2}. Data dari simulator diberi tanda palsu dan tidak ikut dihitung.
+Seluruh 22 fitur berhasil pada pengujian 18 November 2026. Bukti fitur 9, 10, dan 14 diambil dari log kejadian Realtime Database (rumah/rumah1/kejadian), yang mencatat setiap perintah dari \textit{dashboard} beserta identitas pengirim dan setiap pelepasan otomatis dari firmware. Ringkasan log per hari ditunjukkan pada Tabel~\ref{tab:a-5-2}. Data dari simulator diberi ditandai terpisah dan tidak ikut dihitung.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2352\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1764\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1882\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1180\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Ringkasan log kejadian Firebase, 28 Oktober--7 November 2026}\label{tab:a-5-2}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{MANUAL ON} & \centering\arraybackslash \textbf{MANUAL OFF} & \centering\arraybackslash \textbf{Kembali ke AUTO} & \centering\arraybackslash \textbf{AUTO OFF (firmware)} & \centering\arraybackslash \textbf{Jumlah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tanggal} & \textbf{MANUAL ON} & \textbf{MANUAL OFF} & \textbf{Kembali ke AUTO} & \textbf{AUTO OFF (firmware)} & \textbf{Jumlah} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{MANUAL ON} & \centering\arraybackslash \textbf{MANUAL OFF} & \centering\arraybackslash \textbf{Kembali ke AUTO} & \centering\arraybackslash \textbf{AUTO OFF (firmware)} & \centering\arraybackslash \textbf{Jumlah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tanggal} & \textbf{MANUAL ON} & \textbf{MANUAL OFF} & \textbf{Kembali ke AUTO} & \textbf{AUTO OFF (firmware)} & \textbf{Jumlah} \\ \hline
 \endhead
 28 Okt & 41 & 36 & 44 & 0 & 121 \\ \hline
 29 Okt & 84 & 82 & 8 & 0 & 174 \\ \hline
@@ -309,7 +309,7 @@ Log ini menunjukkan bahwa perintah kendali dari \textit{dashboard} terkirim dan 
 
 \setcounter{subsection}{9}
 
-\subsection{Pengujian Before--After}\label{sec:5.1.10}
+\subsection{Pengujian \textit{Before--After}}\label{sec:5.1.10}
 
 Pengujian \textit{before--after} membandingkan kondisi tanpa sistem (\textit{before}), yaitu saat aki penuh dan beban tidak dinyalakan sehingga surplus terbuang, dengan kondisi sistem aktif (\textit{after}), yaitu saat beban AUTO dinyalakan selama aki penuh. Pengujian dilakukan di rumah studi kasus dengan membandingkan satu hari tanpa alat (8 November 2026) dan satu hari dengan alat (14 November 2026) berdasarkan data inverter. Indikator yang dipakai adalah besaran yang dapat diukur per hari dari data inverter, yaitu lama aki penuh dengan panel surya terpangkas, energi yang diserap beban prioritas, dan arus buang aki selama beban prioritas menyala.
 
@@ -348,10 +348,9 @@ Data aki hanya diperbarui sekitar setiap 5 menit, sehingga beban prioritas dapat
 Konfigurasi beban pada 14 November berbeda dengan 8 November: keluaran inverter tidak mencatu beban dasar rumah sejak malam sampai beban prioritas menyala, sehingga aki penuh lebih pagi. Energi 7,9~kWh yang dipakai sesudah pukul 10.33 adalah beban rumah dan tidak dihitung sebagai hasil alat.
 
 
-
 \setcounter{section}{1}
 
-\section{Improvement}\label{sec:5.2}
+\section{\textit{Improvement}}\label{sec:5.2}
 
 Subbab ini menguraikan perubahan, penambahan, dan pengembangan yang dilakukan dari rancangan pada mata kuliah C-251 hingga purwarupa yang dibangun pada mata kuliah C-501. 
 
@@ -359,16 +358,16 @@ Subbab ini menguraikan perubahan, penambahan, dan pengembangan yang dilakukan da
 
 \subsection{Penambahan Sensor INA226 pada Sisi Arus Searah}\label{sec:5.2.1}
 
-Pada rancangan C-251, surplus energi dihitung dari daya yang terukur, yaitu daya panel surya dikurangi daya beban dan daya pengisian aki, $S(t) = P_\mathrm{PV} - P_\mathrm{beban} - P_\mathrm{isi}$, dengan satu meter daya PZEM-004T yang dipasang pada keluaran inverter. Tingkat pengisian aki (\textit{state of charge}) pada purwarupa ditaksir dari pembagi tegangan dan model neraca energi \cite{i-1}. Ketika purwarupa dirakit, tim menemukan bahwa rancangan tersebut tidak dapat dijalankan. PZEM-004T pada sisi arus bolak-balik hanya mengukur beban, sehingga daya panel surya dan daya pengisian aki tidak terukur dan surplus tidak dapat dihitung. Daya panel surya yang dipangkas oleh pengendali pengisian pun tidak terukur oleh sensor mana pun. Selain itu, pembagi tegangan tidak dapat membedakan aki yang benar-benar penuh dari aki yang tegangannya sedang naik karena diisi, dan tidak menyediakan data arus yang diperlukan untuk menghitung muatan (Subbab~3.2).
+Pada rancangan C-251, surplus energi dihitung dari daya yang terukur, yaitu daya panel surya dikurangi daya beban dan daya pengisian aki, $S(t) = P_\mathrm{PV} - P_\mathrm{beban} - P_\mathrm{isi}$, dengan satu meter daya PZEM-004T yang dipasang pada keluaran inverter. Tingkat pengisian aki (\textit{state of charge}) pada purwarupa ditaksir dari pembagi tegangan dan model neraca energi \cite{i-1}. Ketika purwarupa dirakit, tim menemukan bahwa rancangan tersebut tidak dapat dijalankan. PZEM-004T pada sisi arus bolak-balik hanya mengukur beban, sehingga daya panel surya dan daya pengisian aki tidak terukur dan surplus tidak dapat dihitung. Daya panel surya yang dipangkas oleh pengendali pengisian pun tidak terukur oleh sensor mana pun. Selain itu, pembagi tegangan tidak dapat membedakan aki yang benar-benar penuh dari aki yang tegangannya sedang naik karena diisi, dan tidak menyediakan data arus yang diperlukan untuk menghitung muatan.
 
-Berdasarkan temuan tersebut, sensor INA226 dengan \textit{shunt} 50~A/75~mV ditambahkan pada kabel negatif aki, dan keputusan kendali dipindahkan ke sisi arus searah. Aki dinyatakan penuh apabila tegangannya tertahan pada setelan \textit{float} dengan arus ekor yang kecil, kemudian tingkat pengisian aki dihitung dengan \textit{Coulomb counting} (Subbab~2.3.2). PZEM-004T tetap dipasang, tetapi fungsinya dibatasi pada pemantauan beban. Pada uji awal, tegangan aki yang dibaca INA226 hanya berselisih 0,06~V terhadap multimeter \cite{z-Z29}, selisih yang cukup kecil dibandingkan dengan pita keputusan pada firmware.
+Berdasarkan temuan tersebut, sensor INA226 dengan \textit{shunt} 50~A/75~mV ditambahkan pada kabel negatif aki, dan keputusan kendali dipindahkan ke sisi arus searah. Aki dinyatakan penuh apabila tegangannya tertahan pada setelan \textit{float} dengan arus ekor yang kecil, kemudian tingkat pengisian aki dihitung dengan \textit{Coulomb counting}. PZEM-004T tetap dipasang, tetapi fungsinya dibatasi pada pemantauan beban. Pada uji awal, tegangan aki yang dibaca INA226 hanya berselisih 0,06~V terhadap multimeter \cite{z-Z29}, selisih yang cukup kecil dibandingkan dengan pita keputusan pada firmware.
 
 
 \setcounter{subsection}{1}
 
 \subsection{Perubahan Skala Aki Purwarupa}\label{sec:5.2.2}
 
-Rancangan C-251 memakai satu aki timbal-asam terkatup (\textit{valve regulated lead-acid}) 12~V 7~Ah dengan energi 84~Wh \cite{i-1}. Kapasitas tersebut ternyata terlalu kecil untuk kebutuhan purwarupa. Pada kedalaman pengosongan (\textit{depth of discharge}) 50 \%, satu aki hanya menyediakan sekitar 42~Wh. Pada beban penuh terukur sekitar 125~W, termasuk inverter, energi tersebut hanya bertahan sekitar 20 menit, waktu yang terlalu singkat untuk uji siang--malam, apalagi untuk demonstrasi dua hari pada Capstone Expo. Oleh karena itu, konfigurasi baterai diubah menjadi tiga aki 12~V 9~Ah secara paralel sehingga kapasitasnya menjadi 27~Ah atau sekitar 324~Wh. Dengan kapasitas tersebut, energi yang dapat dipakai menjadi sekitar 162~Wh, setara dengan sekitar 1,3 jam pada beban yang sama.
+Rancangan C-251 memakai satu aki timbal-asam terkatup (\textit{valve regulated lead-acid}) 12~V 7~Ah dengan energi 84~Wh \cite{i-1}. Kapasitas tersebut terlalu kecil untuk kebutuhan purwarupa. Pada kedalaman pengosongan (\textit{depth of discharge}) 50 \%, satu aki hanya menyediakan sekitar 42~Wh. Pada beban penuh terukur sekitar 125~W, termasuk inverter, energi tersebut hanya bertahan sekitar 20 menit, waktu yang terlalu singkat untuk uji siang--malam, apalagi untuk demonstrasi dua hari pada Capstone Expo. Oleh karena itu, konfigurasi baterai diubah menjadi tiga aki 12~V 9~Ah secara paralel sehingga kapasitasnya menjadi 27~Ah atau sekitar 324~Wh. Dengan kapasitas tersebut, energi yang dapat dipakai menjadi sekitar 162~Wh, setara dengan sekitar 1,3 jam pada beban yang sama.
 
 Perubahan ini diikuti penyesuaian konstanta pada firmware, yaitu kapasitas 27~Ah, arus ekor sebesar 2 \% dari kapasitas (0,54~A), dan arus laju 20 jam sebesar 1,35~A untuk koreksi Peukert. 
 
@@ -379,18 +378,18 @@ Perubahan ini diikuti penyesuaian konstanta pada firmware, yaitu kapasitas 27~Ah
 
 Rancangan C-251 menggunakan pengendali pengisian surya jenis \textit{maximum power point tracking} (MPPT) 20~A, beserta teori MPPT sebagai dasar perhitungan daya panel \cite{i-1}. Pada purwarupa, pengendali yang terpasang adalah Mitsuyama MS-SC30A. Perangkat ini dibeli sebagai ``MPPT 30~A'' menurut daftar belanja, tetapi casingnya tidak menyebut MPPT dan cara kerjanya sesuai dengan pengendali jenis modulasi lebar pulsa (\textit{pulse width modulation}) \cite{i-6}.
 
-Perbedaan jenis ini membawa dua konsekuensi. Pertama, panel bekerja pada tegangan aki sehingga daya maksimum yang dapat diambil hanya sekitar 38~W dari panel 50~Wp (Persamaan~2.2). Keterbatasan ini menjadi dasar pertimbangan pemilihan beban berdaya kecil pada subbab berikutnya. Kedua, ketika aki penuh, pengendali menahan tegangan dengan memotong arus panel, dan tegangan yang tertahan itulah yang dipakai firmware sebagai tanda adanya surplus. Dengan demikian, perubahan ini tidak menghambat metode deteksi surplus dari kondisi aki yang telah dipilih pada Subbab~5.2.1, bahkan mendukungnya.
+Perbedaan jenis ini membawa dua konsekuensi. Pertama, panel bekerja pada tegangan aki sehingga daya maksimum yang dapat diambil hanya sekitar 38~W dari panel 50~Wp pada persamaan~2.2. Keterbatasan ini menjadi dasar pertimbangan pemilihan beban berdaya kecil pada subbab berikutnya. Kedua, ketika aki penuh, pengendali menahan tegangan dengan memotong arus panel, dan tegangan yang tertahan itulah yang dipakai firmware sebagai tanda adanya surplus. Dengan demikian, perubahan ini tidak menghambat metode deteksi surplus dari kondisi aki yang telah dipilih pada Subbab~5.2.1, bahkan mendukungnya.
 
 
 \setcounter{subsection}{3}
 
 \subsection{Perubahan Beban Penyerap}\label{sec:5.2.4}
 
-Pada rancangan C-251, beban penyerap pada skala rumah terdiri atas pengisi daya kendaraan listrik 800~W, pemanas air 1.500~W, dan pompa tandon 250~W, dengan prioritas pengisi daya kendaraan listrik, pemanas, lalu pompa. Pada purwarupa, rancangan tersebut diwakili oleh pompa celup mini dan tiga beban simulasi, ditambah lampu halogen 500~W sebagai pengganti matahari. C-251 juga merencanakan simulasi pompa perkebunan untuk C-501 \cite{i-1}. Ketika pengendali pengisian yang terpasang diketahui hanya mampu memberikan puluhan watt dari panel 50~Wp (Subbab~5.2.3), rancangan beban tersebut perlu ditinjau ulang, sebab beban purwarupa harus berdaya kecil agar dapat tercatu oleh suplai baterai yang tersedia.
+Pada rancangan C-251, beban penyerap pada skala rumah terdiri atas pengisi daya kendaraan listrik 800~W, pemanas air 1.500~W, dan pompa tandon 250~W, dengan prioritas pengisi daya kendaraan listrik, pemanas, lalu pompa. Pada purwarupa, rancangan tersebut diwakili oleh pompa celup mini dan tiga beban simulasi, ditambah lampu halogen 500~W sebagai pengganti matahari. C-251 juga merencanakan simulasi pompa perkebunan untuk C-501 \cite{i-1}. Ketika pengendali pengisian yang terpasang diketahui hanya mampu memberikan puluhan watt dari panel 50~Wp, rancangan beban tersebut perlu ditinjau ulang, sebab beban purwarupa harus berdaya kecil agar dapat tercatu oleh suplai baterai yang tersedia.
 
 Tim kemudian mengganti beban purwarupa dengan  pompa akuarium berlabel 25~W, pemanas akuarium berlabel 25 W, dan lampu \textit{light emitting diode} (LED) rumah 10~W yang mewakili pengisian kendaraan listrik pada maket. Pompa dipilih karena mewakili beban yang menyimpan energi sebagai air yang terangkat, yang merupakan inti gagasan pompa perkebunan pada C-251. Karena daya pompa paling kecil, pompa ditempatkan pada prioritas pertama agar muat dalam surplus yang kecil, sehingga urutan prioritas menjadi pompa, pemanas, lalu pengisi daya kendaraan listrik (lampu LED). Urutan ini dapat diubah dari \textit{dashboard}. Lampu halogen tidak dipakai karena pengujian dilakukan di bawah sinar matahari yang sebenarnya, dengan pengisi daya aki sebagai cadangan, supaya perilaku pengendali pengisian ketika aki penuh benar-benar dapat diamati.
 
-Setelah dilakukan pengukuran, ternyata label daya pemanas (25~W) ternyata tidak sesuai dengan kenyataan, karena arus aki naik sekitar 6,5~A (sekitar 76~W) ketika kanal pemanas menyala \cite{i-13}, dan beban Pompa berlabel 25 W ternyata aktualnya adalah 18 W. Oleh karena itu, perhitungan waktu nyala dan serapan surplus memakai daya terukur, bukan daya pada label.
+Pengukuran menunjukkan bahwa label daya pemanas (25~W) tidak sesuai: arus aki naik sekitar 6,5~A (sekitar 76~W) ketika kanal pemanas menyala \cite{i-13}, sedangkan pompa berlabel 25~W hanya menarik sekitar 18~W. Oleh karena itu, perhitungan waktu nyala dan serapan surplus memakai daya terukur, bukan daya pada label.
 
 
 \setcounter{subsection}{4}
@@ -399,7 +398,7 @@ Setelah dilakukan pengukuran, ternyata label daya pemanas (25~W) ternyata tidak 
 
 Rancangan C-251 mengirim telemetri melalui \textit{broker} \textit{Message Queuing Telemetry Transport} (MQTT) dengan \textit{broker} publik atau HiveMQ sebagai pilihan awal, sedangkan \textit{dashboard} berlangganan melalui MQTT-over-WebSocket \cite{i-1}. Dalam pengembangan, tim menemukan dua masalah pada pilihan tersebut. Pertama, \textit{broker} publik tidak memiliki autentikasi maupun pemisahan topik, sehingga siapa pun yang mengetahui nama topik dapat menerbitkan perintah ke ESP32, padahal perintah itu menyalakan beban 220~V. \textit{Broker} publik juga tidak menjamin ketersediaan layanan. Kedua, paket HiveMQ Serverless gratis dihentikan pada masa pengembangan.
 
-Karena itu, \textit{broker} dipindahkan ke EMQX Cloud paket Serverless yang mewajibkan \textit{Transport Layer Security} (TLS). ESP32 tersambung melalui port 8883 dengan akun \textit{broker} khusus perangkat, sedangkan \textit{dashboard} tersambung melalui WebSocket aman pada port 8084. Status relai dikirim dengan tanda \textit{retained} dan dilengkapi \textit{Last Will and Testament}, sehingga \textit{dashboard} langsung mengetahui keadaan relai dan apakah ESP32 sedang daring. Setelah perubahan ini, jeda dari penekanan tombol pada \textit{dashboard} sampai relai berbunyi klik terukur 0,09~s (Subbab~5.1.8), dan \textit{dashboard} menerima telemetri setiap 2~s selama pengujian dan demonstrasi Capstone Expo. Latensi dari sensor ke \textit{dashboard} serta \textit{uptime} 24 jam belum diuji. Risiko yang tersisa adalah batas kuota paket gratis (Subbab~4.3.4.1) dan sertifikat otoritas penerbit (\textit{certificate authority}) milik \textit{broker} yang belum dipasang, sehingga identitas server belum diverifikasi.
+Karena itu, \textit{broker} dipindahkan ke EMQX Cloud paket Serverless yang mewajibkan \textit{Transport Layer Security} (TLS). ESP32 tersambung melalui port 8883 dengan akun \textit{broker} khusus perangkat, sedangkan \textit{dashboard} tersambung melalui WebSocket aman pada port 8084. Status relai dikirim dengan tanda \textit{retained} dan dilengkapi \textit{Last Will and Testament}, sehingga \textit{dashboard} langsung mengetahui keadaan relai dan apakah ESP32 sedang daring. Setelah perubahan ini, jeda dari penekanan tombol pada \textit{dashboard} sampai relai berbunyi klik terukur 0,09~s, dan \textit{dashboard} menerima telemetri setiap 2~s selama pengujian dan demonstrasi Capstone Expo. Latensi dari sensor ke \textit{dashboard} serta \textit{uptime} 24 jam belum diuji. Risiko yang tersisa adalah batas kuota paket gratis dan sertifikat otoritas penerbit (\textit{certificate authority}) milik \textit{broker} yang belum dipasang, sehingga identitas server belum diverifikasi.
 
 
 \setcounter{subsection}{5}

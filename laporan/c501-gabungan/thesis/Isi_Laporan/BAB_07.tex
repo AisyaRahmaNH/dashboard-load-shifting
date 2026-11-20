@@ -3,7 +3,7 @@
 
 \section{Kesimpulan}\label{sec:7.1}
 
-Proyek ini telah membangun JDSS EMS, purwarupa sistem manajemen energi sisi beban untuk PLTS ber-aki. Purwarupa terdiri atas PLTS 12 V (panel 50 Wp, SCC PWM 30 A, tiga aki VRLA 12 V 9 Ah), PCB kendali ESP32 buatan sendiri dengan sensor INA226 dan PZEM-004T, inverter 300 W, tiga kanal relai untuk pompa, pemanas, dan LED yang mewakili pengisian kendaraan listrik, serta \textit{dashboard} web yang terhubung melalui MQTT ber-TLS dan Firebase. Firmware menjalankan CSTC v2, metode berbasis aturan yang mendeteksi surplus dari kondisi aki, karena daya PV dan daya yang dipangkas SCC tidak dapat diukur pada purwarupa.
+Proyek \textit{load shifting} ini, merupakan purwarupa sistem manajemen energi sisi beban untuk PLTS ber-aki. Purwarupa terdiri atas PLTS 12 V (panel 50 Wp, SCC PWM 30 A, tiga aki VRLA 12 V 9 Ah), PCB kendali ESP32 buatan sendiri dengan sensor INA226 dan PZEM-004T, inverter 300 W, tiga kanal relai untuk pompa, pemanas, dan LED yang mewakili pengisian kendaraan listrik, serta \textit{dashboard} web yang terhubung melalui MQTT ber-TLS dan Firebase. Firmware menjalankan CSTC v2, metode berbasis aturan yang mendeteksi surplus dari kondisi aki, karena daya PV dan daya yang dipangkas SCC tidak dapat diukur pada purwarupa.
 
 Pengukuran langsung pada alat menunjukkan selisih tegangan aki INA226 terhadap multimeter 0,06 V ($\pm$0,5 \%), selisih tegangan AC PZEM-004T 0,6 V ($\pm$0,3 \%), dan jeda perintah \textit{dashboard} sampai relai 0,09 s. Uji fungsi mode tes membuktikan enam fungsi pada alat fisik: PZEM-004T membaca tegangan AC beban (231--239 V); SoC turun bertahap sesuai arus keluar (100 $\rightarrow$ 99,1 \%, sesuai integrasi arus $\pm$0,25--0,27 Ah); beban ditambah berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED; beban dilepas mulai dari prioritas terendah sementara pompa tetap menyala; pelepasan $\pm$6 s per beban; dan penambahan dikunci 10 menit setelah pelepasan. Ketercapaian tiap spesifikasi dirangkum pada Tabel~\ref{tab:z-7-1}.
 
@@ -18,16 +18,16 @@ Pengukuran langsung pada alat menunjukkan selisih tegangan aki INA226 terhadap m
 \endhead
 1 & Akurasi tegangan aki INA226 & $\pm$1 \% & $\pm$0,5 \% & Terpenuhi \\ \hline
 2 & Akurasi tegangan AC PZEM-004T & $\pm$0,5 \% & $\pm$0,3 \% & Terpenuhi \\ \hline
-4 & Latensi \textit{dashboard} $\rightarrow$ relai & \textless{} 1 s & 0,09 s & Terpenuhi \\ \hline
-5 & Rating relai & 10 A / 250 V & Sesuai lembar data; beban \textless{} 100 W & Terpenuhi \\ \hline
-6 & Urutan tambah--lepas sesuai prioritas & Sesuai rancangan & Terbukti (purwarupa mode tes dan rumah 14 Nov) & Terpenuhi \\ \hline
-7 & Waktu respons pelepasan & $\pm$6 s per beban & $\pm$6 s per beban (mode tes) & Terpenuhi \\ \hline
-8 & Proteksi tegangan rendah & Aktif dan pulih sesuai syarat & Sudah ada di firmware kanal AUTO dimatikan pada V $\leq$ protV atau SoC \textless{} 50 \%; kanal MANUAL diputus pada 11,5 V selama 20 s. Diperiksa lewat kode, belum dipicu di alat & Terimplementasi \\ \hline
-9 & Energi surplus terserap & - & Rumah 14 Nov: 0,53 kWh dalam 25 menit dengan arus buang aki 0 A & Terbukti \\ \hline
-10 & Biaya purwarupa & $\leq$ Rp3.000.000 & Rp2.994.562 (Subbab 4.4.2) & Terpenuhi \\ \hline
+3 & Latensi \textit{dashboard} $\rightarrow$ relai & \textless{} 1 s & 0,09 s & Terpenuhi \\ \hline
+4 & Rating relai & 10 A / 250 V & Sesuai lembar data; beban penuh $\pm$125~W ($\approx$ 0,6~A pada 220~V) & Terpenuhi \\ \hline
+5 & Urutan tambah--lepas sesuai prioritas & Sesuai rancangan & Terbukti (purwarupa mode tes dan rumah 14 Nov) & Terpenuhi \\ \hline
+6 & Waktu respons pelepasan & $\pm$6 s per beban & $\pm$6 s per beban (mode tes) & Terpenuhi \\ \hline
+7 & Proteksi tegangan rendah & Aktif dan pulih sesuai syarat & Sudah ada di firmware kanal AUTO dimatikan pada V $\leq$ protV atau SoC \textless{} 50 \%; kanal MANUAL diputus pada 11,5 V selama 20 s. Diperiksa lewat kode, belum dipicu di alat & Terimplementasi \\ \hline
+8 & Energi surplus terserap & - & Rumah 14 Nov: 0,53 kWh dalam 25 menit dengan arus buang aki 0 A & Terbukti \\ \hline
+9 & Biaya purwarupa & $\leq$ Rp3.000.000 & Rp2.994.562 (Subbab 4.4.2) & Terpenuhi \\ \hline
 \end{longtable}
 \endgroup
-Pada skala rumah, data \textit{logger} Juli 2026 menunjukkan baterai penuh pada 13 dari 31 hari dan energi PV terbuang 36,19 kWh dalam sebulan (5,2 \% potensi; Metode B), dengan hari terburuk 7,33 kWh. Uji lapangan satu hari di rumah studi kasus memperlihatkan perilaku yang dirancang: tanpa alat, aki tertahan penuh 3,2 jam dengan PV terpangkas (8 November); dengan alat, keadaan terpangkas hanya $\pm$5 menit, beban prioritas menyerap 0,53 kWh dalam 25 menit dari PV yang sebelumnya dipangkas dengan arus buang aki 0 A, lalu dilepas pada sampel yang sama ketika surplus hilang (14 November).
+Pada skala rumah, data \textit{logger} Juli 2026 menunjukkan baterai penuh pada 13 dari 31 hari dan energi PV terbuang 36,19 kWh dalam sebulan (5,2 \% potensi), dengan hari terburuk 7,33 kWh. Uji lapangan satu hari di rumah studi kasus memperlihatkan perilaku yang dirancang: tanpa alat, aki tertahan penuh 3,2 jam dengan PV terpangkas (8 November); dengan alat, keadaan terpangkas hanya $\pm$5 menit, beban prioritas menyerap 0,53 kWh dalam 25 menit dari PV yang sebelumnya dipangkas dengan arus buang aki 0 A, lalu dilepas pada sampel yang sama ketika surplus hilang (14 November).
 
 Hasil ini bersifat \textit{proof of concept}. Purwarupa diuji dalam mode tes, uji di rumah hanya satu hari dibanding satu hari, dan besar serapan tahunan belum dapat dihitung dari satu hari uji. Syarat lepas bertingkat SoC \textless{} 98 \%/90 \%, proteksi tegangan rendah, latensi telemetri, dan \textit{uptime} belum dibuktikan pada alat.
 

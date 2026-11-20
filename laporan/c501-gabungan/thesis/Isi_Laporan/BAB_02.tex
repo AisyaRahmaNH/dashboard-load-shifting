@@ -1,12 +1,12 @@
 % BAB 2 -- digabung dari draf Zhafran, Ivan, Aisya, Heikmal
-Bab ini menguraikan teori yang dipakai langsung oleh sistem JDSS EMS. Uraian dimulai dari sisi sumber (panel surya dan pengendali pengisian), dilanjutkan ke penyimpanan (baterai) dan konversi (inverter), lalu ke konsep manajemen energi dan beban penyerap surplus, dan diakhiri dengan perangkat ukur dan aktuator. Setiap subbab ditutup dengan peran teori tersebut pada purwarupa 12~V maupun pada sistem rumah studi kasus.
+Bab ini menguraikan teori yang dipakai langsung oleh sistem\textit{load shifting}. Uraian dimulai dari sisi sumber (panel surya dan pengendali pengisian), dilanjutkan ke penyimpanan (baterai) dan konversi (inverter), lalu ke konsep manajemen energi dan beban penyerap surplus, dan diakhiri dengan perangkat ukur dan aktuator. Setiap subbab ditutup dengan peran teori tersebut pada purwarupa 12~V maupun pada sistem rumah studi kasus.
 
 
 \setcounter{section}{0}
 
 \section{Pembangkit Listrik Tenaga Surya (PLTS)}\label{sec:2.1}
 
-Subbab ini akan menguraikan prinsip kerja, jenis, dan konfigurasi PLTS sebagai sumber energi sistem JDSS EMS, baik pada purwarupa 12~V maupun pada sistem rumah studi kasus.
+Subbab ini akan menguraikan prinsip kerja, jenis, dan konfigurasi PLTS sebagai sumber energi sistem\textit{load shifting}, baik pada purwarupa 12~V maupun pada sistem rumah studi kasus.
 
 \setcounter{subsection}{0}
 
@@ -34,7 +34,7 @@ Modul komersial umumnya dibedakan atas monokristal, polikristal, dan lapis tipis
 
 Berdasarkan hubungannya dengan jaringan, PLTS dibedakan menjadi tiga konfigurasi \cite{i-5}:
 
-1. \textit{On-grid}: inverter tersinkron dengan jaringan tanpa baterai; kelebihan produksi mengalir ke jaringan.
+1. \textit{On-grid}: inverter tersinkron dengan jaringan tanpa baterai. Kelebihan produksi mengalir ke jaringan.
 
 2. \textit{Off-grid}: tidak terhubung jaringan; seluruh kebutuhan dipenuhi PV dan baterai, sehingga kelebihan produksi yang tidak dapat disimpan harus dipangkas.
 
@@ -137,7 +137,7 @@ Galat \textit{Coulomb counting} tetap tumbuh dari waktu ke waktu, sehingga perlu
 
 \subsection{Kapasitas dan Biaya Siklus Baterai}\label{sec:2.3.3}
 
-Formula Energi tersimpan baterai adalah E = $V_\mathrm{nom}$ $\times$ $C_\mathrm{n}$, dan energi pakainya $E_\mathrm{pakai}$ = E $\times$ DoD. Biaya degradasi per kWh yang dilewatkan baterai dapat didekati dengan
+Energi tersimpan baterai adalah E = $V_\mathrm{nom}$ $\times$ $C_\mathrm{n}$, dan energi pakainya $E_\mathrm{pakai}$ = E $\times$ DoD. Biaya degradasi per kWh yang dilewatkan baterai dapat didekati dengan
 
 \begin{equation}\label{eq:i-2-5}
 c_\mathrm{siklus} = \frac{H_\mathrm{baterai}}{N_\mathrm{siklus} \times E_\mathrm{pakai}}
@@ -258,7 +258,7 @@ Pompa mengubah energi listrik menjadi energi potensial air: untuk mengangkat vol
 
 \subsection{Pemanas Air}\label{sec:2.7.2}
 
-Pemanas resistif menyimpan energi sebagai panas air, E = m c $\Delta$ T, dengan faktor daya mendekati satu. Pemanas umumnya dilengkapi termostat yang memutus sendiri ketika suhu target tercapai, sehingga daya yang terukur bisa nol walaupun relainya menyala. Purwarupa memakai pemanas akuarium berlabel 25~W. Pada uji 4 November 2026, kanal pemanas tercatat menarik daya DC jauh di atas label ($\pm$70--76~W), dan hal ini masih perlu dikonfirmasi \cite{i-13} Pada purwarupa, daya pemanas akuarium melonjak jauh di atas labelnya (25~W)..
+Pemanas resistif menyimpan energi sebagai panas air, E = m c $\Delta$ T, dengan faktor daya mendekati satu. Pemanas umumnya dilengkapi termostat yang memutus sendiri ketika suhu target tercapai, sehingga daya yang terukur bisa nol walaupun relainya menyala. Purwarupa memakai pemanas akuarium berlabel 25~W. Pada uji 4 November 2026, kanal pemanas tercatat menarik daya DC jauh di atas label ($\pm$70--76~W), dan hal ini masih perlu dikonfirmasi \cite{i-13} Pada purwarupa, daya pemanas akuarium melonjak jauh di atas labelnya (25~W).
 
 
 \setcounter{subsection}{2}
@@ -358,7 +358,7 @@ Versi yang paling luas didukung adalah MQTT 3.1.1 (standar OASIS 2014) \cite{z-Z
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2444\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3779\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Perbandingan MQTT dan HTTP(S) sesuai perannya di JDSS EMS \cite{z-Z7,z-Z9}}\label{tab:z-2-1}\\
+\caption{Perbandingan MQTT dan HTTP(S) sesuai perannya di\textit{load shifting} \cite{z-Z7,z-Z9}}\label{tab:z-2-1}\\
 \hline
 \rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{MQTT} & \textbf{HTTP(S)} \\ \hline
 \endfirsthead
@@ -384,7 +384,6 @@ Paket Serverless memberikan kuota gratis bulanan sebesar 1 juta \textit{session 
 
 \textbf{Dalam sistem ini}, ESP32 tersambung ke \textit{deployment} EMQX Cloud di region Asia Tenggara (asia-southeast1) melalui port 8883 dengan TLS dan akun khusus perangkat, sedangkan \textit{dashboard} di peramban tersambung ke broker yang sama melalui WebSocket aman. Pada firmware saat ini sertifikat CA broker belum dipasang, sehingga lalu lintas terenkripsi tetapi identitas server belum diverifikasi (Subbab 2.9.5).
 
-
 \setcounter{subsection}{2}
 
 \subsection{\textit{Firebase Authentication} dan \textit{Realtime Database}}\label{sec:2.9.3}
@@ -395,7 +394,7 @@ Pada C-251 Subbab 2.9.3 hanya menyebutkan Grafana, Node-RED, dan \textit{dashboa
 
 \textbf{Firebase Realtime Database} adalah basis data NoSQL yang menyimpan data sebagai satu pohon JSON. Setiap klien yang berlangganan pada suatu jalur (\textit{path}) menerima perubahan data secara langsung melalui koneksi yang tetap terbuka, tanpa perlu meminta ulang (\textit{polling}). Selain melalui SDK, basis data dapat diakses lewat REST API: menambahkan akhiran.json pada alamat jalur dan menyertakan \textit{ID token} sebagai parameter \textit{authentication}. Jalur REST ini cocok untuk mikrokontroler yang tidak menjalankan SDK, misalnya ESP32 yang cukup mengirim permintaan HTTPS PUT atau POST.
 
-Hak akses ditetapkan dengan \textbf{Firebase Realtime Database Security Rules}, yaitu aturan deklaratif berbentuk JSON yang dievaluasi di server untuk setiap baca dan tulis \cite{a-A13}. Aturan.read dan.write menentukan siapa yang boleh membaca atau menulis sebuah jalur, sedangkan .validate memeriksa bentuk dan rentang nilai data yang akan ditulis. Di dalam aturan tersedia variabel auth (uid pengguna yang masuk), \textit{root} dan data (isi basis data saat ini), serta newData (data yang akan ditulis). Aturan .read dan .write berlaku turun ke seluruh anak jalur, sedangkan .validate tidak. Karena dievaluasi di server, aturan ini tetap berlaku walaupun seseorang memanggil basis data langsung tanpa melalui tampilan aplikasi.
+Hak akses ditetapkan dengan \textbf{Firebase \textit{Realtime Database Security Rules}}, yaitu aturan deklaratif berbentuk JSON yang dievaluasi di server untuk setiap baca dan tulis \cite{a-A13}. Aturan.read dan.write menentukan siapa yang boleh membaca atau menulis sebuah jalur, sedangkan .validate memeriksa bentuk dan rentang nilai data yang akan ditulis. Di dalam aturan tersedia variabel auth (uid pengguna yang masuk), \textit{root} dan data (isi basis data saat ini), serta newData (data yang akan ditulis). Aturan .read dan .write berlaku turun ke seluruh anak jalur, sedangkan .validate tidak. Karena dievaluasi di server, aturan ini tetap berlaku walaupun seseorang memanggil basis data langsung tanpa melalui tampilan aplikasi.
 
 Paket gratis Spark membatasi \textit{Realtime Database} pada 100 koneksi serentak, 1 GB data tersimpan, dan 10 GB unduhan per bulan \cite{a-A15}; batas 100 koneksi tidak dapat dinaikkan, dan bila batas penyimpanan atau unduhan terlampaui basis data dimatikan sampai periode berikutnya \cite{a-A15}.
 
@@ -433,5 +432,5 @@ Komunikasi IoT yang dapat menggerakkan beban memerlukan sekurang-kurangnya tiga 
 \end{itemize}
 TLS tanpa verifikasi sertifikat tetap mengenkripsi lalu lintas, tetapi tidak dapat memastikan bahwa lawan bicaranya adalah server yang benar. Penyerang yang berada di jaringan yang sama dapat menyamar sebagai broker (\textit{man-in-the-middle}). Kelemahan umum lainnya adalah kredensial yang ditulis langsung di kode sumber: bila berkas kode tersebar, siapa pun dapat masuk ke broker dan basis data.
 
-\textbf{Dalam sistem ini}, ESP32 memakai TLS port 8883 dengan akun broker khusus perangkat dan login akun perangkat Firebase untuk menulis riwayat. Dua kelemahan masih ada dan dicatat terbuka. Pertama, sertifikat CA broker dan Firebase belum dipasang (setInsecure()), sehingga identitas server belum diverifikasi; firmware sudah menyediakan opsi PAKAI\_CA\_EMQX untuk memasangnya. Kedua, kredensial Wi-Fi, MQTT, dan Firebase masih tersimpan sebagai teks di firmware. Karena itu berkas firmware tidak dilampirkan apa adanya pada laporan maupun tempat publik, dan kedua perbaikan diajukan sebagai saran (Bab 7).
+\textbf{Dalam sistem ini}, ESP32 memakai TLS port 8883 dengan akun broker khusus perangkat dan login akun perangkat Firebase untuk menulis riwayat. Dua hal masih menjadi tantangan. Pertama, sertifikat CA broker dan Firebase belum dipasang (setInsecure()), sehingga identitas server belum diverifikasi; firmware sudah menyediakan opsi PAKAI\_CA\_EMQX untuk memasangnya. Kedua, kredensial Wi-Fi, MQTT, dan Firebase masih tersimpan sebagai teks di firmware. Karena itu berkas firmware tidak dilampirkan apa adanya pada laporan maupun tempat publik, dan kedua perbaikan diajukan sebagai saran (Bab 7).
 
