@@ -2402,3 +2402,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Nov 2026 | Claude | C-501: perataan 44 tabel bagian Aisya diseragamkan (judul abu-abu tengah, kata kiri, uang kanan, angka tengah) (7.101) |
 | 20 Nov 2026 | Claude | C-501: halaman pengesahan diganti hasil pindaian bertanda tangan (`fig/Halaman_Pengesahan.pdf` via pdfpages, tidak di-push karena berisi tanda tangan); tabel LaTeX lama dinonaktifkan dengan \iffalse (7.101) |
 | 20 Nov 2026 | Claude | C-501 zip (3)(4): isi zip tidak diubah; hanya urutan entri Referensi.tex disusun menurut kutipan pertama ([1]–[69] berurutan, z-Z30 dan z-Z36 tidak dikutip di akhir). Catatan: zip gagal kompilasi karena salinan terpotong Subbab 4.3.5 di BAB_04 baris 901–938 (tidak diperbaiki atas permintaan) (7.101) |
+| 20 Nov 2026 | Claude | C-501 zip (3)(4): HalamanAwal.tex kembali memuat halaman pengesahan hasil pindaian (`fig/Halaman_Pengesahan.pdf`, tidak di-push); isi lain zip tetap (7.101) |

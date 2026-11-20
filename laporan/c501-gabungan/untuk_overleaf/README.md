@@ -8,8 +8,13 @@ entri disusun menurut kutipan pertama di naskah (BAB 1 sampai BAB 7, lalu Lampir
 
 ## Yang perlu diunggah ke Overleaf
 
-Hanya `thesis/Main/Referensi.tex` (timpa yang lama). File `.tex` lain di folder ini sama persis dengan zip
-(3)(4), jadi tidak perlu diunggah.
+1. `thesis/Main/Referensi.tex` (timpa yang lama).
+2. `thesis/Main/HalamanAwal.tex` (timpa yang lama): halaman pengesahan diganti hasil pindaian bertanda tangan
+   lewat paket `pdfpages`; tabel pengesahan LaTeX lama tetap ada di dalam `\iffalse ... \fi`.
+3. Berkas pindaian ke folder `fig` dengan nama persis `Halaman_Pengesahan.pdf`. Berkas ini **tidak** ada di
+   GitHub (berisi tanda tangan, dan PDF memang tidak di-push).
+
+File `.tex` lain di folder ini sama persis dengan zip (3)(4), jadi tidak perlu diunggah.
 
 ## Hasil pemeriksaan
 
@@ -21,8 +26,9 @@ Hanya `thesis/Main/Referensi.tex` (timpa yang lama). File `.tex` lain di folder 
   `\end{longtable}`), lalu baris 939 dst. mengulang bagian yang sama secara lengkap. Akibatnya label
   `sec:4.3.5`, `sec:4.3.5.1`, `fig:a-4-1`, dan `tab:a-4-1` juga ganda. Ini tidak diperbaiki karena isi
   zip tidak boleh diubah; pemeriksaan nomor dilakukan pada salinan uji yang baris 901–938-nya dibuang.
-- Halaman pengesahan hasil pindaian (putaran sebelumnya) tidak ada di zip (3)(4); versi itu tersimpan di
-  riwayat git (commit ef6d145).
+- Halaman pengesahan hasil pindaian dipasang ulang pada `HalamanAwal.tex` zip (3)(4) (zip belum memuatnya).
+  Pindaian menulis "JUMLAH HALAMAN : 159", sedangkan PDF saat ini 179 halaman; judul Indonesia di pindaian
+  belum miring karena dicetak sebelum perbaikan judul.
 
 Folder `../untuk_overleaf_merah/` berisi versi merah putaran sebelumnya (zip (3)(3)) dan **tidak dipakai**
 untuk putaran ini.
