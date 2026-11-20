@@ -233,14 +233,14 @@ Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dengan dua piliha
 
 \subsection{Platform Cloud Siap Pakai (ThingSpeak)}\label{sec:3.4.1}
 
-ThingSpeak menyediakan pengumpulan, penyimpanan, dan visualisasi data mendekati \textit{real-time} \cite{a-A24}. Perangkat mengirim data melalui HTTP atau MQTT ke sebuah \textit{channel} yang berisi paling banyak delapan kolom (\textit{field}), lalu ThingSpeak menampilkan grafik setiap kolom dan dapat menjalankan analisis MATLAB. Keunggulannya adalah penyiapan yang sangat cepat dan tanpa server. Kelemahannya terletak pada lisensi gratis yang hanya untuk penggunaan nonkomersial, paling banyak 3 juta pesan per tahun dan 4 \textit{channel}, dengan selang pembaruan minimum 15 detik \cite{a-A24}, sehingga telemetri 2 detik tidak dapat diteruskan. Tampilan grafik juga baku dan tidak menyediakan kendali relai berperan.
+ThingSpeak menyediakan pengumpulan, penyimpanan, dan visualisasi data mendekati \textit{real-time} \cite{a-A26}. Perangkat mengirim data melalui HTTP atau MQTT ke sebuah \textit{channel} yang berisi paling banyak delapan kolom (\textit{field}), lalu ThingSpeak menampilkan grafik setiap kolom dan dapat menjalankan analisis MATLAB. Keunggulannya adalah penyiapan yang sangat cepat dan tanpa server. Kelemahannya terletak pada lisensi gratis yang hanya untuk penggunaan nonkomersial, paling banyak 3 juta pesan per tahun dan 4 \textit{channel}, dengan selang pembaruan minimum 15 detik \cite{a-A26}, sehingga telemetri 2 detik tidak dapat diteruskan. Tampilan grafik juga baku dan tidak menyediakan kendali relai berperan.
 
 
 \setcounter{subsection}{1}
 
 \subsection{Platform Self-Hosted (Node-RED)}\label{sec:3.4.2}
 
-Node-RED adalah alat pemrograman berbasis alur (\textit{flow-based}) di atas Node.js. Logika disusun dengan menyambungkan simpul (\textit{node}) secara visual, misalnya simpul MQTT, fungsi, basis data, dan simpul \textit{dashboard} untuk grafik serta tombol \cite{a-A26}. Bila dipasang bersama broker dan basis data di server sendiri, data sepenuhnya dimiliki pengguna dan logika otomasi sangat fleksibel. Kelemahannya, harus ada server yang menyala 24 jam (VPS berbayar atau komputer mini di rumah), pengelolaan keamanan dan pembaruan menjadi tanggung jawab tim, dan pengaturan hak akses per peran memerlukan konfigurasi tambahan. Studi PV \textit{monitoring} berbasis IoT menunjukkan pola serupa: Node-RED biasanya dipasangkan dengan broker Mosquitto, InfluxDB, dan Grafana di server sendiri \cite{a-A26}.
+Node-RED adalah alat pemrograman berbasis alur (\textit{flow-based}) di atas Node.js. Logika disusun dengan menyambungkan simpul (\textit{node}) secara visual, misalnya simpul MQTT, fungsi, basis data, dan simpul \textit{dashboard} untuk grafik serta tombol \cite{a-A45}. Bila dipasang bersama broker dan basis data di server sendiri, data sepenuhnya dimiliki pengguna dan logika otomasi sangat fleksibel. Kelemahannya, harus ada server yang menyala 24 jam (VPS berbayar atau komputer mini di rumah), pengelolaan keamanan dan pembaruan menjadi tanggung jawab tim, dan pengaturan hak akses per peran memerlukan konfigurasi tambahan. Studi PV \textit{monitoring} berbasis IoT menunjukkan pola serupa: Node-RED biasanya dipasangkan dengan broker Mosquitto, InfluxDB, dan Grafana di server sendiri \cite{a-A45}.
 
 
 \setcounter{subsection}{2}
@@ -249,7 +249,7 @@ Node-RED adalah alat pemrograman berbasis alur (\textit{flow-based}) di atas Nod
 
 Pilihan ketiga menggabungkan layanan terkelola untuk akun dan penyimpanan (Firebase) dengan aplikasi web yang dibangun sendiri. Data langsung diterima \textit{dashboard} dari broker MQTT, sedangkan riwayat, log kejadian, pengaturan, dan peran pengguna disimpan di Realtime Database. Hak akses ditegakkan oleh Security Rules di server, dan aplikasi web statis di-\textit{hosting} gratis. Pola ESP32 dengan Firebase Realtime Database banyak dipakai pada sistem pemantauan dan kendali jarak jauh karena integrasinya mudah dan sinkronisasinya berlatensi rendah \cite{a-A28,a-A29}.
 
-Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada satu penyedia (\textit{vendor lock-in}), dan paket gratis memiliki batas koneksi dan unduhan. Batas tersebut masih jauh di atas kebutuhan purwarupa: riwayat 1 catatan per menit berukuran $\pm$240 bita (dihitung dari format JSON yang ditulis firmware, termasuk kunci waktu) menghasilkan $\pm$0,35 MB per hari atau $\pm$10 MB per bulan, sehingga kuota 1 GB baru habis setelah bertahun-tahun.
+Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada satu penyedia (\textit{vendor lock-in}), dan paket gratis memiliki batas koneksi dan unduhan. Batas tersebut masih jauh di atas kebutuhan purwarupa: riwayat 1 catatan per menit berukuran sekitar 240 bita (dihitung dari format JSON yang ditulis firmware, termasuk kunci waktu) menghasilkan sekitar 0,35 MB per hari atau sekitar 10 MB per bulan, sehingga kuota 1 GB baru habis setelah bertahun-tahun.
 
 
 \setcounter{subsection}{3}
@@ -268,7 +268,7 @@ Tabel~\ref{tab:a-3-1} membandingkan ketiga platform berdasarkan sifat masing-mas
 \rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
 \endhead
 Penyiapan & Sangat mudah, tanpa server & Perlu server 24 jam, broker, basis data & Sedang: perlu menulis aplikasi web \\ \hline
-Data langsung & Selang minimum $\pm$15 s & Bebas & Bebas (MQTT langsung ke peramban) \\ \hline
+Data langsung & Selang minimum $\approx$15 s & Bebas & Bebas (MQTT langsung ke peramban) \\ \hline
 Riwayat & Terbatas kuota pesan & Leluasa di basis data sendiri & Leluasa dalam batas paket Spark \\ \hline
 Hak akses per peran & Tidak ada (\textit{channel} publik/privat) & Perlu konfigurasi tambahan & Bawaan: Authentication + Security Rules \\ \hline
 Kendali manual & Tidak ada kendali berperan & Ada (simpul tombol) & Ada, dibatasi peran \\ \hline

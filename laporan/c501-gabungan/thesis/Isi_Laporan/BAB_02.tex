@@ -140,7 +140,7 @@ Formula Energi tersimpan baterai adalah E = $V_\mathrm{nom}$ $\times$ $C_\mathrm
 \begin{equation}\label{eq:i-2-5}
 c_\mathrm{siklus} = \frac{H_\mathrm{baterai}}{N_\mathrm{siklus} \times E_\mathrm{pakai}}
 \end{equation}
-dengan $H_\mathrm{baterai}$ harga baterai dan $N_\mathrm{siklus}$ umur siklus pada DoD tersebut. Persamaan ini dipakai pada analisis alternatif solusi (Subbab~1.5, ditulis Aisya), misalnya untuk menilai alternatif penambahan baterai atau beban yang ikut menguras baterai.
+dengan $H_\mathrm{baterai}$ harga baterai dan $N_\mathrm{siklus}$ umur siklus pada DoD tersebut. Persamaan ini dipakai pada analisis alternatif solusi (Subbab~\ref{sec:1.5}), misalnya untuk menilai alternatif penambahan baterai atau beban yang ikut menguras baterai.
 
 
 \setcounter{section}{3}
@@ -387,17 +387,17 @@ Paket Serverless memberikan kuota gratis bulanan sebesar 1 juta \textit{session 
 
 \subsection{\textit{Firebase Authentication} dan \textit{Realtime Database}}\label{sec:2.9.3}
 
-C-251 Subbab 2.9.3 hanya menyebut Grafana, Node-RED, dan \textit{dashboard} kustom yang membaca broker melalui MQTT-over-WebSocket, tanpa lapisan penyimpanan maupun akun pengguna. Pada C-501, penyimpanan riwayat dan akun dipindahkan ke Firebase. Firebase adalah platform \textit{backend-as-a-service} milik Google yang menyediakan layanan siap pakai bagi aplikasi web dan seluler, sehingga pengembang tidak perlu membangun dan merawat server sendiri \cite{i-2}. Dua layanan yang dipakai adalah Firebase Authentication dan Firebase Realtime Database.
+C-251 Subbab 2.9.3 hanya menyebut Grafana, Node-RED, dan \textit{dashboard} kustom yang membaca broker melalui MQTT-over-WebSocket, tanpa lapisan penyimpanan maupun akun pengguna. Pada C-501, penyimpanan riwayat dan akun dipindahkan ke Firebase. Firebase adalah platform \textit{backend-as-a-service} milik Google yang menyediakan layanan siap pakai bagi aplikasi web dan seluler, sehingga pengembang tidak perlu membangun dan merawat server sendiri \cite{a-A13}. Dua layanan yang dipakai adalah Firebase Authentication dan Firebase Realtime Database.
 
-\textbf{Firebase Authentication} mengelola akun pengguna dan proses masuk. Untuk metode surel dan kata sandi, aplikasi mengirim kredensial ke layanan Authentication; bila benar, layanan mengembalikan \textit{ID token} berformat JSON Web Token (JWT) \cite{i-2} yang memuat identitas unik pengguna (uid). Token berlaku satu jam dan diperbarui otomatis oleh SDK selama sesi masih aktif \cite{a-A13}. Token ini kemudian dikirim pada setiap permintaan ke Realtime Database, sehingga server dapat mengetahui siapa yang meminta data.
+\textbf{Firebase Authentication} mengelola akun pengguna dan proses masuk. Untuk metode surel dan kata sandi, aplikasi mengirim kredensial ke layanan Authentication; bila benar, layanan mengembalikan \textit{ID token} berformat JSON Web Token (JWT) \cite{a-A13} yang memuat identitas unik pengguna (uid). Token berlaku satu jam dan diperbarui otomatis oleh SDK selama sesi masih aktif \cite{a-A13}. Token ini kemudian dikirim pada setiap permintaan ke Realtime Database, sehingga server dapat mengetahui siapa yang meminta data.
 
 \textbf{Firebase Realtime Database} adalah basis data NoSQL yang menyimpan data sebagai satu pohon JSON. Setiap klien yang berlangganan pada suatu jalur (\textit{path}) menerima perubahan data secara langsung melalui koneksi yang tetap terbuka, tanpa perlu meminta ulang (\textit{polling}). Selain melalui SDK, basis data dapat diakses lewat REST API: menambahkan akhiran.json pada alamat jalur dan menyertakan \textit{ID token} sebagai parameter auth. Jalur REST ini cocok untuk mikrokontroler yang tidak menjalankan SDK, misalnya ESP32 yang cukup mengirim permintaan HTTPS PUT atau POST.
 
 Hak akses ditetapkan dengan \textbf{Firebase Realtime Database Security Rules}, yaitu aturan deklaratif berbentuk JSON yang dievaluasi di server untuk setiap baca dan tulis \cite{a-A13}. Aturan.read dan.write menentukan siapa yang boleh membaca atau menulis sebuah jalur, sedangkan.validate memeriksa bentuk dan rentang nilai data yang akan ditulis. Di dalam aturan tersedia variabel auth (uid pengguna yang masuk), root dan data (isi basis data saat ini), serta newData (data yang akan ditulis). Aturan.read dan.write berlaku turun ke seluruh anak jalur, sedangkan.validate tidak. Karena dievaluasi di server, aturan ini tetap berlaku walaupun seseorang memanggil basis data langsung tanpa melalui tampilan aplikasi.
 
-Paket gratis Spark membatasi Realtime Database pada 100 koneksi serentak, 1 GB data tersimpan, dan 10 GB unduhan per bulan \cite{a-A13}; batas 100 koneksi tidak dapat dinaikkan, dan bila batas penyimpanan atau unduhan terlampaui basis data dimatikan sampai periode berikutnya \cite{a-A13}.
+Paket gratis Spark membatasi Realtime Database pada 100 koneksi serentak, 1 GB data tersimpan, dan 10 GB unduhan per bulan \cite{a-A15}; batas 100 koneksi tidak dapat dinaikkan, dan bila batas penyimpanan atau unduhan terlampaui basis data dimatikan sampai periode berikutnya \cite{a-A15}.
 
-Dalam sistem JDSS EMS, Firebase Authentication dipakai untuk akun anggota rumah dan akun perangkat ESP32, sedangkan Realtime Database menyimpan riwayat telemetri per menit, log kejadian AUTO/MANUAL, pengaturan, dan peran pengguna; riwayat pada C-251 direncanakan disimpan di memori SPIFFS ESP32 (rekap 5 menit, $\pm$88 hari).
+Dalam sistem JDSS EMS, Firebase Authentication dipakai untuk akun anggota rumah dan akun perangkat ESP32, sedangkan Realtime Database menyimpan riwayat telemetri per menit, log kejadian AUTO/MANUAL, pengaturan, dan peran pengguna; riwayat pada C-251 direncanakan disimpan di memori SPIFFS ESP32 (rekap 5 menit, sekitar 88 hari).
 
 
 \setcounter{subsection}{3}
@@ -407,13 +407,13 @@ Dalam sistem JDSS EMS, Firebase Authentication dipakai untuk akun anggota rumah 
 \textit{Dashboard} JDSS EMS dibangun sebagai aplikasi web halaman tunggal (\textit{single-page application}, SPA): seluruh tampilan dimuat sekali, lalu berpindah halaman dan memperbarui data di dalam peramban tanpa memuat ulang halaman. Teknologi penyusunnya adalah sebagai berikut.
 
 \begin{itemize}
-\item \textbf{React} adalah pustaka JavaScript untuk membangun antarmuka dari komponen-komponen yang dapat dipakai ulang. Pengembang menuliskan tampilan sebagai fungsi dari data (\textit{state}); ketika data berubah, React menghitung bagian tampilan yang perlu diperbarui dan hanya mengubah bagian itu \cite{a-A15}.
-\item \textbf{TypeScript} menambahkan tipe statis pada JavaScript sehingga kesalahan bentuk data, misalnya nama kolom payload MQTT yang salah tulis, terdeteksi saat kompilasi \cite{a-A15}.
+\item \textbf{React} adalah pustaka JavaScript untuk membangun antarmuka dari komponen-komponen yang dapat dipakai ulang. Pengembang menuliskan tampilan sebagai fungsi dari data (\textit{state}); ketika data berubah, React menghitung bagian tampilan yang perlu diperbarui dan hanya mengubah bagian itu \cite{a-A17}.
+\item \textbf{TypeScript} menambahkan tipe statis pada JavaScript sehingga kesalahan bentuk data, misalnya nama kolom payload MQTT yang salah tulis, terdeteksi saat kompilasi \cite{a-A17}.
 \item \textbf{Vite} adalah perkakas pengembangan dan \textit{bundler} yang menyediakan server lokal dengan pembaruan instan saat kode diubah, lalu membangun berkas statis teroptimasi untuk produksi \cite{a-A17}.
 \item \textbf{Tailwind CSS} adalah kerangka CSS berbasis kelas utilitas, sehingga gaya tampilan ditulis langsung pada komponen \cite{a-A17}. \textbf{Recharts} dipakai untuk grafik berbasis SVG \cite{a-A17}.
 \item \textbf{MQTT.js} adalah klien MQTT untuk peramban. Peramban tidak dapat membuka koneksi TCP biasa, sehingga MQTT dijalankan di atas WebSocket \cite{a-A17}; dengan TLS koneksinya menjadi WebSocket Secure (WSS) \cite{a-A17}.
 \end{itemize}
-Karena seluruh logika tampilan berjalan di peramban, hasil \textit{build} hanya berupa berkas statis (HTML, JavaScript, CSS, dan data CSV) yang dapat disajikan oleh layanan \textit{hosting} statis. \textbf{Vercel} adalah platform \textit{hosting} yang menyajikan berkas statis melalui jaringan pengiriman konten (CDN) global dan terhubung langsung ke repositori Git: setiap \textit{push} ke cabang utama memicu \textit{build} dan \textit{deploy} otomatis, sedangkan \textit{build} yang gagal tidak menggantikan versi yang sedang berjalan. Paket Hobby gratis untuk proyek pribadi nonkomersial \cite{a-A17}.
+Karena seluruh logika tampilan berjalan di peramban, hasil \textit{build} hanya berupa berkas statis (HTML, JavaScript, CSS, dan data CSV) yang dapat disajikan oleh layanan \textit{hosting} statis. \textbf{Vercel} adalah platform \textit{hosting} yang menyajikan berkas statis melalui jaringan pengiriman konten (CDN) global dan terhubung langsung ke repositori Git: setiap \textit{push} ke cabang utama memicu \textit{build} dan \textit{deploy} otomatis, sedangkan \textit{build} yang gagal tidak menggantikan versi yang sedang berjalan. Paket Hobby gratis untuk proyek pribadi nonkomersial \cite{a-A24}.
 
 Dalam sistem ini, aplikasi web dipakai untuk memantau purwarupa secara langsung, melihat riwayat, mengendalikan kanal secara manual, dan menampilkan data rumah studi kasus; aplikasi di-\textit{hosting} di Vercel pada alamat lsh-a02.vercel.app. C-251 Subbab 9.2 merencanakan \textit{hosting dashboard} statis tanpa menyebut layanan tertentu.
 

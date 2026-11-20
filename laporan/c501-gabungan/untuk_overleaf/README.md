@@ -18,4 +18,20 @@ Folder ini berisi set lengkap `.tex`; timpa semuanya. Versi bertanda merah: `../
 | Tabel | `main.tex`: garis tabel 0,7 pt |
 | **Gambar (wajib diunggah)** | `fig/a_alur_payback.png` (baru), `a_01.png`, `a_02.png`, `a_03.png`, `a_13.png`, `a_14.png` (versi di Overleaf masih lama) |
 
-Hasil kompilasi: 0 sitasi [?], 0 rujukan tak terdefinisi.
+## Perbaikan bagian Aisya dari daftar tinjauan (20 Nov 2026, malam)
+
+Skrip: `skrip/overleaf/perbaikan_bagian_aisya.py`, `bersihkan_pm2.py`; versi merah dirapikan dengan `rapikan_merah.py` dan `rapikan_merah2.py`.
+
+| Bagian | Perbaikan |
+|---|---|
+| Bab 1.5 | "hampir lengkap (28 dari 31 hari)"; sel S5 Tabel 1.9 (sekitar 21 bulan, impas lebih dari 3,1 bulan/tahun); baris "S5 paling dipilih" dihapus; Narasumber 2 merujuk Lampiran B; alasan rasio 96,2 %; kalimat tambahan impor PLN; baris kurtailmen 2 bulan di Tabel 1.12; 22,5 jam (Tabel 1.2 dan 1.13); "anomali A6" dihapus; ± diganti "sekitar"/≈ |
+| Bab 2.9.3–2.9.4 | Catatan "ditulis Aisya" dihapus; sitasi Firebase, batas Spark, Vercel dibetulkan |
+| Bab 3.4 | Sitasi Node-RED (a-A45) dan ThingSpeak (a-A26) dibetulkan |
+| Bab 4 | Semua rujukan Gambar/Tabel/Persamaan memakai `ef`; nomor uji Tabel 4.2 dibetulkan; prioritas dan pelepasan bertingkat sesuai firmware 18 Nov; catatan internal, nama orang, dan kode log diganti sitasi; angka aki (162 Wh, 1,3 jam, 125 W); Tabel 4.12 rapi; NASA POWER dan PZEM-017 diberi sitasi; 3,2 -> 3,1 jam; ± yang berarti "kira-kira" diganti "sekitar"/≈ (toleransi seperti 5 V ± 5 % tetap) |
+| Bab 5, 7 | Sitasi Open-Meteo; 3,2 -> 3,1 jam |
+| Lampiran | Baris R7, R13, P2, P3, P6, P8, P10, P13, P14; judul Lampiran B; Lampiran C menjadi tabel 4 kolom |
+| Intisari, Ringkasan | Pelepasan bertingkat, pemutus MANUAL 11,5 V, 3,1 jam, bahasa "sekitar" |
+| Referensi | a-A30 = dokumen SPEC/uji tim; a-A5 (duplikat) dihapus; a-A45 Node-RED dan a-A46 NASA POWER ditambahkan |
+| Gambar | `a_02.png` diperbarui (anotasi "≥ 3,1 bulan" tanpa ±) |
+
+Hasil kompilasi (bersih dan merah): 0 sitasi [?], 0 rujukan tak terdefinisi. Satu peringatan lama di luar bagian Aisya: label ganda `tab:5-2-7b` (Bab 5.2.7).

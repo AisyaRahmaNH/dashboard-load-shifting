@@ -57,7 +57,7 @@ ax.plot(b, payback(b), color=BIRU, lw=2.2, label="Payback sederhana S5")
 ax.axhline(96, color=MERAH, ls="--", lw=1.3, label="Umur modul 96 bulan")
 impas = 12 * (C0 / 96 + PARASIT) / KOTOR          # +-3,1 bulan per tahun (26 %)
 ax.axvline(impas, color="#777777", ls=":", lw=1.2)
-ax.text(impas + 0.12, 150, f"impas dalam umur:\n≥ ±{impas:.1f} bulan\nper tahun".replace(".", ","), fontsize=9.5, color="#555555", va="top")
+ax.text(impas + 0.12, 150, f"impas dalam umur:\n≥ {impas:.1f} bulan\nper tahun".replace(".", ","), fontsize=9.5, color="#555555", va="top")
 for bln, label, off in ((2, "Perkiraan 2 bulan", (10, 2)), (6, "Perkiraan 6 bulan", (-20, 12)), (12, "Perkiraan 1 tahun", (-150, 12))):
     v = payback(bln)
     ax.plot([bln], [v], "o", color=BIRU, ms=7)

@@ -12,40 +12,40 @@ Aturan tim: setiap angka masuk tabel ini lebih dulu, lalu bab lain mengutip kode
 \rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Besaran} & \textbf{Nilai} & \textbf{Sumber atau turunan} \\ \hline
 \endhead
 \multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Rumah studi kasus}} \\ \hline
-R1 & Kapasitas PV & 4,95 kWp (9 $\times$ 550 Wp) & Narasumber 1 (inventaris sistem); Data DESS Juli 2026: daya PV puncak $\pm$4,7 kW, konsisten dengan kapasitas ini \\ \hline
+R1 & Kapasitas PV & 4,95 kWp (9 $\times$ 550 Wp) & Narasumber 1 (inventaris sistem); Data DESS Juli 2026: daya PV puncak $\approx$4,7 kW, konsisten dengan kapasitas ini \\ \hline
 R2 & Kapasitas baterai & 24 kWh (5 $\times$ 48 V $\times$ 100 Ah) & Narasumber 1; Data DESS Juli 2026: \textit{Battery Rating Voltage} 48 V, \textit{Battery Type} USER (setelan manual) \\ \hline
 R3 & Setelan \textit{bulk} dan \textit{float} inverter & 52,5 V (keduanya); \textit{cut-off} 45,5 V & Data DESS Juli 2026 (\textit{Bulk Charging Voltage}, \textit{Battery Float Voltage}, \textit{Battery Cut-Off Voltage}; tetap pada 8.590 sampel); Narasumber 1 \\ \hline
 R4 & Tarif listrik R-1/TR 1.300--2.200 VA & Rp1.444,70/kWh & \cite{a-A3}; tarif triwulan IV 2026 tidak berubah \\ \hline
 R5 & Kurtailmen (energi PV terbuang) Juli 2026 & 36,19 kWh/bulan; 5,2 \% potensi PV (metode hari referensi) & Data DESS Juli 2026, lembar Energi Terbuang Juli \cite{i-2}; Subbab 1.1.2. C-251: 936 kWh/tahun (gugur) \\ \hline
-R6 & Produksi PV Juli 2026 & 659,3 kWh/bulan ($\pm$21,3 kWh/hari) & Data DESS Juli 2026 (\textit{Today generation}, inverter) \\ \hline
-R7 & Hari kurtailmen Juli 2026 & 13 dari 31 hari; lama aki penuh 29,0 jam; terburuk 7,33 kWh (1 Juli) & Data DESS Juli 2026 \\ \hline
-R8 & Surplus terserap Juli 2026 & $\pm$34,8 kWh/bulan (96,2 \% $\times$ R5) & Data DESS Juli 2026; rasio serapan dari simulasi \textit{replay} firmware (ambang lepas 98 \% = firmware 18 Nov) yang dijalankan ulang khusus data Juli 2026 (19 Nov); syarat V \textless{} 12,7 V tidak dimodelkan \\ \hline
-R9 & Investasi modul kendali rumah (alat kendali 3 kanal dan material pemasangan) & Rp1.001.910 ($\pm$Rp1,0 juta); relai 30 A menggantikan kontaktor, tegangan aki dibaca dari inverter & Tabel~\ref{tab:a-4-10} Subbab 4.4.3: harga beli komponen purwarupa, harga pasar Nov 2026 \cite{a-A42}, \cite{a-A44}. Tanpa jasa pemasangan (dipasang sendiri) dan tanpa kontinjensi. Panel, inverter, aki, dan beban tidak termasuk \\ \hline
-R10 & Daya parasit modul & 2,5 W $\rightarrow$ 1,86 kWh/bulan (31 hari) $\rightarrow$ Rp2.687/bulan & Turunan P19: arus catu relai OFF $\pm$0,15 A $\times$ $\pm$13,6 V $\approx$ 2,0 W ditambah rugi adaptor; $\times$ R4 \\ \hline
+R6 & Produksi PV Juli 2026 & 659,3 kWh/bulan ($\approx$21,3 kWh/hari) & Data DESS Juli 2026 (\textit{Today generation}, inverter) \\ \hline
+R7 & Hari kurtailmen Juli 2026 & 13 dari 31 hari; lama aki penuh 22,5 jam; terburuk 7,33 kWh (1 Juli) & Data DESS Juli 2026 \\ \hline
+R8 & Surplus terserap Juli 2026 & $\approx$34,8 kWh/bulan (96,2 \% $\times$ R5) & Data DESS Juli 2026; rasio serapan dari simulasi \textit{replay} firmware (ambang lepas 98 \% = firmware 18 Nov) yang dijalankan ulang khusus data Juli 2026 (19 Nov); syarat V \textless{} 12,7 V tidak dimodelkan \\ \hline
+R9 & Investasi modul kendali rumah (alat kendali 3 kanal dan material pemasangan) & Rp1.001.910 ($\approx$Rp1,0 juta); relai 30 A menggantikan kontaktor, tegangan aki dibaca dari inverter & Tabel~\ref{tab:a-4-10} Subbab 4.4.3: harga beli komponen purwarupa, harga pasar Nov 2026 \cite{a-A42}, \cite{a-A44}. Tanpa jasa pemasangan (dipasang sendiri) dan tanpa kontinjensi. Panel, inverter, aki, dan beban tidak termasuk \\ \hline
+R10 & Daya parasit modul & 2,5 W $\rightarrow$ 1,86 kWh/bulan (31 hari) $\rightarrow$ Rp2.687/bulan & Turunan P19: arus catu relai OFF $\approx$0,15 A $\times$ $\approx$13,6 V $\approx$ 2,0 W ditambah rugi adaptor; $\times$ R4 \\ \hline
 R11 & Diskonto; eskalasi tarif & 6 \%/tahun (0,487 \%/bulan); 0 \% & Diskonto sedikit di atas BI-Rate 5,75 \% (RDG 20--21 Okt 2026) \cite{h-BI}; tarif triwulan IV 2026 tidak berubah \cite{a-A3}. Degradasi PV diabaikan ($<$ 2 \% selama 96 bulan) \\ \hline
 R12 & Harga modul baterai 4,8 kWh & Rp12.000.000 & Keterangan Narasumber 1 \\ \hline
-R13 & Manfaat bersih S5; \textit{payback}; $\mathrm{NPV}_{96}$ & $\pm$Rp47.609/bulan; 21,0 bulan (terdiskonto 22,3 bulan); $\pm$Rp2.642.349 & R8 $\times$ R4 $-$ R10; $C_0$ = R9; skenario dasar: kurtailmen sepanjang tahun dengan intensitas Juli 2026 (batas atas); Subbab 1.5.5 \\ \hline
-R14 & Tambahan impor PLN akibat beban AUTO & $\pm$1,8 kWh/bulan pada basis kurtailmen simulasi 15,9 kWh; $\pm$4,1 kWh/bulan bila diskalakan ke R5 (kasar) & Simulasi \textit{replay} Juli 2026; Subbab 6.1.2 \\ \hline
+R13 & Manfaat bersih S5; \textit{payback}; $\mathrm{NPV}_{96}$ & Rp47.609/bulan; 21,0 bulan (terdiskonto 22,3 bulan); Rp2.642.349 & R8 $\times$ R4 $-$ R10; $C_0$ = R9; skenario dasar: kurtailmen sepanjang tahun dengan intensitas Juli 2026 (batas atas); Subbab 1.5.5 \\ \hline
+R14 & Tambahan impor PLN akibat beban AUTO & $\approx$1,8 kWh/bulan pada basis kurtailmen simulasi 15,9 kWh; $\approx$4,1 kWh/bulan bila diskalakan ke R5 (kasar) & Simulasi \textit{replay} Juli 2026; Subbab 6.1.2 \\ \hline
 \multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Purwarupa}} \\ \hline
 P1 & Panel surya & 50 Wp; $V_\mathrm{mp}$ 18,24 V; $I_\mathrm{mp}$ 2,75 A; $I_\mathrm{sc}$ 2,87 A & Lembar data ST Solar SP050W-36-M \\ \hline
-P2 & Kapasitas aki & 3 $\times$ 12 V 9 Ah = 27 Ah ($\pm$324--346 Wh) & Firmware KAPASITAS\_AH \\ \hline
-P3 & Tegangan \textit{float}; ambang sinkron & 13,6 V; 13,5 V & Firmware floatV (atur dari \textit{dashboard}) \\ \hline
+P2 & Kapasitas aki & 3 $\times$ 12 V 9 Ah = 27 Ah (324 Wh pada 12 V nominal) & Firmware KAPASITAS\_AH \\ \hline
+P3 & Tegangan \textit{float}; ambang sinkron & 13,6 V; 13,5 V & Firmware floatV (dapat diubah lewat MQTT \textit{config}) \\ \hline
 P4 & Arus ekor sinkron & $\leq$ 0,54 A (2 \%C) selama 3 menit; batal \textgreater{} 0,70 A & Firmware \\ \hline
 P5 & Efisiensi cas; Peukert; \textit{deadband} & 0,90; k = 1,15 di atas 1,35 A; 0,05 A & Firmware \\ \hline
-P6 & Batas PENUH; ambang lepas & Status PENUH lepas \textless{} 98 \%; semua kanal AUTO lepas bila SoC \textless{} 98 \% atau V \textless{} 12,7 V (P7), satu kanal per 6 s & Firmware 18 Nov BATAS\_LEPAS\_SOC \\ \hline
+P6 & Batas PENUH; ambang lepas & Status PENUH lepas \textless{} 98 \%; pemanas dan LED lepas bila SoC \textless{} 98 \% atau V \textless{} 12,7 V (P7), pompa bila SoC \textless{} 90 \%; satu kanal per 6 s & Firmware 18 Nov BATAS\_LEPAS\_SOC \\ \hline
 P7 & Tegangan aman & 12,7 V, 3 sampel (6 s) & Firmware TEGANGAN\_AMAN \\ \hline
-P8 & Proteksi semua kanal & V $\leq$ protV 11,9 V atau SoC \textless{} 50 \%; pulih V $\geq$ protV + 0,5 V dan SoC $\geq$ 55 \% selama 60 s & Firmware; Subbab 4.3.3.1 \\ \hline
+P8 & Proteksi tegangan rendah & Kanal AUTO lepas bila V $\leq$ protV 11,9 V atau SoC \textless{} 50 \%; pulih V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \% selama 60 s; kanal MANUAL diputus bila V $\leq$ 11,5 V selama 20 s & Firmware 18 Nov; Subbab~\ref{sec:4.3.3.1} \\ \hline
 P9 & Siklus; waitSec; kunci; EMA & 2 s; 60 s; 10 menit; $\alpha$ 0,3 (V), 0,2 (I) & Firmware \\ \hline
-P10 & Tabel OCV & 12,10 V = 50 \%; 12,73 V = 100 \% & Firmware (Tabel~\ref{tab:h-4-4} Zhafran) \\ \hline
-P11 & Arus aki terukur & Pompa $\pm$1,1 A; pompa + pemanas $\pm$7,6 A & Uji 4 Nov \cite{i-13} \\ \hline
-P12 & Resistansi sambungan aki & $\pm$90 m$\Omega$ & Uji 4 Nov \cite{i-13} \\ \hline
-P13 & Sekring & F1 5 A; F3 15 A keramik; F4 2 A; F5 1 A; F2 dihapus & Keputusan 2 Nov; asumsi.md \\ \hline
-P14 & Arus PCB maksimum; disipasi LM7805 & $\pm$0,45 A; $\pm$4,2 W pada 14,4 V & asumsi.md C; Persamaan 4.1 \\ \hline
+P10 & Tabel OCV & 12,10 V = 50 \%; 12,73 V = 100 \% & Firmware (Tabel~\ref{tab:z-4-4}) \\ \hline
+P11 & Arus aki terukur & Pompa $\approx$1,1 A; pompa + pemanas $\approx$7,6 A & Uji 4 Nov \cite{i-13} \\ \hline
+P12 & Resistansi sambungan aki & $\approx$90 m$\Omega$ & Uji 4 Nov \cite{i-13} \\ \hline
+P13 & Sekring & F1 5 A; F3 15 A keramik; F4 2 A; F5 1 A; F2 dihapus & Keputusan tim 2 Nov; Tabel~\ref{tab:i-4-4} \\ \hline
+P14 & Arus PCB maksimum; disipasi LM7805 & $\approx$0,45 A; $\approx$4,2 W pada 14,4 V & Tabel~\ref{tab:h-4-5}; Persamaan~\ref{eq:h-4-1} \\ \hline
 P15 & Relai & 10 A/250 V AC; umur elektrik $10^{5}$ operasi; kumparan 71,4 mA & Lembar data SRD-05VDC-SL-C \cite{i-19} \\ \hline
-P16 & Biaya realisasi purwarupa & Rp2.994.562 (tanpa aki ketiga, pinjaman anggota $\pm$Rp151 ribu) & Subbab 4.4.2 \\ \hline
+P16 & Biaya realisasi purwarupa & Rp2.994.562 (tanpa aki ketiga, pinjaman anggota $\approx$Rp151 ribu) & Subbab 4.4.2 \\ \hline
 P17 & Pemetaan relai & CH1 pompa GPIO33, CH2 pemanas GPIO25, CH3 LED GPIO26, CH4 GPIO27 (OFF); aktif-LOW & Firmware 18 Nov RELAY\_PINS; dokumen PCB awal 26/25/33/32 \\ \hline
 P18 & Mode uji (Serial) & Tambah V $\geq$ 12,5 V; lepas V \textless{} 12,2 V; tunggu 10 s; hanya di RAM & Firmware 18 Nov \\ \hline
-P19 & Arus catu PCB (perkiraan) & Relai OFF $\pm$0,15 A; 3 relai ON $\pm$0,36 A; puncak $\pm$0,48 A & Tabel~\ref{tab:h-4-5} \\ \hline
+P19 & Arus catu PCB (perkiraan) & Relai OFF $\approx$0,15 A; 3 relai ON $\approx$0,36 A; puncak $\approx$0,48 A & Tabel~\ref{tab:h-4-5} \\ \hline
 \multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Analisis dampak}} \\ \hline
 D1 & Faktor emisi sistem Jamali & 0,87 tCO\textsubscript{2}/MWh (sementara) & \cite{h-H16} \\ \hline
 D2 & Biaya produksi PLTD 2023 & Rp8.748/kWh & IEEFA melalui \cite{h-H14} \\ \hline
@@ -53,7 +53,7 @@ D3 & BPP wilayah non-interkoneksi & Rp2.500--3.000/kWh & \cite{h-H14} \\ \hline
 \end{longtable}
 \endgroup
 
-\lampiran{B}{INSTRUMEN DAN HASIL WAWANCARA PENGGUNA}
+\lampiran{B}{INSTRUMEN DAN RINGKASAN HASIL WAWANCARA PENGGUNA}
 
 
 \subjudul{B.1 Instrumen wawancara Narasumber 1}
@@ -103,26 +103,23 @@ Hasil uji lapangan 14 November dinilai baik; narasumber sangat ingin menerapkan 
 
 \lampiran{C}{PEMBAGIAN TUGAS DAN TANGGUNG JAWAB TIM}
 
-Pembagian tugas mengikuti dokumen \textit{Pembagian Penulisan Laporan C501 -- Kelompok A-02} (13 November 2026). Setiap anggota menulis sekitar 21--23 halaman dan memegang dua bab sebagai PIC (penanggung jawab yang menyatukan tulisan dan merapikan bab). Bagian teknis ditulis pemilik subsistemnya. Pemeriksaan silang dilakukan berpasangan: Zhafran dengan Aisya, Ivan dengan Heikmal.
+Pembagian tugas mengikuti dokumen \textit{Pembagian Penulisan Laporan C501 -- Kelompok A-02} (13 November 2026). Bagian teknis ditulis oleh pemilik subsistemnya, dan setiap anggota menjadi penanggung jawab (PIC) dua bab yang menyatukan dan merapikan tulisan pada bab tersebut. Pemeriksaan silang dilakukan berpasangan.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.17\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.18\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.10\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.47\linewidth-2\tabcolsep\relax}|p{\dimexpr 0.08\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.20\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.12\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.46\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Pembagian tugas dan penulisan laporan C-501}\label{tab:lamp-D-1}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Anggota} & \textbf{Peran di proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis (perkiraan halaman)} & \textbf{Total} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Anggota} & \textbf{Peran dalam proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Anggota} & \textbf{Peran di proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis (perkiraan halaman)} & \textbf{Total} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Anggota} & \textbf{Peran dalam proyek} & \textbf{PIC bab} & \textbf{Bagian yang ditulis} \\ \hline
 \endhead
-Zhafran Cikal Pinandito (ketua) & IoT, komunikasi, firmware CSTC & Bab 3, Bab 7 & 1.1 pembuka dan 1.1.2 kuantifikasi masalah (5); teori ESP32, histeresis, MQTT (2); Bab 3 kendali dan komunikasi (3); 4.3 firmware dan komunikasi (6); uji CSTC, histeresis, latensi, \textit{uptime} (4); \textit{before-after}: skenario dan simulasi (1); Bab 7 (2) & $\pm$23 hlm \\ \hline
-Aisya Rahma Noor Haqiqoh & \textit{Dashboard} web penuh, RAB, alternatif solusi & Bab 4, Lampiran & 1.5--1.5.5 alternatif solusi dan ekonomi (7); teori Firebase dan \textit{dashboard} web (1); Bab 3 penyimpanan dan \textit{dashboard} (1); 4.3 \textit{dashboard} web (6); 4.4 RAB (2); uji fungsi \textit{dashboard} (2); \textit{before-after}: data riwayat dan grafik (1); kompilasi \LaTeX{} ($\pm$2) & $\pm$22 hlm \\ \hline
-Ivan De Guru & Fisik alat (PLTS mini, baterai, box, beban), IoT bersama Zhafran & Bab 2, Bab 5 & 1.1.1 profil pengguna dan 1.1.3 mekanisme pemotongan (4); teori PLTS, SCC, aki, kurtailmen, sensor, relai, catu daya (5); Bab 3 pengukuran daya (1); 4.3 \textit{hardware} fisik dan integrasi (6); uji perangkat keras (4); \textit{before-after}: uji alat fisik (1); 5.2 \textit{Improvement} (2) & $\pm$23 hlm \\ \hline
-Heikmal Imana Mutawali & PCB, diagram blok, dan \textit{flowchart} & Bab 1, Bab 6 & 1.2--1.4 (4); 1.5.6--1.5.7 kelayakan dan sasaran C-501 (1); Bab 3 alasan tanpa peramalan (1); 4.1--4.2 luaran, spesifikasi, batasan (4); 4.3 arsitektur, \textit{flowchart}, PCB (3); Bab 6 (2); Lampiran A--D (3); Intisari dan Ringkasan Eksekutif (3) & $\pm$21 hlm \\ \hline
+Zhafran Cikal Pinandito (ketua) & IoT, komunikasi, dan firmware CSTC & Bab 3, Bab 7 & Subbab 1.1 dan 1.1.2; teori ESP32, histeresis, dan MQTT; Bab 3 metode kendali dan komunikasi; firmware dan komunikasi (4.3.3--4.3.4); uji algoritme, histeresis, dan latensi; skenario dan simulasi \textit{before--after}; Bab 7 \\ \hline
+Aisya Rahma Noor Haqiqoh & \textit{Dashboard} web, RAB, dan alternatif solusi & Bab 4, Lampiran & Subbab 1.5--1.5.5; teori Firebase dan \textit{dashboard} web; Bab 3 metode penyimpanan data dan \textit{dashboard}; implementasi \textit{dashboard} (4.3.5); RAB (4.4); uji fungsionalitas \textit{dashboard}; data riwayat dan grafik \textit{before--after} \\ \hline
+Ivan De Guru & Perangkat keras (PLTS mini, aki, box, beban) dan IoT & Bab 2, Bab 5 & Subbab 1.1.1 dan 1.1.3; teori PLTS, SCC, aki, kurtailmen, sensor, relai, dan catu daya; Bab 3 metode pengukuran daya; implementasi perangkat keras (4.3.2); uji perangkat keras; uji alat fisik \textit{before--after}; Subbab 5.2 \\ \hline
+Heikmal Imana Mutawali & PCB, diagram blok, dan diagram alir & Bab 1, Bab 6 & Subbab 1.2--1.4 dan 1.5.6--1.5.7; alasan sistem tanpa peramalan (Bab 3); luaran, spesifikasi, dan batasan (4.1--4.2); arsitektur, diagram alir, dan PCB (4.3.1, 4.3.2.3); Bab 6; Intisari dan Ringkasan Eksekutif \\ \hline
 \end{longtable}
 \endgroup
-
-Latar belakang (1.1) ditulis penuh oleh Zhafran dan Ivan; uji \textit{before-after} dikerjakan bersama oleh Aisya, Zhafran, dan Ivan. Bagian umum lain (1.2--1.4, 4.1--4.2, Bab 6, Intisari, dan Lampiran A--D) dipegang Heikmal agar beban kerja tetap rata. Heikmal menjadi PIC Bab 1 walaupun sebagian besar isinya ditulis anggota lain, supaya angka di Subbab 1.1 dan 1.5 tetap sama; Aisya menjadi PIC Lampiran karena sekaligus menyusun \LaTeX{}.
-
 
 \lampiran{D}{TANGKAPAN LAYAR WEBSITE}
 
