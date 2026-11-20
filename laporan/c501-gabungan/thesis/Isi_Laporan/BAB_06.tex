@@ -17,7 +17,7 @@ Realisasi biaya purwarupa adalah Rp2.994.562, di bawah plafon Rp3.000.000 (Subba
 
 \subsection{Manfaat Ekonomi pada Rumah Studi Kasus}\label{sec:6.1.2}
 
-Semua angka ekonomi rumah studi kasus dinyatakan per bulan dengan basis Juli 2026, satu-satunya bulan data DESS yang dipakai (Subbab 1.5). Pada bulan itu energi PV terbuang 36,19 kWh (Metode B); dengan tarif Rp1.444,70/kWh nilainya Rp52.283. Simulasi \textit{replay} logika firmware pada data DESS Juli 2026 memperlihatkan tiga beban menyerap 96,2 \% surplus (Subbab 1.5.4), sehingga surplus terserap $\pm$34,8 kWh/bulan. Simulasi itu memakai ambang lepas 98 \%, sama dengan firmware 18 November, tetapi tidak memodelkan syarat V \textless{} 12,7 V (log H9). Setelah dikurangi biaya daya modul sendiri (2,5 W, 1,86 kWh atau Rp2.687 per bulan), manfaat bersihnya $\pm$Rp47.609/bulan.
+Semua angka ekonomi rumah studi kasus dinyatakan per bulan dengan basis Juli 2026, satu-satunya bulan data DESS yang dipakai (Subbab 1.5). Pada bulan itu energi PV terbuang 36,19 kWh (Subbab 1.1.2); dengan tarif Rp1.444,70/kWh nilainya Rp52.283. Simulasi \textit{replay} logika firmware pada data DESS Juli 2026 memperlihatkan tiga beban menyerap 96,2 \% surplus (Subbab 1.5.4), sehingga surplus terserap $\pm$34,8 kWh/bulan. Simulasi itu memakai ambang lepas 98 \%, sama dengan firmware 18 November, tetapi tidak memodelkan syarat V \textless{} 12,7 V (log H9). Setelah dikurangi biaya daya modul sendiri (2,5 W, 1,86 kWh atau Rp2.687 per bulan), manfaat bersihnya $\pm$Rp47.609/bulan.
 
 Asumsi keuangan mengikuti kondisi November 2026: diskonto 6 \%/tahun (0,487 \%/bulan), sedikit di atas BI-Rate 5,75 \% \cite{h-BI}, tanpa eskalasi tarif karena tarif triwulan IV 2026 tidak berubah \cite{a-A3}. Dengan investasi Rp1.001.910, modul diproyeksikan kembali modal dalam 21,0 bulan (terdiskonto 22,3 bulan), dengan NPV 96 bulan $\pm$Rp2.642.349, IRR $\pm$4,69 \%/bulan, dan rasio B/C 3,64. Modul kembali modal jauh sebelum umur pakainya habis, jauh dari klaim C-251 (\textit{payback} 10,8 bulan, NPV Rp7,01 juta), dan memenuhi kriteria ekonomi C-251 (\textit{payback} $\leq$ 24 bulan) bila kurtailmen terjadi sedikitnya $\pm$10,6 bulan per tahun (Subbab 1.5.5).
 
@@ -32,7 +32,7 @@ Angka ekonomi rumah studi kasus dirangkum pada Tabel~\ref{tab:h-6-1}.
 \hline
 \rowcolor[gray]{0.82} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
 \endhead
-Kurtailmen Juli 2026 (Metode B) & 36,19 kWh/bulan (5,2 \% potensi PV) & Lampiran A R5 \\ \hline
+Kurtailmen Juli 2026 & 36,19 kWh/bulan (5,2 \% potensi PV) & Lampiran A R5 \\ \hline
 Nilai energi terbuang & Rp52.283/bulan & 36,19 $\times$ Rp1.444,70 \\ \hline
 Surplus terserap (rasio simulasi 96,2 \%) & $\pm$34,8 kWh/bulan & R8 \\ \hline
 Biaya daya modul sendiri (2,5 W) & 1,86 kWh = Rp2.687/bulan & R10 \\ \hline
@@ -154,7 +154,7 @@ m_{\mathrm{CO}_2} = \left(E_\mathrm{terserap} - E_\mathrm{modul} - E_\mathrm{imp
 \end{equation}
 dengan $\mathrm{FE}_\mathrm{grid}$ faktor emisi sistem Jawa-Madura-Bali. Dari ESDM didapat angka 0,87 tCO\textsubscript{2}/MWh \cite{h-H16}. Konsumsi modul sendiri 2,5 W setara 1,86 kWh/bulan (31 hari).
 
-Dengan basis Juli 2026, $\pm$34,8 kWh/bulan terserap dan 1,86 kWh/bulan konsumsi modul: $m_{\mathrm{CO}_2}$ $\leq$ (34,8 $-$ 1,9) $\times$ 0,87 $\approx$ 28,7 kg CO\textsubscript{2}/bulan, sebelum dikurangi tambahan impor PLN. Bila taksiran kasar tambahan impor $\pm$4,1 kWh/bulan (Subbab 6.1.2) ikut dikurangi, batas atasnya menjadi (34,8 $-$ 1,9 $-$ 4,1) $\times$ 0,87 $\approx$ 25,1 kg CO\textsubscript{2}/bulan. Angka ini batas atas, karena memakai Metode B dan menganggap seluruh energi terserap menggantikan listrik PLN. Konsumsi modul sendiri memakan $\pm$5 \% manfaat itu, sehingga Spesifikasi No. 7 penting: modul penyerap surplus yang boros dapat meniadakan manfaat lingkungannya sendiri. Bagian terbesar konsumsi itu berasal dari regulator linear (Tabel~\ref{tab:h-4-5}); modul \textit{step-down} akan menghemat $\pm$1 W atau $\pm$0,74 kWh/bulan.
+Dengan basis Juli 2026, $\pm$34,8 kWh/bulan terserap dan 1,86 kWh/bulan konsumsi modul: $m_{\mathrm{CO}_2}$ $\leq$ (34,8 $-$ 1,9) $\times$ 0,87 $\approx$ 28,7 kg CO\textsubscript{2}/bulan, sebelum dikurangi tambahan impor PLN. Bila taksiran kasar tambahan impor $\pm$4,1 kWh/bulan (Subbab 6.1.2) ikut dikurangi, batas atasnya menjadi (34,8 $-$ 1,9 $-$ 4,1) $\times$ 0,87 $\approx$ 25,1 kg CO\textsubscript{2}/bulan. Angka ini batas atas, karena menganggap seluruh energi terserap menggantikan listrik PLN. Konsumsi modul sendiri memakan $\pm$5 \% manfaat itu, sehingga Spesifikasi No. 7 penting: modul penyerap surplus yang boros dapat meniadakan manfaat lingkungannya sendiri. Bagian terbesar konsumsi itu berasal dari regulator linear (Tabel~\ref{tab:h-4-5}); modul \textit{step-down} akan menghemat $\pm$1 W atau $\pm$0,74 kWh/bulan.
 
 Pada PLTS \textit{off-grid} yang didukung genset, surplus yang menggantikan bahan bakar diesel menghindari emisi pembakaran secara langsung.
 

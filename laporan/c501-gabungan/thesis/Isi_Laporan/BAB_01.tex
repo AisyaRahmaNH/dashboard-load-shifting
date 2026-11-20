@@ -38,7 +38,7 @@ Tegangan putus & 45,5~V & Dari setelan inverter pada data \\ \hline
 Tarif listrik & Rp1.444,70/kWh & R-1/TR 1.300--2.200~VA \\ \hline
 \end{longtable}
 \endgroup
-Data DESS-monitor rumah ini yang tersedia bagi tim hanya mencakup satu bulan, yaitu Juli 2026 \cite{i-2}. Surplus siang tidak muncul setiap hari: surplus besar terjadi pada hari dengan radiasi tinggi dan konsumsi siang rendah, ketika baterai sudah penuh sebelum sore dan inverter menahan produksi PV. Karena itu besar surplus dihitung dari seluruh hari pada bulan tersebut secara berturut-turut, bukan hanya dari hari yang dipilih. Pada bulan itu baterai mencapai penuh pada 13 dari 31 hari, dan produksi PV aktual 659~kWh. Energi yang terbuang saat baterai penuh ditaksir 36,19~kWh, atau 5,2 \% dari potensi PV bulan itu, dengan Metode B yang memakai profil hari cerah 8 Juli 2026 sebagai acuan potensi \cite{i-2}. Metode dan rinciannya dijelaskan pada Subbab~\ref{sec:1.1.2}.
+Data DESS-monitor rumah ini yang tersedia bagi tim hanya mencakup satu bulan, yaitu Juli 2026 \cite{i-2}. Surplus siang tidak muncul setiap hari: surplus besar terjadi pada hari dengan radiasi tinggi dan konsumsi siang rendah, ketika baterai sudah penuh sebelum sore dan inverter menahan produksi PV. Karena itu besar surplus dihitung dari seluruh hari pada bulan tersebut secara berturut-turut, bukan hanya dari hari yang dipilih. Pada bulan itu baterai mencapai penuh pada 13 dari 31 hari, dan produksi PV aktual 659~kWh. Energi yang terbuang saat baterai penuh ditaksir 36,19~kWh, atau 5,2 \% dari potensi PV bulan itu, dengan metode hari referensi, yang memakai profil hari cerah 8 Juli 2026 sebagai acuan potensi \cite{i-2}. Metode dan rinciannya dijelaskan pada Subbab~\ref{sec:1.1.2}.
 
 Dengan demikian, persoalan rumah ini bukan kapasitas yang terlalu besar untuk setiap hari, melainkan surplus siang yang muncul tidak menentu pada hari-hari dengan konsumsi rendah dan radiasi tinggi. Besar surplus tersebut dikuantifikasi pada Subbab~\ref{sec:1.1.2}, sedangkan mekanismenya dijelaskan pada Subbab~1.1.3.
 
@@ -80,13 +80,13 @@ dengan $n_\mathrm{penuh}$/n porsi sampel penuh dalam jam itu dan $\bar{P}_\mathr
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{z_01.png}
-\caption{Metode B pada 1 Juli 2026: potensi PV dari profil 8 Juli yang diskalakan (garis putus), PV terukur, dan energi terbuang selama baterai penuh (arsir) \cite{z-Z37}}\label{fig:z-1-1}
+\caption{Penaksiran energi terbuang pada 1 Juli 2026: potensi PV dari profil 8 Juli yang diskalakan (garis putus), PV terukur, dan energi terbuang selama baterai penuh (arsir) \cite{z-Z37}}\label{fig:z-1-1}
 \end{figure}
 Rincian per hari ditunjukkan pada Tabel~\ref{tab:z-1-1}. Lama penuh dihitung dari jumlah sampel penuh $\times$ 5 menit.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedleft\arraybackslash}p{\dimexpr 0.1545\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1958\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1649\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1649\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1237\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1962\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Energi PV terbuang per hari baterai penuh, Juli 2026, Metode B \cite{z-Z37}}\label{tab:z-1-1}\\
+\caption{Energi PV terbuang per hari baterai penuh, Juli 2026 \cite{z-Z37}}\label{tab:z-1-1}\\
 \hline
 \rowcolor[gray]{0.82} \textbf{Tanggal (Juli 2026)} & \textbf{Produksi PV terukur (kWh)} & \textbf{Mulai penuh} & \textbf{Lama penuh (jam)} & \textbf{\textbf{k}\textbf{\textsubscript{d}}} & \textbf{Energi terbuang (kWh)} \\ \hline
 \endfirsthead
@@ -122,16 +122,15 @@ Hasil ini konsisten secara fisik. Hari dengan pembuangan terbesar justru tercata
 \endhead
 Hari baterai mencapai penuh & 13 dari 31 hari & $V_\mathrm{bat}$ $\geq$ 52,5 V \\ \hline
 Lama baterai penuh & $\pm$22,5 jam & 270 sampel $\times$ 5 menit \\ \hline
-Energi terbuang Juli (Metode B) & \textbf{36,19 kWh} & Jumlah Tabel~\ref{tab:z-1-1} \\ \hline
+Energi terbuang Juli & \textbf{36,19 kWh} & Jumlah Tabel~\ref{tab:z-1-1} \\ \hline
 Rata-rata per hari penuh; hari terbesar & 2,78 kWh; 7,33 kWh (1 Juli) & 36,19 $\div$ 13 \\ \hline
 Produksi PV terukur Juli & 659,27 kWh & Produksi harian inverter \\ \hline
 Potensi PV Juli & 695,46 kWh & 659,27 + 36,19 \\ \hline
 Porsi potensi yang terbuang & \textbf{5,2 \%} & 36,19 $\div$ 695,46 \\ \hline
 Nilai pada tarif Rp1.444,70/kWh (R-1 1.300--2.200 VA) & Rp52.283 per bulan & 36,19 $\times$ 1.444,70 \\ \hline
-Pembanding: Metode A (profil rata-rata hari tidak penuh) & 28,53 kWh (4,2 \%) & Perkiraan rendah, lembar yang sama \\ \hline
 \end{longtable}
 \endgroup
-Metode B dipilih karena profil hari referensinya berasal dari satu hari nyata yang seluruh dayanya terambil, sehingga bentuk kurva siang--sore tidak tertekan oleh hari-hari mendung. Metode A, yang memakai rata-rata semua jam tidak penuh, memberikan angka lebih rendah (28,53 kWh) karena rata-ratanya ikut memuat jam berawan; selisih kedua metode memberi gambaran ketidakpastian taksiran. Keterbatasannya: data yang tersedia hanya satu bulan, sehingga pola kurtailmen pada bulan lain tidak diketahui dan angka ekonomi per bulan pada Subbab~\ref{sec:1.5}, yang memakai intensitas kurtailmen Juli 2026 untuk setiap bulan, harus dibaca sebagai taksiran batas atas, bukan hasil pengukuran sepanjang tahun; profil 8 Juli sempat turun karena awan sekitar pukul 09--10, sehingga faktor skala pagi sedikit lebih besar; dan potensi per jam ditaksir dari rata-rata, bukan diukur.
+Profil hari referensi dipakai karena berasal dari satu hari nyata yang seluruh dayanya terambil, sehingga bentuk kurva siang--sore tidak tertekan oleh hari-hari mendung, dan profil itu diskalakan setiap hari dengan produksi pagi sehingga tetap mengikuti cuaca hari yang dihitung. Keterbatasannya: data yang tersedia hanya satu bulan, sehingga pola kurtailmen pada bulan lain tidak diketahui dan angka ekonomi per bulan pada Subbab~\ref{sec:1.5}, yang memakai intensitas kurtailmen Juli 2026 untuk setiap bulan, harus dibaca sebagai taksiran batas atas, bukan hasil pengukuran sepanjang tahun; profil 8 Juli sempat turun karena awan sekitar pukul 09--10, sehingga faktor skala pagi sedikit lebih besar; dan potensi per jam ditaksir dari rata-rata, bukan diukur.
 
 Besarnya masalah karena itu lebih tepat dibaca dari pola kejadiannya daripada dari total bulanannya. Pembuangan terjadi pada 13 hari, tidak menentu, dan selalu setelah pukul 13.00. Pada hari terburuk, 7,33 kWh terbuang, atau 30 \% dari potensi hari itu dan setara hampir separuh konsumsi harian rumah (rata-rata keluaran AC inverter Juli 16,7 kWh/hari). Karena kejadiannya hanya muncul setelah baterai penuh dan tidak dapat diperkirakan penghuni, penyerapnya harus bekerja otomatis dan hanya menyala selama baterai penuh. Inilah dasar rancangan JDSS EMS.
 
@@ -326,7 +325,7 @@ Selain mata kuliah di atas, pengerjaan memerlukan kemampuan yang dipelajari mand
 
 \section{Usulan Solusi Potensial dan Analisis Alternatif}\label{sec:1.5}
 
-Kriteria IABEE 2 menuntut alternatif solusi disebutkan dan dievaluasi menurut parameter ukur yang sama dengan yang dipakai untuk mendefinisikan masalah. Enam alternatif dievaluasi, sama seperti pada dokumen C-251 \cite{i-1}. Yang berubah adalah basis pembandingnya. C-251 memakai 7,8 kWh/hari selama 120 hari, yaitu 936 kWh/tahun senilai Rp1.352.239/tahun, hasil ekstrapolasi data logger 10 hari Juli 2026. C-501 memakai data DESS satu bulan penuh, yaitu Juli 2026, satu-satunya bulan dengan data lengkap yang dipakai tim: aki penuh pada 13 hari dan energi PV yang terbuang $\pm$36,2 kWh menurut Metode B (profil hari referensi 8 Juli 2026), sama dengan Subbab 1.1.2; Metode A memberi 28,5 kWh. Angka ini setara 5,2 \% dari potensi PV bulan itu (Lampiran A, R5--R7). Karena sampel data hanya satu bulan, seluruh perhitungan ekonomi pada subbab ini dinyatakan \textbf{per bulan dengan basis Juli 2026}, tidak lagi diproyeksikan menjadi angka tahunan. Dengan tarif R-1/TR 1.300--2.200 VA sebesar Rp1.444,70/kWh, yang tidak berubah pada triwulan IV 2026 \cite{a-A3}, nilai masalah tersebut adalah
+Kriteria IABEE 2 menuntut alternatif solusi disebutkan dan dievaluasi menurut parameter ukur yang sama dengan yang dipakai untuk mendefinisikan masalah. Enam alternatif dievaluasi, sama seperti pada dokumen C-251 \cite{i-1}. Yang berubah adalah basis pembandingnya. C-251 memakai 7,8 kWh/hari selama 120 hari, yaitu 936 kWh/tahun senilai Rp1.352.239/tahun, hasil ekstrapolasi data logger 10 hari Juli 2026. C-501 memakai data DESS satu bulan penuh, yaitu Juli 2026, satu-satunya bulan dengan data lengkap yang dipakai tim: aki penuh pada 13 hari dan energi PV yang terbuang $\pm$36,2 kWh menurut metode hari referensi (profil 8 Juli 2026), sama dengan Subbab 1.1.2. Angka ini setara 5,2 \% dari potensi PV bulan itu (Lampiran A, R5--R7). Karena sampel data hanya satu bulan, seluruh perhitungan ekonomi pada subbab ini dinyatakan \textbf{per bulan dengan basis Juli 2026}, tidak lagi diproyeksikan menjadi angka tahunan. Dengan tarif R-1/TR 1.300--2.200 VA sebesar Rp1.444,70/kWh, yang tidak berubah pada triwulan IV 2026 \cite{a-A3}, nilai masalah tersebut adalah
 
 \begin{equation}\label{eq:a-1-1}
 \begin{gathered} E_\mathrm{kurtail,Juli} = 36{,}2\ \text{kWh/bulan} \\ E_\mathrm{kurtail} \times \text{tarif} = 36{,}19 \times 1.444{,}70 = \text{Rp}52.283/\text{bulan} \end{gathered}
@@ -473,7 +472,7 @@ C-251 menghitung energi yang dapat dipulihkan sebagai nilai terkecil antara surp
 \begin{equation}\label{eq:a-1-10}
 E_\mathrm{pulih,hari} = \min\!\Big(E_\mathrm{kurtail};\ \sum_i p_i E_i\Big) = \min(\pm 2{,}8;\ 6{,}93) = \pm 2{,}8\ \text{kWh pada hari kurtailmen}
 \end{equation}
-Karena surplus muncul dan hilang dalam hitungan menit, estimasi harian di atas tidak cukup. Tim menjalankan simulasi \textit{replay} data aktual: logika firmware JDSS EMS (semua beban AUTO lepas di SoC \textless{} 98 \%, sama dengan firmware 18 November 2026) dijalankan pada data DESS 5 menitan Juli 2026 saja dengan tiga beban asumsi C-251 (pompa 0,25 kW, pemanas air 1,5 kW, pengisi EV 0,8 kW) \cite{a-A6}. Hasilnya, 96,2 \% surplus terserap; bila hanya pompa yang tersedia, serapannya $\pm$26 \%. Simulasi menaksir kurtailmen dari radiasi Open-Meteo sehingga besar kurtailmennya (15,9 kWh) berbeda dari Metode B; yang dipakai dari simulasi hanya rasio serapannya, lalu diterapkan pada 36,19 kWh Metode B sehingga surplus terserap $\pm$34,8 kWh/bulan (Lampiran A, R8). Syarat lepas V \textless{} 12,7 V tidak dimodelkan. Angka ini estimasi skala rumah dari data inverter.
+Karena surplus muncul dan hilang dalam hitungan menit, estimasi harian di atas tidak cukup. Tim menjalankan simulasi \textit{replay} data aktual: logika firmware JDSS EMS (semua beban AUTO lepas di SoC \textless{} 98 \%, sama dengan firmware 18 November 2026) dijalankan pada data DESS 5 menitan Juli 2026 saja dengan tiga beban asumsi C-251 (pompa 0,25 kW, pemanas air 1,5 kW, pengisi EV 0,8 kW) \cite{a-A6}. Hasilnya, 96,2 \% surplus terserap; bila hanya pompa yang tersedia, serapannya $\pm$26 \%. Simulasi menaksir kurtailmen dari radiasi Open-Meteo sehingga besar kurtailmennya (15,9 kWh) berbeda dari hasil Subbab 1.1.2; yang dipakai dari simulasi hanya rasio serapannya, lalu diterapkan pada 36,19 kWh hasil Subbab 1.1.2 sehingga surplus terserap $\pm$34,8 kWh/bulan (Lampiran A, R8). Syarat lepas V \textless{} 12,7 V tidak dimodelkan. Angka ini estimasi skala rumah dari data inverter.
 
 Pada purwarupa, beban fleksibel diwakili tiga beban akuarium dengan urutan prioritas pompa (CH1) $\rightarrow$ pemanas (CH2) $\rightarrow$ LED 10 W yang mewakili pengisi daya kendaraan listrik (CH3), dapat diubah dari \textit{dashboard}. Urutan ini kebalikan dari C-251 (EV $\rightarrow$ pemanas $\rightarrow$ pompa): beban terkecil dan produktif didahulukan supaya muat di surplus kecil; alasan lengkapnya pada Subbab 4.3.5.7.
 
@@ -549,7 +548,7 @@ Dengan basis Juli 2026, kumulatif nilai kini menjadi positif pada bulan ke-23 (p
 
 \subjudul{Langkah 3 -- Analisis sensitivitas}
 
-Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Skenario disusun menurut jumlah bulan kurtailmen dalam setahun. Pada bulan kurtailmen, besarnya sama dengan Juli 2026 (36,19 kWh per bulan menurut Metode B); bulan lain dianggap tanpa kurtailmen. Rasio serapan 96,2 \% diambil dari simulasi ambang 98 \% pada data Juli. Gambar~\ref{fig:a-1-2} memperlihatkan kurva lengkapnya dan menandai skenario 2 bulan, 6 bulan, dan 1 tahun.
+Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Skenario disusun menurut jumlah bulan kurtailmen dalam setahun. Pada bulan kurtailmen, besarnya sama dengan Juli 2026 (36,19 kWh per bulan, Subbab 1.1.2); bulan lain dianggap tanpa kurtailmen. Rasio serapan 96,2 \% diambil dari simulasi ambang 98 \% pada data Juli. Gambar~\ref{fig:a-1-2} memperlihatkan kurva lengkapnya dan menandai skenario 2 bulan, 6 bulan, dan 1 tahun.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -560,11 +559,10 @@ Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurt
 \hline
 \rowcolor[gray]{0.82} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Payback} \\ \hline
 \endhead
-Kurtailmen 3 bulan/tahun, Metode B & 9,0 & 8,7 & 9.887 & 101 bln \\ \hline
-Kurtailmen 6 bulan/tahun, Metode B & 18,1 & 17,4 & 22.461 & 45 bln \\ \hline
-Kurtailmen 9 bulan/tahun, Metode B & 27,1 & 26,1 & 35.035 & 29 bln \\ \hline
-12 bulan/tahun, Metode A (pembanding) & 28,5 & 27,4 & 36.970 & 27 bln \\ \hline
-\textbf{12 bulan/tahun, Metode B (dasar)} & 36,2 & 34,8 & 47.609 & 21 bln \\ \hline
+Kurtailmen 3 bulan/tahun & 9,0 & 8,7 & 9.887 & 101 bln \\ \hline
+Kurtailmen 6 bulan/tahun & 18,1 & 17,4 & 22.461 & 45 bln \\ \hline
+Kurtailmen 9 bulan/tahun & 27,1 & 26,1 & 35.035 & 29 bln \\ \hline
+\textbf{Kurtailmen 12 bulan/tahun (dasar)} & 36,2 & 34,8 & 47.609 & 21 bln \\ \hline
 \end{longtable}
 \endgroup
 \begin{figure}[!tbp]
@@ -577,7 +575,7 @@ Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (96 bu
 
 \subjudul{Langkah 3b -- Alasan pemakaian bulan Juli 2026}
 
-Juli 2026 dipakai sebagai basis karena tiga alasan. Pertama, data DESS bulan ini lengkap (8.590 sampel lima menit, 1--31 Juli) dan memuat hari cerah tanpa sampel penuh (8 Juli) yang dibutuhkan Metode B sebagai profil referensi; seluruh angka masalah pada Subbab 1.1.2 diturunkan dari bulan yang sama. Kedua, Juli berada pada musim kemarau, ketika hari cerah banyak dan surplus siang paling mungkin muncul, sehingga basis ini memberi batas atas manfaat yang jelas: bila S5 tidak layak pada intensitas Juli, S5 juga tidak akan layak pada bulan yang lebih berawan. Ketiga, ketidakpastian jumlah bulan kurtailmen dalam setahun ditangani dengan analisis sensitivitas pada Langkah 3 (2 sampai 12 bulan per tahun), sehingga kesimpulan tidak bergantung pada satu angka tahunan. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut \cite{z-Z29}.
+Juli 2026 dipakai sebagai basis karena tiga alasan. Pertama, data DESS bulan ini lengkap (8.590 sampel lima menit, 1--31 Juli) dan memuat hari cerah tanpa sampel penuh (8 Juli) yang dibutuhkan sebagai profil referensi; seluruh angka masalah pada Subbab 1.1.2 diturunkan dari bulan yang sama. Kedua, Juli berada pada musim kemarau, ketika hari cerah banyak dan surplus siang paling mungkin muncul, sehingga basis ini memberi batas atas manfaat yang jelas: bila S5 tidak layak pada intensitas Juli, S5 juga tidak akan layak pada bulan yang lebih berawan. Ketiga, ketidakpastian jumlah bulan kurtailmen dalam setahun ditangani dengan analisis sensitivitas pada Langkah 3 (2 sampai 12 bulan per tahun), sehingga kesimpulan tidak bergantung pada satu angka tahunan. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut \cite{z-Z29}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -592,11 +590,10 @@ Hari data lengkap & 28 dari 31 hari & Hari dengan data siang utuh \\ \hline
 Hari aki penuh & 13 hari & Hari dengan $V_\mathrm{bat}$ $\geq$ 52,5 V (Subbab 1.1.2) \\ \hline
 Lama aki penuh & 29,0 jam & Jumlah seluruh hari aki penuh \\ \hline
 Produksi PV terukur & 659,3 kWh & Inverter \\ \hline
-Energi PV terbuang, Metode B (dasar) & \textbf{36,2 kWh} & Profil hari referensi 8 Juli 2026 (Subbab 1.1.2) \\ \hline
-Energi PV terbuang, Metode A (pembanding) & 28,5 kWh & Rata-rata jam tidak penuh \\ \hline
+Energi PV terbuang & \textbf{36,2 kWh} & Profil hari referensi 8 Juli 2026 (Subbab 1.1.2) \\ \hline
 Porsi terhadap potensi PV & 5,2 \% & $E_\mathrm{terbuang}$ $\div$ (produksi + $E_\mathrm{terbuang}$) \\ \hline
 Nilai energi terbuang & Rp52.283/bulan & Tarif Rp1.444,70/kWh \\ \hline
-Surplus terserap (simulasi) & 34,8 kWh/bulan & 96,2 \% $\times$ Metode B \\ \hline
+Surplus terserap (simulasi) & 34,8 kWh/bulan & 96,2 \% $\times$ 36,2 kWh \\ \hline
 \end{longtable}
 \endgroup
 Pola bulan lain belum diketahui karena datanya tidak dipakai, dan pada musim hujan hari cerah lebih jarang sehingga aki diperkirakan lebih jarang penuh. Juli 2026 juga bulan yang tidak biasa: 99 \% sampelnya tanpa tegangan PLN (anomali A6 pada analisis data DESS), sehingga seluruh beban malam ditanggung aki dan PV. Karena itu hasil skenario dasar dibaca sebagai potensi pada rumah yang surplusnya muncul sepanjang tahun, misalnya rumah dengan rasio PV terhadap beban lebih besar atau PLTS \textit{off-grid}, sedangkan skenario dengan bulan kurtailmen lebih sedikit pada Langkah 3 menunjukkan batas bawah kelayakannya. Penjelasan yang sama dipakai pada Bab 6.

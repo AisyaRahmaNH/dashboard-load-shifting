@@ -2378,3 +2378,4 @@ akhir menggantikan `logo-a02*`.
 | 19 Nov 2026 | Claude | C-501: sisa data di luar Juli (indeks awan 299/267 hari, gambar a_03/a_13/a_14 lama, Simulasi Beban 29 Agu) diperbaiki; slide disinkronkan ke versi tim C0 Rp1.001.910 per bulan, judul final, diagram alir baru (7.100) |
 | 19 Nov 2026 | Claude | C-501: persamaan Bab 1–6 dalam math mode LaTeX; istilah sensitivitas menjadi bulan kurtailmen per tahun (laporan + slide); PDF/PPT dikeluarkan dari repo dan di-.gitignore (7.100) |
 | 20 Nov 2026 | Claude | C-501 revisi pembimbing: judul frasa benda, Subbab 1.2 mengalir, tampilan tabel tegas, catatan revisi V.0.1 / nomor revisi 01; untuk_overleaf berisi semua .tex (7.100) |
+| 20 Nov 2026 | Claude | C-501: kuantifikasi kurtailmen hanya memakai metode hari referensi ("Metode B"), pembanding Metode A dihapus; versi bertanda merah di `laporan/c501-gabungan/untuk_overleaf_merah/`. Slide masih menyebut Metode A/B |
