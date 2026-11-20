@@ -10,8 +10,8 @@ Folder ini berisi set lengkap `.tex`; timpa semuanya. Versi bertanda merah (hany
 
 ## Gambar yang wajib diunggah ke folder `fig`
 
-`a_01.png`, `a_02.png`, `a_03.png`, `a_13.png`, `a_14.png` (versi di Overleaf masih lama).
-`a_alur_payback.png` sudah sama.
+`a_01.png`, `a_02.png`, `a_03.png`, `a_13.png` (versi di Overleaf masih lama).
+`a_alur_payback.png` sudah sama. `a_14.png` tidak dipakai lagi (validasi satelit dihapus dari 4.3.5.7).
 
 ## Perubahan
 
@@ -21,6 +21,7 @@ Folder ini berisi set lengkap `.tex`; timpa semuanya. Versi bertanda merah (hany
 | Bab 1.5 | Nama Narasumber 2 di 1.5.4 dihapus (privasi); urutan prioritas "hanya ditampilkan di dashboard"; investasi S2 Rp0 dengan penjelasan; JDSS EMS didefinisikan; tarif PLN dijelaskan sebagai nilai ekonomi; tanda ± menjadi "sekitar" |
 | Bab 2.9.3–2.9.4 | Sitasi Firebase (a-A13) dan React/TypeScript (a-A17) |
 | Bab 4 | Disamakan dengan firmware 18 Nov: MANUAL tetap jalan saat proteksi aktif, `ts` beresolusi ms, langkah 3 dashboard = syarat lepas (bukan proteksi); 230 V; arus diam inverter 0,43 A dan arus siaga 0,8 A; Tabel 4.23 memakai arus terukur 10 A; 4.3.5.7 diberi subjudul dan "indeks langit cerah"; rujukan manual diganti `\ref`; kalimat GPIO dan `\textbf{}` kosong dibetulkan; harga kontaktor dan relai bersitasi |
+| Subbab 4.3.5 (tanpa cuaca) | Baris "profil cuaca" di tabel teknologi menjadi "profil PV"; kalimat Kartu Cuaca di 4.3.5.5 dihapus; di 4.3.5.7 kategori hari cerah/berawan/mendung, jumlah hari cerah, paragraf validasi satelit/reanalisis, dan Gambar a_14 dihapus; referensi a-A46 dihapus (tidak dikutip lagi) |
 | Lampiran A | P3 menyebut dashboard tidak mengirim config |
 | Intisari | Istilah teknis diganti uraian awam, C-251 dijelaskan, hasil uji lapangan indikatif (300 kata) |
 | Ringkasan | Catatan bahwa dua hari uji tidak sepenuhnya setara |

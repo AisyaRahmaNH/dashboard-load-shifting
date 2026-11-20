@@ -976,7 +976,7 @@ Grafik \& ikon & Recharts 3, lucide-react & Grafik tegangan, arus, daya, energi;
 Data langsung & MQTT.js 5 $\rightarrow$ EMQX Cloud (WSS) & Telemetri 2 s, status kanal, perintah \\ \hline
 Akun \& riwayat & Firebase JS SDK 13 (Auth + Realtime Database) & Login, peran, riwayat per menit, kejadian, pengaturan \\ \hline
 Hosting & Vercel (Hobby) & Build dan deploy otomatis dari GitHub \\ \hline
-Data rumah & CSV hasil olah data DESS (Python) & Grafik rumah studi kasus dan profil cuaca untuk Simulasi Beban \\ \hline
+Data rumah & CSV hasil olah data DESS (Python) & Grafik rumah studi kasus dan \textcolor{red}{profil PV} untuk Simulasi Beban \\ \hline
 \end{longtable}
 \endgroup
 Kode disusun per tanggung jawab: folder pages berisi halaman (Beranda, Kontrol Beban, Riwayat Data, Simulasi Beban, Pengaturan, Rumah, dan Login), components berisi kartu dan grafik, services berisi pengambilan data (MQTT, Firebase, CSV) dan perhitungan, serta lib berisi inisialisasi Firebase. Semua sumber data dikumpulkan di services dengan bentuk data yang sama dengan payload MQTT, sehingga komponen tampilan tidak perlu tahu apakah data berasal dari pesan MQTT langsung atau riwayat Firebase.
@@ -1110,7 +1110,9 @@ Gambar~\ref{fig:a-4-5} dan Gambar~\ref{fig:a-4-6} memperlihatkan Beranda saat te
 
 Halaman Riwayat Data menampilkan data purwarupa untuk tanggal yang dipilih: grafik tegangan dan arus aki, diagram nyala tiap kanal, energi teralihkan per hari, dan log kejadian AUTO/MANUAL. Lama menyala tiap beban dihitung sampai detik dari log kejadian. Log kejadian dan data sensor dapat diunduh sebagai CSV untuk pengolahan di Excel. Grafik riwayat hanya memakai data ESP32 alat asli.
 
-Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa. Menu ini menampilkan identitas rumah, rata-rata beban dan aki per jam dari data DESS Juli 2026, dan proyeksi per bulan dengan basis Juli 2026 (Subbab 1.5). Kartu Cuaca membandingkan indeks langit data inverter dengan satelit NASA POWER pada hari-hari Juli 2026.
+Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa. Menu ini menampilkan identitas rumah, rata-rata beban dan aki per jam dari data DESS Juli 2026, dan proyeksi per bulan dengan basis Juli 2026 (Subbab 1.5).
+% [DIHAPUS] satu kalimat
+
 
 \begin{figure}[!tbp]
 \centering
@@ -1156,7 +1158,7 @@ Sidang dan pameran dilakukan di ruang tertutup tanpa sinar matahari, sehingga ak
 Pada simulasi maupun firmware, beban dinyalakan berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED dan dilepas dengan urutan terbalik; kanal yang disisakan sampai SoC \textless{} 90 \% adalah kanal prioritas 1. \textcolor{red}{Urutan ini disimpan di NVS ESP32 dan hanya dapat diubah melalui pesan MQTT \textit{config}, tetapi} pompa ditetapkan sebagai prioritas 1 karena alasan berikut \cite{i-1,a-A2}.
 
 \begin{enumerate}
-\item \textbf{Paling hemat aki saat surplus hilang.} Di rentang SoC 98 $\rightarrow$ 90 \% beban mulai memakai isi aki, yaitu 8 \% $\times$ 27 Ah $\approx$ 2,2 Ah. Dengan pompa saja jatah ini habis dalam \textcolor{red}{sekitar} 2 jam, sedangkan bila pemanas ikut menyala hanya \textcolor{red}{sekitar} 17 menit (Tabel~\ref{tab:a-4-5}). Energi pinjaman dipakai perlahan, sehingga bila awan lewat sebentar aki masih sempat penuh kembali tanpa beban dimatikan-dinyalakan.
+\item \textbf{Paling hemat aki saat surplus hilang.} Di rentang SoC 98 $\rightarrow$ 90 \% beban mulai memakai isi aki, yaitu 8 \% $\times$ 27 Ah $\approx$ 2,2 Ah. Dengan pompa saja jatah ini habis dalam \textcolor{red}{sekitar} 2 jam, sedangkan bila pemanas ikut menyala hanya \textcolor{red}{sekitar} 17 menit (Tabel~\ref{tab:a-4-5}). Energi pinjaman dipakai perlahan, sehingga bila \textcolor{red}{surplus hilang sebentar} aki masih sempat penuh kembali tanpa beban dimatikan-dinyalakan.
 \item \textbf{Paling muat di surplus kecil.} Surplus pada purwarupa 50 Wp umumnya hanya puluhan watt. Pompa (label 25 W) paling mungkin tertutup surplus, sedangkan pemanas (terukur \textcolor{red}{sekitar} 70 W saat uji) hampir selalu ikut menarik energi aki.
 \item \textbf{Hasilnya tersimpan dan produktif.} Air yang dipompa ke tandon atau untuk menyiram tetap bernilai setelah listriknya habis, \textcolor{red}{sesuai saran narasumber agar surplus dialihkan ke beban produktif (Lampiran B)}.
 \item \textbf{Waktu kebutuhan bersamaan dengan surplus.} Penyiraman dilakukan pada siang hari dan tidak memerlukan operator, berbeda dengan setrika atau mesin cuci yang bergantung pada kehadiran penghuni (\textcolor{red}{Subbab 1.5.7 dokumen C-251}).
@@ -1191,28 +1193,21 @@ Pompa + pemanas + LED & \textcolor{red}{$\approx$10 A} & \textcolor{red}{$\appro
 \begin{enumerate}
 \item \textbf{Pembersihan data.} Data inverter 1--31 Juli 2026 (8.590 sampel, \textcolor{red}{sekitar} 5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh \textcolor{red}{(tegangan aki $\geq$ 52,3 V, yaitu 0,2 V di bawah setelan 52,5 V agar sampel menjelang penuh ikut dikeluarkan, dan PV \textgreater{} 0)} dibuang dari perhitungan langit cerah karena dayanya sedang dipotong inverter.
 \item \textbf{Profil langit cerah.} Untuk setiap slot s, daya langit cerah $P_\mathrm{cerah}$(s) adalah \textbf{persentil ke-90} daya PV semua hari Juli 2026 pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan.
-\item \textbf{Indeks per slot.} k(t) = $P_\mathrm{PV}$(t) $\div$ $P_\mathrm{cerah}$(s), dibatasi 0--1,5 dan hanya dihitung saat siang ($P_\mathrm{cerah}$ $\geq$ 20 W/kWp) dan aki tidak penuh. Nilai k $\approx$ 1 berarti cerah, k \textless{} 0,5 berarti berawan tebal. Hasilnya dirata-rata per slot 15 menit per hari.
+\item \textbf{Indeks per slot.} k(t) = $P_\mathrm{PV}$(t) $\div$ $P_\mathrm{cerah}$(s), dibatasi 0--1,5 dan hanya dihitung saat siang ($P_\mathrm{cerah}$ $\geq$ 20 W/kWp) dan aki tidak penuh. \textcolor{red}{Nilai k $\approx$ 1 berarti daya PV mendekati profil langit cerah.} Hasilnya dirata-rata per slot 15 menit per hari.
 \item \textbf{Slot saat aki penuh.} Pada slot yang dipotong inverter, k diisi dengan \textbf{interpolasi linear} dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = $P_\mathrm{cerah}$(s) $\times$ k.
-\item \textbf{Indeks harian.} $k_\mathrm{hari}$ = $\Sigma$ $P_\mathrm{PV}\cdot\Delta$t $\div$ $\Sigma$ $P_\mathrm{cerah}\cdot\Delta$t (hanya sampel tak terpotong). Kategori: cerah $k_\mathrm{hari}$ $\geq$ 0,8; berawan 0,5--0,8; mendung \textless{} 0,5.
+% [DIHAPUS] butir 5
 \end{enumerate}
 \begin{equation}\label{eq:a-4-1}
 k(t) = \frac{P_\mathrm{PV}(t)}{P_\mathrm{cerah}(s)}, \qquad P_\mathrm{potensi}(t) = P_\mathrm{cerah}(s) \times k_\mathrm{isi}(t)
 \end{equation}
-Dari 28 hari data lengkap Juli 2026 diperoleh 21 hari cerah dan 7 hari berawan, tanpa hari mendung, dengan rata-rata k = 0,83, sesuai musim kemarau. Gambar~\ref{fig:a-4-11} memperlihatkan hasilnya pada hari referensi 1 Juli 2026: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul \textcolor{red}{sekitar} 13.00.
+Gambar~\ref{fig:a-4-11} memperlihatkan hasilnya pada hari referensi 1 Juli 2026: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul \textcolor{red}{sekitar} 13.00.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_13.png}
 \caption{Potensi PV hasil profil langit cerah $\times$ \textcolor{red}{indeks langit cerah} dibandingkan PV terukur inverter rumah, 1 Juli 2026 (data rumah, bukan uji alat)}\label{fig:a-4-11}
 \end{figure}
-Indeks ini divalidasi terhadap data satelit yang independen dari inverter. Regresi linear dan korelasi Pearson \textbf{hanya dipakai untuk validasi}, bukan untuk menghitung k. Terhadap \textcolor{red}{rasio langit cerah NASA POWER (CERES) \cite{a-A46}}, korelasinya r = 0,84 pada 27 hari lengkap Juli 2026 \textcolor{red}{(28 hari data lengkap dikurangi 31 Juli, yang tidak memiliki data NASA POWER)} (Gambar~\ref{fig:a-4-12}). Terhadap tutupan awan siang ERA5 dari Open-Meteo \cite{a-A34} korelasinya lemah (r = $-$0,08), karena variasi awan pada Juli kecil (21 dari 28 hari cerah) dan ERA5 adalah hasil reanalisis model, bukan pengukuran; karena itu validasi utama memakai NASA POWER. Rentang rasio cerah yang sempit (0,84--0,99) juga membuat kemiringan garis regresi tidak bermakna fisik; yang dipakai hanya kekuatan korelasinya.
-
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=0.65\linewidth,height=0.6\textheight,keepaspectratio]{a_14.png}
-\caption{Validasi indeks langit harian terhadap rasio langit cerah satelit NASA POWER, 27 hari lengkap Juli 2026}\label{fig:a-4-12}
-\end{figure}
-
+% [DIHAPUS] paragraf validasi indeks dan Gambar a_14
 \setcounter{subsubsection}{7}
 
 \subsubsection{Deployment di Vercel}\label{sec:4.3.5.8}
