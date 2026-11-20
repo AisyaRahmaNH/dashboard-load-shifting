@@ -2003,6 +2003,9 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - `laporan/c501-gabungan/thesis/` = versi tim + perbaikan (LAMPIRAN.tex kembali dipakai). Berkas unggah: `untuk_overleaf/` (7 .tex + 2 PNG). PDF 176 halaman, 0 [?].
 - Perbaikan lanjutan: versi tim memuat lagi gambar lama a_03 ("data inverter 1 tahun"), a_13 (29 Agustus), a_14 (267 hari) dan teks indeks awan 299/267 hari, musim hujan Nov–Feb, hari Simulasi Beban 29 Agustus; semuanya dikembalikan ke versi Juli 2026 (`perbaiki_versi_tim2.py`). `untuk_overleaf/` kini 7 .tex + 5 PNG. z_02 versi tim (flowchart lebih rapi) dipakai.
 - Slide `laporan/c501-presentasi/PPT_C501_A-02_basis-Juli.pptx` (44 slide) disinkronkan dengan versi ini: judul final, DPA Dr. Ir., ekonomi per bulan (S5 Rp1.001.910, 21 bulan, NPV96 2,64 jt, IRR 4,69 %/bulan, B/C 3,64), diagram blok & slide baru diagram alir, A2 arus kas per 12 bulan, A3 Tabel 1.12, A6 RAB tiga kanal. Gambar slide diambil dari `laporan/c501-gabungan/fig`. Skrip: `skrip/overleaf/deck_tim.py` (mengubah isi_deck.py di scratchpad).
+- Penulisan matematis: 42 persamaan Bab 1–6 yang tadinya teks di `\parbox` (hasil konversi Word) ditulis ulang dalam math mode; variabel di kalimat jadi math inline; persamaan dioda (2.1) dibetulkan (`skrip/overleaf/matematika_latex.py`).
+- Istilah sensitivitas: "x % bulan seperti Juli" menjadi "jumlah bulan kurtailmen per tahun" (3/6/9/12 bulan; impas +-3,1 bulan, NPV >= 0 +-3,8, kriteria C-251 +-10,6) di laporan dan slide; basis Juli 2026 tetap disebut terbuka; Langkah 3b dipertegas (`istilah_skenario.py`, `deck_istilah.py`).
+- **PDF dan PPT tidak di-push ke GitHub** (permintaan Aisya 19 Nov 2026): `laporan/**/*.pdf` dan `*.pptx` di .gitignore, kecuali `Logo_UGM.pdf`. File tetap ada di laptop.
 - Belum sinkron: draf Aisya (`laporan/c501-aisya`, masih Rp1.369.740 per tahun).
 
 ## 8. Keputusan penting
@@ -2372,3 +2375,4 @@ akhir menggantikan `logo-a02*`.
 | 18 Nov 2026 | Claude | Laporan Aisya: [CEK] paket/harga diverifikasi dari internet (Firebase Spark, ThingSpeak 3 jt pesan/th & 15 s, Pasal 13 Permen ESDM 2/2024, tarif TW IV 2026 tetap, DOI & nama penulis referensi, harga PZEM-017 & kontaktor 25 A untuk modul rumah, ukuran catatan riwayat ±240 B) dan warna kuningnya dihapus |
 | 19 Nov 2026 | Claude | C-501: versi Overleaf tim (C0 Rp1.001.910, per bulan, lampiran A–D) dipakai dan diperbaiki: 9 referensi, kurung Revisi_00, path flowchart, data 12 bulan Bab 4/5, rujukan lampiran, grafik a_01/a_02 tanpa "seperti Juli" (7.100) |
 | 19 Nov 2026 | Claude | C-501: sisa data di luar Juli (indeks awan 299/267 hari, gambar a_03/a_13/a_14 lama, Simulasi Beban 29 Agu) diperbaiki; slide disinkronkan ke versi tim C0 Rp1.001.910 per bulan, judul final, diagram alir baru (7.100) |
+| 19 Nov 2026 | Claude | C-501: persamaan Bab 1–6 dalam math mode LaTeX; istilah sensitivitas menjadi bulan kurtailmen per tahun (laporan + slide); PDF/PPT dikeluarkan dari repo dan di-.gitignore (7.100) |

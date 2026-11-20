@@ -2,7 +2,7 @@
 
 Dasar: sumber Overleaf tim `C501_A-02_Gabungan_Overleaf_revisi_19Nov (3).zip`. Basis tim **dipertahankan**:
 C0 modul kendali Rp1.001.910 (Subbab 4.4.3), angka ekonomi per bulan (payback 21,0 bulan, NPV96 Rp2.642.349),
-dan Lampiran A–D tetap ada. Hanya 14 berkas di bawah yang berubah; berkas lain di Overleaf jangan disentuh.
+dan Lampiran A–D tetap ada. Hanya 16 berkas di bawah yang berubah; berkas lain di Overleaf jangan disentuh.
 
 ## Cara memakai
 Unggah (timpa) berkas berikut ke folder yang sama di Overleaf:
@@ -22,6 +22,7 @@ Unggah (timpa) berkas berikut ke folder yang sama di Overleaf:
 | `fig/a_13.png`, `fig/a_14.png` | Potensi PV hari referensi 1 Juli 2026 dan validasi NASA POWER 27 hari Juli 2026 (versi di Overleaf masih gambar lama 29 Agustus dan 267 hari) |
 | **Penulisan matematis** (`BAB_01`–`BAB_06`, `LAMPIRAN`) | 42 persamaan bernomor yang tadinya teks biasa di dalam `\parbox` (hasil konversi Word) ditulis ulang dalam math mode (`\frac`, `\sum`, `\int`, `cases`, subskrip `\mathrm`, desimal `{,}`); variabel di kalimat menjadi math inline ($I_\mathrm{B}$, $P_\mathrm{cerah}$, $\bar{P}_d(h)$). Persamaan model satu dioda (2.1) sekaligus dibetulkan tanda kurungnya |
 | `thesis/Isi_Laporan/BAB_02.tex`, `BAB_03.tex` | Hanya penulisan matematis (Bab 2: 10 persamaan, Bab 3: 3 persamaan) |
+| **Istilah sensitivitas** (`BAB_01`, `BAB_04`, `BAB_06`, `LAMPIRAN`, `Main/Intisari.tex`, `Main/Ringkasan_Eksekutif.tex`) | "x % bulan seperti/menyerupai Juli" diganti "jumlah bulan kurtailmen per tahun" (3/6/9/12 bulan; batas impas +-3,1 bulan, NPV >= 0 +-3,8 bulan, kriteria C-251 +-10,6 bulan); basis intensitas Juli 2026 tetap disebut. Langkah 3b (alasan memakai Juli 2026) dipertegas dengan tiga alasan |
 | `fig/a_01.png` | Grafik payback vs umur pakai, judul tanpa "seperti Juli" (angka sama: 230, tidak kembali, 21, 148 bulan) |
 | `fig/a_02.png` | Grafik payback S5 terhadap perkiraan lama kurtailmen dalam setahun: 2 bulan 176 bln, 6 bulan 45 bln, 1 tahun 21 bln; impas dalam umur 96 bulan bila >= +-3,1 bulan/tahun (= 26 %) |
 

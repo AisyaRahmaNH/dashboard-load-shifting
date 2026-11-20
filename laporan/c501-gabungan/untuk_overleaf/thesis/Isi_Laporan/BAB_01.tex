@@ -131,7 +131,7 @@ Nilai pada tarif Rp1.444,70/kWh (R-1 1.300--2.200 VA) & Rp52.283 per bulan & 36,
 Pembanding: Metode A (profil rata-rata hari tidak penuh) & 28,53 kWh (4,2 \%) & Perkiraan rendah, lembar yang sama \\ \hline
 \end{longtable}
 \endgroup
-Metode B dipilih karena profil hari referensinya berasal dari satu hari nyata yang seluruh dayanya terambil, sehingga bentuk kurva siang--sore tidak tertekan oleh hari-hari mendung. Metode A, yang memakai rata-rata semua jam tidak penuh, memberikan angka lebih rendah (28,53 kWh) karena rata-ratanya ikut memuat jam berawan; selisih kedua metode memberi gambaran ketidakpastian taksiran. Keterbatasannya: data yang tersedia hanya satu bulan, sehingga pola kurtailmen pada bulan lain tidak diketahui dan angka ekonomi per bulan pada Subbab~\ref{sec:1.5}, yang menganggap setiap bulan seperti Juli, harus dibaca sebagai taksiran batas atas, bukan hasil pengukuran sepanjang tahun; profil 8 Juli sempat turun karena awan sekitar pukul 09--10, sehingga faktor skala pagi sedikit lebih besar; dan potensi per jam ditaksir dari rata-rata, bukan diukur.
+Metode B dipilih karena profil hari referensinya berasal dari satu hari nyata yang seluruh dayanya terambil, sehingga bentuk kurva siang--sore tidak tertekan oleh hari-hari mendung. Metode A, yang memakai rata-rata semua jam tidak penuh, memberikan angka lebih rendah (28,53 kWh) karena rata-ratanya ikut memuat jam berawan; selisih kedua metode memberi gambaran ketidakpastian taksiran. Keterbatasannya: data yang tersedia hanya satu bulan, sehingga pola kurtailmen pada bulan lain tidak diketahui dan angka ekonomi per bulan pada Subbab~\ref{sec:1.5}, yang memakai intensitas kurtailmen Juli 2026 untuk setiap bulan, harus dibaca sebagai taksiran batas atas, bukan hasil pengukuran sepanjang tahun; profil 8 Juli sempat turun karena awan sekitar pukul 09--10, sehingga faktor skala pagi sedikit lebih besar; dan potensi per jam ditaksir dari rata-rata, bukan diukur.
 
 Besarnya masalah karena itu lebih tepat dibaca dari pola kejadiannya daripada dari total bulanannya. Pembuangan terjadi pada 13 hari, tidak menentu, dan selalu setelah pukul 13.00. Pada hari terburuk, 7,33 kWh terbuang, atau 30 \% dari potensi hari itu dan setara hampir separuh konsumsi harian rumah (rata-rata keluaran AC inverter Juli 16,7 kWh/hari). Karena kejadiannya hanya muncul setelah baterai penuh dan tidak dapat diperkirakan penghuni, penyerapnya harus bekerja otomatis dan hanya menyala selama baterai penuh. Inilah dasar rancangan JDSS EMS.
 
@@ -327,7 +327,7 @@ Kriteria IABEE 2 menuntut alternatif solusi disebutkan dan dievaluasi menurut pa
 \begin{equation}\label{eq:a-1-1}
 \begin{gathered} E_\mathrm{kurtail,Juli} = 36{,}2\ \text{kWh/bulan} \\ E_\mathrm{kurtail} \times \text{tarif} = 36{,}19 \times 1.444{,}70 = \text{Rp}52.283/\text{bulan} \end{gathered}
 \end{equation}
-Waktu pengembalian modal (\textit{payback}) dihitung dalam bulan dengan menganggap setiap bulan selama umur alat menyerupai Juli 2026. Anggapan ini adalah batas atas, karena Juli berada pada musim kemarau, sedangkan pada musim hujan hari cerah lebih sedikit sehingga aki diperkirakan lebih jarang mencapai penuh. Pengaruh porsi bulan yang benar-benar menyerupai Juli diuji pada analisis sensitivitas Subbab 1.5.5.
+Waktu pengembalian modal (\textit{payback}) dihitung dalam bulan pada skenario dasar, yaitu kurtailmen terjadi sepanjang tahun dengan intensitas Juli 2026 (36,19 kWh/bulan). Anggapan ini adalah batas atas, karena Juli berada pada musim kemarau, sedangkan pada musim hujan hari cerah lebih sedikit sehingga aki diperkirakan lebih jarang mencapai penuh. Pengaruh jumlah bulan kurtailmen dalam setahun diuji pada analisis sensitivitas Subbab 1.5.5.
 
 
 \setcounter{subsection}{0}
@@ -354,7 +354,7 @@ S5 Load shifting IoT (JDSS EMS) & Rp1.001.910 & Rp2.687 & 96 bln & 34,8 kWh ters
 S6 Diverter komersial & Rp7.500.000 & Rp1.667 & 120 bln & $\leq$ 36,2 kWh & 148 bln \\ \hline
 \end{longtable}
 \endgroup
-Dibanding C-251, payback seluruh alternatif memanjang. Penyebabnya bukan perubahan harga perangkat, melainkan basis masalah yang ternyata jauh lebih kecil setelah dihitung dari satu bulan data penuh, bukan ekstrapolasi 10 hari; investasi S5 sendiri tetap $\pm$Rp1,0 juta (Subbab 4.4.3). Pada basis Juli 2026, hanya S5 yang modalnya kembali sebelum umur pakainya habis (21 dari 96 bulan); S1 dan S6 baru kembali modal setelah umur pakainya terlampaui, dan S4 tidak pernah kembali modal. Karena basis ini merupakan batas atas, keunggulan ekonomi S5 pun bergantung pada seberapa sering pola seperti Juli terjadi. Konsekuensi temuan ini terhadap arah solusi dibahas pada akhir Subbab 1.5.5.
+Dibanding C-251, payback seluruh alternatif memanjang. Penyebabnya bukan perubahan harga perangkat, melainkan basis masalah yang ternyata jauh lebih kecil setelah dihitung dari satu bulan data penuh, bukan ekstrapolasi 10 hari; investasi S5 sendiri tetap $\pm$Rp1,0 juta (Subbab 4.4.3). Pada basis Juli 2026, hanya S5 yang modalnya kembali sebelum umur pakainya habis (21 dari 96 bulan); S1 dan S6 baru kembali modal setelah umur pakainya terlampaui, dan S4 tidak pernah kembali modal. Karena basis ini merupakan batas atas, keunggulan ekonomi S5 pun bergantung pada berapa bulan dalam setahun kurtailmen benar-benar terjadi. Konsekuensi temuan ini terhadap arah solusi dibahas pada akhir Subbab 1.5.5.
 
 
 \setcounter{subsection}{1}
@@ -450,7 +450,7 @@ S1 Baterai & Baik: dapat menyimpan seluruh kurtailmen & Buruk/mahal: modal tidak
 S2 Kurangi PV & Sedang: puncak turun, produksi ikut turun & Buruk: kerugian jauh lebih besar daripada masalah & Sedang & Baik \\ \hline
 S3 Ekspor & Baik bila legal & Buruk: tidak diperhitungkan dalam tagihan & Baik & Sedang: perlu izin dan proteksi \textit{anti-islanding} \\ \hline
 S4 Timer & Buruk: buta cuaca dan kondisi aki & Buruk: biaya penggantian dan pemburukan aki lebih besar daripada manfaat & Buruk: perlu setel ulang manual & Sedang: tanpa proteksi \\ \hline
-S5 IoT & Baik: hampir seluruh surplus terserap (simulasi) & Baik: kembali modal $\pm$21 bulan; tetap dalam umurnya bila $\geq$ 26 \% bulan menyerupai Juli & Baik: ada kendali manual dan pemantauan & Baik: proteksi tegangan rendah semua kanal; relai 30 A berisolasi optokopler, sirkuit dilindungi MCB rumah; PUIL 2011 \\ \hline
+S5 IoT & Baik: hampir seluruh surplus terserap (simulasi) & Baik: kembali modal $\pm$21 bulan; tetap dalam umurnya bila kurtailmen terjadi $\geq$ $\pm$3 bulan per tahun & Baik: ada kendali manual dan pemantauan & Baik: proteksi tegangan rendah semua kanal; relai 30 A berisolasi optokopler, sirkuit dilindungi MCB rumah; PUIL 2011 \\ \hline
 S6 Diverter & Sedang: satu beban saja & Buruk/mahal & Baik: \textit{plug and play} & Baik: bersertifikat \\ \hline
 \textbf{Kesimpulan} &  &  &  & \textbf{S5 paling dipilih} \\ \hline
 \end{longtable}
@@ -540,12 +540,12 @@ Asumsi keuangan disesuaikan dengan kondisi saat laporan disusun (November 2026),
 85--96 & 571.311 & 7,734 & 368.201 & 2.642.349 \\ \hline
 \end{longtable}
 \endgroup
-Dengan basis Juli 2026, kumulatif nilai kini menjadi positif pada bulan ke-23 (payback terdiskonto 22,3 bulan): $\mathrm{NPV}_{96}$ = Rp2.642.349, IRR 4,69 \%/bulan ($\pm$73 \%/tahun), dan rasio B/C = (NPV + $C_0$) $\div$ $C_0$ = 3,64. S5 layak secara ekonomi bila pola kurtailmen seperti Juli terjadi setiap bulan; bila pola itu hanya terjadi pada sebagian bulan, payback memanjang (lihat Langkah 3). Hasil ini menggantikan NPV Rp7,01 juta, IRR 116,4 \%, dan B/C 7,68 pada C-251.
+Dengan basis Juli 2026, kumulatif nilai kini menjadi positif pada bulan ke-23 (payback terdiskonto 22,3 bulan): $\mathrm{NPV}_{96}$ = Rp2.642.349, IRR 4,69 \%/bulan ($\pm$73 \%/tahun), dan rasio B/C = (NPV + $C_0$) $\div$ $C_0$ = 3,64. S5 layak secara ekonomi pada skenario dasar (kurtailmen sepanjang tahun); bila kurtailmen hanya terjadi pada sebagian bulan, payback memanjang (lihat Langkah 3). Hasil ini menggantikan NPV Rp7,01 juta, IRR 116,4 \%, dan B/C 7,68 pada C-251.
 
 
 \subjudul{Langkah 3 -- Analisis sensitivitas}
 
-Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Karena data bulan lain tidak dipakai, skenario disusun menurut porsi bulan selama umur alat yang diasumsikan memiliki kurtailmen seperti Juli 2026 (36,19 kWh per bulan menurut Metode B); bulan lain dianggap tanpa kurtailmen. Rasio serapan 96,2 \% diambil dari simulasi ambang 98 \% pada data Juli. Pada Gambar~\ref{fig:a-1-2} porsi itu dinyatakan sebagai perkiraan lama kurtailmen dalam setahun: 2 bulan (17 \%), 6 bulan (50 \%), dan 1 tahun (100 \%).
+Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Skenario disusun menurut jumlah bulan kurtailmen dalam setahun. Pada bulan kurtailmen, besarnya sama dengan Juli 2026 (36,19 kWh per bulan menurut Metode B); bulan lain dianggap tanpa kurtailmen. Rasio serapan 96,2 \% diambil dari simulasi ambang 98 \% pada data Juli. Gambar~\ref{fig:a-1-2} memperlihatkan kurva lengkapnya dan menandai skenario 2 bulan, 6 bulan, dan 1 tahun.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -556,11 +556,11 @@ Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurt
 \hline
 \rowcolor[gray]{0.92} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Payback} \\ \hline
 \endhead
-Pola Juli pada 25 \% bulan, Metode B & 9,0 & 8,7 & 9.887 & 101 bln \\ \hline
-Pola Juli pada 50 \% bulan, Metode B & 18,1 & 17,4 & 22.461 & 45 bln \\ \hline
-Pola Juli pada 75 \% bulan, Metode B & 27,1 & 26,1 & 35.035 & 29 bln \\ \hline
-Setiap bulan seperti Juli, Metode A (pembanding) & 28,5 & 27,4 & 36.970 & 27 bln \\ \hline
-\textbf{Setiap bulan seperti Juli, Metode B (dasar)} & 36,2 & 34,8 & 47.609 & 21 bln \\ \hline
+Kurtailmen 3 bulan/tahun, Metode B & 9,0 & 8,7 & 9.887 & 101 bln \\ \hline
+Kurtailmen 6 bulan/tahun, Metode B & 18,1 & 17,4 & 22.461 & 45 bln \\ \hline
+Kurtailmen 9 bulan/tahun, Metode B & 27,1 & 26,1 & 35.035 & 29 bln \\ \hline
+12 bulan/tahun, Metode A (pembanding) & 28,5 & 27,4 & 36.970 & 27 bln \\ \hline
+\textbf{Kurtailmen 12 bulan/tahun, Metode B (dasar)} & 36,2 & 34,8 & 47.609 & 21 bln \\ \hline
 \end{longtable}
 \endgroup
 \begin{figure}[!tbp]
@@ -568,12 +568,12 @@ Setiap bulan seperti Juli, Metode A (pembanding) & 28,5 & 27,4 & 36.970 & 27 bln
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{a_02.png}
 \caption{Payback S5 terhadap perkiraan lama kurtailmen dalam setahun (basis Juli 2026)}\label{fig:a-1-2}
 \end{figure}
-Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (96 bulan), manfaat bersih minimum adalah 1.001.910 $\div$ 96 = Rp10.437/bulan, setara kurtailmen rata-rata $\pm$9,4 kWh/bulan, atau pola seperti Juli pada sedikitnya 26 \% bulan. Bila nilai waktu uang ikut dihitung ($\mathrm{NPV}_{96}$ $\geq$ 0), syaratnya naik menjadi $\pm$11,4 kWh/bulan atau 31 \% bulan. Kriteria ekonomi C-251 (payback $\leq$ 24 bulan) membutuhkan manfaat bersih Rp41.746/bulan, sedikit di bawah manfaat bulan Juli (Rp47.609), sehingga terpenuhi bila sedikitnya $\pm$88 \% bulan menyerupai Juli.
+Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (96 bulan), manfaat bersih minimum adalah 1.001.910 $\div$ 96 = Rp10.437/bulan, setara kurtailmen rata-rata $\pm$9,4 kWh/bulan, atau kurtailmen pada sedikitnya $\pm$3,1 bulan per tahun. Bila nilai waktu uang ikut dihitung ($\mathrm{NPV}_{96}$ $\geq$ 0), syaratnya naik menjadi $\pm$11,4 kWh/bulan atau $\pm$3,8 bulan per tahun. Kriteria ekonomi C-251 (payback $\leq$ 24 bulan) membutuhkan manfaat bersih Rp41.746/bulan, sedikit di bawah manfaat bulan Juli (Rp47.609), sehingga terpenuhi bila kurtailmen terjadi sedikitnya $\pm$10,6 bulan per tahun.
 
 
 \subjudul{Langkah 3b -- Alasan memakai bulan Juli 2026}
 
-Juli 2026 dipakai sebagai basis karena merupakan satu-satunya bulan dengan data DESS lengkap yang dipakai tim, dan seluruh angka masalah pada Subbab 1.1.2 diturunkan dari bulan yang sama. Bulan ini juga berada pada musim kemarau, ketika hari cerah banyak dan surplus siang paling mungkin muncul. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut \cite{z-Z29}.
+Juli 2026 dipakai sebagai basis karena tiga alasan. Pertama, data DESS bulan ini lengkap (8.590 sampel lima menit, 1--31 Juli) dan memuat hari cerah tanpa sampel penuh (8 Juli) yang dibutuhkan Metode B sebagai profil referensi; seluruh angka masalah pada Subbab 1.1.2 diturunkan dari bulan yang sama. Kedua, Juli berada pada musim kemarau, ketika hari cerah banyak dan surplus siang paling mungkin muncul, sehingga basis ini memberi batas atas manfaat yang jelas: bila S5 tidak layak pada intensitas Juli, S5 juga tidak akan layak pada bulan yang lebih berawan. Ketiga, ketidakpastian jumlah bulan kurtailmen dalam setahun ditangani dengan analisis sensitivitas pada Langkah 3 (2 sampai 12 bulan per tahun), sehingga kesimpulan tidak bergantung pada satu angka tahunan. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut \cite{z-Z29}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -595,7 +595,7 @@ Nilai energi terbuang & Rp52.283/bulan & Tarif Rp1.444,70/kWh \\ \hline
 Surplus terserap (simulasi) & 34,8 kWh/bulan & 96,2 \% $\times$ Metode B \\ \hline
 \end{longtable}
 \endgroup
-Pola bulan lain belum diketahui karena datanya tidak dipakai, dan pada musim hujan hari cerah lebih jarang sehingga aki diperkirakan lebih jarang penuh. Juli 2026 juga bulan yang tidak biasa: 99 \% sampelnya tanpa tegangan PLN (anomali A6 pada analisis data DESS), sehingga seluruh beban malam ditanggung aki dan PV. Karena itu hasil ``setiap bulan seperti Juli'' dibaca sebagai potensi pada rumah dengan pola surplus seperti Juli, misalnya rumah dengan rasio PV terhadap beban lebih besar atau PLTS \textit{off-grid}, sedangkan skenario dengan porsi bulan lebih kecil pada Langkah 3 menunjukkan batas bawah kelayakannya. Penjelasan yang sama dipakai pada Bab 6.
+Pola bulan lain belum diketahui karena datanya tidak dipakai, dan pada musim hujan hari cerah lebih jarang sehingga aki diperkirakan lebih jarang penuh. Juli 2026 juga bulan yang tidak biasa: 99 \% sampelnya tanpa tegangan PLN (anomali A6 pada analisis data DESS), sehingga seluruh beban malam ditanggung aki dan PV. Karena itu hasil skenario dasar dibaca sebagai potensi pada rumah yang surplusnya muncul sepanjang tahun, misalnya rumah dengan rasio PV terhadap beban lebih besar atau PLTS \textit{off-grid}, sedangkan skenario dengan bulan kurtailmen lebih sedikit pada Langkah 3 menunjukkan batas bawah kelayakannya. Penjelasan yang sama dipakai pada Bab 6.
 
 
 \subjudul{Langkah 4 -- Kedudukan alternatif S5 setelah koreksi angka}
