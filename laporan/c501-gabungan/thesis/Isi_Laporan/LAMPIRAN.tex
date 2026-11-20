@@ -1,6 +1,6 @@
 \lampiran{A}{DAFTAR ASUMSI, NILAI, DAN SUMBER}
 
-Tabel ini menghimpun angka yang dipakai di beberapa bab beserta sumbernya; bab lain merujuk angka tersebut dengan kodenya. Kode \textbf{R} untuk rumah studi kasus, \textbf{P} untuk purwarupa, dan \textbf{D} untuk analisis dampak.
+Kode \textbf{R} untuk rumah studi kasus, \textbf{P} untuk purwarupa, dan \textbf{D} untuk analisis dampak.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -16,7 +16,7 @@ R1 & Kapasitas PV & 4,95 kWp (9 $\times$ 550 Wp) & Narasumber 1 (inventaris sist
 R2 & Kapasitas baterai & 24 kWh (5 $\times$ 48 V $\times$ 100 Ah) & Narasumber 1; Data DESS Juli 2026: \textit{Battery Rating Voltage} 48 V, \textit{Battery Type} USER (setelan manual) \\ \hline
 R3 & Setelan \textit{bulk} dan \textit{float} inverter & 52,5 V (keduanya); \textit{cut-off} 45,5 V & Data DESS Juli 2026 (\textit{Bulk Charging Voltage}, \textit{Battery Float Voltage}, \textit{Battery Cut-Off Voltage}; tetap pada 8.590 sampel); Narasumber 1 \\ \hline
 R4 & Tarif listrik R-1/TR 1.300--2.200 VA & Rp1.444,70/kWh & \cite{a-A3}; tarif triwulan IV 2026 tidak berubah \\ \hline
-R5 & Kurtailmen (energi PV terbuang) Juli 2026 & 36,19 kWh/bulan; 5,2 \% potensi PV (metode hari referensi) & Data DESS Juli 2026, lembar Energi Terbuang Juli \cite{i-2}; Subbab 1.1.2. C-251: 936 kWh/tahun (gugur) \\ \hline
+R5 & Kurtailmen (energi PV terbuang) Juli 2026 & 36,19 kWh/bulan; 5,2 \% potensi PV & Data DESS Juli 2026, lembar Energi Terbuang Juli \cite{i-2}; Subbab 1.1.2. C-251: 936 kWh/tahun (gugur) \\ \hline
 R6 & Produksi PV Juli 2026 & 659,3 kWh/bulan ($\approx$21,3 kWh/hari) & Data DESS Juli 2026 (\textit{Today generation}, inverter) \\ \hline
 R7 & Hari kurtailmen Juli 2026 & 13 dari 31 hari; lama aki penuh 22,5 jam; terburuk 7,33 kWh (1 Juli) & Data DESS Juli 2026 \\ \hline
 R8 & Surplus terserap Juli 2026 & $\approx$34,8 kWh/bulan (96,2 \% $\times$ R5) & Data DESS Juli 2026; rasio serapan dari simulasi \textit{replay} firmware (ambang lepas 98 \% = firmware 18 Nov) yang dijalankan ulang khusus data Juli 2026 (19 Nov); syarat V \textless{} 12,7 V tidak dimodelkan \\ \hline

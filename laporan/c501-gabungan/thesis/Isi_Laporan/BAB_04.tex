@@ -3,7 +3,7 @@
 
 \section{Luaran Capstone Project beserta Spesifikasinya}\label{sec:4.1}
 
-Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap luaran (4.1.2). Luaran dan spesifikasi C-251 Bab 6 diperbarui mengikuti purwarupa yang benar-benar dibangun; perubahan dan alasannya dicatat di kolom terakhir tiap tabel.
+Subbab ini memuat perincian dari luaran yang dihasilkan pada sub-bagian 4.1.1 dan spesifikasi terukur setiap luaran pada sub-bagian 4.1.2. Luaran dan spesifikasi akan mengikuti purwarupa yang benar-benar dibangun dan telah dipamerkan di Capstone Expo. 
 
 
 \setcounter{subsection}{0}
@@ -22,7 +22,7 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 1 & Modul kendali JDSS EMS & PCB ESP32 buatan tim (catu LM7805/LM1117, konektor relai, INA226, PZEM-004T), modul relai 4 kanal, INA226 + \textit{shunt} 50 A/75 mV, PZEM-004T + CT, PZEM-015 sebagai meter tampilan, sekring F1--F5, dalam box plat besi 40 $\times$ 30 $\times$ 18 cm & Box panel; foto; berkas Gerber PCB & Kotak 20 $\times$ 15 $\times$ 8 cm dengan ESP32 DevKit dan adaptor AC-DC diganti PCB sendiri berpencatu aki; ditambah sensor DC \\ \hline
 2 & PLTS mini \textit{off-grid} 12 V & Panel 50 Wp pada rangka las, SCC PWM 30 A, 3 $\times$ VRLA 12 V 9 Ah paralel, inverter 300 W, charger aki sebagai cadangan pengisian & Purwarupa terpasang (Subbab 4.3.2.1--4.3.2.2) & SCC MPPT 20 A, aki 7 Ah, inverter 500 W, dan lampu halogen 500 W tidak dipakai \\ \hline
 3 & Beban penyerap surplus & CH1 pompa akuarium, CH2 pemanas akuarium, CH3 LED 10 W (wakil pengisian EV), CH4 cadangan; moda AUTO dan MANUAL per kanal & Tiga stop kontak beban & Simulasi pompa perkebunan menjadi pompa akuarium prioritas 1 (Subbab 1.5.7) \\ \hline
-4 & Firmware ESP32 & CSTC v2 (deteksi surplus dari kondisi aki), SoC \textit{Coulomb counting}, pelepasan bertingkat (pemanas dan LED pada SoC \textless{} 98 \%, pompa pada SoC \textless{} 90 \% atau V \textless{} 12,7 V), proteksi tegangan rendah kanal AUTO dan pemutus keras kanal MANUAL 11,5 V, mode uji (Serial), MQTT TLS, riwayat Firebase, NVS & firmware\_a02.ino versi 18 Nov; repositori & CSTC berbasis surplus terukur di atas FreeRTOS diganti logika berbasis kondisi aki dalam satu loop() \\ \hline
+4 & Firmware ESP32 & CSTC v2 (deteksi surplus dari kondisi aki), SoC \textit{Coulomb counting}, pelepasan bertingkat (pemanas dan LED pada SoC \textless{} 98 \%, pompa pada SoC \textless{} 90 \% atau V \textless{} 12,7 V), proteksi tegangan rendah kanal AUTO dan pemutus keras kanal MANUAL 11,5 V, mode uji (Serial), MQTT TLS, riwayat Firebase, NVS & firmware\_a02.ino; repositori & CSTC berbasis surplus terukur di atas FreeRTOS diganti logika berbasis kondisi aki dalam satu loop() \\ \hline
 5 & \textit{Dashboard} web & Aplikasi React di Vercel (lsh-a02.vercel.app): Beranda, Riwayat Data, Kendali Beban, Pengaturan, Simulasi Beban, Rumah 4,95 kWp; akun berperan admin/anggota/tamu & URL; tangkapan layar (Subbab 4.3.5) & Dashboard MQTT-over-WebSocket tanpa akun diganti aplikasi berperan dengan riwayat \\ \hline
 6 & Layanan dan pengolah data & Broker EMQX Cloud; Firebase Authentication dan Realtime Database (riwayat per menit, termasuk daya AC dan porsi nyala kanal; log kejadian); skrip ekspor\_riwayat.py & Konsol; berkas CSV & Riwayat SPIFFS di ESP32 diganti Firebase \\ \hline
 7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks langit cerah, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
@@ -33,9 +33,9 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 
 \setcounter{subsection}{1}
 
-\subsection{Spesifikasi Luaran dan Penjelasannya}\label{sec:4.1.2}
+\subsection{Spesifikasi Luaran}\label{sec:4.1.2}
 
-Tabel~\ref{tab:h-4-2} memuat 15 spesifikasi. Nomor spesifikasi C-251 dicantumkan agar penguji dapat menelusuri perubahannya. Spesifikasi yang tidak lagi dapat diukur atau tidak lagi bermakna pada purwarupa 12 V diganti, dan setiap spesifikasi diberi satu subbab uji di Bab 5 sesuai aturan tim. Ketercapaiannya dirangkum pada Bab 7.
+Lima belas spesifikasi luaran dirinci pada Tabel~\ref{tab:h-4-2}.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0700\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1501\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -263,7 +263,7 @@ Pemisahan dua jalur ini adalah keputusan arsitektur yang sama dengan C-251: putu
 
 \subsection{Implementasi Hardware}\label{sec:4.3.2}
 
-Purwarupa adalah PLTS \textit{off-grid} 12~V skala meja yang dilengkapi modul kendali. Gambar~\ref{fig:i-4-1} memperlihatkan diagram satu garisnya. Sisi DC menghubungkan panel, SCC, aki, \textit{shunt}, BUS DC, inverter, dan PCB kendali. Sisi AC menghubungkan inverter, CT PZEM-004T, relai, dan tiga stop kontak beban. Seluruh fuse, SCC, \textit{shunt}, terminal, PCB, dan relai berada di dalam box panel. Aki dan inverter berada di luar box, di papan dasar di sebelahnya, karena berat aki (sekitar 7,5~kg untuk tiga unit) dan kebutuhan ventilasi aki VRLA serta inverter \cite{i-6}.
+Purwarupa adalah PLTS \textit{off-grid} 12~V skala meja yang dilengkapi modul kendali. Gambar~\ref{fig:i-4-1} memperlihatkan \textit{single line diagram}-nya. Sisi DC menghubungkan panel, SCC, aki, \textit{shunt}, BUS DC, inverter, dan PCB kendali. Sisi AC menghubungkan inverter, CT PZEM-004T, relai, dan tiga stop kontak beban. Seluruh fuse, SCC, \textit{shunt}, terminal, PCB, dan relai berada di dalam box panel. Aki dan inverter berada di luar box, di papan dasar di sebelahnya, karena berat aki (sekitar 7,5~kg untuk tiga unit) dan kebutuhan ventilasi aki VRLA serta inverter \cite{i-6}.
 
 \begin{figure}[!tbp]
 \centering
@@ -352,7 +352,7 @@ Box berdiri di atas rangka besi las yang juga menopang panel surya di bagian ata
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{i_06.png}
-\caption{Gambar kerja dudukan panel dan box}\label{fig:i-4-4}
+\caption{Gambar kerja dudukan panel dan box }\label{fig:i-4-4}
 \end{figure}
 
 \setcounter{subsubsection}{2}
@@ -423,8 +423,8 @@ Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim
 \hline
 \rowcolor[gray]{0.82} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
 \endhead
-Terminal catu KF301 2 pin (RAB) & BUS+ melalui F4 2 A, BUS$-$ & Masukan 10,5--14,4 V & F4 dicabut saat mengunggah firmware lewat USB, agar catu USB dan LM7805 tidak saling mengumpani \\ \hline
-H1 & Modul relai 4 kanal & 5 V, GND, IN1 GPIO33 (pompa), IN2 GPIO25 (pemanas), IN3 GPIO26 (LED), IN4 GPIO27 (cadangan) & Aktif-LOW; urutan mengikuti firmware 18 November (dokumen PCB awal menulis 26/25/33/32) \\ \hline
+Terminal catu KF301 2 pin (RAB) & BUS+ melalui F4 2 A, BUS$-$ & Masukan 10,5--14,4 V & F4 dicabut saat mengunggah firmware lewat USB, agar catu USB dan LM7805 tidak saling konflik daya \\ \hline
+H1 & Modul relai 4 kanal & 5 V, GND, IN1 GPIO33 (pompa), IN2 GPIO25 (pemanas), IN3 GPIO26 (LED), IN4 GPIO27 (cadangan) & Aktif-LOW \\ \hline
 H2 & PZEM-004T v3 & 3,3 V (pin 1), GND, RX2 GPIO16, TX2 GPIO17 & UART2, Modbus-RTU 9600 baud \\ \hline
 H5 & INA226 & 3,3 V, GND, SDA GPIO21, SCL GPIO22 & $I^2$C alamat 0x40; \textit{shunt} eksternal, resistor R100 modul dilepas \\ \hline
 \end{longtable}
@@ -499,7 +499,7 @@ CH3 & 26 & Lampu LED rumah (maket EV) & 10~W & Pengisian kendaraan listrik (prio
 CH4 & 27 & Cadangan, dijaga padam & -- & -- \\ \hline
 \end{longtable}
 \endgroup
-Pemetaan GPIO di atas sama dengan firmware yang dipakai saat Capstone Expo dan firmware akhir (RELAY\_PINS = \{33, 25, 26\}). Dokumen PCB awal menulis IN1 GPIO26, IN2 GPIO25, IN3 GPIO33, IN4 GPIO32. Pemetaan pada Tabel~\ref{tab:i-4-3} mengikuti firmware 18 November.
+Pemetaan GPIO di atas sama dengan firmware yang dipakai saat Capstone Expo dan firmware akhir (RELAY\_PINS = \{33, 25, 26\}). Dokumen PCB awal menulis IN1 GPIO26, IN2 GPIO25, IN3 GPIO33, IN4 GPIO32; pemetaan pada Tabel~\ref{tab:i-4-3} mengikuti firmware 18 November.
 
 Pompa, pemanas, dan LED dipakai sebagai pengganti beban rumah berdaya besar karena daya panel 50~Wp. Urutan prioritas bawaan dan alasannya dibahas pada Subbab~4.3.3. Urutan disimpan di NVS ESP32 dan ditampilkan di \textit{dashboard}.
 
@@ -523,7 +523,7 @@ Kuning-hijau tidak dipakai karena merupakan warna arde \cite{h-H6}.
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{i_07.png}
-\caption{\textit{Wiring} sisi DC dan posisi sekring}\label{fig:i-4-5}
+\caption{\textit{Wiring} sisi DC}\label{fig:i-4-5}
 \end{figure}
 \begin{figure}[!tbp]
 \centering
@@ -571,8 +571,7 @@ Untuk keselamatan, penyambungan dilakukan dengan urutan berikut \cite{i-6}:
 
 5. Inverter dinyalakan, lalu beban dicolokkan.
 
-Pelepasan dilakukan dengan urutan sebaliknya.
-
+Pelepasan dilakukan dengan urutan sebaliknya. 
 
 % --- bagian Zhafran ---
 
@@ -1225,8 +1224,7 @@ Proyek Vercel lsh-a02 diimpor dari repositori GitHub cabang main dengan preset V
 
 \section{Rancangan Anggaran Biaya (RAB)}\label{sec:4.4}
 
-Templat C-501 tidak memuat subbab RAB; subbab ini ditambahkan sebagai bukti spesifikasi biaya $\leq$ Rp3.000.000 (spesifikasi no. 10 C-251). Plafon anggaran tetap Rp3.000.000.
-
+Subbab ini ditambahkan untuk menjelaskan spesifikasi rancangan anggaran biaya purwarupa.
 
 \setcounter{subsection}{0}
 

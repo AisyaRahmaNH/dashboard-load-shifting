@@ -71,9 +71,7 @@ Dapat diwujudkan pada purwarupa & Tidak: $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ ti
 \end{longtable}
 \endgroup
 
-Berdasarkan perbandingan tersebut, metode yang dipilih adalah \textit{rule-based} dengan ambang kondisi aki. Pada metode ini, ESP32 membaca tegangan, arus, dan SoC aki untuk mengenali saat aki sudah penuh dan daya panel mulai dipangkas SCC. Selama kondisi itu berlangsung, beban dinyalakan satu per satu menurut prioritas, lalu dilepas kembali mulai dari prioritas terendah ketika SoC atau tegangan aki turun. Kelebihannya, metode ini hanya membutuhkan besaran yang memang terukur pada purwarupa, ringan dijalankan pada ESP32, dan setiap keputusannya mudah ditelusuri dari log. Aturan kendali ini selanjutnya disebut CSTC v2 (\textit{Cascaded SoC--Surplus Threshold Control} versi 2), yaitu pengembangan dari CSTC pada rancangan C-251 yang semula mengenali surplus dari selisih daya. Penilaian lengkapnya disajikan pada Subbab~\ref{sec:3.6}, sedangkan nilai ambang dan alur programnya dirinci pada Bab~4.
-
-\setcounter{section}{1}
+Pemilihan metode kendali yang dipakai pada alat dibahas pada Subbab~\ref{sec:3.6}.
 
 \setcounter{section}{1}
 
@@ -83,11 +81,11 @@ Sebelum memilih sensor, perlu ditetapkan dulu \textit{besaran apa} yang dibutuhk
 
 Saat purwarupa dirakit, rumusan itu ternyata tidak dapat diwujudkan, karena tiga alasan:
 
-1. PZEM-004T di sisi AC hanya melihat daya beban, tidak melihat daya PV maupun daya pengisian baterai.
-
-2. Daya panel yang sedang dipangkas SCC tidak dapat diukur secara langsung oleh sensor apa pun, karena daya itu memang tidak dihasilkan.
-
-3. Tanda paling langsung bahwa pemangkasan terjadi justru ada di sisi DC: tegangan baterai yang ditahan SCC pada setelan \textit{float} dengan arus pengisian yang kecil (Subbab~2.2.3).
+\begin{enumerate}
+\item PZEM-004T di sisi AC hanya melihat daya beban, tidak melihat daya PV maupun daya pengisian baterai.
+\item Daya panel yang sedang dipangkas SCC tidak dapat diukur secara langsung oleh sensor apa pun, karena daya itu memang tidak dihasilkan.
+\item Tanda paling langsung bahwa pemangkasan terjadi justru ada di sisi DC: tegangan baterai yang ditahan SCC pada setelan \textit{float} dengan arus pengisian yang kecil (Subbab~2.2.3).
+\end{enumerate}
 
 Karena itu, kebutuhan pengukuran pada C-501 adalah \textbf{tegangan dan arus baterai di sisi DC} untuk keputusan kendali, ditambah \textbf{daya AC beban} untuk pemantauan dan perhitungan energi terserap. Tiga kelompok metode ditinjau terhadap kebutuhan itu.
 
@@ -131,7 +129,7 @@ Keterbatasannya ada dua:
 
 \subsection{Komparasi Metode Pengukuran Daya}\label{sec:3.2.4}
 
-Tabel~3.1 membandingkan ketiga metode terhadap kebutuhan sistem A-02.
+Tabel~\ref{tab:i-3-1} membandingkan ketiga metode terhadap kebutuhan sistem A-02.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -147,20 +145,9 @@ Dapat menandai surplus (aki penuh) & Sebagian, perlu kalibrasi arus DC kecil & Y
 Cocok untuk \textit{Coulomb counting} & Kurang (\textit{offset} Hall) & Ya (resolusi $\pm$1,7~mA) & Tidak \\ \hline
 Beban pengolahan di ESP32 & Tinggi (sampling, RMS) & Rendah ($I^2$C) & Rendah (UART) \\ \hline
 Kalibrasi & Per kanal & Hanya \textit{offset} arus & Tidak perlu (pabrik) \\ \hline
-Peran di sistem A-02 & Tidak dipakai & \textbf{Sensor keputusan kendali} & Pemantauan daya AC dan energi beban \\ \hline
 \end{longtable}
 \endgroup
-Dari tabel tersebut, metode pengukuran ditetapkan sebagai berikut:
-
-1. \textbf{INA226 dengan} \textbf{\textit{shunt}} \textbf{50~A/75~mV} dipakai sebagai sensor keputusan kendali. Logika kendali membutuhkan kondisi baterai (tegangan \textit{float}, arus ekor, SoC), dan hanya pengukuran di sisi DC yang dapat memberikannya.
-
-2. \textbf{PZEM-004T tetap dipakai}, tetapi perannya bergeser dari masukan kendali (rencana C-251) menjadi pemantauan daya AC dan pencatatan energi beban. Energi per kanal dihitung dari riwayat per menit (porsi waktu nyala tiap kanal dan rata-rata daya AC) karena hanya ada satu CT untuk semua beban.
-
-3. \textbf{Sensor diskret tidak dipakai}, karena beban kalibrasi dan pengolahan sinyalnya tidak memberi keunggulan dibanding modul digital pada skala purwarupa.
-
-4. \textbf{PZEM-015} dipasang sebagai tampilan lokal di pintu box dan sebagai pembanding independen INA226; tidak dibaca ESP32.
-
-Perubahan dari rencana C-251 ini dijelaskan secara kronologis pada Subbab~5.2 (\textit{Improvement}).
+Pemilihan metode pengukuran yang dipakai pada alat dibahas pada Subbab~\ref{sec:3.6}.
 
 
 \setcounter{section}{2}
@@ -190,12 +177,14 @@ Broker terkelola disediakan penyedia layanan, lengkap dengan TLS, akun pengguna,
 
 Eclipse Mosquitto adalah broker sumber terbuka yang ringan dan dapat dijalankan di komputer lokal atau \textit{virtual private server} (VPS). Tim memegang kendali penuh atas data dan konfigurasi, tanpa batas kuota. Konsekuensinya, tim harus menyediakan server yang menyala terus, alamat publik atau domain, sertifikat TLS beserta pembaruannya, serta pembaruan keamanan. Server lokal di jaringan kampus atau rumah juga tidak dapat dijangkau dari luar tanpa \textit{port forwarding}. Untuk broker Mosquitto, VPS paling kecil (1--2 vCPU, RAM 1--2 GB) sudah cukup, dengan biaya kira-kira Rp40.000--Rp160.000 per bulan di penyedia lokal; biaya dan beban perawatan itu tidak sebanding untuk purwarupa.
 
-Sebagai pembanding tambahan, perintah dari \textit{dashboard} juga dapat dikirim tanpa MQTT, yaitu dengan HTTP: ESP32 membaca perintah dari basis data secara berkala (\textit{polling}). Cara ini tidak memerlukan broker, tetapi waktu tanggap perintah sama dengan selang \textit{polling}, dan setiap permintaan HTTPS membawa \textit{overhead} jabat tangan yang besar. Pada sistem ini HTTP(S) tetap dipakai, tetapi hanya untuk riwayat per menit ke Firebase (Subbab 3.4).
+Sebagai pembanding tambahan, perintah dari \textit{dashboard} juga dapat dikirim tanpa MQTT, yaitu dengan HTTP: ESP32 membaca perintah dari basis data secara berkala (\textit{polling}). Cara ini tidak memerlukan broker, tetapi waktu tanggap perintah sama dengan selang \textit{polling}, dan setiap permintaan HTTPS membawa \textit{overhead} jabat tangan yang besar.
 
 
 \setcounter{subsection}{3}
 
 \subsection{Komparasi Metode Komunikasi}\label{sec:3.3.4}
+
+Tabel~\ref{tab:z-3-2} membandingkan kelima pilihan tersebut terhadap kebutuhan komunikasi sistem.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1503\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -214,12 +203,13 @@ Perintah ke ESP32 & Didorong broker & Didorong broker & Didorong broker & Didoro
 Akses dari peramban & WebSocket & WebSocket aman (8084) & WebSocket aman & Perlu dikonfigurasi & HTTPS \\ \hline
 \end{longtable}
 \endgroup
+Pemilihan metode komunikasi yang dipakai pada alat dibahas pada Subbab~\ref{sec:3.6}.
 
 \setcounter{section}{3}
 
 \section{Metode Penyimpanan Data dan Dashboard}\label{sec:3.4}
 
-Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dengan dua pilihan, yaitu ThingSpeak (\textit{cloud}) dan Node-RED (\textit{self-hosted}). Pada C-501 subbab ini dipisah dari metode komunikasi dan ditambah pilihan ketiga yang akhirnya dipakai, yaitu Firebase dengan \textit{dashboard} web kustom. Kebutuhan yang harus dipenuhi diturunkan dari janji C-251 dan dari cara purwarupa dioperasikan:
+Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dengan dua pilihan, yaitu ThingSpeak (\textit{cloud}) dan Node-RED (\textit{self-hosted}). Pada C-501 subbab ini dipisah dari metode komunikasi dan ditambah pilihan ketiga, yaitu Firebase dengan \textit{dashboard} web kustom. Kebutuhan yang harus dipenuhi diturunkan dari janji C-251 dan dari cara purwarupa dioperasikan:
 
 \begin{enumerate}
 \item menampilkan data purwarupa secara langsung (telemetri tiap 2 detik) dan riwayatnya per menit;
@@ -231,14 +221,14 @@ Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dengan dua piliha
 
 \setcounter{subsection}{0}
 
-\subsection{Platform Cloud Siap Pakai (ThingSpeak)}\label{sec:3.4.1}
+\subsection{\textit{Platform} Cloud (ThingSpeak)}\label{sec:3.4.1}
 
 ThingSpeak menyediakan pengumpulan, penyimpanan, dan visualisasi data mendekati \textit{real-time} \textcolor{red}{\cite{a-A26}}. Perangkat mengirim data melalui HTTP atau MQTT ke sebuah \textit{channel} yang berisi paling banyak delapan kolom (\textit{field}), lalu ThingSpeak menampilkan grafik setiap kolom dan dapat menjalankan analisis MATLAB. Keunggulannya adalah penyiapan yang sangat cepat dan tanpa server. Kelemahannya terletak pada lisensi gratis yang hanya untuk penggunaan nonkomersial, paling banyak 3 juta pesan per tahun dan 4 \textit{channel}, dengan selang pembaruan minimum 15 detik \textcolor{red}{\cite{a-A26}}, sehingga telemetri 2 detik tidak dapat diteruskan. Tampilan grafik juga baku dan tidak menyediakan kendali relai berperan.
 
 
 \setcounter{subsection}{1}
 
-\subsection{Platform Self-Hosted (Node-RED)}\label{sec:3.4.2}
+\subsection{Platform \textit{Self-Hosted} (Node-RED)}\label{sec:3.4.2}
 
 Node-RED adalah alat pemrograman berbasis alur (\textit{flow-based}) di atas Node.js. Logika disusun dengan menyambungkan simpul (\textit{node}) secara visual, misalnya simpul MQTT, fungsi, basis data, dan simpul \textit{dashboard} untuk grafik serta tombol \textcolor{red}{\cite{a-A45}}. Bila dipasang bersama broker dan basis data di server sendiri, data sepenuhnya dimiliki pengguna dan logika otomasi sangat fleksibel. Kelemahannya, harus ada server yang menyala 24 jam (VPS berbayar atau komputer mini di rumah), pengelolaan keamanan dan pembaruan menjadi tanggung jawab tim, dan pengaturan hak akses per peran memerlukan konfigurasi tambahan. Studi PV \textit{monitoring} berbasis IoT menunjukkan pola serupa: Node-RED biasanya dipasangkan dengan broker Mosquitto, InfluxDB, dan Grafana di server sendiri \textcolor{red}{\cite{a-A45}}.
 
@@ -256,7 +246,7 @@ Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada 
 
 \subsection{Komparasi Platform Penyimpanan dan Dashboard}\label{sec:3.4.4}
 
-\textcolor{red}{Tabel~\ref{tab:a-3-1} membandingkan ketiga platform berdasarkan sifat masing-masing, lalu Tabel~\ref{tab:a-3-2} menilainya terhadap kebutuhan di awal subbab dengan matriks keputusan berbobot berskor 1--5, sama dengan matriks pada Subbab~\ref{sec:3.6}. Keamanan dan kendali manual diberi bobot terbesar (masing-masing 0,25) karena berkaitan langsung dengan keselamatan beban.}
+\textcolor{red}{Tabel~\ref{tab:a-3-1} membandingkan ketiga platform berdasarkan sifat masing-masing.} Keamanan dan kendali manual menjadi pertimbangan utama karena berkaitan langsung dengan keselamatan beban.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2618\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2978\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -277,35 +267,8 @@ Biaya & Gratis (nonkomersial) & Biaya server/listrik & Gratis (Spark + Vercel Ho
 Kepemilikan data & Pihak ketiga & Penuh di pengguna & Pihak ketiga (ekspor JSON tersedia) \\ \hline
 \end{longtable}
 \endgroup
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2096\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{\textcolor{red}{Matriks keputusan berbobot platform penyimpanan dan dashboard}}\label{tab:a-3-2}\\
-\hline
-\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Kriteria (bobot)}} & \textbf{\textcolor{red}{ThingSpeak}} & \textbf{\textcolor{red}{Node-RED}} & \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Kriteria (bobot)}} & \textbf{\textcolor{red}{ThingSpeak}} & \textbf{\textcolor{red}{Node-RED}} & \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
-\endhead
-\textcolor{red}{Keamanan \& hak akses per peran (0,25)} & \textcolor{red}{2} & \textcolor{red}{3} & \textcolor{red}{5} \\ \hline
-\textcolor{red}{Kendali manual realtime \& integrasi MQTT (0,25)} & \textcolor{red}{1} & \textcolor{red}{4} & \textcolor{red}{5} \\ \hline
-\textcolor{red}{Biaya operasional (0,15)} & \textcolor{red}{5} & \textcolor{red}{2} & \textcolor{red}{5} \\ \hline
-\textcolor{red}{Kemudahan pengembangan \& pemeliharaan (0,15)} & \textcolor{red}{5} & \textcolor{red}{2} & \textcolor{red}{3} \\ \hline
-\textcolor{red}{Penyimpanan riwayat (0,10)} & \textcolor{red}{3} & \textcolor{red}{5} & \textcolor{red}{4} \\ \hline
-\textcolor{red}{Fleksibilitas tampilan (0,10)} & \textcolor{red}{2} & \textcolor{red}{3} & \textcolor{red}{5} \\ \hline
-\textbf{\textcolor{red}{Skor terbobot}} & \textbf{\textcolor{red}{2,75}} & \textbf{\textcolor{red}{3,15}} & \textbf{\textcolor{red}{4,60}} \\ \hline
-\end{longtable}
-\endgroup
-\begin{equation}\label{eq:a-3-1}
-\textcolor{red}{(0{,}25 \times 5) + (0{,}25 \times 5) + (0{,}15 \times 5) + (0{,}15 \times 3) + (0{,}10 \times 4) + (0{,}10 \times 5) = 4{,}60}
-\end{equation}
-\textcolor{red}{Firebase dengan \textit{dashboard} kustom memperoleh skor tertinggi (4,60), jauh di atas Node-RED (3,15) dan ThingSpeak (2,75). ThingSpeak paling mudah disiapkan dan gratis, tetapi tidak memiliki hak akses per peran maupun kendali kanal. Node-RED unggul dalam penyimpanan riwayat karena basis datanya milik sendiri, tetapi memerlukan server yang menyala 24 jam beserta biaya dan perawatannya. Firebase hanya kalah pada kemudahan pengembangan, karena aplikasi webnya harus ditulis sendiri. Firebase dengan \textit{dashboard} web kustom karena itu dipilih dengan justifikasi berikut.}
-
-\begin{enumerate}
-\item Hak akses per peran ditegakkan di server oleh Security Rules, sehingga kendali kanal dan perubahan pengaturan tidak dapat dilakukan tamu walaupun memanggil basis data secara langsung.
-\item Telemetri 2 detik dari ESP32 diteruskan broker langsung ke peramban, sedangkan riwayat per menit disimpan ESP32 sendiri lewat REST API. Tidak ada server perantara yang harus menyala 24 jam.
-\item Biaya operasional Rp0: Firebase Spark, Vercel Hobby, dan EMQX Serverless gratis, sesuai Subbab 9.2 C-251.
-\item Tampilan dapat dirancang khusus untuk menjelaskan logika sistem, misalnya alur energi, status logika SoC, dan data rumah studi kasus, yang tidak tersedia pada grafik baku ThingSpeak atau Node-RED.
-\end{enumerate}
+% [DIHAPUS] tabel penilaian kualitatif; diganti matriks berbobot skor 1--5 pada Subbab 3.6.4
+Pemilihan platform penyimpanan dan \textit{dashboard} yang dipakai pada alat dibahas pada Subbab~\textcolor{red}{\ref{sec:3.6.4}}.
 
 \setcounter{section}{4}
 
@@ -344,7 +307,7 @@ Batas 2 \% ini berorde sama dengan penalti 1,04 \% pada C-251 (1,5 kW $\times$ 1
 
 \subsection{Kecilnya Nilai Tambah Peramalan terhadap Kendali Reaktif}\label{sec:3.5.3}
 
-C-251 mengutip bahwa strategi \textit{persistence}, yaitu menganggap kondisi berikutnya sama dengan kondisi sekarang, hanya sekitar 4,4 \% lebih buruk dibanding peramalan sempurna. Terlepas dari angka itu, batas atas manfaat peramalan pada sistem ini dapat dihitung sendiri: peramalan sempurna paling banyak memulihkan energi yang hilang selama jeda reaktif ($\leq$ 2,5 Wh per kejadian, \textcolor{red}{Persamaan~\ref{eq:h-3-1}}) dan menghindari pinjaman aki yang memang disengaja ($\leq$ 7 Wh, \textcolor{red}{Persamaan~\ref{eq:h-3-2}}). Sebaliknya, peramalan menambah pemodelan, kebutuhan data cuaca, dan ketergantungan pada internet, padahal lintasan keputusan sistem ini dirancang tetap berjalan tanpa internet (Subbab 4.2.4). C-251 sudah menetapkan bahwa peramalan baru dipertimbangkan bila pengujian lapangan menunjukkan kehilangan akibat jeda reaktif melebihi 5 \% kurtailmen; ketentuan itu tetap dipakai.
+C-251 mengutip bahwa strategi \textit{persistence}, yaitu menganggap kondisi berikutnya sama dengan kondisi sekarang, hanya sekitar 4,4 \% lebih buruk dibanding peramalan sempurna. Terlepas dari angka itu, batas atas manfaat peramalan pada sistem ini dapat dihitung sendiri: peramalan sempurna paling banyak memulihkan energi yang hilang selama jeda reaktif ($\leq$ 2,5 Wh per kejadian, Persamaan 3.1) dan menghindari pinjaman aki yang memang disengaja ($\leq$ 7 Wh, Persamaan 3.2). Sebaliknya, peramalan menambah pemodelan, kebutuhan data cuaca, dan ketergantungan pada internet, padahal lintasan keputusan sistem ini dirancang tetap berjalan tanpa internet (Subbab 4.2.4). C-251 sudah menetapkan bahwa peramalan baru dipertimbangkan bila pengujian lapangan menunjukkan kehilangan akibat jeda reaktif melebihi 5 \% kurtailmen; ketentuan itu tetap dipakai.
 
 
 \setcounter{subsection}{3}
@@ -370,6 +333,50 @@ Pemilihan dilakukan dengan mempertimbangkan empat kendala: (1) \textbf{masukan y
 \subsection{Matriks Keputusan Metode Kendali}\label{sec:3.6.2}
 
 Matriks keputusan berbobot disusun dengan lima kriteria dan skor 1--5. Bobot terbesar diberikan pada ketersediaan masukan, karena metode yang masukannya tidak dapat diukur tidak dapat diwujudkan sama sekali, sebaik apa pun kinerjanya di literatur.
+
+Bobot diturunkan dari kendala pada Subbab~\ref{sec:3.6.1}. Dua kriteria yang berasal dari kendala keras, yaitu ketersediaan masukan dan kesesuaian dengan ESP32, diberi bobot terbesar, sedangkan tiga kriteria lainnya diberi bobot sama. Skor setiap metode mengikuti rubrik pada Tabel~\ref{tab:z-3-3r}, sehingga setiap angka pada matriks dapat ditelusuri dasarnya.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Rubrik penilaian metode kendali}\label{tab:z-3-3r}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\endhead
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Ketersediaan masukan terukur (bobot 0,30)}} \\ \hline
+5 & Semua masukan diperoleh langsung dari sensor \\ \hline
+4 & Masukan dapat diperoleh dari sensor purwarupa, tetapi bergantung pada rancangan variabel masukannya \\ \hline
+3 & Sebagian masukan harus diturunkan atau ditaksir dari besaran lain \\ \hline
+2 & Membutuhkan data latih atau simulator tambahan di luar sensor purwarupa \\ \hline
+1 & Masukan utama ($P_\mathrm{PV}$, $P_\mathrm{isi}$, atau prakiraan) tidak dapat diukur pada purwarupa \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kesesuaian \textit{embedded} ESP32 (bobot 0,25)}} \\ \hline
+5 & Tiap siklus hanya berisi perbandingan ambang dan aritmetika sederhana \\ \hline
+4 & Operasi sederhana, tetapi memerlukan tabel atau penapisan tambahan yang cukup besar \\ \hline
+3 & Tiap siklus memerlukan fuzzifikasi, evaluasi basis aturan, dan defuzzifikasi \\ \hline
+2 & Tiap siklus memerlukan perhitungan model atau optimasi ringan \\ \hline
+1 & Memerlukan pemecah MILP atau pelatihan yang tidak layak dijalankan pada ESP32 \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Keterverifikasian dan keamanan aki (bobot 0,15)}} \\ \hline
+5 & Deterministik tiap keputusan dapat ditelusuri ke satu aturan dan batas pemakaian isi aki dijamin oleh aturan lepas \\ \hline
+4 & Deterministik dan dapat ditelusuri, tetapi keamanan aki bergantung pada besaran yang tidak terukur pada purwarupa \\ \hline
+3 & Keputusan merupakan hasil interaksi banyak aturan dan fungsi keanggotaan sehingga lebih sulit ditelusuri \\ \hline
+2 & Keputusan berasal dari hasil optimasi yang bergantung pada ketepatan model \\ \hline
+1 & Kebijakan bersifat kotak hitam dan keamanannya sulit diverifikasi \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kinerja penyerapan surplus menurut literatur (bobot 0,15)}} \\ \hline
+5 & Dilaporkan optimal atau paling tinggi pada literatur \\ \hline
+4 & Dilaporkan baik untuk tujuan penyerapan surplus dengan penalaan aturan atau ambang yang tepat \\ \hline
+3 & Dilaporkan cukup, tetapi sering meleset dari waktu surplus \\ \hline
+2 & Kinerja hanya baik pada kondisi tertentu \\ \hline
+1 & Tidak ada bukti kinerja yang relevan \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Implementasi dalam waktu Capstone (bobot 0,15)}} \\ \hline
+5 & Dapat dibangun dan diuji dengan perangkat dan pengetahuan yang sudah dimiliki tim dalam hitungan hari \\ \hline
+4 & Dapat dibangun dalam waktu Capstone, tetapi membutuhkan sensor atau perangkat tambahan \\ \hline
+3 & Membutuhkan penalaan berulang yang menambah risiko jadwal \\ \hline
+2 & Membutuhkan pemodelan atau pengumpulan data yang sebagian besar berada di luar jadwal \\ \hline
+1 & Membutuhkan model, data, atau pelatihan yang tidak dapat diselesaikan dalam waktu Capstone \\ \hline
+\end{longtable}
+\endgroup
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3299\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1344\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -398,6 +405,50 @@ Metode \textit{rule-based} berbasis kondisi aki memperoleh skor tertinggi (4,85)
 
 \subsection{Matriks Keputusan Metode Komunikasi}\label{sec:3.6.3}
 
+Matriks keputusan metode komunikasi disusun dengan cara yang sama. Bobot terbesar diberikan pada keamanan karena perintah dari \textit{dashboard} menggerakkan relai beban 220 V. Skor setiap pilihan mengikuti rubrik pada Tabel~\ref{tab:z-3-4r}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Rubrik penilaian metode komunikasi}\label{tab:z-3-4r}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\endhead
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Keamanan: TLS, autentikasi, ACL (bobot 0,30)}} \\ \hline
+5 & TLS dan autentikasi pengguna tersedia bawaan dari penyedia layanan \\ \hline
+4 & Dapat diamankan dengan TLS dan autentikasi, tetapi harus dikonfigurasi dan dirawat sendiri \\ \hline
+3 & Hanya salah satu dari TLS atau autentikasi yang tersedia \\ \hline
+2 & Keamanan terbatas, misalnya autentikasi tanpa enkripsi \\ \hline
+1 & Tanpa autentikasi dan pemisahan topik, sehingga siapa pun dapat menerbitkan perintah \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Biaya (bobot 0,15)}} \\ \hline
+5 & Gratis untuk kebutuhan purwarupa \\ \hline
+4 & Gratis, tetapi berisiko berbayar bila kebutuhan sedikit bertambah \\ \hline
+3 & Biaya bulanan kecil, misalnya VPS $\pm$Rp40.000--Rp160.000 per bulan \\ \hline
+2 & Biaya bulanan menengah yang membebani anggaran \\ \hline
+1 & Biaya di luar anggaran proyek \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Tanpa server yang dirawat (bobot 0,15)}} \\ \hline
+5 & Tidak ada server yang harus dirawat tim \\ \hline
+4 & Server dikelola penyedia, tetapi tim perlu melakukan konfigurasi berkala \\ \hline
+3 & Tim merawat sebagian komponen server, misalnya sertifikat atau pembaruan \\ \hline
+2 & Tim merawat server, tetapi tidak perlu menyediakan alamat publik sendiri \\ \hline
+1 & Tim harus menyediakan dan merawat server, alamat publik, sertifikat, dan pembaruan keamanan \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kuota dan keandalan layanan (bobot 0,20)}} \\ \hline
+5 & Kuota tidak terbatas dan keandalan dijamin penyedia \\ \hline
+4 & Kuota jauh di atas kebutuhan ($\pm$10 GB/bulan terhadap kebutuhan $\pm$0,58--1,17 GB/bulan pada Subbab 4.3.4.1) \\ \hline
+3 & Kuota cukup untuk penggunaan normal tetapi dapat terlampaui (1 GB/bulan, terlampaui bila tiga \textit{dashboard} terbuka terus), atau keandalan bergantung pada server sendiri \\ \hline
+2 & Kuota sering mendekati batas kebutuhan \\ \hline
+1 & Tanpa jaminan ketersediaan layanan \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Risiko integrasi dan jadwal (bobot 0,20)}} \\ \hline
+5 & Sudah terintegrasi dan teruji pada purwarupa \\ \hline
+4 & Mudah diintegrasikan dan banyak contohnya, tetapi belum diuji pada purwarupa \\ \hline
+3 & Perlu integrasi ulang pada firmware dan \textit{dashboard} \\ \hline
+2 & Perlu menyiapkan server, domain, dan sertifikat sebelum dapat diintegrasikan \\ \hline
+1 & Belum ada dukungan pustaka yang memadai untuk ESP32 atau peramban \\ \hline
+\end{longtable}
+\endgroup
+
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3616\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1598\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks keputusan berbobot metode komunikasi}\label{tab:z-3-4}\\
@@ -420,21 +471,101 @@ EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,
 
 \setcounter{subsection}{3}
 
-\subsection{Justifikasi Pemilihan Metode}\label{sec:3.6.4}
+\subsection{\textcolor{red}{Matriks Keputusan Platform Penyimpanan dan \textit{Dashboard}}}\label{sec:3.6.4}
+
+\textcolor{red}{Matriks keputusan berbobot untuk platform penyimpanan dan \textit{dashboard} disusun dengan enam kriteria yang diturunkan dari kebutuhan pada Subbab~\ref{sec:3.4} dan skor 1--5. Keamanan dan kendali manual diberi bobot terbesar (masing-masing 0,25) karena perintah dari \textit{dashboard} menggerakkan relai beban 230 V, sehingga hanya pengguna berwenang yang boleh mengendalikannya. Biaya dan kemudahan pengembangan diberi bobot 0,15 karena berkaitan dengan anggaran dan jadwal, sedangkan riwayat dan tampilan diberi bobot 0,10. Skor setiap platform mengikuti rubrik pada Tabel~\ref{tab:a-3-2r}.}
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{\textcolor{red}{Rubrik penilaian platform penyimpanan dan \textit{dashboard}}}\label{tab:a-3-2r}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Skor}} & \textbf{\textcolor{red}{Definisi}} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Skor}} & \textbf{\textcolor{red}{Definisi}} \\ \hline
+\endhead
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Keamanan dan hak akses per peran (bobot 0,25)}}} \\ \hline
+\textcolor{red}{5} & \textcolor{red}{Hak akses per peran ditegakkan di server secara bawaan} \\ \hline
+\textcolor{red}{4} & \textcolor{red}{Hak akses per peran tersedia, tetapi perlu konfigurasi tambahan yang sudah teruji} \\ \hline
+\textcolor{red}{3} & \textcolor{red}{Pembatasan per peran harus disusun sendiri dan belum teruji} \\ \hline
+\textcolor{red}{2} & \textcolor{red}{Hanya kunci API atau kanal privat tanpa pemisahan peran} \\ \hline
+\textcolor{red}{1} & \textcolor{red}{Tanpa pengamanan akses} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Kendali manual \textit{real-time} dan integrasi MQTT (bobot 0,25)}}} \\ \hline
+\textcolor{red}{5} & \textcolor{red}{Kendali kanal dua arah langsung melalui MQTT dan dibatasi per peran} \\ \hline
+\textcolor{red}{4} & \textcolor{red}{Kendali kanal melalui MQTT tersedia, tetapi tanpa pembatasan peran bawaan} \\ \hline
+\textcolor{red}{3} & \textcolor{red}{Kendali tersedia, tetapi dengan jeda atau melalui perantara tambahan} \\ \hline
+\textcolor{red}{2} & \textcolor{red}{Hanya pemantauan dengan kendali sangat terbatas} \\ \hline
+\textcolor{red}{1} & \textcolor{red}{Tidak ada kendali kanal} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Biaya operasional (bobot 0,15)}}} \\ \hline
+\textcolor{red}{5} & \textcolor{red}{Rp0 dalam kuota gratis yang jauh di atas kebutuhan} \\ \hline
+\textcolor{red}{4} & \textcolor{red}{Gratis, tetapi kuotanya mendekati kebutuhan} \\ \hline
+\textcolor{red}{3} & \textcolor{red}{Biaya berlangganan kecil} \\ \hline
+\textcolor{red}{2} & \textcolor{red}{Memerlukan server berbayar atau perangkat yang menyala 24 jam} \\ \hline
+\textcolor{red}{1} & \textcolor{red}{Biaya tinggi} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Kemudahan pengembangan dan pemeliharaan (bobot 0,15)}}} \\ \hline
+\textcolor{red}{5} & \textcolor{red}{Siap pakai tanpa pemrograman dan tanpa server} \\ \hline
+\textcolor{red}{4} & \textcolor{red}{Sedikit konfigurasi dan tanpa server} \\ \hline
+\textcolor{red}{3} & \textcolor{red}{Aplikasi harus ditulis sendiri, tetapi tanpa server yang dirawat} \\ \hline
+\textcolor{red}{2} & \textcolor{red}{Server, broker, dan basis data harus dirawat sendiri} \\ \hline
+\textcolor{red}{1} & \textcolor{red}{Seluruh infrastruktur harus dikembangkan dan dirawat sendiri} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Penyimpanan riwayat (bobot 0,10)}}} \\ \hline
+\textcolor{red}{5} & \textcolor{red}{Tanpa batas praktis karena basis datanya milik sendiri} \\ \hline
+\textcolor{red}{4} & \textcolor{red}{Leluasa dalam kuota yang jauh di atas kebutuhan} \\ \hline
+\textcolor{red}{3} & \textcolor{red}{Dibatasi kuota pesan atau selang minimum} \\ \hline
+\textcolor{red}{2} & \textcolor{red}{Riwayat sangat terbatas} \\ \hline
+\textcolor{red}{1} & \textcolor{red}{Tanpa riwayat} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Fleksibilitas tampilan (bobot 0,10)}}} \\ \hline
+\textcolor{red}{5} & \textcolor{red}{Tampilan dapat dirancang bebas} \\ \hline
+\textcolor{red}{4} & \textcolor{red}{Komponen baku yang dapat dikustomisasi luas} \\ \hline
+\textcolor{red}{3} & \textcolor{red}{Simpul \textit{dashboard} baku dengan kustomisasi terbatas} \\ \hline
+\textcolor{red}{2} & \textcolor{red}{Grafik baku per kolom data} \\ \hline
+\textcolor{red}{1} & \textcolor{red}{Tanpa tampilan} \\ \hline
+\end{longtable}
+\endgroup
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2097\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{\textcolor{red}{Matriks keputusan berbobot platform penyimpanan dan \textit{dashboard}}}\label{tab:a-3-2}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Kriteria (bobot)}} & \textbf{\textcolor{red}{ThingSpeak}} & \textbf{\textcolor{red}{Node-RED}} & \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Kriteria (bobot)}} & \textbf{\textcolor{red}{ThingSpeak}} & \textbf{\textcolor{red}{Node-RED}} & \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
+\endhead
+\textcolor{red}{Keamanan dan hak akses per peran (0,25)} & \textcolor{red}{2} & \textcolor{red}{3} & \textcolor{red}{5} \\ \hline
+\textcolor{red}{Kendali manual \textit{real-time} dan integrasi MQTT (0,25)} & \textcolor{red}{1} & \textcolor{red}{4} & \textcolor{red}{5} \\ \hline
+\textcolor{red}{Biaya operasional (0,15)} & \textcolor{red}{5} & \textcolor{red}{2} & \textcolor{red}{5} \\ \hline
+\textcolor{red}{Kemudahan pengembangan dan pemeliharaan (0,15)} & \textcolor{red}{5} & \textcolor{red}{2} & \textcolor{red}{3} \\ \hline
+\textcolor{red}{Penyimpanan riwayat (0,10)} & \textcolor{red}{3} & \textcolor{red}{5} & \textcolor{red}{4} \\ \hline
+\textcolor{red}{Fleksibilitas tampilan (0,10)} & \textcolor{red}{2} & \textcolor{red}{3} & \textcolor{red}{5} \\ \hline
+\textbf{\textcolor{red}{Skor terbobot}} & \textbf{\textcolor{red}{2,75}} & \textbf{\textcolor{red}{3,15}} & \textbf{\textcolor{red}{4,60}} \\ \hline
+\end{longtable}
+\endgroup
+\begin{equation}\label{eq:a-3-1}
+\textcolor{red}{(0{,}25 \times 5) + (0{,}25 \times 5) + (0{,}15 \times 5) + (0{,}15 \times 3) + (0{,}10 \times 4) + (0{,}10 \times 5) = 4{,}60}
+\end{equation}
+\textcolor{red}{Firebase dengan \textit{dashboard} kustom memperoleh skor tertinggi (4,60), jauh di atas Node-RED (3,15) dan ThingSpeak (2,75). ThingSpeak paling mudah disiapkan dan gratis, tetapi tidak memiliki hak akses per peran maupun kendali kanal. Node-RED unggul dalam penyimpanan riwayat karena basis datanya milik sendiri, tetapi memerlukan server yang menyala 24 jam beserta biaya dan perawatannya. Firebase hanya kalah pada kemudahan pengembangan, karena aplikasi webnya harus ditulis sendiri.}
+
+
+\setcounter{subsection}{4}
+
+\subsection{Justifikasi Pemilihan Metode}\label{sec:3.6.5}
+
+Berdasarkan kendala pada Subbab~\ref{sec:3.6.1}, \textcolor{red}{ketiga matriks keputusan}, dan perbandingan pada Subbab~\ref{sec:3.1} sampai \ref{sec:3.4}, metode yang dipakai pada alat ditetapkan sebagai berikut.
 
 \begin{enumerate}
 \item \textbf{Metode kendali: CSTC v2, metode} \textbf{\textit{rule-based}} \textbf{berbasis kondisi aki.} Metode ini memperoleh skor tertinggi pada Tabel~\ref{tab:z-3-3}, hanya membutuhkan besaran yang benar-benar terukur, dapat dijalankan pada ESP32 dengan beban komputasi kecil, dan perilakunya deterministik sehingga setiap keputusan dapat ditelusuri dari log. Nama CSTC (\textit{Cascaded SoC--Surplus Threshold Control}) dipertahankan karena struktur kaskade prioritas, gerbang SoC, dan histeresisnya tetap. Yang berubah adalah cara mendeteksi surplus (justifikasi 2).
 \item \textbf{Deteksi surplus dari kondisi aki, bukan dari daya.} Ketika aki penuh, SCC PWM memotong arus panel dan menahan tegangan aki pada setelan \textit{float}. Tegangan yang tertahan pada \textit{float} dengan arus ekor kecil adalah tanda langsung bahwa SCC sedang memangkas daya panel. Sebaliknya, daya yang dipangkas tidak dapat diukur sensor mana pun karena memang tidak dihasilkan, dan purwarupa tidak memiliki sensor daya PV maupun daya pengisian. Daya PV yang benar-benar dipanen memang dapat ditaksir dari neraca energi (daya aki + daya beban AC $\div$ efisiensi inverter + daya diam inverter), dan taksiran ini ditampilkan di \textit{dashboard} sebagai pv\_w. Namun bila taksiran itu dimasukkan ke rumus surplus C-251, S = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$, hasilnya selalu sama dengan daya diam inverter, karena $P_\mathrm{PV}$ sendiri dihitung dari kedua besaran lainnya. Rumus C-251 karena itu tidak dapat memberi informasi tentang daya yang dipangkas.
 \item \textbf{Tanpa peramalan.} Kondisi pemicu teramati langsung, dan kesalahan karena bertindak reaktif dibatasi ambang lepas bertingkat: pemanas dan LED dilepas pada SoC \textless{} 98 \% (paling banyak 2 \% kapasitas aki), pompa paling lambat pada SoC \textless{} 90 \% (paling banyak 10 \%). Rincian argumen pada Subbab 3.5.
-\item \textbf{Pengukuran: INA226 untuk keputusan, PZEM-004T untuk pemantauan.} Logika kendali membutuhkan tegangan \textit{float}, arus ekor, dan SoC, yang hanya dapat diperoleh dari sisi DC. Rincian pada Subbab 3.2.
-\item \textbf{Komunikasi: MQTT melalui EMQX Cloud dengan TLS.} Skor tertinggi pada Tabel~\ref{tab:z-3-4}: TLS wajib dengan akun dan ACL, gratis dalam kuota, tanpa server yang dirawat, dan sudah teruji pada purwarupa. Verifikasi sertifikat server belum diaktifkan di firmware dan dicatat sebagai pekerjaan lanjutan (Subbab 2.9.5).
-\item \textbf{Penyimpanan dan} \textbf{\textit{dashboard}}\textbf{: Firebase dengan} \textbf{\textit{dashboard}} \textbf{web kustom.} Rincian pada Subbab 3.4.
+\item \textbf{Pengukuran: INA226 untuk keputusan, PZEM-004T untuk pemantauan.} Logika kendali membutuhkan tegangan \textit{float}, arus ekor, dan SoC, dan hanya pengukuran di sisi DC yang dapat memberikannya. Karena itu, INA226 dengan \textit{shunt} 50~A/75~mV dipakai sebagai sensor keputusan kendali (Tabel~\ref{tab:i-3-1}). PZEM-004T tetap dipakai, tetapi perannya bergeser dari masukan kendali seperti pada rencana C-251 menjadi pemantauan daya AC dan pencatatan energi beban. Karena hanya ada satu CT untuk semua beban, energi tiap kanal dihitung dari riwayat per menit, yaitu porsi waktu nyala tiap kanal dan rata-rata daya AC. Sensor diskret tidak dipakai karena kebutuhan kalibrasi dan pengolahan sinyalnya tidak memberi keunggulan dibandingkan modul digital pada skala purwarupa. PZEM-015 dipasang di pintu box sebagai tampilan lokal sekaligus pembanding independen INA226, tetapi tidak dibaca ESP32. Perubahan dari rencana C-251 ini dijelaskan secara kronologis pada Subbab~5.2.
+\item \textbf{Komunikasi: MQTT melalui EMQX Cloud dengan TLS.} Skor tertinggi pada Tabel~\ref{tab:z-3-4}: TLS wajib dengan akun dan ACL, gratis dalam kuota, tanpa server yang dirawat, dan sudah teruji pada purwarupa. HTTP(S) tetap dipakai, tetapi hanya untuk mengirim riwayat per menit ke Firebase. Verifikasi sertifikat server belum diaktifkan di firmware dan dicatat sebagai pekerjaan lanjutan (Subbab 2.9.5).
+\item \textbf{Penyimpanan dan} \textbf{\textit{dashboard}}\textbf{: Firebase dengan} \textbf{\textit{dashboard}} \textbf{web kustom.} \textcolor{red}{Platform ini memperoleh skor tertinggi pada Tabel~\ref{tab:a-3-2} (4,60) dan paling sesuai dengan kebutuhan pada Subbab~\ref{sec:3.4}.} Hak akses per peran ditegakkan di server oleh Security Rules, sehingga tamu tidak dapat mengendalikan kanal atau mengubah pengaturan walaupun mengakses basis data secara langsung. Telemetri 2 detik dari ESP32 diteruskan broker langsung ke peramban, sedangkan riwayat per menit disimpan ESP32 sendiri melalui REST API, sehingga tidak ada server perantara yang harus menyala 24 jam. Biaya operasionalnya Rp0 karena Firebase Spark, Vercel Hobby, dan EMQX Serverless dapat dipakai gratis, sesuai Subbab 9.2 C-251. Tampilannya juga dapat dirancang khusus untuk menjelaskan logika sistem, misalnya alur energi, status logika SoC, dan data rumah studi kasus. ThingSpeak tidak dipilih karena selang pembaruannya terlalu lambat untuk telemetri 2 detik dan tidak menyediakan kendali berperan, sedangkan Node-RED memerlukan server 24 jam yang harus dirawat sendiri.
 \item \textbf{Arsitektur firmware: satu loop() tanpa pemblokiran dengan siklus 2 s.} C-251 merencanakan \textit{task} FreeRTOS berprioritas tinggi pada inti kedua. Logika CSTC v2 cukup ringan untuk dijalankan dalam satu loop() yang dijadwalkan dengan millis(), sementara tumpukan Wi-Fi sudah berjalan di inti lain pada \textit{core} Arduino ESP32. Rancangan ini lebih sederhana untuk diuji dan di-\textit{debug}. Syaratnya, setiap operasi jaringan tidak boleh menahan loop() terlalu lama, dan hal ini diperiksa pada uji waktu eksekusi (Subbab 5.1.5).
 \end{enumerate}
 
-\setcounter{subsection}{4}
+\setcounter{subsection}{5}
 
-\subsection{Perbedaan Metode Terimplementasi dengan C-251}\label{sec:3.6.5}
+\subsection{Perbedaan Metode Terimplementasi dengan C-251}\label{sec:3.6.6}
 
 Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan C-251 beserta alasannya. Rincian bukti setiap perubahan tercatat dalam log perubahan tim \cite{a-A2}. Uraian perubahan beserta hasil ujinya disajikan pada subbab \textit{Improvement} (Subbab 5.2).
 
