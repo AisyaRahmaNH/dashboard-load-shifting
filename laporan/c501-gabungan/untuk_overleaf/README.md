@@ -8,6 +8,13 @@ dan entri referensi a-A*. Bab 6, Bab 7, `main.tex`, dan subbab milik anggota lai
 Folder ini berisi set lengkap `.tex`; timpa semuanya. Versi bertanda merah (hanya file yang berubah):
 `../untuk_overleaf_merah/`.
 
+## Halaman pengesahan bertanda tangan
+
+`HalamanAwal.tex` kini memuat halaman pengesahan dari hasil pindaian `fig/Halaman_Pengesahan.pdf` (paket `pdfpages`,
+nomor halaman "ii" dari pindaian). Berkas pindaian **tidak** ada di GitHub (berisi tanda tangan, dan PDF memang
+tidak di-push); unggah sendiri ke folder `fig` di Overleaf dengan nama persis `Halaman_Pengesahan.pdf`.
+Tabel pengesahan versi LaTeX masih ada di `HalamanAwal.tex` di dalam `\iffalse ... \fi`.
+
 ## Gambar yang wajib diunggah ke folder `fig`
 
 `a_01.png`, `a_02.png`, `a_03.png`, `a_13.png` (versi di Overleaf masih lama).
