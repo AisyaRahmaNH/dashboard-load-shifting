@@ -1,0 +1,48 @@
+\documentclass[border=6pt]{standalone}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\setmainfont{texgyretermes}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold, ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning}
+\begin{document}
+\begin{tikzpicture}[
+  node distance=5.5mm,
+  >={Stealth[length=2.6mm]},
+  every node/.style={font=\normalsize, align=center, execute at begin node={\hyphenpenalty=10000\exhyphenpenalty=10000\thickmuskip=5mu\medmuskip=4mu\thinmuskip=3mu}},
+  terminal/.style={ellipse, draw, minimum width=34mm, minimum height=9mm, fill=blue!6},
+  proses/.style={rectangle, rounded corners=2.5mm, draw, text width=94mm, minimum height=10mm, inner sep=2.2mm},
+  data/.style={trapezium, trapezium left angle=72, trapezium right angle=108, draw, text width=86mm, inner sep=2.2mm, trapezium stretches body},
+  keputusan/.style={diamond, draw, aspect=2.3, text width=44mm, inner sep=0.6mm, fill=yellow!12},
+  hasil/.style={rectangle, rounded corners=2.5mm, draw, text width=94mm, minimum height=10mm, inner sep=2.2mm, fill=green!7},
+  gagal/.style={rectangle, rounded corners=2.5mm, draw, text width=34mm, minimum height=10mm, inner sep=2.2mm, fill=red!7},
+  garis/.style={->, thick}
+]
+\node[terminal] (mulai) {Mulai};
+\node[data, below=of mulai] (in) {Basis Juli 2026: kurtailmen 36,19 kWh/bulan,\\ tarif Rp1.444,70/kWh, investasi $C_0$ = Rp1.001.910};
+\node[proses, below=of in] (es) {Hitung surplus terserap\\ $E_\mathrm{s} = 96{,}2\,\% \times 36{,}19 = 34{,}8$ kWh/bulan};
+\node[proses, below=of es] (a) {Hitung manfaat bersih\\ $A = E_\mathrm{s} \times \text{tarif} - \text{biaya operasional} = \text{Rp}47.609$/bulan};
+\node[proses, below=of a] (t) {Hitung \textit{payback} sederhana\\ $T = C_0 / A = 21{,}0$ bulan};
+\node[proses, below=of t] (npv) {Hitung arus kas terdiskonto selama 96 bulan ($r_\mathrm{b} = 0{,}487\,\%$/bulan):\\ \textit{payback} terdiskonto, $\mathrm{NPV}_{96}$, IRR, dan rasio B/C};
+\node[keputusan, below=of npv] (cek) {$T \le 96$ bulan\\ dan $\mathrm{NPV}_{96} \ge 0$?};
+\node[gagal, right=10mm of cek] (tl) {S5 tidak layak\\ secara ekonomi};
+\node[proses, below=of cek] (sens) {Analisis sensitivitas terhadap jumlah bulan\\ kurtailmen per tahun (3, 6, 9, dan 12 bulan)};
+\node[proses, below=of sens] (kritis) {Hitung batas kritis: kurtailmen minimum agar modal\\ kembali dalam umur modul dan agar $\mathrm{NPV}_{96} \ge 0$};
+\node[hasil, below=of kritis] (out) {Kedudukan S5: \textit{payback}, $\mathrm{NPV}_{96}$, dan syarat kelayakan};
+\node[terminal, below=of out] (selesai) {Selesai};
+
+\draw[garis] (mulai) -- (in);
+\draw[garis] (in) -- (es);
+\draw[garis] (es) -- (a);
+\draw[garis] (a) -- (t);
+\draw[garis] (t) -- (npv);
+\draw[garis] (npv) -- (cek);
+\draw[garis] (cek) -- node[right, pos=0.45] {Ya} (sens);
+\draw[garis] (cek) -- node[above] {Tidak} (tl);
+\draw[garis] (sens) -- (kritis);
+\draw[garis] (kritis) -- (out);
+\draw[garis] (out) -- (selesai);
+\draw[garis] (tl.south) |- (selesai.east);
+\end{tikzpicture}
+\end{document}

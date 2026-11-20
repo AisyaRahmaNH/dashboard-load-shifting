@@ -1,31 +1,32 @@
-% BAB 6 -- digabung otomatis dari draf Zhafran, Ivan, Aisya, Heikmal
-Bab ini menganalisis pengaruh JDSS EMS pada lima aspek: ekonomi, keselamatan kelistrikan, lingkungan, sosial, dan tujuan pembangunan berkelanjutan. Analisis dilakukan pada tiga lingkup: purwarupa yang dibangun, rumah studi kasus, dan PLTS \textit{off-grid} desa sebagai sasaran penerapan.
-
+% BAB 6 -- digabung dari draf Zhafran, Ivan, Aisya, Heikmal
 
 \setcounter{section}{0}
 
 \section{Dampak Ekonomi}\label{sec:6.1}
+Dampak ekonomi JDSS EMS ditentukan oleh dua hal: (1). Besarnya biaya yang harus dikeluarkan pengguna untuk memasang modul kendali, dan (2). Nilai energi surya yang semula terbuang lalu dapat dimanfaatkan. Kedua hal tersebut dianalisis secara berurutan. Subbab~\ref{sec:6.1.1} memisahkan biaya purwarupa, yang mencakup seluruh PLTS mini dan kebutuhan pameran, dari biaya modul kendali yang benar-benar perlu dibeli oleh pemilik PLTS yang sudah ada. Subbab~\ref{sec:6.1.2} menilai kelayakan investasi modul tersebut pada rumah studi kasus yang terhubung ke PLN dengan menggunakan data kurtailmen Juli 2026. Subbab~\ref{sec:6.1.3} kemudian meninjau relevansi ekonominya pada PLTS \textit{off-grid}, tempat energi pengganti jauh lebih mahal.
+
+Secara ringkas, modul kendali seharga Rp1.001.910 diproyeksikan kembali modal dalam \textcolor{red}{$\pm$21 bulan} pada rumah studi kasus. Manfaat ini tidak besar karena kurtailmen di rumah tersebut memang kecil, dan proyeksinya bergantung pada asumsi bahwa kurtailmen terjadi sepanjang tahun. P
 
 \setcounter{subsection}{0}
 
 \subsection{Biaya Purwarupa dan Modul Kendali}\label{sec:6.1.1}
 
-Realisasi biaya purwarupa adalah Rp2.994.562, di bawah plafon Rp3.000.000 (Subbab 4.4.2). Satu dari tiga aki adalah milik pribadi anggota yang dipinjamkan dan tidak dibebankan ke anggaran; bila ikut dihitung ($\pm$Rp151 ribu), nilai komponen purwarupa $\pm$Rp3,15 juta. Angka ini mencakup PLTS mini, aki, inverter, box, beban, dan kebutuhan expo, sehingga tidak mencerminkan biaya alat bagi pengguna. Bagi pemilik PLTS yang sudah ada, yang perlu dibeli hanya modul kendali dan material pemasangannya: PCB dengan ESP32, sensor AC PZEM-004T, tiga modul relai 30 A, sekring, box panel, dan material kabel; pemasangan dikerjakan sendiri. Dengan harga November 2026, biaya itu Rp1.001.910 (Subbab 4.4.3, Lampiran A R9). Tegangan aki 48 V dibaca dari data inverter karena INA226 hanya sampai 36 V, sehingga sensor DC tambahan tidak dibeli.
+Realisasi biaya purwarupa adalah Rp2.994.562, di bawah plafon Rp3.000.000 sesuai batas anggaran. Satu dari tiga aki yang digunakan adalah milik pribadi anggota yang dipinjamkan, dan tidak dibebankan ke anggaran; bila ikut dihitung ($\pm$Rp151 ribu), nilai komponen purwarupa $\pm$Rp3,15 juta. Namun Angka ini mencakup PLTS mini, aki, inverter, box, beban, dan kebutuhan expo, sehingga tidak mencerminkan biaya alat bagi pengguna. Bagi pemilik PLTS yang sudah ada, yang perlu dibeli hanya modul kendali dan material pemasangannya: PCB dengan ESP32, sensor AC PZEM-004T, tiga modul relai 30 A, sekring, box panel, dan material kabel; pemasangan dikerjakan sendiri. Dengan harga November 2026, total biaya sebesar Rp1.001.910, sebagaimana dirinci pada Tabel 4.28. Pada rumah studi kasus, tegangan aki 48 V dibaca dari data inverter karena INA226 hanya sampai 36 V, sehingga sensor DC tambahan tidak dibeli.
 
 
 \setcounter{subsection}{1}
 
 \subsection{Manfaat Ekonomi pada Rumah Studi Kasus}\label{sec:6.1.2}
 
-Semua angka ekonomi rumah studi kasus dinyatakan per bulan dengan basis Juli 2026, satu-satunya bulan data DESS yang dipakai (\textcolor{red}{Subbab 3.2}). Pada bulan itu \textcolor{red}{energi PV terbuang 36,19 kWh (Subbab 1.1.2);} dengan tarif Rp1.444,70/kWh nilainya Rp52.283. Simulasi \textit{replay} logika firmware pada data DESS Juli 2026 memperlihatkan tiga beban menyerap 96,2 \% surplus (\textcolor{red}{Subbab 3.2.3}), sehingga surplus terserap $\pm$34,8 kWh/bulan. Simulasi itu memakai ambang lepas 98 \%, sama dengan firmware 18 November, tetapi tidak memodelkan syarat V \textless{} 12,7 V (log H9). Setelah dikurangi biaya daya modul sendiri (2,5 W, 1,86 kWh atau Rp2.687 per bulan), manfaat bersihnya $\pm$Rp47.609/bulan.
+Semua angka ekonomi rumah studi kasus dinyatakan per bulan dengan basis Juli 2026, satu-satunya bulan data DESS yang dipakai. Pada bulan tersebut energi PV terbuang 36,19 kWh; dengan tarif Rp1.444,70/kWh nilainya Rp52.283. Simulasi \textit{replay} logika firmware pada data DESS Juli 2026 memperlihatkan tiga beban menyerap 96,2 \% surplus, sehingga surplus terserap $\pm$34,8 kWh/bulan. Simulasi tersebut menggunakan ambang lepas 98 \%, sesuai dengan firmware yang terpakai, tetapi tidak memodelkan syarat V \textless{} 12,7 V (log H9). Setelah dikurangi biaya daya modul sendiri (2,5 W, 1,86 kWh atau Rp2.687 per bulan), manfaat bersihnya $\pm$Rp47.609/bulan.
 
-Asumsi keuangan mengikuti kondisi November 2026: diskonto 6 \%/tahun (0,487 \%/bulan), sedikit di atas BI-Rate 5,75 \% \cite{h-BI}, tanpa eskalasi tarif karena tarif triwulan IV 2026 tidak berubah \cite{a-A3}. Dengan investasi Rp1.001.910, modul diproyeksikan kembali modal dalam 21,0 bulan (terdiskonto 22,3 bulan), dengan NPV 96 bulan $\pm$Rp2.642.349, IRR $\pm$4,69 \%/bulan, dan rasio B/C 3,64. Modul kembali modal jauh sebelum umur pakainya habis, jauh dari klaim C-251 (\textit{payback} 10,8 bulan, NPV Rp7,01 juta), dan memenuhi kriteria ekonomi C-251 (\textit{payback} $\leq$ 24 bulan) bila kurtailmen terjadi sedikitnya $\pm$10,6 bulan per tahun (\textcolor{red}{Subbab 3.2.4}).
+Asumsi keuangan mengikuti kondisi November 2026: diskonto 6 \%/tahun (0,487 \%/bulan), sedikit di atas BI-Rate 5,75 \% \cite{h-BI}, tanpa eskalasi tarif karena tarif triwulan IV 2026 tidak berubah \cite{a-A3}. Dengan investasi Rp1.001.910, modul diproyeksikan kembali modal dalam 21,0 bulan (terdiskonto 22,3 bulan), dengan NPV 96 bulan $\pm$Rp2.642.349, IRR $\pm$4,69 \%/bulan, dan rasio B/C 3,64. Modul kembali modal jauh sebelum umur pakainya habis, jauh dari klaim C-251 (\textit{payback} 10,8 bulan, NPV Rp7,01 juta), dan memenuhi kriteria ekonomi C-251 (\textit{payback} $\leq$ 24 bulan) bila kurtailmen terjadi sedikitnya $\pm$10,6 bulan per tahun (Subbab 1.5.5).
 
 Angka ekonomi rumah studi kasus dirangkum pada Tabel~\ref{tab:h-6-1}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4096\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3641\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2262\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Ringkasan ekonomi S5 pada rumah studi kasus (basis Juli 2026, per bulan)}\label{tab:h-6-1}\\
+\caption{Ringkasan ekonomi Load Shifting pada rumah studi kasus (basis Juli 2026, per bulan)}\label{tab:h-6-1}\\
 \hline
 \rowcolor[gray]{0.82} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
 \endfirsthead
@@ -38,14 +39,14 @@ Surplus terserap (rasio simulasi 96,2 \%) & $\pm$34,8 kWh/bulan & R8 \\ \hline
 Biaya daya modul sendiri (2,5 W) & 1,86 kWh = Rp2.687/bulan & R10 \\ \hline
 Manfaat bersih & $\pm$Rp47.609/bulan & R13 \\ \hline
 Investasi modul kendali dan material & Rp1.001.910 & R9; Subbab 4.4.3 \\ \hline
-\textit{Payback} sederhana; terdiskonto & 21,0 bulan; 22,3 bulan & \textcolor{red}{Subbab 3.2.4} \\ \hline
-$\mathrm{NPV}_{96}$; IRR; rasio B/C & $\pm$Rp2.642.349; $\pm$4,69 \%/bulan; 3,64 & \textcolor{red}{Subbab 3.2.4} \\ \hline
-Kurtailmen rata-rata minimum agar kembali modal dalam 96 bulan & $\pm$9,4 kWh/bulan ($\pm$3,1 bulan kurtailmen per tahun) & \textcolor{red}{Subbab 3.2.4} \\ \hline
-Manfaat untuk kriteria C-251 (\textit{payback} $\leq$ 24 bulan) & Rp41.746/bulan; tercapai bila kurtailmen $\geq$ $\pm$10,6 bulan per tahun & \textcolor{red}{Subbab 3.2.4} \\ \hline
+\textit{Payback} sederhana; terdiskonto & 21,0 bulan; 22,3 bulan & Subbab 1.5.5 \\ \hline
+$\mathrm{NPV}_{96}$; IRR; rasio B/C & $\pm$Rp2.642.349; $\pm$4,69 \%/bulan; 3,64 & Subbab 1.5.5 \\ \hline
+Kurtailmen rata-rata minimum agar kembali modal dalam 96 bulan & $\pm$9,4 kWh/bulan ($\pm$3,1 bulan kurtailmen per tahun) & Subbab 1.5.5 \\ \hline
+Manfaat untuk kriteria C-251 (\textit{payback} $\leq$ 24 bulan) & Rp41.746/bulan; tercapai bila kurtailmen $\geq$ $\pm$10,6 bulan per tahun & Subbab 1.5.5 \\ \hline
 Tambahan impor PLN akibat beban AUTO & $\pm$1,8 kWh/bulan (basis replay 15,9 kWh); $\pm$4,1 kWh/bulan bila diskalakan ke 36,19 kWh (kasar) & Simulasi Juli 2026; R14 \\ \hline
 \end{longtable}
 \endgroup
-Karena skenario dasar menganggap kurtailmen terjadi sepanjang tahun dengan intensitas Juli 2026, angka-angka ini adalah proyeksi kondisi terbaik bagi S5. Bila kurtailmen hanya terjadi pada sebagian bulan, \textit{payback} memanjang; modal tidak kembali dalam umur modul bila kurtailmen kurang dari $\pm$3,1 bulan per tahun (\textcolor{red}{Subbab 3.2.4}). Selain itu, sebagian energi beban AUTO dipinjam dari aki dan baru diganti pada malam hari. Simulasi Juli 2026 dengan ambang 98 \% memperkirakan tambahan impor PLN $\pm$1,8 kWh/bulan pada basis kurtailmen simulasi 15,9 kWh; bila diskalakan sebanding ke 36,19 kWh, nilainya $\pm$4,1 kWh/bulan. Uji lapangan 14 November 2026 (0,53 kWh dalam 25 menit) tidak dapat diubah menjadi angka bulanan.
+Karena skenario dasar menganggap kurtailmen terjadi sepanjang tahun dengan intensitas Juli 2026, angka-angka ini adalah proyeksi kondisi terbaik bagi Load Shifting (S5). Bila kurtailmen hanya terjadi pada sebagian bulan, \textit{payback} memanjang; modal tidak kembali dalam umur modul bila kurtailmen kurang dari $\pm$3,1 bulan per tahun (Subbab 1.5.5). Selain itu, sebagian energi beban AUTO dipinjam dari aki dan baru diganti pada malam hari. Simulasi Juli 2026 dengan ambang 98 \% memperkirakan tambahan impor PLN $\pm$1,8 kWh/bulan pada basis kurtailmen simulasi 15,9 kWh; bila diskalakan sebanding ke 36,19 kWh, nilainya $\pm$4,1 kWh/bulan. Uji lapangan 14 November 2026 (0,53 kWh dalam 25 menit) tidak dapat diubah menjadi angka bulanan.
 
 Kesimpulannya, dari sisi tagihan listrik JDSS EMS di rumah studi kasus layak: kembali modal dalam $\pm$21 bulan pada skenario dasar, dan tetap kembali dalam umur modul bila kurtailmen terjadi sedikitnya $\pm$3,1 bulan per tahun. Penyebabnya bukan hanya biaya alat, tetapi juga masalahnya yang tidak besar: produksi PV Juli 2026 rata-rata 21,3 kWh/hari, sedangkan beban AC rumah rata-rata 16,7 kWh/hari dan beban malam ditanggung aki, sehingga sebagian besar produksi siang terpakai untuk mengisi ulang aki dan aki hanya penuh pada 13 dari 31 hari. Manfaat lain yang tidak tercermin di tarif adalah air terpompa dan air hangat dari energi yang semula terbuang, serta aki yang tidak lagi tertahan penuh berjam-jam di tegangan tinggi.
 
@@ -61,7 +62,7 @@ Sebagai ilustrasi, agar modul kendali (Rp1.001.910) kembali modal dalam umur 96 
 \begin{equation}\label{eq:h-6-1}
 \begin{gathered} E_\mathrm{impas} = \frac{10.437}{8.748} \approx 1{,}2\ \text{kWh/bulan} \\ (\text{atau } 3{,}5\text{--}4{,}2\ \text{kWh/bulan pada Rp}2.500\text{--}3.000/\text{kWh}) \end{gathered}
 \end{equation}
-jauh lebih kecil daripada $\pm$9,4 kWh/bulan pada rumah yang membayar tarif PLN (\textcolor{red}{Subbab 3.2.4}). Ilustrasi ini hanya berlaku bila surplus benar-benar menggantikan energi yang jika tidak akan disuplai genset atau PLTD. Pada PLTS desa yang murni surya, nilai surplus lebih tepat diukur dari kegiatan produktif baru yang dimungkinkannya, misalnya memompa air bersih atau mengeringkan hasil panen, yang belum dapat dirupiahkan tanpa data desa nyata.
+jauh lebih kecil daripada $\pm$9,4 kWh/bulan pada rumah yang membayar tarif PLN (Subbab 1.5.5). Ilustrasi ini hanya berlaku bila surplus benar-benar menggantikan energi yang jika tidak akan disuplai genset atau PLTD. Pada PLTS desa yang murni surya, nilai surplus lebih tepat diukur dari kegiatan produktif baru yang dimungkinkannya, misalnya memompa air bersih atau mengeringkan hasil panen, yang belum dapat dirupiahkan tanpa data desa nyata.
 
 
 \setcounter{section}{1}

@@ -2390,3 +2390,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Nov 2026 | Claude | C-501 Bab 3: nama alternatif S1–S6 dan kriteria Tabel 3.7/3.9 diseragamkan, konversi kata ke angka dijelaskan, istilah baterai; grafik a_01 ikut (7.101) |
 | 20 Nov 2026 | Claude | C-501: Intisari diringkas dari 447 menjadi 280 kata (empat paragraf: masalah, solusi, hasil uji, ekonomi) |
 | 20 Nov 2026 | Claude | C-501: Intisari satu paragraf 276 kata tanpa kata kunci (sesuai templat: ≤ 300 kata, satu paragraf, komponen C-251 -> C-501); Ringkasan Eksekutif ditulis ulang untuk pembaca awam, 740 kata, bahasa baku |
+| 20 Nov 2026 | Claude | C-501 di atas zip Overleaf (3)(2): pemindahan 1.5 ke Bab 3 belum dipakai tim, jadi 1.5 tetap di Bab 1; 1.5.5 Langkah 1–4 diganti flowchart `a_alur_payback.png` (TikZ, `skrip/overleaf/flowchart/alur_payback.tex`); Bab 1 tanpa sebutan Metode A/B; Bab 6 payback ±12 -> ±21 bulan; Intisari & Ringkasan baru disertakan |
