@@ -2389,3 +2389,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Nov 2026 | Claude | C-501: analisis enam alternatif (1.5.1–1.5.5) dipindah ke Bab 3 sebagai 3.1–3.3 dengan tahapan cara kerja -> ekonomi -> penyaringan -> matriks berbobot -> keputusan S5; Bab 1.5 = kelayakan & sasaran; rujukan disesuaikan (7.101) |
 | 20 Nov 2026 | Claude | C-501 Bab 3: nama alternatif S1–S6 dan kriteria Tabel 3.7/3.9 diseragamkan, konversi kata ke angka dijelaskan, istilah baterai; grafik a_01 ikut (7.101) |
 | 20 Nov 2026 | Claude | C-501: Intisari diringkas dari 447 menjadi 280 kata (empat paragraf: masalah, solusi, hasil uji, ekonomi) |
+| 20 Nov 2026 | Claude | C-501: Intisari satu paragraf 276 kata tanpa kata kunci (sesuai templat: ≤ 300 kata, satu paragraf, komponen C-251 -> C-501); Ringkasan Eksekutif ditulis ulang untuk pembaca awam, 740 kata, bahasa baku |
