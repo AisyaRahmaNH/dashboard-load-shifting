@@ -8,13 +8,13 @@ Proyek ini telah membangun JDSS EMS, purwarupa sistem manajemen energi sisi beba
 Pengukuran langsung pada alat menunjukkan selisih tegangan aki INA226 terhadap multimeter 0,06 V ($\pm$0,5 \%), selisih tegangan AC PZEM-004T 0,6 V ($\pm$0,3 \%), dan jeda perintah \textit{dashboard} sampai relai 0,09 s. Uji fungsi mode tes membuktikan enam fungsi pada alat fisik: PZEM-004T membaca tegangan AC beban (231--239 V); SoC turun bertahap sesuai arus keluar (100 $\rightarrow$ 99,1 \%, sesuai integrasi arus $\pm$0,25--0,27 Ah); beban ditambah berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED; beban dilepas mulai dari prioritas terendah sementara pompa tetap menyala; pelepasan $\pm$6 s per beban; dan penambahan dikunci 10 menit setelah pelepasan. Ketercapaian tiap spesifikasi dirangkum pada Tabel~\ref{tab:z-7-1}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.0768\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3262\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1867\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2509\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1593\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0768\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3262\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1867\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2509\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1593\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Ketercapaian spesifikasi}\label{tab:z-7-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Hasil} & \textbf{Status} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Hasil} & \textbf{Status} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Hasil} & \textbf{Status} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Hasil} & \textbf{Status} \\ \hline
 \endhead
 1 & Akurasi tegangan aki INA226 & $\pm$1 \% & $\pm$0,5 \% & Terpenuhi \\ \hline
 2 & Akurasi tegangan AC PZEM-004T & $\pm$0,5 \% & $\pm$0,3 \% & Terpenuhi \\ \hline
@@ -39,11 +39,11 @@ Hasil ini bersifat \textit{proof of concept}. Purwarupa diuji dalam mode tes, uj
 Saran untuk pengembangan selanjutnya adalah sebagai berikut.
 
 \begin{enumerate}
-\item \textbf{Menuntaskan pengujian yang belum dilakukan:} uji lapangan di rumah studi kasus selama beberapa minggu dengan pencatatan daya tiap beban untuk mengukur indikator C-251 (energi terkurtailmen per hari dan reduksinya), syarat lepas bertingkat SoC \textless{} 98 \%/90 \%, proteksi tegangan rendah (prosedur sudah tersedia), \textit{fail-safe} sensor, latensi telemetri (cap waktu milidetik sudah ada di firmware 18 Nov), waktu eksekusi dengan micros(), dan \textit{uptime} 24 jam lalu 30 hari.
-\item \textbf{Memperbaiki sambungan aki} ($\pm$90 m$\Omega$ saat uji) agar tegangan tidak turun berlebihan ketika beban besar menyala, dan \textbf{memantau tiap aki} (tegangan, arus, dan suhu) agar pengisian tiga aki paralel merata dan aki yang melemah cepat diketahui \cite{z-Z29}.
+\item \textbf{Penuntasan pengujian yang belum dilakukan:} uji lapangan di rumah studi kasus selama beberapa minggu dengan pencatatan daya tiap beban untuk mengukur indikator C-251 (energi terkurtailmen per hari dan reduksinya), syarat lepas bertingkat SoC \textless{} 98 \%/90 \%, proteksi tegangan rendah (prosedur sudah tersedia), \textit{fail-safe} sensor, latensi telemetri (cap waktu milidetik sudah ada di firmware 18 Nov), waktu eksekusi dengan micros(), dan \textit{uptime} 24 jam lalu 30 hari.
+\item \textbf{Perbaikan sambungan aki} ($\pm$90 m$\Omega$ saat uji) agar tegangan tidak turun berlebihan ketika beban besar menyala, serta \textbf{pemantauan tiap aki} (tegangan, arus, dan suhu) agar pengisian tiga aki paralel merata dan aki yang melemah cepat diketahui \cite{z-Z29}.
 \item \textbf{Uji coba pada PLTS} \textbf{\textit{off-grid}} \textbf{yang sebenarnya,} misalnya PLTS desa, yang tidak memiliki jaringan sebagai penampung dan dirancang berlebih untuk bulan mendung, sehingga surplus siang lebih sering terbuang \cite{z-Z32,z-Z33}.
-\item \textbf{Menyesuaikan waktu tunggu} penambahan beban (misalnya 300 s seperti direncanakan pada X-Banner) berdasarkan hasil uji lapangan, agar SCC sempat menstabilkan tegangan sebelum beban berikutnya ditambahkan.
-\item \textbf{Mempercepat data aki di rumah.} Pemasangan 14 November memakai data inverter yang diperbarui $\pm$5 menit. Membaca inverter langsung lewat port serial (setiap beberapa detik) akan memperpendek jeda pelepasan dan memperkecil energi yang terambil dari aki.
+\item \textbf{Penyesuaian waktu tunggu} penambahan beban (misalnya 300 s seperti direncanakan pada X-Banner) berdasarkan hasil uji lapangan, agar SCC sempat menstabilkan tegangan sebelum beban berikutnya ditambahkan.
+\item \textbf{Percepatan pembacaan data aki di rumah.} Pemasangan 14 November memakai data inverter yang diperbarui $\pm$5 menit. Membaca inverter langsung lewat port serial (setiap beberapa detik) akan memperpendek jeda pelepasan dan memperkecil energi yang terambil dari aki.
 \item \textbf{Satu meter daya per kanal.} PZEM-004T v3 mendukung alamat Modbus berbeda pada satu UART, sehingga energi tiap kanal dapat diukur langsung.
 \item \textbf{Pengembangan logika kendali lanjutan:} tenggat layanan per beban, beban oportunistik, kompensasi ambang tegangan terhadap arus (I $\times$ R) dan suhu, serta pemutusan kanal MANUAL ketika data sensor hilang.
 \item \textbf{Pompa berdaya penuh} untuk irigasi atau tandon, memakai relai 30 A atau kontaktor untuk beban di atas 1 kW.

@@ -52,13 +52,13 @@ Kelebihan metode ini adalah mudah diimplementasikan pada mikrokontroler, perilak
 \subsection{Komparasi Metode Manajemen Energi}\label{sec:3.1.5}
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2104\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1713\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1530\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1525\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2104\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1713\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1530\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1525\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komparasi metode manajemen energi \cite{z-Z14,z-Z15,z-Z16,z-Z17,z-Z18,z-Z19,z-Z20,z-Z21,z-Z22}}\label{tab:z-3-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{Rule-based (ambang daya)} & \textbf{Rule-based (kondisi aki)} & \textbf{Fuzzy logic} & \textbf{MPC} & \textbf{RL} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{Rule-based (ambang daya)} & \textbf{Rule-based (kondisi aki)} & \textbf{Fuzzy logic} & \textbf{MPC} & \textbf{RL} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{Rule-based (ambang daya)} & \textbf{Rule-based (kondisi aki)} & \textbf{Fuzzy logic} & \textbf{MPC} & \textbf{RL} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{Rule-based (ambang daya)} & \textbf{Rule-based (kondisi aki)} & \textbf{Fuzzy logic} & \textbf{MPC} & \textbf{RL} \\ \hline
 \endhead
 Masukan yang dibutuhkan & $P_\mathrm{PV}$, $P_\mathrm{beban}$, $P_\mathrm{isi}$ & Tegangan dan arus aki & Bergantung rancangan (daya atau kondisi aki) & Model + prakiraan PV dan beban & Keadaan sistem + data latih \\ \hline
 Model atau prakiraan & Tidak & Tidak & Tidak (basis aturan) & Ya & Simulator/data besar \\ \hline
@@ -128,13 +128,13 @@ Keterbatasannya ada dua:
 Tabel~3.1 membandingkan ketiga metode terhadap kebutuhan sistem A-02.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komparasi metode pengukuran terhadap kebutuhan sistem A-02}\label{tab:i-3-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria} & \textbf{Sensor diskret} & \textbf{\textbf{INA226 +} \textbf{\textit{shunt}}} & \textbf{PZEM-004T} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{Sensor diskret} & \textbf{\textbf{INA226 +} \textbf{\textit{shunt}}} & \textbf{PZEM-004T} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria} & \textbf{Sensor diskret} & \textbf{\textbf{INA226 +} \textbf{\textit{shunt}}} & \textbf{PZEM-004T} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{Sensor diskret} & \textbf{\textbf{INA226 +} \textbf{\textit{shunt}}} & \textbf{PZEM-004T} \\ \hline
 \endhead
 Besaran & AC/DC, per sensor & DC: tegangan, arus, daya & AC: V, I, P, E, PF, f \\ \hline
 Dapat menandai surplus (aki penuh) & Sebagian, perlu kalibrasi arus DC kecil & Ya: tegangan \textit{float} + arus ekor & Tidak: tidak melihat sisi DC \\ \hline
@@ -192,13 +192,13 @@ Sebagai pembanding tambahan, perintah dari \textit{dashboard} juga dapat dikirim
 \subsection{Komparasi Metode Komunikasi}\label{sec:3.3.4}
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1503\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1503\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komparasi metode komunikasi IoT \cite{z-Z7,z-Z10,z-Z23}}\label{tab:z-3-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Faktor} & \textbf{Broker publik} & \textbf{EMQX Cloud Serverless} & \textbf{HiveMQ Cloud Serverless} & \textbf{Mosquitto self-hosted} & \textbf{HTTP polling} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{Broker publik} & \textbf{EMQX Cloud Serverless} & \textbf{HiveMQ Cloud Serverless} & \textbf{Mosquitto self-hosted} & \textbf{HTTP polling} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Faktor} & \textbf{Broker publik} & \textbf{EMQX Cloud Serverless} & \textbf{HiveMQ Cloud Serverless} & \textbf{Mosquitto self-hosted} & \textbf{HTTP polling} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{Broker publik} & \textbf{EMQX Cloud Serverless} & \textbf{HiveMQ Cloud Serverless} & \textbf{Mosquitto self-hosted} & \textbf{HTTP polling} \\ \hline
 \endhead
 Enkripsi dan autentikasi & Tidak ada & TLS wajib, akun, ACL & TLS, akun & Bisa, dikonfigurasi sendiri & HTTPS + aturan basis data \\ \hline
 Biaya & Gratis & Gratis dalam kuota & Gratis dalam kuota & Biaya VPS & Gratis dalam kuota Firebase \\ \hline
@@ -253,13 +253,13 @@ Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada 
 Tabel~\ref{tab:a-3-1} membandingkan ketiga platform berdasarkan sifat masing-masing, lalu Tabel~\ref{tab:a-3-2} merangkum penilaian kualitatifnya terhadap kebutuhan di awal subbab. Keamanan dan kendali manual menjadi pertimbangan utama karena berkaitan langsung dengan keselamatan beban.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2618\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2978\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2618\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2978\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komparasi platform penyimpanan data dan dashboard}\label{tab:a-3-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
 \endhead
 Penyiapan & Sangat mudah, tanpa server & Perlu server 24 jam, broker, basis data & Sedang: perlu menulis aplikasi web \\ \hline
 Data langsung & Selang minimum $\pm$15 s & Bebas & Bebas (MQTT langsung ke peramban) \\ \hline
@@ -272,13 +272,13 @@ Kepemilikan data & Pihak ketiga & Penuh di pengguna & Pihak ketiga (ekspor JSON 
 \end{longtable}
 \endgroup
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2096\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2096\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Penilaian kualitatif platform penyimpanan dan dashboard}\label{tab:a-3-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
 \endhead
 Keamanan \& hak akses per peran & Buruk & Sedang & Baik \\ \hline
 Kendali manual realtime \& integrasi MQTT & Buruk & Baik & Baik \\ \hline
@@ -307,7 +307,7 @@ Sebagian besar literatur manajemen energi menempatkan peramalan produksi PV seba
 
 \setcounter{subsection}{0}
 
-\subsection{Kondisi Pemicu Teramati Langsung}\label{sec:3.5.1}
+\subsection{Kondisi Pemicu yang Teramati Langsung}\label{sec:3.5.1}
 
 Kurtailmen terjadi ketika aki sudah penuh dan PV masih mampu memberi daya lebih besar daripada yang diserap beban. Pada purwarupa, kedua kondisi itu tampak langsung pada aki: status PENUH hasil sinkron \textit{Coulomb counting} dan tegangan terfilter yang tertahan pada floatV $-$ 0,1 V. Begitu PV tidak lagi cukup, tegangan turun dalam hitungan detik dan syarat itu gugur dengan sendirinya. Keputusan yang benar hanya membutuhkan keadaan saat ini.
 
@@ -319,7 +319,7 @@ E_\mathrm{jeda} \le 37\ \text{W} \times \frac{4}{60}\ \text{h} \approx 2{,}5\ \t
 
 \setcounter{subsection}{1}
 
-\subsection{Konsekuensi Kesalahan Bersifat Ringan dan Terbatas}\label{sec:3.5.2}
+\subsection{Konsekuensi Kesalahan yang Ringan dan Terbatas}\label{sec:3.5.2}
 
 Bila beban sudah menyala lalu awan datang, energi yang telanjur ditarik dari aki dibatasi oleh aturan lepas. Semua kanal AUTO dilepas begitu SoC \textless{} 98 \% atau tegangan terfilter \textless{} 12,7 V bertahan 6 s, dimulai dari kanal prioritas terendah. Energi aki yang paling banyak ``dipinjam'' per kejadian adalah
 
@@ -333,7 +333,7 @@ Batas 2 \% ini berorde sama dengan penalti 1,04 \% pada C-251 (1,5 kW $\times$ 1
 
 \setcounter{subsection}{2}
 
-\subsection{Nilai Tambah Peramalan Kecil terhadap Kendali Reaktif}\label{sec:3.5.3}
+\subsection{Kecilnya Nilai Tambah Peramalan terhadap Kendali Reaktif}\label{sec:3.5.3}
 
 C-251 mengutip bahwa strategi \textit{persistence}, yaitu menganggap kondisi berikutnya sama dengan kondisi sekarang, hanya sekitar 4,4 \% lebih buruk dibanding peramalan sempurna. Terlepas dari angka itu, batas atas manfaat peramalan pada sistem ini dapat dihitung sendiri: peramalan sempurna paling banyak memulihkan energi yang hilang selama jeda reaktif ($\leq$ 2,5 Wh per kejadian, Persamaan 3.1) dan menghindari pinjaman aki yang memang disengaja ($\leq$ 7 Wh, Persamaan 3.2). Sebaliknya, peramalan menambah pemodelan, kebutuhan data cuaca, dan ketergantungan pada internet, padahal lintasan keputusan sistem ini dirancang tetap berjalan tanpa internet (Subbab 4.2.4). C-251 sudah menetapkan bahwa peramalan baru dipertimbangkan bila pengujian lapangan menunjukkan kehilangan akibat jeda reaktif melebihi 5 \% kurtailmen; ketentuan itu tetap dipakai.
 
@@ -363,13 +363,13 @@ Pemilihan dilakukan dengan mempertimbangkan empat kendala: (1) \textbf{masukan y
 Matriks keputusan berbobot disusun dengan lima kriteria dan skor 1--5. Bobot terbesar diberikan pada ketersediaan masukan, karena metode yang masukannya tidak dapat diukur tidak dapat diwujudkan sama sekali, sebaik apa pun kinerjanya di literatur.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3299\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1344\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3299\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1344\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks keputusan berbobot metode kendali}\label{tab:z-3-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria (bobot)} & \textbf{RB ambang daya} & \textbf{RB kondisi aki} & \textbf{Fuzzy} & \textbf{MPC} & \textbf{RL} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{RB ambang daya} & \textbf{RB kondisi aki} & \textbf{Fuzzy} & \textbf{MPC} & \textbf{RL} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria (bobot)} & \textbf{RB ambang daya} & \textbf{RB kondisi aki} & \textbf{Fuzzy} & \textbf{MPC} & \textbf{RL} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{RB ambang daya} & \textbf{RB kondisi aki} & \textbf{Fuzzy} & \textbf{MPC} & \textbf{RL} \\ \hline
 \endhead
 Ketersediaan masukan terukur (0,30) & 1 & 5 & 4 & 1 & 2 \\ \hline
 Kesesuaian embedded ESP32 (0,25) & 5 & 5 & 3 & 1 & 1 \\ \hline
@@ -390,13 +390,13 @@ Metode \textit{rule-based} berbasis kondisi aki memperoleh skor tertinggi (4,85)
 \subsection{Matriks Keputusan Metode Komunikasi}\label{sec:3.6.3}
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3616\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1598\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3616\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1598\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks keputusan berbobot metode komunikasi}\label{tab:z-3-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria (bobot)} & \textbf{Broker publik} & \textbf{EMQX Cloud} & \textbf{HiveMQ Cloud} & \textbf{Mosquitto VPS} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{Broker publik} & \textbf{EMQX Cloud} & \textbf{HiveMQ Cloud} & \textbf{Mosquitto VPS} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kriteria (bobot)} & \textbf{Broker publik} & \textbf{EMQX Cloud} & \textbf{HiveMQ Cloud} & \textbf{Mosquitto VPS} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{Broker publik} & \textbf{EMQX Cloud} & \textbf{HiveMQ Cloud} & \textbf{Mosquitto VPS} \\ \hline
 \endhead
 Keamanan: TLS, autentikasi, ACL (0,30) & 1 & 5 & 5 & 4 \\ \hline
 Biaya (0,15) & 5 & 5 & 5 & 3 \\ \hline
@@ -430,13 +430,13 @@ EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,
 Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan C-251 beserta alasannya. Rincian bukti setiap perubahan tercatat dalam log perubahan tim \cite{a-A2}. Uraian perubahan beserta hasil ujinya disajikan pada subbab \textit{Improvement} (Subbab 5.2).
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1574\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2221\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2407\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3055\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0743\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1574\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2221\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2407\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3055\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0743\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perbedaan metode C-251 dan C-501 beserta justifikasinya}\label{tab:z-3-5}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} & \textbf{Kode log} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} & \textbf{Kode log} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} & \textbf{Kode log} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} & \textbf{Kode log} \\ \hline
 \endhead
 Deteksi surplus & Dihitung dari daya: S(t) = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$ & Dari kondisi aki: status PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V selama waitSec & $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur; tegangan tertahan adalah tanda langsung pemangkasan SCC & D1, D2 \\ \hline
 Ambang daya per kanal & $\alpha_\mathrm{on}$ = 1,15 $P_\mathrm{rated}$; $\alpha_\mathrm{off}$ = 0,80 $\alpha_\mathrm{on}$ & Dihapus; beban ditambah satu per satu tiap waitSec selama tegangan tertahan & Tidak ada surplus dalam watt yang dapat dibandingkan & D4 \\ \hline

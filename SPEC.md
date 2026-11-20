@@ -2006,6 +2006,7 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - Penulisan matematis: 42 persamaan Bab 1–6 yang tadinya teks di `\parbox` (hasil konversi Word) ditulis ulang dalam math mode; variabel di kalimat jadi math inline; persamaan dioda (2.1) dibetulkan (`skrip/overleaf/matematika_latex.py`).
 - Istilah sensitivitas: "x % bulan seperti Juli" menjadi "jumlah bulan kurtailmen per tahun" (3/6/9/12 bulan; impas +-3,1 bulan, NPV >= 0 +-3,8, kriteria C-251 +-10,6) di laporan dan slide; basis Juli 2026 tetap disebut terbuka; Langkah 3b dipertegas (`istilah_skenario.py`, `deck_istilah.py`).
 - **PDF dan PPT tidak di-push ke GitHub** (permintaan Aisya 19 Nov 2026): `laporan/**/*.pdf` dan `*.pptx` di .gitignore, kecuali `Logo_UGM.pdf`. File tetap ada di laptop.
+- Revisi pembimbing 20 Nov 2026: judul aktif/pertanyaan menjadi frasa benda; Subbab 1.2 (definisi problem) ditulis ulang agar mengalir; tabel tegas (garis 0,7 pt di main.tex, header abu 0.82, teks rata kiri, angka rata kanan, kolom pendek di tengah); catatan revisi V.0.1 (Revisi_01.tex, dipanggil dari HalamanAwal.tex karena halaman revisi bawaan kelas diganti tim; NoRev 01). Skrip `skrip/overleaf/judul_definisi_tabel.py`. `untuk_overleaf/` kini berisi set lengkap semua .tex.
 - Belum sinkron: draf Aisya (`laporan/c501-aisya`, masih Rp1.369.740 per tahun).
 
 ## 8. Keputusan penting
@@ -2376,3 +2377,4 @@ akhir menggantikan `logo-a02*`.
 | 19 Nov 2026 | Claude | C-501: versi Overleaf tim (C0 Rp1.001.910, per bulan, lampiran A–D) dipakai dan diperbaiki: 9 referensi, kurung Revisi_00, path flowchart, data 12 bulan Bab 4/5, rujukan lampiran, grafik a_01/a_02 tanpa "seperti Juli" (7.100) |
 | 19 Nov 2026 | Claude | C-501: sisa data di luar Juli (indeks awan 299/267 hari, gambar a_03/a_13/a_14 lama, Simulasi Beban 29 Agu) diperbaiki; slide disinkronkan ke versi tim C0 Rp1.001.910 per bulan, judul final, diagram alir baru (7.100) |
 | 19 Nov 2026 | Claude | C-501: persamaan Bab 1–6 dalam math mode LaTeX; istilah sensitivitas menjadi bulan kurtailmen per tahun (laporan + slide); PDF/PPT dikeluarkan dari repo dan di-.gitignore (7.100) |
+| 20 Nov 2026 | Claude | C-501 revisi pembimbing: judul frasa benda, Subbab 1.2 mengalir, tampilan tabel tegas, catatan revisi V.0.1 / nomor revisi 01; untuk_overleaf berisi semua .tex (7.100) |

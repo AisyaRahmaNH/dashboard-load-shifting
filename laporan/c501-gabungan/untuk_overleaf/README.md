@@ -1,29 +1,24 @@
-# Berkas perbaikan untuk proyek Overleaf C-501 (19 Nov 2026, malam)
+# Berkas terbaru untuk proyek Overleaf C-501 (20 Nov 2026)
 
-Dasar: sumber Overleaf tim `C501_A-02_Gabungan_Overleaf_revisi_19Nov (3).zip`. Basis tim **dipertahankan**:
-C0 modul kendali Rp1.001.910 (Subbab 4.4.3), angka ekonomi per bulan (payback 21,0 bulan, NPV96 Rp2.642.349),
-dan Lampiran A–D tetap ada. Hanya 16 berkas di bawah yang berubah; berkas lain di Overleaf jangan disentuh.
+Folder ini berisi **seluruh** berkas `.tex` laporan versi terbaru (semua bab, halaman awal, catatan revisi)
+dan 5 gambar yang berubah. Unggah dan timpa ke folder yang sama di Overleaf. Basis isi: versi tim Overleaf
+(C0 modul kendali Rp1.001.910, angka ekonomi per bulan, Lampiran A–D tetap ada).
 
-## Cara memakai
-Unggah (timpa) berkas berikut ke folder yang sama di Overleaf:
+## Perubahan sejak unduhan Overleaf tim 19 Nov (3)
 
-| Berkas | Isi perbaikan |
+| Revisi | Isi |
 |---|---|
-| `thesis/Main/Referensi.tex` | 9 entri referensi internal yang hilang dikembalikan (i-1, i-2, i-6, i-13, z-Z29, z-Z37, a-A2, a-A5, a-A6); sebelumnya 124 sitasi tampil [?]. Entri baru tim (a-A42, a-A44, h-BI) tetap |
-| `thesis/Catatan_Revisi/Revisi_00.tex` | Kurung kurawal berlebih `{19/11/2026}}` diperbaiki (penyebab galat kompilasi) |
-| `thesis/Isi_Laporan/BAB_04.tex` | Path dua flowchart baru `fig/Flowchart_...` menjadi `Flowchart_...` (seperti gambar lain); data inverter 12 bulan diganti Juli 2026 di Tabel luaran no. 8, mode History, menu Rumah, dan langkah metode langit cerah (persamaan 4.x ikut: P_cerah(s)) |
-| `thesis/Isi_Laporan/BAB_05.tex` | Tabel uji dashboard no. 20: "cuaca setahun" menjadi "kartu cuaca" |
-| `thesis/Isi_Laporan/BAB_01.tex` | Rujukan "Lampiran D" menjadi Lampiran C (pembagian tugas); kalimat "pemetaan CPL-5 (Lampiran E)" dihapus (lampiran itu tidak ada); caption Gambar 1.4 dan 1.5 tanpa "seperti Juli"; satu kalimat penghubung porsi bulan ke 2 bulan/6 bulan/1 tahun |
-| `thesis/Isi_Laporan/BAB_06.tex` | "log Lampiran 3" menjadi Subbab 4.3.3.1 |
-| `thesis/Isi_Laporan/LAMPIRAN.tex` | Lampiran A baris P8: "log Lampiran 3" menjadi Subbab 4.3.3.1 |
-| `thesis/Isi_Laporan/BAB_04.tex` (tambahan) | Subbab indeks awan: 299/267 hari, "musim hujan November–Februari", dan contoh 29 Agustus diganti data Juli 2026 (28 hari, r = 0,84 pada 27 hari, hari referensi 1 Juli); hari Simulasi Beban 29 Agustus menjadi 1 Juli 2026 (sama dengan dashboard) |
-| `thesis/Isi_Laporan/BAB_01.tex` (tambahan) | Subbab 1.1.2: "proyeksi tahunan (Juli x 12)" menjadi "angka ekonomi per bulan" sesuai Subbab 1.5 |
-| `fig/a_03.png` | Arsitektur perangkat lunak: kotak Data rumah "data inverter Juli 2026" (versi di Overleaf masih "1 tahun") |
-| `fig/a_13.png`, `fig/a_14.png` | Potensi PV hari referensi 1 Juli 2026 dan validasi NASA POWER 27 hari Juli 2026 (versi di Overleaf masih gambar lama 29 Agustus dan 267 hari) |
-| **Penulisan matematis** (`BAB_01`–`BAB_06`, `LAMPIRAN`) | 42 persamaan bernomor yang tadinya teks biasa di dalam `\parbox` (hasil konversi Word) ditulis ulang dalam math mode (`\frac`, `\sum`, `\int`, `cases`, subskrip `\mathrm`, desimal `{,}`); variabel di kalimat menjadi math inline ($I_\mathrm{B}$, $P_\mathrm{cerah}$, $\bar{P}_d(h)$). Persamaan model satu dioda (2.1) sekaligus dibetulkan tanda kurungnya |
-| `thesis/Isi_Laporan/BAB_02.tex`, `BAB_03.tex` | Hanya penulisan matematis (Bab 2: 10 persamaan, Bab 3: 3 persamaan) |
-| **Istilah sensitivitas** (`BAB_01`, `BAB_04`, `BAB_06`, `LAMPIRAN`, `Main/Intisari.tex`, `Main/Ringkasan_Eksekutif.tex`) | "x % bulan seperti/menyerupai Juli" diganti "jumlah bulan kurtailmen per tahun" (3/6/9/12 bulan; batas impas +-3,1 bulan, NPV >= 0 +-3,8 bulan, kriteria C-251 +-10,6 bulan); basis intensitas Juli 2026 tetap disebut. Langkah 3b (alasan memakai Juli 2026) dipertegas dengan tiga alasan |
-| `fig/a_01.png` | Grafik payback vs umur pakai, judul tanpa "seperti Juli" (angka sama: 230, tidak kembali, 21, 148 bulan) |
-| `fig/a_02.png` | Grafik payback S5 terhadap perkiraan lama kurtailmen dalam setahun: 2 bulan 176 bln, 6 bulan 45 bln, 1 tahun 21 bln; impas dalam umur 96 bulan bila >= +-3,1 bulan/tahun (= 26 %) |
+| Referensi | 9 entri internal yang hilang dikembalikan (sebelumnya 124 sitasi tampil [?]) |
+| Kompilasi | Kurung kurawal di catatan revisi; path dua flowchart baru (`Flowchart_*.png`) |
+| Data | Sebutan data di luar Juli 2026 dihapus (Bab 4 indeks awan, hari Simulasi Beban 1 Juli, tabel luaran, menu Rumah); gambar a_03, a_13, a_14 versi Juli |
+| Lampiran | Rujukan Lampiran C/E dan "log Lampiran 3" dibetulkan |
+| Grafik | a_01, a_02 tanpa tulisan "seperti Juli"; a_02 = payback terhadap lama kurtailmen 2 bulan, 6 bulan, 1 tahun |
+| Matematika | 42 persamaan Bab 1–6 ditulis dalam math mode LaTeX (`\frac`, `\sum`, `\int`, `cases`); variabel di kalimat jadi math inline; persamaan dioda (2.1) dibetulkan |
+| Istilah | "x % bulan seperti Juli" menjadi "jumlah bulan kurtailmen per tahun"; Langkah 3b (alasan memakai Juli 2026) dipertegas |
+| Judul (20 Nov) | Judul berupa kalimat aktif/pertanyaan diubah menjadi frasa benda, misalnya 1.1.2 "Kuantifikasi Energi PV yang Terbuang", 1.2.2 "Ketiadaan Solusi yang Gamblang", Langkah 1–3 "Penandaan/Penaksiran/Penjumlahan ...", judul tebal Rumusan Masalah dan Saran |
+| Definisi problem (20 Nov) | Subbab 1.2 ditulis ulang agar mengalir: pembuka dari masalah umum ke tiga tuntutan teknis, kalimat penghubung di awal 1.2.1–1.2.5, dan penutup menuju Subbab 1.3 |
+| Tabel (20 Nov) | Garis tabel 0,7 pt (`main.tex`), header abu lebih tegas (0.82), teks rata kiri tanpa celah, angka rata kanan, kolom No/Qty/jumlah pendek rata tengah |
+| Catatan revisi (20 Nov) | Baris baru V.0.1 (20/11/2026) di `Catatan_Revisi/Revisi_01.tex`, dipanggil dari `Main/HalamanAwal.tex`; nomor revisi menjadi 01 (`Data_Capstone.tex` dan halaman pengesahan); versi awal ditulis V.0.0 |
 
-Hasil kompilasi: 176 halaman PDF, 0 sitasi [?], 0 rujukan tak terdefinisi.
+`DTETI_CP_C501.cls` tidak berubah (disertakan agar set lengkap). Hasil kompilasi: 179 halaman, 0 sitasi [?],
+0 rujukan tak terdefinisi.

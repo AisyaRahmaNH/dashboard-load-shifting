@@ -1,0 +1,116 @@
+% ===================================================================
+% Halaman awal C-501 A-02: sampul dan halaman pengesahan mengikuti dokumen C-251 kelompok,
+% tanpa halaman Bukti Bebas Plagiasi. Menggantikan \maketitle bawaan kelas (kelas tidak diubah).
+% ===================================================================
+\makeatletter
+\renewcommand\maketitle{%
+  \captionsetup[figure]{labelfont={default},labelformat={default},labelsep=period,name={Gambar }}%
+  \captionsetup[table]{labelfont={default},labelformat={default},labelsep=period,name={Tabel }}%
+  \captionsetup[algorithm]{labelfont={bf},labelformat={default},labelsep=period,name={Algoritme }}%
+  \global\let\maketitle\relax
+  % ---------------- Sampul ----------------
+  \clearpage
+  \frontmatters
+  \pdfbookmark[0]{SAMPUL}{sampul}%
+  \begin{center}%
+    \singlespacing
+    {\Large\bfseries Sistem Load Shifting Otomatis Berbasis IoT untuk Mitigasi Excess Energy pada PLTS Hibrida Skala Rumah Tangga\par}%
+    \vskip 8mm
+    {\Large\bfseries DOKUMEN C-501\par}%
+    \vskip 18mm
+    \includegraphics[width=75mm]{Logo_UGM.pdf}\par
+    \vskip 16mm
+    {\large\bfseries Disusun Oleh :\par}%
+    \vskip 5mm
+    {\large
+    \begin{tabular}{@{}l@{\hspace{2cm}}l@{}}
+\textbf{Zhafran Cikal Pinandito} & \textbf{23/518761/TK/57156} \\
+\textbf{Aisya Rahma Noor Haqiqoh} & \textbf{23/512665/TK/56342} \\
+\textbf{Ivan De Guru} & \textbf{23/523397/TK/57894} \\
+\textbf{Heikmal Imana Mutawali} & \textbf{23/517334/TK/56893} \\
+    \end{tabular}\par}%
+    \vfill
+    \onehalfspacing
+    {\large\bfseries DOKUMENTASI \textit{CAPSTONE PROJECT}\par
+     DEPARTEMEN TEKNIK ELEKTRO DAN TEKNOLOGI INFORMASI\par
+     FAKULTAS TEKNIK\par
+     UNIVERSITAS GADJAH MADA\par
+     2026\par}%
+  \end{center}%
+  % ---------------- Halaman Pengesahan ----------------
+  \clearpage
+  \preface
+  \setcounter{page}{2}%
+  \phantomsection\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}%
+  \begin{center}{\large\bfseries HALAMAN PENGESAHAN\par}\end{center}
+  \vskip 4mm
+  {\singlespacing\normalsize
+  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}%
+  \noindent\begin{tabular}{|p{0.7cm} >{\raggedright\arraybackslash}p{5.0cm} p{0.25cm} p{9.7cm}|}
+  \hline
+  1. & USULAN JUDUL & : & Sistem Load Shifting Otomatis Berbasis IoT untuk Mitigasi Excess Energy pada PLTS Hibrida Skala Rumah Tangga \\
+     &              & : & \textit{IoT-Based Automated Load Shifting System for Excess Energy Mitigation in Household-Scale Hybrid Solar Power Plants} \\ \hline
+  2. & JENIS DOKUMEN & : & IMPLEMENTASI SOLUSI \\ \hline
+  3. & KODE DOKUMEN & : & C-501 \\ \hline
+  4. & NOMOR DOKUMEN & : & C-501-A\_02 \\ \hline
+  5. & NOMOR REVISI & : & 01 \\ \hline
+  6. & TANGGAL PENERBITAN & : & 20 November 2026 \\ \hline
+7. & KETUA KELOMPOK & & \hfill Tanda Tangan : \\
+ & \quad a. Nama Lengkap & : & Zhafran Cikal Pinandito \\
+ & \quad b. NIM & : & 23/518761/TK/57156 \\
+ & \quad c. Prodi & : & Teknik Elektro \\
+ & \quad d. Email & : & zhafrancikalpinandito@mail.ugm.ac.id \\[2mm] \hline
+8. & ANGGOTA 1 & & \hfill Tanda Tangan : \\
+ & \quad a. Nama Lengkap & : & Aisya Rahma Noor Haqiqoh \\
+ & \quad b. NIM & : & 23/512665/TK/56342 \\
+ & \quad c. Prodi & : & Teknik Elektro \\
+ & \quad d. Email & : & aisyarahmanoorhaqiqoh2005@mail.ugm.ac.id \\[2mm] \hline
+9. & ANGGOTA 2 & & \hfill Tanda Tangan : \\
+ & \quad a. Nama Lengkap & : & Ivan De Guru \\
+ & \quad b. NIM & : & 23/523397/TK/57894 \\
+ & \quad c. Prodi & : & Teknik Elektro \\
+ & \quad d. Email & : & ivandeguru@mail.ugm.ac.id \\[2mm] \hline
+10. & ANGGOTA 3 & & \hfill Tanda Tangan : \\
+ & \quad a. Nama Lengkap & : & Heikmal Imana Mutawali \\
+ & \quad b. NIM & : & 23/517334/TK/56893 \\
+ & \quad c. Prodi & : & Teknik Elektro \\
+ & \quad d. Email & : & heikmalimanamutawali@mail.ugm.ac.id \\[2mm] \hline
+  11. & DOSEN PEMBIMBING & & \hfill Tanda Tangan : \\
+      & \quad a. Nama Lengkap & : & Dr. Ir. Rian Fatah Mochamad, S.T., M.Eng. \\
+      & \quad b. NIP & : & 111 1990 09 2024 08 101 \\[2mm] \hline
+  12. & TEMPAT PELAKSANAAN & : & Departemen Teknik Elektro dan Teknologi Informasi \newline Fakultas Teknik \\ \hline
+  13. & JUMLAH HALAMAN & : & \pageref{LastPage} \\ \hline
+  \end{tabular}\par}
+  % ---------------- Daftar isi, gambar, tabel ----------------
+  \renewcommand{\contentsname}{{\uppercase{Daftar Isi}}}%
+  \renewcommand{\listfigurename}{{\uppercase{Daftar Gambar}}}%
+  \renewcommand{\listtablename}{{\uppercase{Daftar Tabel}}}%
+  \renewcommand\bibname{REFERENSI}%
+  \onehalfspacing{%
+    \newpage\chapter*{ }\centering\vspace*{-5.5em}\phantomsection\tableofcontents
+    \newpage\chapter*{ }\centering\vspace*{-5.5em}\phantomsection\listoffigures
+    \newpage\chapter*{ }\centering\vspace*{-5.5em}\phantomsection\listoftables
+  }%
+  % ---------------- Catatan revisi, intisari, ringkasan ----------------
+  \begin{revisi}
+    \noindent
+    \begin{longtable}{|D{1.5cm} | D{2.5cm} | M{11cm}|}
+      \hline
+      \textbf{VERSI} & \textbf{TANGGAL} & \multicolumn{1}{|D{11cm}|}{\textbf{PERBAIKAN}} \\
+      \hline
+      \input{../Catatan_Revisi/Revisi_00.tex}
+      \\ \hline
+      \input{../Catatan_Revisi/Revisi_01.tex}
+      \\ \hline
+    \end{longtable}
+  \end{revisi}
+  \begin{intisari}\setlength{\parindent}{20pt}\input{Intisari.tex}\end{intisari}
+  \begin{ringkasan}\setlength{\parindent}{20pt}\input{Ringkasan_Eksekutif.tex}\end{ringkasan}
+  \clearpage
+  \contents
+}
+% jangkar daftar isi untuk lingkungan bawaan kelas (agar tautan menuju halaman yang benar)
+\let\lsh@revisi\revisi \def\revisi{\clearpage\phantomsection\lsh@revisi}
+\let\lsh@intisari\intisari \def\intisari{\clearpage\phantomsection\lsh@intisari}
+\let\lsh@ringkasan\ringkasan \def\ringkasan{\clearpage\phantomsection\lsh@ringkasan}
+\makeatother

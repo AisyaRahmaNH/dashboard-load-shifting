@@ -20,13 +20,13 @@ Tim memutuskan pada 16 November 2026 bahwa tidak ada uji ulang sebelum tenggat C
 Uji fungsi 4 November membuktikan logika keputusan pada alat fisik, tetapi belum membuktikan pemanfaatan surplus pada purwarupa, karena tidak ada daya PV yang dipangkas selama uji. Uji yang belum dilakukan tidak diberi angka; statusnya ditulis \textbf{belum diuji} dan menjadi keterbatasan pada Bab~7. Uji 4 November juga masih memakai firmware sebelum perubahan 14 November (ambang lepas SoC 90 \%, tanpa proteksi untuk kanal MANUAL, tanpa riwayat daya AC).
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Daftar pengujian dan status}\label{tab:i-5-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Subbab} & \textbf{Pengujian} & \textbf{Spesifikasi (4.1)} & \textbf{Penulis} & \textbf{Status} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Subbab} & \textbf{Pengujian} & \textbf{Spesifikasi (4.1)} & \textbf{Penulis} & \textbf{Status} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Subbab} & \textbf{Pengujian} & \textbf{Spesifikasi (4.1)} & \textbf{Penulis} & \textbf{Status} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Subbab} & \textbf{Pengujian} & \textbf{Spesifikasi (4.1)} & \textbf{Penulis} & \textbf{Status} \\ \hline
 \endhead
 5.1.1 & Akurasi tegangan dan arus INA226 & [no.] & Ivan & Tegangan: terukur; arus: bukti tidak langsung \\ \hline
 5.1.2 & Akurasi PZEM-004T (tegangan, daya) & [no.] & Ivan & Tegangan: uji awal; daya: belum terpenuhi \\ \hline
@@ -134,13 +134,13 @@ Pengujian algoritme dilakukan pada 4 November 2026 di purwarupa, dalam \textbf{m
 \textbf{Hasil.} Tabel~\ref{tab:z-5-1} merangkum kejadian pada Gambar~\ref{fig:z-5-1}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1556\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4667\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3778\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1556\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4667\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3778\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Kejadian pada uji fungsi mode tes 4 November 2026 \cite{i-13,z-Z29}}\label{tab:z-5-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Waktu} & \textbf{Kejadian} & \textbf{Kesesuaian dengan rancangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Waktu} & \textbf{Kejadian} & \textbf{Kesesuaian dengan rancangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Waktu} & \textbf{Kejadian} & \textbf{Kesesuaian dengan rancangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Waktu} & \textbf{Kejadian} & \textbf{Kesesuaian dengan rancangan} \\ \hline
 \endhead
 t \textless{} 0 s & Pompa (prioritas 1) sudah menyala; arus aki $\pm$0,8 A & --- \\ \hline
 t = 8 s & Pemanas (prioritas 2) menyala & Sesuai: aki PENUH dan V $\geq$ 12,50 V stabil 10 s \\ \hline
@@ -178,13 +178,13 @@ Selama $\pm$9 menit uji terjadi empat operasi relai yang dipicu logika (dua pena
 \item Gangguan komunikasi serial.
 \end{itemize}
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.0777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3555\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3891\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3555\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3891\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Status skenario operasi}\label{tab:z-5-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Skenario} & \textbf{Status} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Skenario} & \textbf{Status} & \textbf{Keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Skenario} & \textbf{Status} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Skenario} & \textbf{Status} & \textbf{Keterangan} \\ \hline
 \endhead
 S1 & Siang cerah, aki penuh oleh PV, beban bertambah & \textbf{Terbukti} (rumah) & Rumah 14 Nov: aki penuh 10.03, beban prioritas ON 10.08 dan 10.13 dengan PV yang sebelumnya dipangkas (Subbab 5.1.11) \\ \hline
 S2 & Surplus hilang (beban besar / awan), beban dilepas & \textbf{Terbukti} & Purwarupa (Tabel~\ref{tab:z-5-1}) dan rumah 14 Nov pukul 10.33 \\ \hline
@@ -218,13 +218,13 @@ S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal 
 \textbf{Metode.} Pengujian kotak hitam (\textit{black-box}): penguji memberi masukan melalui antarmuka dan membandingkan keluaran dengan hasil yang diharapkan tanpa melihat kode \cite{a-A37}. Kriteria yang diuji adalah kesesuaian fungsional (\textit{functional suitability}) menurut ISO/IEC 25010 \cite{a-A38}. Pengujian dilakukan di Chrome laptop (1366 $\times$ 768) dan ponsel, dengan akun admin, anggota, dan tamu, terhadap purwarupa yang menyala dan terhubung ke broker. Hasil uji selama pengembangan (Oktober--November 2026) dicatat di SPEC proyek \cite{a-A30}; kolom uji ulang diisi setelah firmware 14 November 2026 di-\textit{flash}.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.0537\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2258\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1289\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2795\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1719\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1402\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0537\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2258\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1289\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2795\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1719\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1402\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Hasil pengujian fungsionalitas dashboard}\label{tab:a-5-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Halaman / fitur} & \textbf{Peran} & \textbf{Hasil yang diharapkan} & \textbf{Uji pengembangan} & \textbf{Uji ulang C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Halaman / fitur} & \textbf{Peran} & \textbf{Hasil yang diharapkan} & \textbf{Uji pengembangan} & \textbf{Uji ulang C-501} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Halaman / fitur} & \textbf{Peran} & \textbf{Hasil yang diharapkan} & \textbf{Uji pengembangan} & \textbf{Uji ulang C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Halaman / fitur} & \textbf{Peran} & \textbf{Hasil yang diharapkan} & \textbf{Uji pengembangan} & \textbf{Uji ulang C-501} \\ \hline
 \endhead
 1 & Login surel + kata sandi & Semua & Masuk ke Beranda; pesan galat Bahasa Indonesia bila salah & Berhasil (Okt 2026) & Berhasil (18 Nov 2026) \\ \hline
 2 & Tolak akun perangkat & perangkat & Muncul pesan "Akun perangkat (ESP32) tidak bisa dipakai" & Berhasil & Berhasil (18 Nov 2026) \\ \hline
@@ -253,13 +253,13 @@ S5 & \textit{Fail-safe} sensor hilang & Belum diuji & Perilaku dari kode: kanal 
 Bukti fitur 9, 10, dan 14 diambil dari log kejadian Realtime Database (rumah/rumah1/kejadian) yang mencatat setiap perintah dari \textit{dashboard} beserta uid pengirim dan setiap pelepasan otomatis dari firmware. Ringkasannya per hari ditunjukkan pada Tabel~\ref{tab:a-5-2}. Data dari simulator diberi tanda palsu dan tidak ikut dihitung.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2352\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1764\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1882\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1180\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2352\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1764\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1882\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1180\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Ringkasan log kejadian Firebase, 28 Oktober--7 November 2026}\label{tab:a-5-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Tanggal} & \textbf{MANUAL ON} & \textbf{MANUAL OFF} & \textbf{Kembali ke AUTO} & \textbf{AUTO OFF (firmware)} & \textbf{Jumlah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tanggal} & \textbf{MANUAL ON} & \textbf{MANUAL OFF} & \textbf{Kembali ke AUTO} & \textbf{AUTO OFF (firmware)} & \textbf{Jumlah} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Tanggal} & \textbf{MANUAL ON} & \textbf{MANUAL OFF} & \textbf{Kembali ke AUTO} & \textbf{AUTO OFF (firmware)} & \textbf{Jumlah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tanggal} & \textbf{MANUAL ON} & \textbf{MANUAL OFF} & \textbf{Kembali ke AUTO} & \textbf{AUTO OFF (firmware)} & \textbf{Jumlah} \\ \hline
 \endhead
 28 Okt & 41 & 36 & 44 & 0 & 121 \\ \hline
 29 Okt & 84 & 82 & 8 & 0 & 174 \\ \hline
@@ -310,13 +310,13 @@ Pada 14 November 2026 JDSS EMS dipasang di rumah studi kasus. Pada pemasangan in
 Kesetaraan cuaca diperiksa dari data inverter sendiri, karena data radiasi model Open-Meteo \cite{a-A36} untuk kedua hari menyerupai langit cerah (6,2--6,8 kWh/m\textsuperscript{2}) padahal tutupan awannya 80--100 \%. Pada kedua hari, PV puncak saat inverter tidak memangkas sama-sama 2,2--2,5 kW (8 Nov 11.03--11.42; 14 Nov 11.36--12.20). Perbedaan hasil karena itu tidak berasal dari satu hari yang lebih cerah.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3112\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3112\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Indikator before--after di rumah studi kasus (data terukur inverter)}\label{tab:z-5-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Indikator (data inverter)} & \textbf{8 Nov (tanpa alat)} & \textbf{14 Nov (dengan alat)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Indikator (data inverter)} & \textbf{8 Nov (tanpa alat)} & \textbf{14 Nov (dengan alat)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Indikator (data inverter)} & \textbf{8 Nov (tanpa alat)} & \textbf{14 Nov (dengan alat)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Indikator (data inverter)} & \textbf{8 Nov (tanpa alat)} & \textbf{14 Nov (dengan alat)} \\ \hline
 \endhead
 Aki pertama kali penuh (52,4--52,5 V, arus cas $\leq$ 2 \%C) & 11.57 & 10.03 \\ \hline
 Lama aki penuh dengan PV terpangkas sebelum ada beban penyerap & 3,2 jam (11.57--15.04) & $\pm$5 menit (10.03--10.08) \\ \hline
@@ -438,13 +438,13 @@ Hasil. Uji fungsi 4 November membuktikan inti CSTC v2 pada alat fisik: beban dit
 Tabel~\ref{tab:a-5-4} merangkum perubahan subsistem penyimpanan dan pemantauan dari rancangan C-251.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3256\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3256\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3489\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3256\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3256\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3489\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perubahan subsistem penyimpanan dan dashboard dari C-251}\label{tab:a-5-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Rancangan awal C-251} & \textbf{Masalah} & \textbf{Solusi C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Rancangan awal C-251} & \textbf{Masalah} & \textbf{Solusi C-501} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Rancangan awal C-251} & \textbf{Masalah} & \textbf{Solusi C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Rancangan awal C-251} & \textbf{Masalah} & \textbf{Solusi C-501} \\ \hline
 \endhead
 \textit{Dashboard} berlangganan broker lewat MQTT-over-WebSocket saja (4.7.3, 8.3) & Tanpa riwayat saat \textit{dashboard} tertutup; semua orang yang tahu alamat dapat mengendalikan relai & Riwayat ditulis ESP32 ke Firebase tiap 60 s; akun berperan dengan Authentication + Security Rules \\ \hline
 Riwayat di SPIFFS ESP32, rekap 5 menit $\pm$88 hari (9.2) & Sulit diakses dan diekspor; hilang bila memori rusak & Realtime Database per tanggal; ekspor JSON/CSV; SoC dan pengaturan di NVS \\ \hline

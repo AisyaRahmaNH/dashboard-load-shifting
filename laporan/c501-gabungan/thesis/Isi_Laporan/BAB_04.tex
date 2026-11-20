@@ -11,13 +11,13 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 \subsection{Luaran yang Dihasilkan}\label{sec:4.1.1}
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Luaran \textit{Capstone Project} C-501}\label{tab:h-4-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Jenis luaran} & \textbf{Deskripsi} & \textbf{Bukti / representasi} & \textbf{Perubahan dari C-251 Tabel 6.1} \\ \hline
 \endhead
 1 & Modul kendali JDSS EMS & PCB ESP32 buatan tim (catu LM7805/LM1117, konektor relai, INA226, PZEM-004T), modul relai 4 kanal, INA226 + \textit{shunt} 50 A/75 mV, PZEM-004T + CT, PZEM-015 sebagai meter tampilan, sekring F1--F5, dalam box plat besi 40 $\times$ 30 $\times$ 18 cm & Box panel; foto; berkas Gerber PCB & Kotak 20 $\times$ 15 $\times$ 8 cm dengan ESP32 DevKit dan adaptor AC-DC diganti PCB sendiri berpencatu aki; ditambah sensor DC \\ \hline
 2 & PLTS mini \textit{off-grid} 12 V & Panel 50 Wp pada rangka las, SCC PWM 30 A, 3 $\times$ VRLA 12 V 9 Ah paralel, inverter 300 W, charger aki sebagai cadangan pengisian & Purwarupa terpasang (Subbab 4.3.2.1--4.3.2.2) & SCC MPPT 20 A, aki 7 Ah, inverter 500 W, dan lampu halogen 500 W tidak dipakai \\ \hline
@@ -38,13 +38,13 @@ Subbab ini memuat luaran yang dihasilkan (4.1.1) dan spesifikasi terukur setiap 
 Tabel~\ref{tab:h-4-2} memuat 15 spesifikasi. Nomor spesifikasi C-251 dicantumkan agar penguji dapat menelusuri perubahannya. Spesifikasi yang tidak lagi dapat diukur atau tidak lagi bermakna pada purwarupa 12 V diganti, dan setiap spesifikasi diberi satu subbab uji di Bab 5 sesuai aturan tim. Ketercapaiannya dirangkum pada Bab 7.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3200\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2300\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0700\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1501\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3200\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2300\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0700\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1501\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Spesifikasi luaran}\label{tab:h-4-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Metode / pembanding} & \textbf{Uji} & \textbf{Asal} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Metode / pembanding} & \textbf{Uji} & \textbf{Asal} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Metode / pembanding} & \textbf{Uji} & \textbf{Asal} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Spesifikasi} & \textbf{Target} & \textbf{Metode / pembanding} & \textbf{Uji} & \textbf{Asal} \\ \hline
 \endhead
 \multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{A. Pengukuran}} \\ \hline
 1 & Akurasi tegangan aki (INA226) & Selisih $\leq$ 0,10 V terhadap multimeter pada 11,5--14,4 V & Multimeter digital Aneng N101; $\geq$ 10 titik saat istirahat, mengisi, membuang & 5.1.1 & Baru \\ \hline
@@ -235,13 +235,13 @@ Gambar~\ref{fig:h-4-1} memperlihatkan diagram blok JDSS EMS. Sistem terdiri atas
 Arsitektur perangkat lunaknya tetap berlapis empat seperti C-251 Subbab 8.3, dengan isi yang diperbarui (Tabel~\ref{tab:h-4-3}).
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Lapisan arsitektur sistem}\label{tab:h-4-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Lapisan} & \textbf{Komponen} & \textbf{Fungsi} & \textbf{Perubahan dari C-251} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Komponen} & \textbf{Fungsi} & \textbf{Perubahan dari C-251} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Lapisan} & \textbf{Komponen} & \textbf{Fungsi} & \textbf{Perubahan dari C-251} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Komponen} & \textbf{Fungsi} & \textbf{Perubahan dari C-251} \\ \hline
 \endhead
 Perangkat keras & INA226 + \textit{shunt}, PZEM-004T + CT, modul relai, PCB catu & Mengukur tegangan dan arus aki, daya AC; menggerakkan relai & Pembagi tegangan diganti INA226 dan \textit{Coulomb counting} \\ \hline
 Aplikasi / kendali (firmware ESP32) & CSTC v2, SoC, proteksi, NVS & Mengambil semua keputusan setiap 2 s, secara lokal & Satu loop() non-blocking menggantikan \textit{task} FreeRTOS; siklus 10 s menjadi 2 s \\ \hline
@@ -275,13 +275,13 @@ Purwarupa adalah PLTS \textit{off-grid} 12~V skala meja yang dilengkapi modul ke
 Tabel~4.1 merangkum alasan pemilihan tiap komponen fisik, alternatif yang dipertimbangkan, dan keterbatasan yang diterima. Pemilihan ESP32 dan catu PCB dibahas pada bagian firmware dan PCB.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Justifikasi pemilihan komponen fisik purwarupa}\label{tab:i-4-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
 \endhead
 Panel 50~Wp monokristal 36 sel & Panel 20~Wp; panel 100~Wp & $V_\mathrm{mp}$ 18,2~V cocok untuk aki 12~V; arus $\leq$ 3~A aman untuk kabel 2,5~mm\textsuperscript{2} dan SCC; cukup untuk mengisi aki 27~Ah dan memunculkan kondisi aki penuh dalam beberapa jam cerah; ukuran muat di maket & Daya kecil; surplus yang bisa diserap hanya puluhan watt \\ \hline
 SCC PWM 30~A & SCC MPPT & Unit yang tersedia; deteksi surplus tidak bergantung pada MPPT karena memakai tegangan \textit{float} dan arus aki & Panel bekerja pada tegangan aki sehingga daya ambil \textless{} 50~Wp (Subbab~2.2.3) \\ \hline
@@ -303,13 +303,13 @@ Beban akuarium (pompa $\pm$18~W, pemanas, lampu LED rumah 10~W) & Lampu halogen;
 Komponen utama sisi daya dirangkum pada Tabel~4.2.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komponen sisi daya purwarupa}\label{tab:i-4-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Tipe} & \textbf{Spesifikasi dan keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Tipe} & \textbf{Spesifikasi dan keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Tipe} & \textbf{Spesifikasi dan keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Tipe} & \textbf{Spesifikasi dan keterangan} \\ \hline
 \endhead
 Panel surya & ST Solar SP050W-36-M, monokristal 36 sel & 50~Wp; $V_\mathrm{mp}$ 18,24~V; $I_\mathrm{mp}$ 2,75~A; $V_\mathrm{oc}$ 21,8~V; $I_\mathrm{sc}$ 2,87~A; 670 $\times$ 400 $\times$ 25~mm \\ \hline
 SCC & Mitsuyama MS-SC30A (PWM) & 12/24~V otomatis, 30~A, PV maks. 50~V. Terminal LOAD tidak dipakai; PV- tidak disambung ke BUS- \\ \hline
@@ -414,13 +414,13 @@ Angka ini sesuai dengan syarat heatsink $\leq$ 15 $^{\circ}$C/W pada catatan tim
 \textbf{Konektor.} Sambungan PCB dirangkum pada Tabel~\ref{tab:h-4-4}. Pemetaan pin mengikuti firmware (Subbab 4.3.2.6). Masukan relai aktif-LOW; firmware menulis HIGH sebelum pin dijadikan keluaran, sehingga relai tidak menyala sesaat ketika ESP32 baru menyala.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1700\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2799\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1700\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2799\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Konektor PCB modul kendali}\label{tab:h-4-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konektor} & \textbf{Ke} & \textbf{Sinyal dan catu} & \textbf{Catatan} \\ \hline
 \endhead
 Terminal catu KF301 2 pin (RAB) & BUS+ melalui F4 2 A, BUS$-$ & Masukan 10,5--14,4 V & F4 dicabut saat mengunggah firmware lewat USB, agar catu USB dan LM7805 tidak saling mengumpani \textbf{[} \\ \hline
 H1 & Modul relai 4 kanal & 5 V, GND, IN1 GPIO33 (pompa), IN2 GPIO25 (pemanas), IN3 GPIO26 (LED), IN4 GPIO27 (cadangan) & Aktif-LOW; cocokkan dengan dokumen PCB awal (26/25/33/32) \\ \hline
@@ -436,13 +436,13 @@ P_\mathrm{aki} = V_\mathrm{aki} \times \left(I_\mathrm{5V} + I_\mathrm{3V3} + I_
 Tabel~\ref{tab:h-4-5} merangkum perkiraannya dari lembar data. Hasilnya dipakai di tiga tempat: arus puncak $\pm$0,48 A cocok dengan asumsi 0,45 A pada pemilihan F4 dan Persamaan 4.1; konsumsi saat relai OFF $\pm$1,9--2,1 W masih di bawah target 2,5 W Spesifikasi No. 7; dan konsumsi saat tiga relai ON $\pm$4,6--5,2 W memperlihatkan harga regulator linear. Dengan modul \textit{step-down} berefisiensi $\pm$85 \%, catu yang sama hanya menarik $\pm$0,9 W saat relai OFF, sehingga pilihan regulator linear menambah $\pm$1 W beban parasit; konsekuensi ini dicatat pada Subbab 6.3.2. Angka di tabel adalah perkiraan, bukan hasil ukur.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2731\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1024\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1195\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1252\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1479\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2319\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2731\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1024\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1195\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1252\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1479\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2319\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perkiraan neraca arus dan daya catu modul kendali}\label{tab:h-4-5}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Beban catu} & \textbf{Rel} & \textbf{Relai OFF (A)} & \textbf{3 relai ON (A)} & \textbf{Puncak (A)} & \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Beban catu} & \textbf{Rel} & \textbf{Relai OFF (A)} & \textbf{3 relai ON (A)} & \textbf{Puncak (A)} & \textbf{Sumber} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Beban catu} & \textbf{Rel} & \textbf{Relai OFF (A)} & \textbf{3 relai ON (A)} & \textbf{Puncak (A)} & \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Beban catu} & \textbf{Rel} & \textbf{Relai OFF (A)} & \textbf{3 relai ON (A)} & \textbf{Puncak (A)} & \textbf{Sumber} \\ \hline
 \endhead
 ESP32 DevKitC V4, Wi-Fi tersambung & 5 V/3,3 V & $\pm$0,13 & $\pm$0,13 & $\pm$0,25 (memancar) & Lembar data ESP32 \cite{z-Z5} \\ \hline
 Kumparan relai SRD-05VDC (71,4 mA/kanal) & 5 V & 0 & 0,214 & 0,214 & \cite{i-19} \\ \hline
@@ -484,13 +484,13 @@ Pada saat beban 6~A, tegangan \textit{shunt} hanya $\pm$9~mV. Karena itu kabel \
 Pemetaan kanal ditunjukkan pada Tabel~4.3. Relai mendapat catu 5~V dari header H1 PCB, dan masukannya aktif-LOW. Setiap relai memutus kabel fasa (L) keluaran inverter ke satu stop kontak; kabel netral langsung ke semua stop kontak \cite{i-6}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Pemetaan kanal relai dan beban purwarupa}\label{tab:i-4-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kanal} & \textbf{GPIO} & \textbf{Beban} & \textbf{Daya label} & \textbf{Mewakili beban rumah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kanal} & \textbf{GPIO} & \textbf{Beban} & \textbf{Daya label} & \textbf{Mewakili beban rumah} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kanal} & \textbf{GPIO} & \textbf{Beban} & \textbf{Daya label} & \textbf{Mewakili beban rumah} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kanal} & \textbf{GPIO} & \textbf{Beban} & \textbf{Daya label} & \textbf{Mewakili beban rumah} \\ \hline
 \endhead
 CH1 & 33 & Pompa akuarium & $\pm$18~W & Pompa tandon/irigasi (prioritas 1) \\ \hline
 CH2 & 25 & Pemanas akuarium & label 25~W; melonjak hingga $\pm$76~W di sisi aki & Pemanas air (prioritas 2) \\ \hline
@@ -539,13 +539,13 @@ I_\mathrm{B} \le I_\mathrm{n} \le I_\mathrm{Z}, \qquad I_2 \le 1{,}45 \, I_\math
 dengan $I_\mathrm{n}$ arus nominal sekring dan $I_2$ arus yang menjamin sekring putus.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Sekring purwarupa (keputusan tim 2 November 2026)}\label{tab:i-4-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Jalur} & \textbf{Dasar pemilihan} & \textbf{Rating} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Jalur} & \textbf{Dasar pemilihan} & \textbf{Rating} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Jalur} & \textbf{Dasar pemilihan} & \textbf{Rating} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Jalur} & \textbf{Dasar pemilihan} & \textbf{Rating} \\ \hline
 \endhead
 F1 & Panel $\rightarrow$ SCC & $I_\mathrm{sc}$ $\times$ 1,25 = 2,87 $\times$ 1,25 = 3,6~A & 5~A \\ \hline
 F2 & SCC $\rightarrow$ BUS+ & Dihapus: kabel 2,5~mm\textsuperscript{2} ($I_\mathrm{Z}$ 25~A) sudah terlindungi F3 & -- \\ \hline
@@ -578,13 +578,13 @@ Pelepasan dilakukan dengan urutan sebaliknya. [Cocokkan dengan manual SCC MS-SC3
 Tabel~\ref{tab:z-4-1} merangkum sambungan antara ESP32 dan perangkat masukan--keluaran. Semua relai dipasang pada pin yang bukan pin \textit{strapping}, sehingga keadaan pin saat \textit{boot} tidak mengubah mode \textit{boot} ESP32.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1747\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1941\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1455\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1747\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3110\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1747\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1941\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1455\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1747\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3110\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Sambungan ESP32 ke sensor dan relai}\label{tab:z-4-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Fungsi} & \textbf{Perangkat} & \textbf{Pin ESP32} & \textbf{Antarmuka} & \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Fungsi} & \textbf{Perangkat} & \textbf{Pin ESP32} & \textbf{Antarmuka} & \textbf{Catatan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Fungsi} & \textbf{Perangkat} & \textbf{Pin ESP32} & \textbf{Antarmuka} & \textbf{Catatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Fungsi} & \textbf{Perangkat} & \textbf{Pin ESP32} & \textbf{Antarmuka} & \textbf{Catatan} \\ \hline
 \endhead
 Tegangan dan arus aki & INA226 (modul, header H5) & GPIO21 (SDA), GPIO22 (SCL) & $I^2$C, alamat 0x40 & Catu 3,3 V; \textit{shunt} eksternal 50 A/75 mV di kabel negatif aki, resistor R100 modul dilepas \\ \hline
 Daya AC beban & PZEM-004T v3 & GPIO16 (RX2, ke TX PZEM), GPIO17 (TX2, ke RX PZEM) & UART2, Modbus-RTU 9600 baud (bawaan pustaka) & Catu 3,3 V (H2 pin 1); CT pada fasa keluaran inverter sebelum percabangan \\ \hline
@@ -607,13 +607,13 @@ Firmware JDSS EMS ditulis dengan \textit{core} Arduino untuk ESP32 dan dikompila
 Seluruh logika berjalan dalam satu fungsi loop(). Setiap tugas dijadwalkan dengan membandingkan millis() terhadap waktu eksekusi terakhirnya (Tabel~\ref{tab:z-4-2}). Tidak ada \textit{task} FreeRTOS yang dibuat sendiri.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4446\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4446\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Penjadwalan tugas dalam loop() firmware}\label{tab:z-4-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Tugas} & \textbf{Selang} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tugas} & \textbf{Selang} & \textbf{Keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Tugas} & \textbf{Selang} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tugas} & \textbf{Selang} & \textbf{Keterangan} \\ \hline
 \endhead
 Baca INA226, perbarui SoC, logika kendali, baca PZEM-004T, telemetri MQTT & 2 s & Satu siklus (INTERVAL\_SENSOR) \\ \hline
 Layani MQTT (mqtt.loop()) & Setiap putaran loop() & Perintah manual dan pengaturan \\ \hline
@@ -699,13 +699,13 @@ setiap 60 s: tulisRiwayatFirebase()   // rata-rata 1 menit\par
 Tabel~\ref{tab:z-4-3} memuat konstanta pengendali sebagaimana tertulis di firmware. Berbeda dengan C-251, tidak ada konstanta yang diturunkan dari statistik daya atau jam kurtailmen. Konstanta diturunkan dari fisika aki dan perilaku SCC, dan empat di antaranya dapat diatur dari halaman Pengaturan \textit{dashboard} tanpa memprogram ulang ESP32. Jendela waktu operasi tidak dipakai: pesan pengaturan dari \textit{dashboard} masih membawa windowStart, windowEnd, dan kurasA, tetapi ketiganya diabaikan firmware.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2666\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1557\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1557\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Konstanta pengendali firmware JDSS EMS}\label{tab:z-4-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Konstanta (nama di kode)} & \textbf{Nilai} & \textbf{Dasar penurunan} & \textbf{Atur dari dashboard} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konstanta (nama di kode)} & \textbf{Nilai} & \textbf{Dasar penurunan} & \textbf{Atur dari dashboard} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Konstanta (nama di kode)} & \textbf{Nilai} & \textbf{Dasar penurunan} & \textbf{Atur dari dashboard} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Konstanta (nama di kode)} & \textbf{Nilai} & \textbf{Dasar penurunan} & \textbf{Atur dari dashboard} \\ \hline
 \endhead
 Siklus kendali (INTERVAL\_SENSOR) & 2 s & Sejalan waktu rata-rata INA226 ($\pm$2,13 s); cepat dibanding perubahan awan & Tidak \\ \hline
 Rata-rata INA226 & 256 $\times$ 4,156 ms $\times$ 2 & $\approx$ 2,13 s; pulsa PWM SCC dan lonjakan beban ikut terhitung & Tidak \\ \hline
@@ -772,13 +772,13 @@ Galat \textit{Coulomb counting} menumpuk seiring waktu, terutama akibat \textit{
 \textbf{Taksiran awal dari OCV.} Bila SoC belum punya acuan sama sekali, misalnya pada pemakaian pertama atau setelah perintah Serial soc reset, SoC ditaksir dari tegangan istirahat dengan interpolasi linier Tabel~\ref{tab:z-4-4}. Taksiran hanya dibuat setelah aki istirahat 30 menit (\textbar{}I\textbar{} $\leq$ 0,81 A, sudah mencakup arus diam inverter) dan tegangan di bawah 13,0 V (di atasnya tegangan masih ditahan SCC). Hasilnya dibatasi 95 \% karena taksiran OCV tidak boleh menyatakan aki penuh. Selama SoC belum punya acuan (socValid salah), syarat yang memakai SoC diabaikan.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1269\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1269\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Tabel OCV aki timbal-asam 12 V saat istirahat pada firmware (perkiraan umum, $\pm$25 $^{\circ}$C)}\label{tab:z-4-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{OCV (V)} & \textbf{11,36} & \textbf{11,51} & \textbf{11,66} & \textbf{11,81} & \textbf{11,96} & \textbf{12,10} & \textbf{12,24} & \textbf{12,37} & \textbf{12,50} & \textbf{12,62} & \textbf{12,73} \\ \hline
+\rowcolor[gray]{0.82} \textbf{OCV (V)} & \textbf{11,36} & \textbf{11,51} & \textbf{11,66} & \textbf{11,81} & \textbf{11,96} & \textbf{12,10} & \textbf{12,24} & \textbf{12,37} & \textbf{12,50} & \textbf{12,62} & \textbf{12,73} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{OCV (V)} & \textbf{11,36} & \textbf{11,51} & \textbf{11,66} & \textbf{11,81} & \textbf{11,96} & \textbf{12,10} & \textbf{12,24} & \textbf{12,37} & \textbf{12,50} & \textbf{12,62} & \textbf{12,73} \\ \hline
+\rowcolor[gray]{0.82} \textbf{OCV (V)} & \textbf{11,36} & \textbf{11,51} & \textbf{11,66} & \textbf{11,81} & \textbf{11,96} & \textbf{12,10} & \textbf{12,24} & \textbf{12,37} & \textbf{12,50} & \textbf{12,62} & \textbf{12,73} \\ \hline
 \endhead
 SoC (\%) & 0 & 10 & 20 & 30 & 40 & 50 & 60 & 70 & 80 & 90 & 100 \\ \hline
 \end{longtable}
@@ -791,13 +791,13 @@ SoC (\%) & 0 & 10 & 20 & 30 & 40 & 50 & 60 & 70 & 80 & 90 & 100 \\ \hline
 SoC dan pengaturan disimpan di NVS memakai pustaka Preferences dengan \textit{namespace} lsh, sehingga tidak hilang ketika daya padam atau ESP32 direset \cite{z-Z6}. Pengaturan diterima dari halaman Pengaturan \textit{dashboard} melalui topik config. Setiap nilai divalidasi terhadap rentangnya; nilai di luar rentang diabaikan. NVS hanya ditulis bila ada nilai yang benar-benar berubah, lalu penghitung penambahan beban dan penghitung sinkron penuh diulang dengan nilai baru.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1558\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1558\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Pengaturan yang disimpan di NVS}\label{tab:z-4-5}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kunci NVS} & \textbf{Kunci MQTT} & \textbf{Isi} & \textbf{Rentang diterima} & \textbf{Bawaan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci NVS} & \textbf{Kunci MQTT} & \textbf{Isi} & \textbf{Rentang diterima} & \textbf{Bawaan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kunci NVS} & \textbf{Kunci MQTT} & \textbf{Isi} & \textbf{Rentang diterima} & \textbf{Bawaan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci NVS} & \textbf{Kunci MQTT} & \textbf{Isi} & \textbf{Rentang diterima} & \textbf{Bawaan} \\ \hline
 \endhead
 floatV & floatV & Tegangan \textit{float} SCC (V) & 12,5--15,0 & 13,6 \\ \hline
 waitSec & waitSec & Jeda antarpenambahan beban (s) & 5--3.600 & 60 \\ \hline
@@ -816,13 +816,13 @@ Memori \textit{flash} memiliki batas jumlah siklus hapus. Pustaka NVS meratakan 
 Untuk pemasangan di rumah studi kasus, logika CSTC v2 dipertahankan, tetapi sumber data dan angkanya disesuaikan dengan sistem 48 V. ESP32 tidak membaca aki dengan INA226, melainkan memakai tegangan serta arus cas dan buang aki dari inverter, yang diperbarui setiap $\pm$5 menit. Karena itu syarat waktu yang pada purwarupa dihitung per 2 s diterjemahkan menjadi per sampel baru: sinkron penuh dinyatakan bila syaratnya terpenuhi pada dua sampel berurutan ($\geq$ 5 menit), satu beban ditambah per sampel baru selama aki tetap penuh (waktu tunggu efektif 300 s), dan pelepasan dilakukan pada sampel pertama yang memenuhi syarat lepas.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3002\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3002\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Penyesuaian parameter untuk rumah studi kasus 48 V}\label{tab:z-4-6}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Parameter} & \textbf{Purwarupa 12 V} & \textbf{Rumah 48 V} & \textbf{Dasar} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Purwarupa 12 V} & \textbf{Rumah 48 V} & \textbf{Dasar} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Parameter} & \textbf{Purwarupa 12 V} & \textbf{Rumah 48 V} & \textbf{Dasar} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Purwarupa 12 V} & \textbf{Rumah 48 V} & \textbf{Dasar} \\ \hline
 \endhead
 Kapasitas aki & 3 $\times$ 12 V 9 Ah paralel = 27 Ah (VRLA) & 5 $\times$ 48 V 100 Ah paralel = 500 Ah (24 kWh) & Spesifikasi aki terpasang \\ \hline
 Tegangan penuh (floatV) & 13,6 V & 52,5 V & Setelan \textit{bulk} = \textit{float} inverter rumah (DESS) \\ \hline
@@ -847,13 +847,13 @@ Selang data & 2 s (INA226) & $\pm$5 menit (inverter) & Jeda pelepasan paling lam
 Semua topik memakai awalan lsh/a02-demo/. Tabel~\ref{tab:z-4-7} merangkum topik yang dipakai.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2666\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0889\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0891\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0889\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.0891\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Topik MQTT JDSS EMS}\label{tab:z-4-7}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Topik} & \textbf{Arah} & \textbf{Isi} & \textbf{QoS} & \textbf{Retain} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Topik} & \textbf{Arah} & \textbf{Isi} & \textbf{QoS} & \textbf{Retain} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Topik} & \textbf{Arah} & \textbf{Isi} & \textbf{QoS} & \textbf{Retain} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Topik} & \textbf{Arah} & \textbf{Isi} & \textbf{QoS} & \textbf{Retain} \\ \hline
 \endhead
 lsh/a02-demo/telemetri & ESP32 $\rightarrow$ broker & Telemetri tiap 2 s (Tabel~\ref{tab:z-4-8}) & 0 & Tidak \\ \hline
 lsh/a02-demo/status & ESP32 $\rightarrow$ broker & Mode dan status tiap kanal, status proteksi; dikirim saat berubah dan saat tersambung & 0 & Ya \\ \hline
@@ -865,13 +865,13 @@ lsh/a02-demo/config & \textit{Dashboard} $\rightarrow$ ESP32 & floatV, waitSec, 
 QoS pada kolom ESP32 $\rightarrow$ broker adalah QoS penerbitan; pustaka PubSubClient hanya menerbitkan dengan QoS 0. QoS pada kolom \textit{dashboard} $\rightarrow$ ESP32 adalah QoS langganan ESP32.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.5110\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2890\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.5110\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2890\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Isi payload telemetri}\label{tab:z-4-8}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kunci} & \textbf{Arti} & \textbf{Satuan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci} & \textbf{Arti} & \textbf{Satuan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kunci} & \textbf{Arti} & \textbf{Satuan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci} & \textbf{Arti} & \textbf{Satuan} \\ \hline
 \endhead
 v, i, p & Tegangan, arus (+ mengisi), dan daya aki, nilai mentah & V, A, W \\ \hline
 limit & Aki PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V (ada surplus) & benar/salah \\ \hline
@@ -909,13 +909,13 @@ Contoh payload lengkap dengan data PZEM berukuran $\pm$167 byte; ditambah topik 
 \subsubsection{Broker EMQX Cloud, Firebase, dan Akun Perangkat}\label{sec:4.3.4.2}
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.7112\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.7112\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Konfigurasi komunikasi ESP32}\label{tab:z-4-9}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Parameter} & \textbf{Nilai} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Parameter} & \textbf{Nilai} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} \\ \hline
 \endhead
 Region & region Asia Tenggara (asia-southeast1) \\ \hline
 Alamat broker & Nama host *.emqxsl.com (nama host, bukan IP, agar SNI terkirim) \\ \hline
@@ -962,13 +962,13 @@ Arsitektur perangkat lunak ditunjukkan pada Gambar~\ref{fig:a-4-1}. Logika kenda
 Sistem tidak memiliki server \textit{backend} milik sendiri. Peran \textit{backend} dijalankan tiga layanan terkelola: Firebase (akun, penyimpanan, aturan akses), EMQX Cloud (pertukaran pesan langsung), dan Vercel (penyajian halaman). Teknologi yang dipakai dirangkum pada Tabel~\ref{tab:a-4-1}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3720\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4421\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3720\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4421\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Teknologi penyusun dashboard}\label{tab:a-4-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Lapisan} & \textbf{Teknologi (versi)} & \textbf{Kegunaan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Teknologi (versi)} & \textbf{Kegunaan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Lapisan} & \textbf{Teknologi (versi)} & \textbf{Kegunaan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Lapisan} & \textbf{Teknologi (versi)} & \textbf{Kegunaan} \\ \hline
 \endhead
 Antarmuka & React 19, TypeScript 5.7 & Komponen halaman dan kartu; tipe data payload \\ \hline
 Build \& gaya & Vite 8, Tailwind CSS 4 & Server pengembangan, build statis, gaya tampilan \\ \hline
@@ -996,13 +996,13 @@ Fitur ini baru di C-501; C-251 hanya menyebut kredensial unik per perangkat di b
 \caption{Alur masuk dan penentuan hak akses dashboard}\label{fig:a-4-2}
 \end{figure}
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3809\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1670\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3809\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1670\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Hak akses tiap peran}\label{tab:a-4-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Hak} & \textbf{admin} & \textbf{anggota} & \textbf{tamu} & \textbf{perangkat} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Hak} & \textbf{admin} & \textbf{anggota} & \textbf{tamu} & \textbf{perangkat} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Hak} & \textbf{admin} & \textbf{anggota} & \textbf{tamu} & \textbf{perangkat} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Hak} & \textbf{admin} & \textbf{anggota} & \textbf{tamu} & \textbf{perangkat} \\ \hline
 \endhead
 Melihat Beranda, Riwayat, Rumah & Ya & Ya & Ya (dari Firebase) & Tidak \\ \hline
 Data langsung MQTT & Ya & Ya & Tidak & -- \\ \hline
@@ -1037,13 +1037,13 @@ Gambar~\ref{fig:a-4-4} menunjukkan satu catatan riwayat yang ditulis ESP32 asli 
 Isi satu catatan riwayat dijelaskan pada Tabel~\ref{tab:a-4-3}. Sejak firmware 14 November 2026, catatan riwayat ditambah data AC (ac\_w, ac\_kwh, ac\_n) dan porsi waktu nyala tiap kanal (on1--on3) agar energi per kanal dan energi surplus terserap dapat dihitung walaupun hanya ada satu PZEM-004T. Aturan telemetri tidak memvalidasi per kunci, sehingga kunci baru ini diterima tanpa mengubah Rules.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2558\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.7442\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2558\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.7442\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Isi satu catatan riwayat telemetri (tiap 60 detik)}\label{tab:a-4-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kunci} & \textbf{Arti} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci} & \textbf{Arti} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kunci} & \textbf{Arti} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kunci} & \textbf{Arti} \\ \hline
 \endhead
 v, i, p & Tegangan (V), arus (A, positif = mengisi), daya aki (W), rata-rata 1 menit (INA226) \\ \hline
 soc & SoC aki (\%) hasil \textit{Coulomb counting} saat ditulis \\ \hline
@@ -1057,13 +1057,13 @@ ac\_w, ac\_kwh, ac\_n & Rata-rata daya AC 1 menit, register energi PZEM-004T, ju
 Rules disimpan di repositori (firebase/database.rules.json) lalu ditempel ke konsol. Ringkasannya pada Tabel~\ref{tab:a-4-4}. Jalur tanpa aturan tulis otomatis ditolak oleh Firebase untuk semua akun aplikasi; isinya hanya dapat diubah pemilik proyek melalui konsol.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1839\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1724\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2988\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3449\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1839\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1724\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2988\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3449\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Ringkasan Security Rules}\label{tab:a-4-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Jalur} & \textbf{Baca} & \textbf{Tulis} & \textbf{Validasi} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Jalur} & \textbf{Baca} & \textbf{Tulis} & \textbf{Validasi} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Jalur} & \textbf{Baca} & \textbf{Tulis} & \textbf{Validasi} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Jalur} & \textbf{Baca} & \textbf{Tulis} & \textbf{Validasi} \\ \hline
 \endhead
 pengguna/\textless{}uid\textgreater{} & Pemilik uid & Ditolak untuk semua akun (diisi pemilik proyek lewat konsol Firebase) & Tidak ada \\ \hline
 anggota, nama & Anggota rumah & Ditolak untuk semua akun (diatur pemilik proyek lewat konsol) & Tidak ada \\ \hline
@@ -1160,18 +1160,18 @@ Pada simulasi maupun firmware, beban dinyalakan berurutan pompa $\rightarrow$ pe
 \item \textbf{Paling muat di surplus kecil.} Surplus pada purwarupa 50 Wp umumnya hanya puluhan watt. Pompa (label 25 W) paling mungkin tertutup surplus, sedangkan pemanas (terukur $\pm$70 W saat uji) hampir selalu ikut menarik energi aki.
 \item \textbf{Hasilnya tersimpan dan produktif.} Air yang dipompa ke tandon atau untuk menyiram tetap bernilai setelah listriknya habis, sesuai saran narasumber agar surplus dialihkan ke beban produktif \cite{a-A5}.
 \item \textbf{Waktu kebutuhan bersamaan dengan surplus.} Penyiraman dilakukan pada siang hari dan tidak memerlukan operator, berbeda dengan setrika atau mesin cuci yang bergantung pada kehadiran penghuni (C-251 Subbab 1.5.7).
-\item \textbf{Melindungi relai dan motor.} Pompa adalah beban motor dengan arus asut besar; mempertahankannya tetap menyala lebih baik daripada menyalakan dan mematikannya berulang kali.
+\item \textbf{Perlindungan relai dan motor.} Pompa adalah beban motor dengan arus asut besar; mempertahankannya tetap menyala lebih baik daripada menyalakan dan mematikannya berulang kali.
 \end{enumerate}
 Urutan berikutnya, pemanas sebelum LED, mengikuti beban rumah yang diwakilinya, bukan daya beban akuarium. LED 10 W mewakili pengisi daya kendaraan listrik, sedangkan pemanas mewakili pemanas air. Pemanas air selalu tersedia dan menyimpan surplus sebagai panas (probabilitas ketersediaan 1,00 pada Tabel 1.10 C-251), sedangkan kendaraan belum tentu sedang di rumah pada siang hari (0,70), sehingga pengisi daya kendaraan ditempatkan paling akhir dan dilepas paling dulu.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2749\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3251\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2749\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.3251\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Arus aki terukur dan lama jatah SoC 98 $\rightarrow$ 90 \% (aki 27 Ah)}\label{tab:a-4-5}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Beban AUTO yang menyala} & \textbf{Arus aki terukur} & \textbf{Jatah 2,2 Ah habis dalam} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Beban AUTO yang menyala} & \textbf{Arus aki terukur} & \textbf{Jatah 2,2 Ah habis dalam} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Beban AUTO yang menyala} & \textbf{Arus aki terukur} & \textbf{Jatah 2,2 Ah habis dalam} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Beban AUTO yang menyala} & \textbf{Arus aki terukur} & \textbf{Jatah 2,2 Ah habis dalam} \\ \hline
 \endhead
 Pompa saja & $\pm$1,1 A & $\pm$2 jam \\ \hline
 Pompa + pemanas & $\pm$7,6 A & $\pm$17 menit \\ \hline
@@ -1188,7 +1188,7 @@ Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inv
 Indeks awan yang dipakai adalah \textbf{indeks langit cerah} (\textit{clear-sky index}), yaitu perbandingan daya PV terukur terhadap daya PV pada langit cerah di jam dan bulan yang sama \cite{a-A32}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut.
 
 \begin{enumerate}
-\item \textbf{Bersihkan data.} Data inverter 1--31 Juli 2026 (8.590 sampel, $\pm$5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh (tegangan aki $\geq$ 52,3 V dan PV \textgreater{} 0) dibuang dari perhitungan langit cerah karena dayanya sedang dipotong inverter.
+\item \textbf{Pembersihan data.} Data inverter 1--31 Juli 2026 (8.590 sampel, $\pm$5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh (tegangan aki $\geq$ 52,3 V dan PV \textgreater{} 0) dibuang dari perhitungan langit cerah karena dayanya sedang dipotong inverter.
 \item \textbf{Profil langit cerah.} Untuk setiap slot s, daya langit cerah $P_\mathrm{cerah}$(s) adalah \textbf{persentil ke-90} daya PV semua hari Juli 2026 pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan.
 \item \textbf{Indeks per slot.} k(t) = $P_\mathrm{PV}$(t) $\div$ $P_\mathrm{cerah}$(s), dibatasi 0--1,5 dan hanya dihitung saat siang ($P_\mathrm{cerah}$ $\geq$ 20 W/kWp) dan aki tidak penuh. Nilai k $\approx$ 1 berarti cerah, k \textless{} 0,5 berarti berawan tebal. Hasilnya dirata-rata per slot 15 menit per hari.
 \item \textbf{Slot saat aki penuh.} Pada slot yang dipotong inverter, k diisi dengan \textbf{interpolasi linear} dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = $P_\mathrm{cerah}$(s) $\times$ k.
@@ -1233,13 +1233,13 @@ Template C-501 tidak memuat bab RAB; subbab ini ditambahkan mengikuti laporan re
 Berikut adalah RAB yang sebelumnya telah dibuat pada dokumen C-251 (Tabel 9.1 C-251). Baris berwarna merah adalah komponen yang pada akhirnya diganti atau tidak dibeli.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.0652\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4782\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1195\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1629\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1742\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0652\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4782\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1195\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1629\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1742\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Rencana estimasi RAB pada C-251}\label{tab:a-4-6}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Barang} & \textbf{Jumlah} & \textbf{Harga Satuan} & \textbf{Total Harga} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Barang} & \textbf{Jumlah} & \textbf{Harga Satuan} & \textbf{Total Harga} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{No} & \textbf{Barang} & \textbf{Jumlah} & \textbf{Harga Satuan} & \textbf{Total Harga} \\ \hline
+\rowcolor[gray]{0.82} \textbf{No} & \textbf{Barang} & \textbf{Jumlah} & \textbf{Harga Satuan} & \textbf{Total Harga} \\ \hline
 \endhead
  & \textbf{A. Infrastruktur PLTS miniatur} &  &  &  \\ \hline
 1 & Panel surya monokristalin 50 Wp & 1 buah & Rp300.000 & Rp300.000 \\ \hline
@@ -1286,13 +1286,13 @@ Berikut adalah RAB yang sebelumnya telah dibuat pada dokumen C-251 (Tabel 9.1 C-
 Realisasi RAB disusun sesuai lampiran pengajuan \textit{reimbursement} dan dipisah menurut sumber dana: dana DTETI FT UGM (Tabel~\ref{tab:a-4-7}) dan dana lainnya dari anggota kelompok (Tabel~\ref{tab:a-4-8}). Setiap tabel dikelompokkan menurut bagian sistem.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.5555\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1666\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1780\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.5555\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1780\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Rincian anggaran sumber dana DTETI FT UGM}\label{tab:a-4-7}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
 \endhead
 \textbf{A. Infrastruktur PLTS miniatur} &  &  &  \\ \hline
 Panel surya 50 Wp monokristalin & 1 & 308.800 & 308.800 \\ \hline
@@ -1325,13 +1325,13 @@ Lampu LED Valescom 10 W & 1 & 20.000 & 20.000 \\ \hline
 \end{longtable}
 \endgroup
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.5555\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0999\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1666\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1780\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.5555\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1780\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Rincian anggaran sumber dana lainnya}\label{tab:a-4-8}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} \\ \hline
 \endhead
 \textbf{A. Infrastruktur PLTS miniatur} &  &  &  \\ \hline
 Aki 12 V 9 Ah Baole & 1 & 157.530 & 157.530 \\ \hline
@@ -1358,13 +1358,13 @@ Total realisasi \textbf{Rp2.994.562} terdiri atas dana DTETI FT UGM Rp2.000.000 
 Selisih terbesar dan alasannya dirangkum pada Tabel~\ref{tab:a-4-9}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1511\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2209\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2558\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3722\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1511\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2209\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2558\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3722\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Penyebab selisih rencana dan realisasi}\label{tab:a-4-9}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Pos} & \textbf{Rencana} & \textbf{Realisasi} & \textbf{Alasan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Pos} & \textbf{Rencana} & \textbf{Realisasi} & \textbf{Alasan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Pos} & \textbf{Rencana} & \textbf{Realisasi} & \textbf{Alasan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Pos} & \textbf{Rencana} & \textbf{Realisasi} & \textbf{Alasan} \\ \hline
 \endhead
 Aki & 7 Ah: 175.000 & 2 $\times$ 9 Ah: 308.515 (+1 aki pribadi) & Aki 7 Ah diganti aki 9 Ah agar beban dapat menyala lebih lama sebelum batas DoD 50 \% (Subbab 5.2.2, Ivan) \\ \hline
 Inverter & 500 W: 220.000 & 300 W: 451.850 & Harga pasar inverter yang tersedia lebih tinggi daripada estimasi \\ \hline
@@ -1386,13 +1386,13 @@ Alternatif S5 (Subbab 1.5) menilai modul kendali yang benar-benar dipasang pada 
 Modul memakai PCB, ESP32, dan firmware yang sama dengan purwarupa, dengan dua penyesuaian untuk menekan biaya. Pertama, tegangan dan arus aki 48 V tidak diukur sensor tambahan, tetapi dibaca dari data inverter seperti pada uji lapangan 14 November 2026 (Subbab 4.3.3.5), karena INA226 hanya sampai 36 V. Kedua, kontaktor (±Rp300 ribu per kanal) diganti modul relai 30 A 250 V AC berisolasi optokopler (±Rp62 ribu per kanal). Beban terbesar, pemanas air 1,5 kW, menarik ±6,8 A, sehingga rating 30 A masih memberi cadangan lebih dari empat kali; pompa 0,25 kW (±1,1 A) dan pengisi EV 0,8 kW (±3,6 A) jauh lebih kecil. Sirkuit beban tetap dilindungi MCB yang sudah ada di panel rumah, dan sisi 5 V dipisahkan dari sisi 230 V oleh optokopler serta dipasang dalam box tertutup sesuai PUIL 2011.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.4386\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.0701\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2283\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4386\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0701\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2283\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{RAB modul kendali JDSS EMS tiga kanal untuk rumah studi kasus (harga November 2026)}\label{tab:a-4-10}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} & \textbf{Sumber harga} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} & \textbf{Sumber harga} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} & \textbf{Sumber harga} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Qty} & \textbf{Satuan (Rp)} & \textbf{Total (Rp)} & \textbf{Sumber harga} \\ \hline
 \endhead
 \textbf{A. Pengendali (PCB modul kendali)} &  &  &  &  \\ \hline
 ESP32 DevKitC V4 ESP32-WROOM & 1 & 80.000 & 80.000 & RAB asli no. 84 \\ \hline

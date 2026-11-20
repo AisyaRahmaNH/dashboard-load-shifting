@@ -21,13 +21,13 @@ Permasalahan pada proyek ini diangkat dari satu sistem nyata, bukan dari sistem 
 Konfigurasi sistem terpasang dirangkum pada Tabel~1.1. Kapasitas penyimpanannya relatif besar terhadap kapasitas panel: rasio 24~kWh terhadap 4,95~kWp adalah 4,85~kWh/kWp \cite{i-1}. Menurut keterangan Narasumber~1, kapasitas modul dan baterai ditetapkan vendor pemasang dalam bentuk paket, tanpa pengukuran profil beban harian lebih dulu \cite{i-1}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3333\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Konfigurasi PLTS \textit{hybrid} rumah studi kasus}\label{tab:i-1-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Spesifikasi} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Spesifikasi} & \textbf{Keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Komponen} & \textbf{Spesifikasi} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Spesifikasi} & \textbf{Keterangan} \\ \hline
 \endhead
 Modul surya & 9 $\times$ 550~Wp & 4,95~kWp \\ \hline
 Baterai & 5 $\times$ 48~V 100~Ah & 24~kWh nominal; jenis LFP [konfirmasi 15 sel seri] \\ \hline
@@ -45,17 +45,17 @@ Dengan demikian, persoalan rumah ini bukan kapasitas yang terlalu besar untuk se
 
 \setcounter{subsection}{1}
 
-\subsection{Kuantifikasi Masalah: Berapa Energi yang Sebenarnya Terbuang?}\label{sec:1.1.2}
+\subsection{Kuantifikasi Energi PV yang Terbuang}\label{sec:1.1.2}
 
 Ukuran masalah yang dipilih adalah energi PV terbuang $E_\mathrm{buang}$, yaitu energi yang sebenarnya dapat dihasilkan panel tetapi tidak diambil inverter karena baterai sudah penuh. Besaran ini dihitung dari data \textit{logger} inverter rumah studi kasus selama \textbf{1--31 Juli 2026}: 8.590 sampel berinterval sekitar lima menit yang memuat daya PV, tegangan baterai, setelan \textit{bulk/float}, dan produksi harian \cite{z-Z37}. Perhitungan dilakukan dalam tiga langkah.
 
 
-\subjudul{Langkah 1: menandai saat baterai penuh}
+\subjudul{Langkah 1: Penandaan saat baterai penuh}
 
 Inverter berhenti mengisi ketika tegangan baterai mencapai setelan \textit{bulk/float} 52,5 V. Karena itu sampel dinyatakan \textbf{penuh} bila $V_\mathrm{bat}$ $\geq$ 52,5 V. Status penuh sengaja ditentukan dari tegangan, bukan dari kolom "Battery Capacity (\%)", karena kolom itu hanya peta tegangan dan kurva LiFePO\textsubscript{4} terlalu datar untuk menaksir SoC (Subbab 1.1.3). Dengan aturan ini, baterai mencapai penuh pada \textbf{13 dari 31 hari} di bulan Juli, dengan total 270 sampel penuh atau sekitar 22,5 jam. Kondisi penuh selalu terjadi pada siang--sore hari: paling awal pukul 13.06 dan paling akhir pukul 17.05.
 
 
-\subjudul{Langkah 2: menaksir potensi PV saat baterai penuh}
+\subjudul{Langkah 2: Penaksiran potensi PV saat baterai penuh}
 
 Selama baterai penuh, daya PV terukur tidak lagi menunjukkan kemampuan panel. Potensinya ditaksir dari \textbf{hari referensi 8 Juli 2026}, hari dengan produksi tertinggi di bulan Juli (25,26 kWh) dan tanpa satu pun sampel penuh, sehingga seluruh daya panelnya terambil. Profil referensi $P_\mathrm{ref}$(h) adalah rata-rata daya PV hari itu pada tiap jam h. Agar profil itu cocok dengan cuaca hari yang dihitung, profil diskalakan dengan perbandingan produksi pagi (pukul 07--12), saat baterai belum penuh pada semua hari:
 
@@ -68,7 +68,7 @@ P_{\mathrm{potensi},d}(h) = k_d \, P_\mathrm{ref}(h)
 dengan $\bar{P}_d$(h) rata-rata daya PV terukur hari d pada jam h. Pada 13 hari penuh, nilai $k_d$ berkisar 0,89--1,07; artinya pagi hari-hari itu hampir secerah hari referensi.
 
 
-\subjudul{Langkah 3: menjumlahkan energi terbuang}
+\subjudul{Langkah 3: Penjumlahan energi terbuang}
 
 Untuk setiap jam yang memuat sampel penuh, selisih antara potensi dan daya PV terukur selama penuh dikalikan porsi sampel penuh pada jam itu:
 
@@ -85,13 +85,13 @@ dengan $n_\mathrm{penuh}$/n porsi sampel penuh dalam jam itu dan $\bar{P}_\mathr
 Rincian per hari ditunjukkan pada Tabel~\ref{tab:z-1-1}. Lama penuh dihitung dari jumlah sampel penuh $\times$ 5 menit.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1545\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1958\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1649\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1649\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1237\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1962\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedleft\arraybackslash}p{\dimexpr 0.1545\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1958\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1649\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1649\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1237\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1962\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Energi PV terbuang per hari baterai penuh, Juli 2026, Metode B \cite{z-Z37}}\label{tab:z-1-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Tanggal (Juli 2026)} & \textbf{Produksi PV terukur (kWh)} & \textbf{Mulai penuh} & \textbf{Lama penuh (jam)} & \textbf{\textbf{k}\textbf{\textsubscript{d}}} & \textbf{Energi terbuang (kWh)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tanggal (Juli 2026)} & \textbf{Produksi PV terukur (kWh)} & \textbf{Mulai penuh} & \textbf{Lama penuh (jam)} & \textbf{\textbf{k}\textbf{\textsubscript{d}}} & \textbf{Energi terbuang (kWh)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Tanggal (Juli 2026)} & \textbf{Produksi PV terukur (kWh)} & \textbf{Mulai penuh} & \textbf{Lama penuh (jam)} & \textbf{\textbf{k}\textbf{\textsubscript{d}}} & \textbf{Energi terbuang (kWh)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Tanggal (Juli 2026)} & \textbf{Produksi PV terukur (kWh)} & \textbf{Mulai penuh} & \textbf{Lama penuh (jam)} & \textbf{\textbf{k}\textbf{\textsubscript{d}}} & \textbf{Energi terbuang (kWh)} \\ \hline
 \endhead
 1 & 17,38 & 13.07 & 3,5 & 1,015 & \textbf{7,33} \\ \hline
 2 & 22,99 & 15.32 & 0,8 & 0,949 & 0,44 \\ \hline
@@ -112,13 +112,13 @@ Rincian per hari ditunjukkan pada Tabel~\ref{tab:z-1-1}. Lama penuh dihitung dar
 Hasil ini konsisten secara fisik. Hari dengan pembuangan terbesar justru tercatat sebagai hari berproduksi rendah: 1 dan 3 Juli hanya 17,4 dan 17,0 kWh, padahal paginya hampir secerah 8 Juli. Bila energi terbuangnya ditambahkan, potensi kedua hari itu menjadi 24,7 dan 23,0 kWh, mendekati 25,3 kWh pada hari referensi. Ringkasan bulanan ditunjukkan pada Tabel~\ref{tab:z-1-2}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.4347\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2391\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3262\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4347\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2391\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3262\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Ringkasan energi PV terbuang rumah studi kasus, Juli 2026 \cite{z-Z37}}\label{tab:z-1-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
 \endhead
 Hari baterai mencapai penuh & 13 dari 31 hari & $V_\mathrm{bat}$ $\geq$ 52,5 V \\ \hline
 Lama baterai penuh & $\pm$22,5 jam & 270 sampel $\times$ 5 menit \\ \hline
@@ -167,23 +167,25 @@ Bukti bahwa baterai benar-benar penuh pada 52,5~V datang dari perilaku arus: aru
 
 \section{Penjabaran Masalah Umum Menjadi Masalah Teknis}\label{sec:1.2}
 
-Permasalahan umum yang diangkat adalah energi PV yang terbuang ketika aki sudah penuh sementara tidak ada beban yang menyerapnya. Permasalahan teknisnya adalah merancang sistem manajemen energi sisi beban yang (1) mengenali saat surplus sedang terbuang walaupun daya yang terbuang itu tidak dapat diukur langsung, (2) menyalakan beban fleksibel hanya selama surplus ada dan melepasnya sebelum aki terkuras, serta (3) dapat dipantau dan dikendalikan dari jarak jauh tanpa melemahkan perlindungan aki. Topik ini merupakan \textit{complex engineering problem} (kriteria IABEE 1) karena memenuhi lima aspek berikut.
+Subbab 1.1 menunjukkan bahwa persoalan pada rumah studi kasus bukan kekurangan energi, melainkan energi PV yang terbuang ketika aki sudah penuh dan tidak ada beban yang menyerapnya. Agar dapat diselesaikan secara rekayasa, masalah umum ini perlu dijabarkan menjadi masalah teknis. Yang dibutuhkan adalah sistem manajemen energi sisi beban yang mampu mengenali saat surplus sedang terbuang, walaupun daya yang terbuang itu tidak dapat diukur langsung. Begitu surplus dikenali, sistem harus menyalakan beban fleksibel hanya selama surplus masih ada dan melepasnya sebelum isi aki ikut terpakai. Karena penghuni tetap ingin mengetahui dan menentukan apa yang terjadi di rumahnya, sistem itu juga harus dapat dipantau dan dikendalikan dari jarak jauh tanpa melemahkan perlindungan aki.
+
+Ketiga tuntutan tersebut saling terkait dan tidak dapat dipenuhi oleh satu komponen saja. Karena itu topik ini tergolong \textit{complex engineering problem} (kriteria IABEE 1). Lima ciri yang membuatnya kompleks diuraikan berurutan pada Subbab 1.2.1 sampai 1.2.5: persyaratan yang saling bertentangan, ketiadaan solusi yang gamblang, keterlibatan banyak pemangku kepentingan, banyaknya sub-permasalahan, dan kebutuhan lintas disiplin.
 
 
 \setcounter{subsection}{0}
 
 \subsection{Persyaratan yang Saling Bertentangan}\label{sec:1.2.1}
 
-Tabel~\ref{tab:h-1-1} merangkum tuntutan yang saling bertentangan dan cara rancangan C-501 menengahinya. Berbeda dengan C-251, kolom terakhir kini berisi keputusan yang benar-benar diterapkan pada purwarupa.
+Ciri pertama tampak dari tuntutan yang menarik rancangan ke arah berlawanan. Menyerap surplus sebanyak mungkin, misalnya, berarti beban dibiarkan menyala lebih lama, padahal beban yang terlambat dilepas justru memakai isi aki. Tabel~\ref{tab:h-1-1} merangkum pertentangan seperti ini pada tujuh dimensi beserta cara rancangan C-501 menengahinya. Berbeda dengan C-251, kolom terakhir kini berisi keputusan yang benar-benar diterapkan pada purwarupa.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1400\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3600\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3600\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Persyaratan yang saling bertentangan lintas dimensi}\label{tab:h-1-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Dimensi} & \textbf{Tuntutan} & \textbf{Bertentangan dengan} & \textbf{Penyelesaian pada C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Dimensi} & \textbf{Tuntutan} & \textbf{Bertentangan dengan} & \textbf{Penyelesaian pada C-501} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Dimensi} & \textbf{Tuntutan} & \textbf{Bertentangan dengan} & \textbf{Penyelesaian pada C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Dimensi} & \textbf{Tuntutan} & \textbf{Bertentangan dengan} & \textbf{Penyelesaian pada C-501} \\ \hline
 \endhead
 Teknis: pemanfaatan energi & Menyerap surplus sebanyak mungkin & Menjaga aki: beban yang terlambat dilepas memakai isi aki, bukan surplus & Ambang lepas 98 \%, sama dengan batas status PENUH: beban AUTO hanya berjalan selama aki dianggap penuh, sehingga isi aki yang terpakai paling banyak 2 \% kapasitas per kejadian ($\pm$7 Wh pada purwarupa); syarat V \textless{} 12,7 V melepas beban lebih cepat begitu PV hilang \\ \hline
 Teknis: pengukuran & Keputusan harus berdasarkan surplus & Daya yang dipangkas SCC tidak pernah dihasilkan sehingga tidak terukur; purwarupa hanya punya satu meter daya di sisi AC & Surplus dideteksi dari kondisi aki: status PENUH dan tegangan tertahan pada \textit{float} (INA226) \\ \hline
@@ -197,25 +199,25 @@ Regulasi & Surplus disalurkan ke jaringan & Permen ESDM 2/2024 meniadakan kompen
 
 \setcounter{subsection}{1}
 
-\subsection{Tidak Memiliki Solusi yang Gamblang}\label{sec:1.2.2}
+\subsection{Ketiadaan Solusi yang Gamblang}\label{sec:1.2.2}
 
-Tidak ada satu besaran terukur yang langsung menyatakan "surplus sedang terbuang". Metode C-251 menghitung surplus dari selisih daya PV, daya beban, dan daya pengisian, tetapi pada purwarupa daya PV dan daya pengisian tidak terukur, dan daya yang dipangkas SCC memang tidak pernah ada untuk diukur. Tim harus memilih indikator pengganti, yaitu kondisi aki, lalu membuktikan bahwa indikator itu muncul tepat ketika surplus terbuang dan hilang begitu surplus habis .
+Pertentangan tersebut sulit ditengahi karena masalahnya sendiri tidak memiliki solusi yang gamblang. Tidak ada satu besaran terukur yang langsung menyatakan bahwa surplus sedang terbuang. Metode C-251 menghitung surplus dari selisih daya PV, daya beban, dan daya pengisian, tetapi pada purwarupa daya PV dan daya pengisian tidak terukur, sedangkan daya yang dipangkas SCC memang tidak pernah dihasilkan sehingga tidak ada yang dapat diukur. Karena itu tim harus memilih indikator pengganti, yaitu kondisi aki, lalu membuktikan bahwa indikator itu muncul tepat ketika surplus terbuang dan hilang begitu surplus habis.
 
 
 \setcounter{subsection}{2}
 
-\subsection{Melibatkan Berbagai Pemangku Kepentingan}\label{sec:1.2.3}
+\subsection{Keterlibatan Berbagai Pemangku Kepentingan}\label{sec:1.2.3}
 
-Pemangku kepentingan dan pengaruhnya pada rancangan dirangkum pada Tabel~\ref{tab:h-1-2}.
+Keputusan rancangan juga tidak ditentukan tim sendiri. Pemilik rumah, penghuni, regulator, vendor PLTS, praktisi, instalatir, calon pengguna, hingga penyandang dana masing-masing membawa kepentingan yang ikut membentuk rancangan. Pengaruh tiap pemangku kepentingan dirangkum pada Tabel~\ref{tab:h-1-2}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4400\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4400\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Pemangku kepentingan dan pengaruhnya pada rancangan}\label{tab:h-1-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Pemangku kepentingan} & \textbf{Kepentingan} & \textbf{Pengaruh pada rancangan C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Pemangku kepentingan} & \textbf{Kepentingan} & \textbf{Pengaruh pada rancangan C-501} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Pemangku kepentingan} & \textbf{Kepentingan} & \textbf{Pengaruh pada rancangan C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Pemangku kepentingan} & \textbf{Kepentingan} & \textbf{Pengaruh pada rancangan C-501} \\ \hline
 \endhead
 Narasumber 1 (pemilik PLTS atap, studi kasus) & Pemilik masalah; sumber data inverter; menginginkan kendali manual & Data DESS untuk kuantifikasi; izin uji lapangan 14 Nov; kendali manual sebagai luaran wajib; identitas disamarkan atas permintaan narasumber \\ \hline
 Penghuni rumah & Kenyamanan; peralatan tidak menyala pada saat yang mengganggu & Status tiap kanal dan banner proteksi di \textit{dashboard}; log kejadian \\ \hline
@@ -230,9 +232,9 @@ DTETI FT UGM & Penyandang dana dan penilai & Plafon Rp3.000.000; dokumentasi ses
 
 \setcounter{subsection}{3}
 
-\subsection{Mencakup Banyak Sub-permasalahan}\label{sec:1.2.4}
+\subsection{Cakupan Banyak Sub-permasalahan}\label{sec:1.2.4}
 
-Sistem terdiri atas sub-permasalahan berikut, yang masing-masing dikerjakan pemilik subsistemnya lalu diintegrasikan:
+Banyaknya tuntutan dan pihak yang terlibat membuat sistem tidak dapat dikerjakan sebagai satu kesatuan sekaligus. Persoalan dipecah menjadi delapan sub-permasalahan berikut; masing-masing dikerjakan pemilik subsistemnya, lalu diintegrasikan dan diuji bersama:
 
 \begin{enumerate}
 \item \textbf{Pengukuran kondisi aki:} INA226 dengan \textit{shunt} 50 A/75 mV, SoC dengan \textit{Coulomb counting}, koreksi efisiensi dan Peukert, serta sinkron penuh (Ivan, Zhafran).
@@ -247,9 +249,9 @@ Sistem terdiri atas sub-permasalahan berikut, yang masing-masing dikerjakan pemi
 
 \setcounter{subsection}{4}
 
-\subsection{Melibatkan Multidisiplin, Termasuk Non-Teknis}\label{sec:1.2.5}
+\subsection{Keterlibatan Multidisiplin, Termasuk Non-Teknis}\label{sec:1.2.5}
 
-Penyelesaian masalah menuntut integrasi keilmuan berikut:
+Kedelapan sub-permasalahan tersebut menuntut keilmuan yang berbeda, tidak hanya teknik elektro dan teknologi informasi, tetapi juga bidang non-teknis seperti ekonomi dan perilaku pengguna:
 
 \begin{enumerate}
 \item \textbf{Teknik Elektro:} PLTS, SCC PWM, dan aki; elektronika catu daya dan perancangan PCB; instrumentasi DC dan AC; sistem kendali (histeresis, penapis EMA).
@@ -260,6 +262,8 @@ Penyelesaian masalah menuntut integrasi keilmuan berikut:
 \item \textbf{Regulasi, keselamatan, dan keamanan informasi:} PUIL \cite{h-H6}, Permen ESDM 2/2024 \cite{i-4}, Permenkominfo 2/2023 tentang izin kelas spektrum frekuensi radio \cite{h-H9}, dan pengamanan akses kendali jarak jauh.
 \end{enumerate}
 
+Kelima ciri ini sekaligus membatasi ruang solusi yang dapat dipilih. Batas-batas tersebut dirinci sebagai kendala rancangan pada Subbab 1.3.
+
 \setcounter{section}{2}
 
 \section{Kendala-Kendala yang Perlu Dipertimbangkan}\label{sec:1.3}
@@ -267,13 +271,13 @@ Penyelesaian masalah menuntut integrasi keilmuan berikut:
 Kendala yang membatasi rancangan dan dampaknya ditunjukkan pada Tabel~\ref{tab:h-1-3}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4200\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.4300\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4200\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4300\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Kendala yang perlu dipertimbangkan}\label{tab:h-1-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kategori} & \textbf{Kendala} & \textbf{Dampak pada rancangan C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kategori} & \textbf{Kendala} & \textbf{Dampak pada rancangan C-501} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kategori} & \textbf{Kendala} & \textbf{Dampak pada rancangan C-501} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kategori} & \textbf{Kendala} & \textbf{Dampak pada rancangan C-501} \\ \hline
 \endhead
 Ekonomi & Biaya purwarupa maksimum Rp3.000.000 untuk satu unit, termasuk kebutuhan Capstone Expo & SCC PWM, sekring tanpa MCB, regulator linear, broker dan \textit{hosting} paket gratis. Realisasi Rp2.994.562 (Subbab 4.4.2), di luar satu aki pinjaman anggota \\ \hline
 Keselamatan dan standar & PUIL 2011, SNI 0225:2011 \cite{h-H6}; PUIL 2020, SNI 0225:2020 \cite{h-H6}; koordinasi pengaman arus lebih $I_\mathrm{B}$ $\leq$ $I_\mathrm{n}$ $\leq$ $I_\mathrm{Z}$ \cite{h-H13}; relai minimum 10 A/250 V AC; beban di atas 1.000 W wajib melalui relai berating $\geq$ 30 A atau kontaktor; DoD aki VRLA dibatasi 50 \% & Sekring F1, F3, F4, F5; proteksi tegangan rendah semua kanal; beban purwarupa \textless{} 100 W \\ \hline
@@ -287,18 +291,18 @@ Waktu & Capstone 2 sekitar lima bulan; tenggat C-501 20 November 2026 & Uji fung
 
 \setcounter{section}{3}
 
-\section{Mata Kuliah dan Kemampuan yang Mendukung}\label{sec:1.4}
+\section{Mata Kuliah dan Kemampuan Pendukung}\label{sec:1.4}
 
 Mata kuliah yang mendukung pengerjaan proyek beserta kaitannya dengan subsistem ditunjukkan pada Tabel~\ref{tab:h-1-4}. Dibanding C-251, ditambahkan kemampuan yang baru terpakai pada C-501, yaitu perancangan PCB, pemrograman web, basis data, dan keamanan jaringan.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2700\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3701\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1799\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2700\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3701\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1799\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Mata kuliah dan kemampuan yang mendukung}\label{tab:h-1-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Mata kuliah} & \textbf{Kemampuan yang dipakai} & \textbf{Dipakai pada} & \textbf{Anggota} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Mata kuliah} & \textbf{Kemampuan yang dipakai} & \textbf{Dipakai pada} & \textbf{Anggota} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Mata kuliah} & \textbf{Kemampuan yang dipakai} & \textbf{Dipakai pada} & \textbf{Anggota} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Mata kuliah} & \textbf{Kemampuan yang dipakai} & \textbf{Dipakai pada} & \textbf{Anggota} \\ \hline
 \endhead
 Sistem Tenaga Listrik dan Energi Terbarukan & Karakteristik PV, SCC, aki, inverter; mekanisme kurtailmen & 1.1, Bab 2, 4.3.2.1 & Ivan, Zhafran \\ \hline
 Elektronika dan Elektronika Daya & Regulator linear, disipasi daya dan heatsink, SCC PWM & 2.2, 4.3.2.3 & Heikmal, Ivan \\ \hline
@@ -337,13 +341,13 @@ Waktu pengembalian modal (\textit{payback}) dihitung dalam bulan pada skenario d
 Tabel~\ref{tab:a-1-1} merangkum hasil perbandingan. Kolom energi diselamatkan adalah energi yang benar-benar dapat dimanfaatkan per bulan pada kondisi Juli 2026, dibatasi oleh jumlah kurtailmen yang tersedia; tidak ada alternatif yang dapat menyelamatkan energi melebihi energi yang memang terbuang.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2625\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1312\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1212\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2020\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1114\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2625\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1312\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1212\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2020\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1114\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perbandingan ekonomi enam alternatif solusi (basis Juli 2026: 36,2 kWh/bulan)}\label{tab:a-1-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Alternatif} & \textbf{Investasi awal} & \textbf{Biaya oper./bln} & \textbf{Umur pakai} & \textbf{Energi diselamatkan/bln} & \textbf{Payback} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Investasi awal} & \textbf{Biaya oper./bln} & \textbf{Umur pakai} & \textbf{Energi diselamatkan/bln} & \textbf{Payback} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Alternatif} & \textbf{Investasi awal} & \textbf{Biaya oper./bln} & \textbf{Umur pakai} & \textbf{Energi diselamatkan/bln} & \textbf{Payback} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Investasi awal} & \textbf{Biaya oper./bln} & \textbf{Umur pakai} & \textbf{Energi diselamatkan/bln} & \textbf{Payback} \\ \hline
 \endhead
 S0 Status quo & Rp0 & Rp0 & -- & 0 kWh & -- \\ \hline
 S1 Tambah baterai 4,8 kWh & Rp12.000.000 & Rp0 & 120 bln (kalender) & $\leq$ 36,2 kWh & $\geq$ 230 bln \\ \hline
@@ -375,7 +379,7 @@ Penambahan satu modul 48 V 100 Ah (4,8 kWh) seharga Rp12.000.000 menurut keteran
 Umur kalender baterai LiFePO4 sekitar 10 tahun (120 bulan), sehingga modul habis umur jauh sebelum modalnya kembali. Asumsi optimistis C-251 (4,8 kWh setiap hari) tidak relevan karena pada Juli 2026 aki hanya penuh 13 dari 31 hari, dengan rata-rata $\pm$2,8 kWh terbuang per hari penuh.
 
 
-\subjudul{S2 -- Mengurangi jumlah modul surya}
+\subjudul{S2 -- Pengurangan jumlah modul surya}
 
 Melepas 3 dari 9 modul menghilangkan sepertiga produksi sepanjang hari, bukan hanya pada jam surplus. Dengan produksi PV terukur Juli 2026 sebesar 659,3 kWh (Lampiran A, R6):
 
@@ -438,13 +442,13 @@ Perangkat \textit{PV power diverter} impor seharga $\pm$Rp7,5 juta hanya melayan
 Tabel~\ref{tab:a-1-2} menilai keenam alternatif pada empat parameter ukur yang sama dengan C-251. Kolom ekonomi diperbarui; kolom efektivitas teknis kini memakai hasil simulasi \textit{replay} alih-alih estimasi kapasitas serap.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1386\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2376\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2178\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2079\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1981\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1386\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2376\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2178\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2079\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1981\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks alternatif solusi menurut parameter ukur (penilaian kualitatif)}\label{tab:a-1-2}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
 \endhead
 S1 Baterai & Baik: dapat menyimpan seluruh kurtailmen & Buruk/mahal: modal tidak kembali dalam umur pakai & Baik: tanpa perubahan perilaku & Baik: tanpa sirkuit AC baru \\ \hline
 S2 Kurangi PV & Sedang: puncak turun, produksi ikut turun & Buruk: kerugian jauh lebih besar daripada masalah & Sedang & Baik \\ \hline
@@ -494,13 +498,13 @@ Sesuai pembagian penulisan, subbab ini diringkas karena payback dengan angka bar
 \subjudul{Langkah 1 -- Komponen arus kas}
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.0930\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3488\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2093\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3490\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.0930\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3488\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2093\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3490\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komponen arus kas modul kendali load shifting (S5), basis Juli 2026}\label{tab:a-1-3}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Komponen} & \textbf{Nilai} & \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Komponen} & \textbf{Nilai} & \textbf{Sumber} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Kode} & \textbf{Komponen} & \textbf{Nilai} & \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Komponen} & \textbf{Nilai} & \textbf{Sumber} \\ \hline
 \endhead
 $C_0$ & Investasi awal: modul kendali 3 kanal dan material pemasangan & Rp1.001.910 & Subbab 4.4.3; Lampiran A R9 \\ \hline
 $E_\mathrm{s}$ & Surplus terserap per bulan & 34,8 kWh & 96,2 \% $\times$ 36,19 kWh; Lampiran A R8 \\ \hline
@@ -521,13 +525,13 @@ T = \frac{C_0}{A} = \frac{1.001.910}{47.609} = 21{,}0\ \text{bulan}
 Asumsi keuangan disesuaikan dengan kondisi saat laporan disusun (November 2026), bukan disalin dari C-251. Tingkat diskonto 6 \%/tahun dipilih sedikit di atas BI-Rate 5,75 \% yang ditahan Bank Indonesia pada RDG 20--21 Oktober 2026 \cite{h-BI}, lalu diubah ke basis bulanan $r_\mathrm{b} = 1{,}06^{1/12} - 1 = 0{,}487\,\%$. Eskalasi tarif tidak diasumsikan karena tarif R-1 1.300--2.200 VA tetap Rp1.444,70/kWh hingga triwulan IV 2026 \cite{a-A3}, dan degradasi modul PV diabaikan karena pengaruhnya di bawah 2 \% selama umur modul kendali. Arus kas bulan ke-m adalah A, dengan nilai kini $A/(1+r_\mathrm{b})^{m}$. Tabel~\ref{tab:a-1-4} merangkumnya per 12 bulan selama umur modul 96 bulan.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.1662\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2229\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1662\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2229\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Arus kas terdiskonto S5 selama umur pakai modul kendali (basis Juli 2026, dirangkum per 12 bulan)}\label{tab:a-1-4}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Bulan ke-} & \textbf{Arus kas (Rp)} & \textbf{Jumlah faktor diskonto} & \textbf{Nilai kini (Rp)} & \textbf{Kumulatif (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Bulan ke-} & \textbf{Arus kas (Rp)} & \textbf{Jumlah faktor diskonto} & \textbf{Nilai kini (Rp)} & \textbf{Kumulatif (Rp)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Bulan ke-} & \textbf{Arus kas (Rp)} & \textbf{Jumlah faktor diskonto} & \textbf{Nilai kini (Rp)} & \textbf{Kumulatif (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Bulan ke-} & \textbf{Arus kas (Rp)} & \textbf{Jumlah faktor diskonto} & \textbf{Nilai kini (Rp)} & \textbf{Kumulatif (Rp)} \\ \hline
 \endhead
 0 & $-$1.001.910 & 1,0000 & $-$1.001.910 & $-$1.001.910 \\ \hline
 1--12 & 571.311 & 11,629 & 553.638 & $-$448.272 \\ \hline
@@ -548,13 +552,13 @@ Dengan basis Juli 2026, kumulatif nilai kini menjadi positif pada bulan ke-23 (p
 Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap payback. Skenario disusun menurut jumlah bulan kurtailmen dalam setahun. Pada bulan kurtailmen, besarnya sama dengan Juli 2026 (36,19 kWh per bulan menurut Metode B); bulan lain dianggap tanpa kurtailmen. Rasio serapan 96,2 \% diambil dari simulasi ambang 98 \% pada data Juli. Gambar~\ref{fig:a-1-2} memperlihatkan kurva lengkapnya dan menandai skenario 2 bulan, 6 bulan, dan 1 tahun.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Sensitivitas payback S5 terhadap angka kurtailmen (rata-rata per bulan)}\label{tab:a-1-5}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Payback} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Payback} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Payback} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Payback} \\ \hline
 \endhead
 Kurtailmen 3 bulan/tahun, Metode B & 9,0 & 8,7 & 9.887 & 101 bln \\ \hline
 Kurtailmen 6 bulan/tahun, Metode B & 18,1 & 17,4 & 22.461 & 45 bln \\ \hline
@@ -571,18 +575,18 @@ Kurtailmen 9 bulan/tahun, Metode B & 27,1 & 26,1 & 35.035 & 29 bln \\ \hline
 Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (96 bulan), manfaat bersih minimum adalah 1.001.910 $\div$ 96 = Rp10.437/bulan, setara kurtailmen rata-rata $\pm$9,4 kWh/bulan, atau kurtailmen pada sedikitnya $\pm$3,1 bulan per tahun. Bila nilai waktu uang ikut dihitung ($\mathrm{NPV}_{96}$ $\geq$ 0), syaratnya naik menjadi $\pm$11,4 kWh/bulan atau $\pm$3,8 bulan per tahun. Kriteria ekonomi C-251 (payback $\leq$ 24 bulan) membutuhkan manfaat bersih Rp41.746/bulan, sedikit di bawah manfaat bulan Juli (Rp47.609), sehingga terpenuhi bila kurtailmen terjadi sedikitnya $\pm$10,6 bulan per tahun.
 
 
-\subjudul{Langkah 3b -- Alasan memakai bulan Juli 2026}
+\subjudul{Langkah 3b -- Alasan pemakaian bulan Juli 2026}
 
 Juli 2026 dipakai sebagai basis karena tiga alasan. Pertama, data DESS bulan ini lengkap (8.590 sampel lima menit, 1--31 Juli) dan memuat hari cerah tanpa sampel penuh (8 Juli) yang dibutuhkan Metode B sebagai profil referensi; seluruh angka masalah pada Subbab 1.1.2 diturunkan dari bulan yang sama. Kedua, Juli berada pada musim kemarau, ketika hari cerah banyak dan surplus siang paling mungkin muncul, sehingga basis ini memberi batas atas manfaat yang jelas: bila S5 tidak layak pada intensitas Juli, S5 juga tidak akan layak pada bulan yang lebih berawan. Ketiga, ketidakpastian jumlah bulan kurtailmen dalam setahun ditangani dengan analisis sensitivitas pada Langkah 3 (2 sampai 12 bulan per tahun), sehingga kesimpulan tidak bergantung pada satu angka tahunan. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut \cite{z-Z29}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Ringkasan kurtailmen rumah studi kasus, Juli 2026 (data DESS)}\label{tab:a-1-6}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
 \endhead
 Hari data lengkap & 28 dari 31 hari & Hari dengan data siang utuh \\ \hline
 Hari aki penuh & 13 hari & Hari dengan $V_\mathrm{bat}$ $\geq$ 52,5 V (Subbab 1.1.2) \\ \hline
@@ -604,7 +608,7 @@ Hasil di atas tidak membatalkan pilihan S5, tetapi mengubah alasannya \cite{a-A2
 
 \begin{enumerate}
 \item \textbf{Bukti konsep deteksi dan pengalihan.} Purwarupa membuktikan bahwa kondisi aki penuh dapat dideteksi tanpa mengukur daya PV dan bahwa beban dapat dialihkan otomatis. Kemampuan ini tidak dimiliki S1, S4, maupun S6.
-\item \textbf{Menjaga aki.} Beban AUTO mulai dilepas begitu aki tidak penuh lagi (SoC \textless{} 98 \%) dan hanya pompa yang dipertahankan sampai SoC \textless{} 90 \%, sehingga beban AUTO paling banyak meminjam 10 \% kapasitas aki per kejadian, berbeda dengan timer statis yang terus menarik energi aki. Perilaku ini dapat diamati pada uji logika purwarupa (Subbab 5.1.6--5.1.7).
+\item \textbf{Perlindungan aki.} Beban AUTO mulai dilepas begitu aki tidak penuh lagi (SoC \textless{} 98 \%) dan hanya pompa yang dipertahankan sampai SoC \textless{} 90 \%, sehingga beban AUTO paling banyak meminjam 10 \% kapasitas aki per kejadian, berbeda dengan timer statis yang terus menarik energi aki. Perilaku ini dapat diamati pada uji logika purwarupa (Subbab 5.1.6--5.1.7).
 \item \textbf{Pemanfaatan produktif.} Surplus diubah menjadi kerja yang bernilai (air terpompa, air hangat), bukan sekadar dihemat dalam rupiah.
 \item \textbf{Relevansi sistem dengan surplus lebih besar.} Sistem PLTS \textit{off-grid} seperti PLTS komunal desa tidak dapat membuang kelebihan ke jaringan, sehingga kurtailmen lebih besar dan setiap kWh lebih mahal. Pada kurtailmen rata-rata $\geq$ $\pm$9,4 kWh/bulan bernilai tarif PLN, S5 sudah kembali modal dalam umurnya; bila energi yang digantikan berasal dari PLTD, ambangnya jauh lebih rendah (Subbab 6.1.3).
 \end{enumerate}
@@ -640,9 +644,9 @@ Pada skala rumah, beban prioritas berdaya penuh dicoba pada uji lapangan 14 Nove
 Berdasarkan uraian di atas, persoalan yang diselesaikan dirumuskan sebagai tiga tantangan teknis:
 
 \begin{enumerate}
-\item \textbf{Mendeteksi surplus yang tidak dapat diukur langsung.} Daya panel yang dipangkas SCC tidak pernah dihasilkan, sehingga tidak dapat dibaca sensor daya mana pun. Bagaimana sistem mengetahui bahwa surplus sedang terbuang hanya dari besaran yang teramati, yaitu tegangan dan arus aki?
-\item \textbf{Menyerap surplus tanpa menguras aki.} Bagaimana beban dinyalakan hanya selama surplus benar-benar ada, dilepas segera ketika surplus hilang, dan tidak membuat relai bolak-balik ketika tegangan berfluktuasi?
-\item \textbf{Memantau dan mengendalikan dari jarak jauh dengan aman.} Bagaimana data dikirim mendekati waktu nyata ke \textit{dashboard}, perintah manual diterima dengan aman, dan perlindungan aki tetap berlaku ketika beban dinyalakan secara manual?
+\item \textbf{Deteksi surplus yang tidak dapat diukur langsung.} Daya panel yang dipangkas SCC tidak pernah dihasilkan, sehingga tidak dapat dibaca sensor daya mana pun. Bagaimana sistem mengetahui bahwa surplus sedang terbuang hanya dari besaran yang teramati, yaitu tegangan dan arus aki?
+\item \textbf{Penyerapan surplus tanpa pengurasan aki.} Bagaimana beban dinyalakan hanya selama surplus benar-benar ada, dilepas segera ketika surplus hilang, dan tidak membuat relai bolak-balik ketika tegangan berfluktuasi?
+\item \textbf{Pemantauan dan pengendalian jarak jauh yang aman.} Bagaimana data dikirim mendekati waktu nyata ke \textit{dashboard}, perintah manual diterima dengan aman, dan perlindungan aki tetap berlaku ketika beban dinyalakan secara manual?
 \end{enumerate}
 Selain itu, karena alat hanya dapat diuji satu hari di rumah studi kasus, hasil uji lapangan perlu dibandingkan secara adil dengan hari tanpa alat agar manfaatnya dapat dipertanggungjawabkan.
 

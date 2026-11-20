@@ -359,13 +359,13 @@ MQTT (\textit{Message Queuing Telemetry Transport}) adalah protokol \textit{publ
 Versi yang paling luas didukung adalah MQTT 3.1.1 (standar OASIS 2014) \cite{z-Z7} dan MQTT 5.0 (2019) \cite{z-Z8}. MQTT berjalan di atas TCP port 1883 tanpa enkripsi, port 8883 dengan TLS (MQTTS), atau di atas WebSocket agar dapat dipakai langsung dari peramban.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|p{\dimexpr 0.2444\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|p{\dimexpr 0.3779\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2444\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3779\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perbandingan MQTT dan HTTP(S) sesuai perannya di JDSS EMS \cite{z-Z7,z-Z9}}\label{tab:z-2-1}\\
 \hline
-\rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{MQTT} & \textbf{HTTP(S)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{MQTT} & \textbf{HTTP(S)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.92} \textbf{Aspek} & \textbf{MQTT} & \textbf{HTTP(S)} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{MQTT} & \textbf{HTTP(S)} \\ \hline
 \endhead
 Pola komunikasi & \textit{Publish--subscribe} melalui broker; sambungan tetap & \textit{Request--response}; sambungan per permintaan \\ \hline
 Arah data & Dua arah; broker mendorong pesan ke klien & Klien harus meminta (\textit{polling}) untuk menerima data baru \\ \hline
