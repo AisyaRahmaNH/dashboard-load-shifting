@@ -2388,3 +2388,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Nov 2026 | Claude | C-501: kuantifikasi kurtailmen hanya memakai metode hari referensi ("Metode B"), pembanding Metode A dihapus; versi bertanda merah di `laporan/c501-gabungan/untuk_overleaf_merah/`. Slide masih menyebut Metode A/B |
 | 20 Nov 2026 | Claude | C-501: analisis enam alternatif (1.5.1–1.5.5) dipindah ke Bab 3 sebagai 3.1–3.3 dengan tahapan cara kerja -> ekonomi -> penyaringan -> matriks berbobot -> keputusan S5; Bab 1.5 = kelayakan & sasaran; rujukan disesuaikan (7.101) |
 | 20 Nov 2026 | Claude | C-501 Bab 3: nama alternatif S1–S6 dan kriteria Tabel 3.7/3.9 diseragamkan, konversi kata ke angka dijelaskan, istilah baterai; grafik a_01 ikut (7.101) |
+| 20 Nov 2026 | Claude | C-501: Intisari diringkas dari 447 menjadi 280 kata (empat paragraf: masalah, solusi, hasil uji, ekonomi) |
