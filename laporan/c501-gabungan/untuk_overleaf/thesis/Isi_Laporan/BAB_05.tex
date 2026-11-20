@@ -278,7 +278,7 @@ Pengujian ini bertujuan memastikan bahwa setiap fitur \textit{dashboard} bekerja
 17 & Aturan keamanan: tamu menulis pengaturan & Tamu (permintaan langsung ke basis data) & Ditolak & Berhasil \\ \hline
 18 & Riwayat menerima kunci baru ac\_w, ac\_kwh, ac\_n, dan on1--on3 & Perangkat & Serial menulis ``[FB] Riwayat tersimpan.''; kunci tampil pada konsol & Berhasil \\ \hline
 19 & Simulasi Beban (demonstrasi sidang) & Admin, anggota & Urutan penyalaan dan pelepasan tampil; relai purwarupa ikut bergerak bila diizinkan & Berhasil \\ \hline
-20 & Menu Rumah 4,95~kWp & Semua & Grafik beban, aki, dan kartu cuaca tampil & Berhasil \\ \hline
+20 & Menu Rumah 4,95~kWp & Semua & Grafik beban dan aki tampil & Berhasil \\ \hline
 21 & Tampilan responsif dan mode gelap & Semua & Isi tidak meluber pada 1366 $\times$ 768, 1536 $\times$ 730, dan ponsel; kontras $\geq$ 4,5 : 1 \cite{a-A39} & Berhasil \\ \hline
 22 & Penayangan melalui Vercel & --- & Perubahan yang dikirim ke cabang utama memperbarui situs; pembangunan yang gagal tidak menimpa versi sebelumnya & Berhasil \\ \hline
 \end{longtable}
@@ -313,7 +313,7 @@ Log ini menunjukkan bahwa perintah kendali dari \textit{dashboard} terkirim dan 
 
 Pengujian \textit{before--after} membandingkan kondisi tanpa sistem (\textit{before}), yaitu saat aki penuh dan beban tidak dinyalakan sehingga surplus terbuang, dengan kondisi sistem aktif (\textit{after}), yaitu saat beban AUTO dinyalakan selama aki penuh. Pengujian dilakukan di rumah studi kasus dengan membandingkan satu hari tanpa alat (8 November 2026) dan satu hari dengan alat (14 November 2026) berdasarkan data inverter. Indikator yang dipakai adalah besaran yang dapat diukur per hari dari data inverter, yaitu lama aki penuh dengan panel surya terpangkas, energi yang diserap beban prioritas, dan arus buang aki selama beban prioritas menyala.
 
-Pada 14 November 2026, JDSS EMS dipasang di rumah studi kasus. ESP32 memakai data aki dari inverter yang diperbarui sekitar setiap 5 menit, sehingga satu keputusan diambil pada setiap sampel baru. Ambang penuh disesuaikan dengan setelan \textit{bulk} dan \textit{float} inverter sebesar 52,5~V, dan beban dilepas ketika tegangan turun di bawah 52,0~V (Subbab~4.3.3.5). Data pembanding adalah 8 November 2026, yaitu hari tanpa alat dengan cuaca siang yang setara (Gambar~\ref{fig:z-5-2}).
+Pada 14 November 2026, JDSS EMS dipasang di rumah studi kasus. ESP32 memakai data aki dari inverter yang diperbarui sekitar setiap 5 menit, sehingga satu keputusan diambil pada setiap sampel baru. Ambang penuh disesuaikan dengan setelan \textit{bulk} dan \textit{float} inverter sebesar 52,5~V, dan beban dilepas ketika tegangan turun di bawah 52,0~V (Subbab~4.3.3.5). Data pembanding adalah 8 November 2026, yaitu hari tanpa alat dengan produksi panel siang yang setara (Gambar~\ref{fig:z-5-2}).
 
 \begin{figure}[!tbp]
 \centering
@@ -321,7 +321,7 @@ Pada 14 November 2026, JDSS EMS dipasang di rumah studi kasus. ESP32 memakai dat
 \caption{Pengujian \textit{before--after} di rumah studi kasus: 8 November 2026 tanpa JDSS EMS (atas) dan 14 November 2026 dengan JDSS EMS (bawah), data inverter per sekitar 5 menit}\label{fig:z-5-2}
 \end{figure}
 
-Kesetaraan cuaca diperiksa dari data inverter sendiri, karena data radiasi model Open-Meteo \cite{a-A34} untuk kedua hari menyerupai langit cerah (6,2--6,8~kWh/m\textsuperscript{2}), padahal tutupan awannya 80--100 \%. Pada kedua hari, daya puncak panel surya saat inverter tidak memangkas sama-sama 2,2--2,5~kW (8 November pukul 11.03--11.42; 14 November pukul 11.36--12.20). Perbedaan hasil karena itu tidak berasal dari satu hari yang lebih cerah. Hasil perbandingan disajikan pada Tabel~\ref{tab:z-5-3}.
+Kesetaraan kedua hari diperiksa dari data inverter. Pada kedua hari, daya puncak panel surya saat inverter tidak memangkas sama-sama 2,2--2,5~kW (8 November pukul 11.03--11.42; 14 November pukul 11.36--12.20). Perbedaan hasil karena itu tidak berasal dari perbedaan produksi panel. Hasil perbandingan disajikan pada Tabel~\ref{tab:z-5-3}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2888\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3112\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -341,7 +341,7 @@ Energi beban prioritas (10.08--10.33) & --- & 0,53~kWh; daya panel surya pada je
 Beban prioritas dilepas & --- & 10.33, saat tegangan turun ke 50,3~V dan aki mulai membuang 11~A \\ \hline
 \end{longtable}
 \endgroup
-Data pada Tabel~\ref{tab:z-5-3} menunjukkan tiga hal. Pertama, tanpa alat, aki rumah tertahan penuh selama 3,1 jam tepat di tengah hari dan panel surya dipangkas sampai hanya mengikuti beban dasar. Kedua, dengan alat, keadaan terpangkas hanya berlangsung sekitar 5 menit. Pukul 10.03 aki penuh dan daya panel surya hanya 0,18~kW; begitu beban prioritas menyala pada pukul 10.08 dan 10.13, daya panel surya naik ke 1,0--2,5~kW sementara tegangan aki tetap pada 52,2--52,5~V dan aki tidak membuang arus. Artinya, beban tersebut dicatu oleh daya yang sebelumnya dipangkas. Ketiga, ketika awan menurunkan daya panel surya pada pukul 10.33, tegangan turun ke 50,3~V dan beban prioritas dilepas pada sampel yang sama, sehingga aki tidak terkuras oleh beban fleksibel. Pola yang sama terlihat secara alami pada 8 November: pukul 15.04 beban rumah sekitar 0,8~kW menyala dan daya panel surya langsung naik dari sekitar 0,15~kW ke 0,66~kW.
+Data pada Tabel~\ref{tab:z-5-3} menunjukkan tiga hal. Pertama, tanpa alat, aki rumah tertahan penuh selama 3,1 jam tepat di tengah hari dan panel surya dipangkas sampai hanya mengikuti beban dasar. Kedua, dengan alat, keadaan terpangkas hanya berlangsung sekitar 5 menit. Pukul 10.03 aki penuh dan daya panel surya hanya 0,18~kW; begitu beban prioritas menyala pada pukul 10.08 dan 10.13, daya panel surya naik ke 1,0--2,5~kW sementara tegangan aki tetap pada 52,2--52,5~V dan aki tidak membuang arus. Artinya, beban tersebut dicatu oleh daya yang sebelumnya dipangkas. Ketiga, ketika daya panel surya turun pada pukul 10.33, tegangan turun ke 50,3~V dan beban prioritas dilepas pada sampel yang sama, sehingga aki tidak terkuras oleh beban fleksibel. Pola yang sama terlihat secara alami pada 8 November: pukul 15.04 beban rumah sekitar 0,8~kW menyala dan daya panel surya langsung naik dari sekitar 0,15~kW ke 0,66~kW.
 
 Data aki hanya diperbarui sekitar setiap 5 menit, sehingga beban prioritas dapat tetap menyala paling lama satu selang setelah surplus hilang. Dengan beban prioritas rata-rata 1,44~kW, energi yang terambil dari aki dalam satu selang paling banyak 1,44 $\times$ 5/60 $\approx$ 0,12~kWh, atau sekitar 0,5 \% dari kapasitas 24~kWh. Nilai ini masih di bawah pita 2 \% yang dirancang untuk ambang lepas 98 \%.
 

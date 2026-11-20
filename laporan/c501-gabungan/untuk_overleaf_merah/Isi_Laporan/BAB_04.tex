@@ -25,7 +25,7 @@ Subbab ini memuat perincian dari luaran yang dihasilkan pada sub-bagian 4.1.1 da
 4 & Firmware ESP32 & CSTC v2 (deteksi surplus dari kondisi aki), SoC \textit{Coulomb counting}, \textcolor{red}{pelepasan bertingkat (pemanas dan LED pada SoC \textless{} 98 \%, pompa pada SoC \textless{} 90 \% atau V \textless{} 12,7 V), proteksi tegangan rendah kanal AUTO dan pemutus keras kanal MANUAL 11,5 V,} mode uji (Serial), MQTT TLS, riwayat Firebase, NVS & firmware\_a02.ino; repositori & CSTC berbasis surplus terukur di atas FreeRTOS diganti logika berbasis kondisi aki dalam satu loop() \\ \hline
 5 & \textit{Dashboard} web & Aplikasi React di Vercel (lsh-a02.vercel.app): Beranda, Riwayat Data, Kendali Beban, Pengaturan, Simulasi Beban, Rumah 4,95 kWp; akun berperan admin/anggota/tamu & URL; tangkapan layar (Subbab 4.3.5) & Dashboard MQTT-over-WebSocket tanpa akun diganti aplikasi berperan dengan riwayat \\ \hline
 6 & Layanan dan pengolah data & Broker EMQX Cloud; Firebase Authentication dan Realtime Database (riwayat per menit, termasuk daya AC dan porsi nyala kanal; log kejadian); skrip ekspor\_riwayat.py & Konsol; berkas CSV & Riwayat SPIFFS di ESP32 diganti Firebase \\ \hline
-7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), indeks langit cerah, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
+7 & Skrip analisis & Kuantifikasi kurtailmen dari data inverter, perhitungan ekonomi (hitung\_ekonomi.py), \textcolor{red}{indeks produksi PV}, simulasi \textit{replay} logika firmware pada data inverter & Berkas.py dan keluarannya & Skrip \textit{design-time} untuk konstanta pengendali tidak dipakai lagi (Subbab 3.5.4) \\ \hline
 8 & Dataset & Data inverter rumah (Juli 2026), log uji fungsi 4 Nov, data uji lapangan 8 dan 14 Nov, log kejadian Firebase 28 Okt--7 Nov & Subbab~\textcolor{red}{\ref{sec:5.1.10}} & Dataset 14 hari (7 + 7 hari) tidak terlaksana \\ \hline
 9 & Dokumentasi teknis & Dokumen C-501, panduan instalasi dan uji, SLD dan \textit{wiring}, X-Banner, log perubahan C-251 $\rightarrow$ C-501 & PDF dan gambar & Ditambah panduan instalasi dan log perubahan \\ \hline
 \end{longtable}
@@ -64,7 +64,7 @@ Subbab ini memuat perincian dari luaran yang dihasilkan pada sub-bagian 4.1.1 da
 12 & \textit{Uptime} & $\geq$ 24 jam tanpa kegagalan: 1.440 entri riwayat per hari, tanpa \textit{restart} tak terjadwal, sambung ulang Wi-Fi/MQTT $\leq$ 60 s & \textcolor{red}{Riwayat Firebase, LWT, Serial} & \textcolor{red}{Belum diuji} & \textcolor{red}{No. 6} \\ \hline
 13 & Fungsionalitas \textit{dashboard} & Semua fitur pada Tabel~\textcolor{red}{\ref{tab:a-5-1}} berhasil untuk peran yang berhak; tamu tidak dapat mengendalikan & \textcolor{red}{Uji kotak hitam per peran} & \textcolor{red}{5.1.9} & \textcolor{red}{Baru} \\ \hline
 \multicolumn{6}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{E. Manfaat dan biaya}} \\* \hline
-14 & Pemanfaatan surplus (\textit{before--after}) & Lama aki tertahan penuh dengan PV terpangkas tanpa beban penyerap turun $\geq$ 70 \% dibanding hari tanpa EMS dengan cuaca setara; energi beban AUTO saat aki penuh dilaporkan (Wh/hari) & Purwarupa: riwayat Firebase (limit, on1--on3, ac\_w); \textcolor{red}{rumah: data inverter} & \textcolor{red}{5.1.10} & \textcolor{red}{Mengganti no. 5 (SCR)} \\ \hline
+14 & Pemanfaatan surplus (\textit{before--after}) & Lama aki tertahan penuh dengan PV terpangkas tanpa beban penyerap turun $\geq$ 70 \% dibanding hari tanpa EMS dengan \textcolor{red}{produksi panel setara}; energi beban AUTO saat aki penuh dilaporkan (Wh/hari) & Purwarupa: riwayat Firebase (limit, on1--on3, ac\_w); \textcolor{red}{rumah: data inverter} & \textcolor{red}{5.1.10} & \textcolor{red}{Mengganti no. 5 (SCR)} \\ \hline
 15 & Biaya purwarupa & $\leq$ Rp3.000.000 & Rekap nota & 4.4.2 & No. 10 \\ \hline
 \end{longtable}
 \endgroup
@@ -214,7 +214,7 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 \item \textbf{Before--after} skala rumah hanya satu hari dibanding satu hari (8 dan 14 November 2026). Hasilnya indikatif dan tidak diekstrapolasi menjadi angka tahunan.
 \item \textbf{Pembanding ukur} adalah multimeter ANENG N101.
 \item \textbf{Validasi ekonomi} berupa perhitungan; tagihan PLN tidak diamati.
-\item \textbf{Cuaca.} Pengujian berlangsung pada awal musim hujan di Yogyakarta, sehingga hari cerah untuk uji surplus terbatas.
+\item \textbf{\textcolor{red}{Waktu pengujian.}} \textcolor{red}{Pengujian berlangsung pada November 2026, ketika hari dengan surplus PV yang cukup untuk uji terbatas.}
 \end{enumerate}
 
 \setcounter{section}{2}
@@ -225,7 +225,7 @@ Batasan berikut ditetapkan agar proyek selesai dalam waktu Capstone dan agar has
 
 \subsection{Arsitektur Keseluruhan Sistem}\label{sec:4.3.1}
 
-Gambar~\ref{fig:h-4-1} memperlihatkan diagram blok JDSS EMS. Sistem terdiri atas tiga bagian: sisi daya purwarupa, modul kendali, dan layanan awan. Garis merah tebal adalah aliran daya, garis biru adalah sinyal ke ESP32, dan garis ungu adalah komunikasi data. Dibanding \textcolor{red}{Gambar 8.1 dokumen C-251}, perubahan pentingnya adalah INA226 di sisi DC menjadi masukan keputusan, sedangkan PZEM-004T di sisi AC hanya untuk pemantauan; catu modul kendali diambil dari aki; dan Firebase ditambahkan untuk riwayat, akun, dan log kejadian.
+Gambar~\ref{fig:h-4-1} memperlihatkan diagram blok JDSS EMS. Sistem terdiri atas tiga bagian: sisi daya purwarupa, modul kendali, dan layanan \textcolor{red}{\textit{cloud}}. Garis merah tebal adalah aliran daya, garis biru adalah sinyal ke ESP32, dan garis ungu adalah komunikasi data. Dibanding \textcolor{red}{Gambar 8.1 dokumen C-251}, perubahan pentingnya adalah INA226 di sisi DC menjadi masukan keputusan, sedangkan PZEM-004T di sisi AC hanya untuk pemantauan; catu modul kendali diambil dari aki; dan Firebase ditambahkan untuk riwayat, akun, dan log kejadian.
 
 \begin{figure}[!tbp]
 \centering
@@ -254,7 +254,7 @@ Gambar~\ref{fig:h-4-2} memperlihatkan alur kerja sistem dalam dua jalur. \textbf
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{Flowchart_JDSS_Rev1.png}
-\caption{Diagram alir sistem JDSS EMS: jalur keputusan lokal di ESP32 dan jalur jarak jauh melalui layanan awan}\label{fig:h-4-2}
+\caption{Diagram alir sistem JDSS EMS: jalur keputusan lokal di ESP32 dan jalur jarak jauh melalui layanan \textcolor{red}{\textit{cloud}}}\label{fig:h-4-2}
 \end{figure}
 Pemisahan dua jalur ini adalah keputusan arsitektur yang sama dengan C-251: putusnya internet hanya menghentikan pemantauan dan kendali manual, tidak menghentikan kendali otomatis maupun perlindungan aki. Rincian satu siklus kendali dijelaskan pada Subbab 4.3.3.1.
 
@@ -283,7 +283,7 @@ Purwarupa adalah PLTS \textit{off-grid} 12~V skala meja yang dilengkapi modul ke
 \hline
 \rowcolor[gray]{0.82} \textbf{Komponen} & \textbf{Alternatif} & \textbf{Alasan dipilih} & \textbf{Keterbatasan yang diterima} \\ \hline
 \endhead
-Panel 50~Wp monokristal 36 sel & Panel 20~Wp; panel 100~Wp & $V_\mathrm{mp}$ 18,2~V cocok untuk aki 12~V; arus $\leq$ 3~A aman untuk kabel 2,5~mm\textsuperscript{2} dan SCC; cukup untuk mengisi aki 27~Ah dan memunculkan kondisi aki penuh dalam beberapa jam cerah; ukuran muat di maket & Daya kecil; surplus yang bisa diserap hanya puluhan watt \\ \hline
+Panel 50~Wp monokristal 36 sel & Panel 20~Wp; panel 100~Wp & $V_\mathrm{mp}$ 18,2~V cocok untuk aki 12~V; arus $\leq$ 3~A aman untuk kabel 2,5~mm\textsuperscript{2} dan SCC; cukup untuk mengisi aki 27~Ah dan memunculkan kondisi aki penuh dalam beberapa jam \textcolor{red}{produksi panel penuh}; ukuran muat di maket & Daya kecil; surplus yang bisa diserap hanya puluhan watt \\ \hline
 SCC PWM 30~A & SCC MPPT & Unit yang tersedia; deteksi surplus tidak bergantung pada MPPT karena memakai tegangan \textit{float} dan arus aki & Panel bekerja pada tegangan aki sehingga daya ambil \textless{} 50~Wp (Subbab~2.2.3) \\ \hline
 Aki 3 $\times$ 12~V 9~Ah VRLA paralel & Satu aki 7~Ah (C-251); LiFePO\textsubscript{4} & \textcolor{red}{Energi pakai 162~Wh pada DoD 50 \% cukup untuk sekitar 1,3 jam bila ketiga beban menyala (sekitar 125~W terukur);} bebas perawatan; tegangan \textit{float} 13,6~V mudah dikenali & Umur siklus pendek; tegangan turun saat beban besar sehingga ambang tegangan perlu jeda dan filter \\ \hline
 Inverter 300~W sinus termodifikasi & Inverter sinus murni & Murah dan cukup untuk beban 60~W; meniru rumah yang bebannya AC & Konsumsi diam \textcolor{red}{sekitar} 0,43~A; gelombang mengganggu akurasi daya PZEM \\ \hline
@@ -316,7 +316,7 @@ Panel surya & ST Solar SP050W-36-M, monokristal 36 sel & 50~Wp; $V_\mathrm{mp}$ 
 SCC & Mitsuyama MS-SC30A (PWM) & 12/24~V otomatis, 30~A, PV maks. 50~V. Terminal LOAD tidak dipakai; PV- tidak disambung ke BUS- \\ \hline
 Aki & 3 $\times$ Baole 6-DFM-8 12~V 9~Ah (VRLA) & Paralel model bintang: 27~Ah, \textcolor{red}{sekitar} 324~Wh; energi pakai pada DoD 50 \% \textcolor{red}{sekitar} 162~Wh \\ \hline
 Inverter & VOZ 300~W, sinus termodifikasi & 12~V DC ke 220~V AC; konsumsi tanpa beban \textcolor{red}{sekitar} 0,3--0,5~A \\ \hline
-Charger aki & 12~V 2~A & Cadangan pengisian saat uji dalam ruangan atau cuaca mendung \\ \hline
+Charger aki & 12~V 2~A & Cadangan pengisian saat uji dalam ruangan atau \textcolor{red}{saat produksi panel rendah} \\ \hline
 \end{longtable}
 \endgroup
 Panel dihubungkan ke SCC dengan kabel 2,5~mm\textsuperscript{2} sepanjang \textcolor{red}{sekitar} 2~m. Rugi tegangannya 2,75 A $\times$ (7,4 m$\Omega$/m $\times$ 4 m) $\approx$ 0,08~V atau 0,4 \% \cite{i-6}. Aki dihubungkan ke terminal blok AKI dengan kabel 4~mm\textsuperscript{2} yang sama panjang untuk tiap aki, lalu melewati F3 ke BUS DC.
@@ -707,7 +707,7 @@ Tabel~\ref{tab:z-4-3} memuat konstanta pengendali sebagaimana tertulis di firmwa
 \hline
 \rowcolor[gray]{0.82} \textbf{Konstanta (nama di kode)} & \textbf{Nilai} & \textbf{Dasar penurunan} & \textcolor{red}{\textbf{Atur lewat MQTT \textit{config}}} \\ \hline
 \endhead
-Siklus kendali (\texttt{INTERVAL\_\allowbreak{}SENSOR}) & 2 s & Sejalan waktu rata-rata INA226 (\textcolor{red}{sekitar} 2,13 s); cepat dibanding perubahan awan & Tidak \\ \hline
+Siklus kendali (\texttt{INTERVAL\_\allowbreak{}SENSOR}) & 2 s & Sejalan waktu rata-rata INA226 (\textcolor{red}{sekitar} 2,13 s); cepat dibanding perubahan \textcolor{red}{daya panel} & Tidak \\ \hline
 Rata-rata INA226 & 256 $\times$ 4,156 ms $\times$ 2 & $\approx$ 2,13 s; pulsa PWM SCC dan lonjakan beban ikut terhitung & Tidak \\ \hline
 EMA tegangan (\texttt{ALPHA\_\allowbreak{}V}) & 0,3 & \textcolor{red}{$\tau$ $\approx$ 5,6 s (Persamaan~\ref{eq:z-2-4})}; hanya untuk keputusan & Tidak \\ \hline
 EMA arus (\texttt{ALPHA\_\allowbreak{}A\_\allowbreak{}SINKRON}) & 0,2 & $\tau$ $\approx$ 9,0 s; hanya untuk syarat sinkron penuh & Tidak \\ \hline
@@ -1183,29 +1183,29 @@ Pompa + pemanas + LED & \textcolor{red}{$\approx$10 A} & \textcolor{red}{$\appro
 \textcolor{red}{Arus dua baris pertama berasal dari uji fungsi 4 November 2026. Baris ketiga memakai arus aki terukur saat ketiga beban menyala, sekitar 10 A (Subbab~\ref{sec:4.3.2.1}). Tambahan arus karena LED, sekitar 2,5 A, jauh di atas perkiraan dari labelnya (10 W $\div$ 12 V $\div$ 0,85 $\approx$ 1,0 A) dan sejalan dengan pengukuran pada Subbab~\ref{sec:5.1.4}, sehingga arus terukur yang dipakai.} Kombinasi lain, seperti pompa + LED atau pemanas saja, tidak muncul pada mode AUTO karena firmware menyalakan beban bertingkat menurut prioritas (pompa $\rightarrow$ pemanas $\rightarrow$ LED) dan melepasnya dalam urutan terbalik, sehingga kanal prioritas lebih rendah tidak pernah menyala tanpa kanal di atasnya. Kombinasi seperti itu hanya terjadi bila pengguna menyalakan kanal secara MANUAL. Urutan prioritas disimpan di firmware; dashboard hanya menampilkannya. Kekurangannya perlu dinyatakan terbuka: di rentang 98--90 \% pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 \% membatasi pinjaman itu paling banyak 10 \% kapasitas aki (\textcolor{red}{sekitar} 32 Wh) per kejadian.
 
 \subjudul{\textcolor{red}{Taksiran Potensi PV untuk Halaman Simulasi Beban}}
-\textcolor{red}{Halaman Simulasi Beban memerlukan potensi PV rumah per 15 menit.} Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara \textbf{potensi PV} dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari profil langit cerah dan \textcolor{red}{indeks langit cerah} berikut \cite{z-Z29}.
+\textcolor{red}{Halaman Simulasi Beban memerlukan potensi PV rumah per 15 menit.} Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara \textbf{potensi PV} dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari \textcolor{red}{profil PV acuan dan indeks produksi PV} berikut \cite{z-Z29}.
 
 
-\subjudul{\textcolor{red}{Perhitungan Indeks Langit Cerah}}
+\subjudul{\textcolor{red}{Perhitungan Indeks Produksi PV}}
 
-\textcolor{red}{Indeks yang dipakai adalah} \textbf{indeks langit cerah} (\textit{clear-sky index}), yaitu perbandingan daya PV terukur terhadap daya PV pada langit cerah di jam dan bulan yang sama \cite{a-A32}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut. \textcolor{red}{Indeks ini hanya dipakai untuk halaman Simulasi Beban, yang memerlukan potensi PV per 15 menit untuk setiap hari. Angka kurtailmen laporan tetap memakai metode hari referensi pada Subbab~\ref{sec:1.1.2}; bentuk kurva kedua cara serupa pada 1 Juli 2026 (Gambar~\ref{fig:z-1-1} dan Gambar~\ref{fig:a-4-11}), tetapi angka energi tidak diambil dari simulasi ini.}
+\textcolor{red}{Indeks yang dipakai adalah} \textbf{\textcolor{red}{indeks produksi PV}}, yaitu perbandingan daya PV terukur terhadap \textcolor{red}{daya PV acuan} di jam dan bulan yang sama \cite{a-A32}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut. \textcolor{red}{Indeks ini hanya dipakai untuk halaman Simulasi Beban, yang memerlukan potensi PV per 15 menit untuk setiap hari. Angka kurtailmen laporan tetap memakai metode hari referensi pada Subbab~\ref{sec:1.1.2}; bentuk kurva kedua cara serupa pada 1 Juli 2026 (Gambar~\ref{fig:z-1-1} dan Gambar~\ref{fig:a-4-11}), tetapi angka energi tidak diambil dari simulasi ini.}
 
 \begin{enumerate}
-\item \textbf{Pembersihan data.} Data inverter 1--31 Juli 2026 (8.590 sampel, \textcolor{red}{sekitar} 5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh \textcolor{red}{(tegangan aki $\geq$ 52,3 V, yaitu 0,2 V di bawah setelan 52,5 V agar sampel menjelang penuh ikut dikeluarkan, dan PV \textgreater{} 0)} dibuang dari perhitungan langit cerah karena dayanya sedang dipotong inverter.
-\item \textbf{Profil langit cerah.} Untuk setiap slot s, daya langit cerah $P_\mathrm{cerah}$(s) adalah \textbf{persentil ke-90} daya PV semua hari Juli 2026 pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan.
-\item \textbf{Indeks per slot.} k(t) = $P_\mathrm{PV}$(t) $\div$ $P_\mathrm{cerah}$(s), dibatasi 0--1,5 dan hanya dihitung saat siang ($P_\mathrm{cerah}$ $\geq$ 20 W/kWp) dan aki tidak penuh. \textcolor{red}{Nilai k $\approx$ 1 berarti daya PV mendekati profil langit cerah.} Hasilnya dirata-rata per slot 15 menit per hari.
-\item \textbf{Slot saat aki penuh.} Pada slot yang dipotong inverter, k diisi dengan \textbf{interpolasi linear} dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = $P_\mathrm{cerah}$(s) $\times$ k.
+\item \textbf{Pembersihan data.} Data inverter 1--31 Juli 2026 (8.590 sampel, \textcolor{red}{sekitar} 5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh \textcolor{red}{(tegangan aki $\geq$ 52,3 V, yaitu 0,2 V di bawah setelan 52,5 V agar sampel menjelang penuh ikut dikeluarkan, dan PV \textgreater{} 0)} dibuang dari perhitungan \textcolor{red}{profil acuan} karena dayanya sedang dipotong inverter.
+\item \textbf{\textcolor{red}{Profil PV acuan.}} Untuk setiap slot s, \textcolor{red}{daya acuan} $P_\mathrm{acuan}$(s) adalah \textbf{persentil ke-90} daya PV semua hari Juli 2026 pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan.
+\item \textbf{Indeks per slot.} k(t) = $P_\mathrm{PV}$(t) $\div$ $P_\mathrm{acuan}$(s), dibatasi 0--1,5 dan hanya dihitung saat siang ($P_\mathrm{acuan}$ $\geq$ 20 W/kWp) dan aki tidak penuh. \textcolor{red}{Nilai k $\approx$ 1 berarti daya PV mendekati \textcolor{red}{profil acuan}.} Hasilnya dirata-rata per slot 15 menit per hari.
+\item \textbf{Slot saat aki penuh.} Pada slot yang dipotong inverter, k diisi dengan \textbf{interpolasi linear} dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = $P_\mathrm{acuan}$(s) $\times$ k.
 % [DIHAPUS] butir 5
 \end{enumerate}
 \begin{equation}\label{eq:a-4-1}
-k(t) = \frac{P_\mathrm{PV}(t)}{P_\mathrm{cerah}(s)}, \qquad P_\mathrm{potensi}(t) = P_\mathrm{cerah}(s) \times k_\mathrm{isi}(t)
+k(t) = \frac{P_\mathrm{PV}(t)}{P_\mathrm{acuan}(s)}, \qquad P_\mathrm{potensi}(t) = P_\mathrm{acuan}(s) \times k_\mathrm{isi}(t)
 \end{equation}
 Gambar~\ref{fig:a-4-11} memperlihatkan hasilnya pada hari referensi 1 Juli 2026: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul \textcolor{red}{sekitar} 13.00.
 
 \begin{figure}[!tbp]
 \centering
 \includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_13.png}
-\caption{Potensi PV hasil profil langit cerah $\times$ \textcolor{red}{indeks langit cerah} dibandingkan PV terukur inverter rumah, 1 Juli 2026 (data rumah, bukan uji alat)}\label{fig:a-4-11}
+\caption{Potensi PV hasil \textcolor{red}{profil PV acuan $\times$ indeks produksi PV} dibandingkan PV terukur inverter rumah, 1 Juli 2026 (data rumah, bukan uji alat)}\label{fig:a-4-11}
 \end{figure}
 % [DIHAPUS] paragraf validasi indeks dan Gambar a_14
 \setcounter{subsubsection}{7}
