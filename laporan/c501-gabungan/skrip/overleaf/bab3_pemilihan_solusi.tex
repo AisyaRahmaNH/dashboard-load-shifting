@@ -1,0 +1,110 @@
+\setcounter{section}{0}
+
+\section{Tahapan Pemilihan Solusi dari Enam Alternatif}\label{sec:3.0}
+
+Sebelum metode kendali, pengukuran, komunikasi, dan penyimpanan data dipilih, bentuk solusinya sendiri harus ditetapkan lebih dulu. Subbab~\ref{sec:1.5} telah merumuskan enam alternatif untuk mengatasi energi PV yang terbuang, yaitu menambah baterai (S1), mengurangi modul surya (S2), mengekspor kelebihan energi ke jaringan (S3), memasang timer statis (S4), mengalihkan beban secara otomatis berbasis IoT (S5), dan memasang diverter PV komersial (S6). Keenam alternatif itu diseleksi melalui empat tahap yang berurutan. Tahap pertama menguraikan cara kerja dan algoritma setiap alternatif agar jelas besaran apa yang dibutuhkannya. Tahap kedua menyaring alternatif dengan tiga syarat wajib. Tahap ketiga menilai alternatif yang lolos dengan matriks keputusan berbobot. Tahap keempat menetapkan alternatif terpilih beserta alasannya. Seluruh angka ekonomi pada subbab ini memakai basis Juli 2026 dari Subbab~\ref{sec:1.5}.
+
+
+\setcounter{subsection}{0}
+
+\subsection{Cara Kerja dan Algoritma Tiap Alternatif}\label{sec:3.0.1}
+
+Tahap pertama memeriksa bagaimana setiap alternatif bekerja, logika apa yang menentukan kapan ia bertindak, dan masukan apa yang ia perlukan. Pemeriksaan ini penting karena pada rumah studi kasus daya yang dipangkas inverter tidak pernah dihasilkan sehingga tidak dapat diukur langsung. Alternatif yang logikanya bergantung pada besaran yang tidak tersedia tidak akan bekerja sebagaimana mestinya. Hasil penguraian dirangkum pada Tabel~\ref{tab:a-3-alt1}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Cara kerja, logika kendali, dan masukan yang dibutuhkan enam alternatif solusi}\label{tab:a-3-alt1}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Cara kerja} & \textbf{Logika atau algoritma} & \textbf{Masukan yang dibutuhkan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Cara kerja} & \textbf{Logika atau algoritma} & \textbf{Masukan yang dibutuhkan} \\ \hline
+\endhead
+S1 Tambah baterai & Satu modul 48 V 100 Ah (4,8 kWh) dipasang paralel pada bank baterai 24 kWh & Tanpa algoritma baru: inverter dan BMS mengisi baterai sampai penuh, kapasitas tambahan hanya terisi pada jam surplus, lalu kurtailmen kembali terjadi & Tidak ada sensor tambahan \\ \hline
+S2 Kurangi modul surya & Tiga dari sembilan modul (1,65 kWp) dilepas & Pasif: produksi turun sepertiga sepanjang hari, bukan hanya pada jam surplus & Tidak ada \\ \hline
+S3 Ekspor ke jaringan & Inverter dioperasikan dalam mode ekspor dengan meter ekspor--impor & Saat baterai penuh, inverter mengalirkan kelebihan daya ke jaringan dengan proteksi \textit{anti-islanding} & Izin dan meter ekspor dari PLN \\ \hline
+S4 Timer statis & Timer mekanik dipasang pada stopkontak setiap beban & JIKA jam berada dalam jadwal MAKA beban ON, SELAIN ITU beban OFF; kondisi baterai dan cuaca tidak dibaca & Jam saja \\ \hline
+S5 Pengalihan beban IoT (JDSS EMS) & ESP32 membaca kondisi baterai dan mengendalikan relai pada setiap beban; status dan perintah lewat MQTT ke \textit{dashboard} & CSTC v2: JIKA baterai PENUH (tegangan tertahan pada \textit{float} dan arus ekor kecil selama 3 menit) MAKA tambah satu beban setiap 60 s menurut prioritas; JIKA SoC \textless{} 98 \% atau tegangan turun MAKA lepas beban prioritas terendah; proteksi tegangan rendah memutus semua kanal & Tegangan dan arus baterai \\ \hline
+S6 Diverter PV komersial & Perangkat tertutup mengatur daya ke satu beban resistif (pemanas) & Kendali proporsional kontinu: daya pemanas dinaikkan atau diturunkan mengikuti surplus yang terbaca pada sensor arus di titik sambungan & Sensor arus di titik sambungan \\ \hline
+\end{longtable}
+\endgroup
+
+Dari Tabel~\ref{tab:a-3-alt1} terlihat bahwa S1 dan S2 tidak memiliki logika kendali sama sekali, sehingga keduanya hanya mengubah ukuran sistem. S3 bergantung pada izin dan aturan kompensasi dari luar rumah. S4 memiliki logika, tetapi logika itu hanya membaca jam, sehingga beban tetap menyala pada hari ketika baterai tidak penuh. Hanya S5 dan S6 yang bertindak berdasarkan keadaan surplus. S5 membaca kondisi baterai, yang memang tersedia di rumah studi kasus, sedangkan S6 membaca arus di titik sambungan dan hanya melayani satu beban.
+
+
+\setcounter{subsection}{1}
+
+\subsection{Penyaringan dengan Syarat Wajib}\label{sec:3.0.2}
+
+Tahap kedua menyaring alternatif dengan tiga syarat yang harus dipenuhi seluruhnya. Alternatif yang gagal pada salah satu syarat tidak dinilai lebih lanjut, sebaik apa pun kelebihannya pada aspek lain. Ketiga syarat tersebut adalah:
+\begin{enumerate}
+\item \textbf{Legal}: alternatif dapat diterapkan dan memberi manfaat menurut regulasi yang berlaku.
+\item \textbf{Manfaat bersih positif}: nilai energi yang diselamatkan lebih besar daripada biaya operasionalnya.
+\item \textbf{Tidak menguras baterai}: alternatif tidak mengambil energi baterai yang dibutuhkan pada malam hari.
+\end{enumerate}
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Penyaringan enam alternatif dengan tiga syarat wajib}\label{tab:a-3-alt2}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Legal} & \textbf{Manfaat bersih positif} & \textbf{Tidak menguras baterai} & \textbf{Hasil} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Legal} & \textbf{Manfaat bersih positif} & \textbf{Tidak menguras baterai} & \textbf{Hasil} \\ \hline
+\endhead
+S1 Tambah baterai & Ya & Ya (paling banyak Rp52.283/bulan) & Ya & \textbf{Lolos} \\ \hline
+S2 Kurangi modul surya & Ya & Tidak (rugi 183,6 kWh, $\pm$Rp265 ribu/bulan) & Ya & Gugur \\ \hline
+S3 Ekspor ke jaringan & Tidak: ekspor tidak diperhitungkan dalam tagihan (Permen ESDM 2/2024 Pasal 13) \cite{i-4} & Tidak (Rp0) & Ya & Gugur \\ \hline
+S4 Timer statis & Ya & Tidak ($-$Rp48 ribu/bulan) & Tidak (54 kWh/bulan diambil dari baterai) & Gugur \\ \hline
+S5 Pengalihan beban IoT & Ya & Ya (Rp47.609/bulan) & Ya (beban dilepas pada SoC \textless{} 98 \%) & \textbf{Lolos} \\ \hline
+S6 Diverter PV komersial & Ya & Ya (Rp50.616/bulan) & Ya & \textbf{Lolos} \\ \hline
+\end{longtable}
+\endgroup
+
+Penyaringan menggugurkan tiga alternatif. S2 menyelesaikan gejala dengan merugikan aset, karena produksi yang hilang lima kali lebih besar daripada energi yang terbuang. S3 tidak memberi nilai apa pun karena ekspor tidak lagi diperhitungkan dalam tagihan. S4 justru menambah biaya, karena pada 18 hari ketika baterai tidak penuh, beban yang dijalankan timer mengambil energi baterai yang kemudian harus diganti. Tiga alternatif yang lolos, yaitu S1, S5, dan S6, dinilai pada tahap berikutnya.
+
+
+\setcounter{subsection}{2}
+
+\subsection{Penilaian Berbobot Alternatif yang Lolos}\label{sec:3.0.3}
+
+Tahap ketiga menilai S1, S5, dan S6 dengan lima kriteria berbobot dan skor 1--5, dengan 5 sebagai nilai terbaik. Bobot terbesar diberikan pada kelayakan ekonomi, karena alternatif yang modalnya tidak kembali dalam umur pakainya tidak akan dipilih pemilik rumah walaupun secara teknis bekerja. Skor ekonomi ditentukan dari rasio \textit{payback} terhadap umur pakai: rasio $\leq$ 0,25 diberi skor 5, 0,25--0,5 skor 4, 0,5--1 skor 3, 1--1,5 skor 2, dan di atas 1,5 skor 1. Dengan aturan ini S5 memperoleh skor 5 (21 dari 96 bulan, rasio 0,22), S6 skor 2 (148 dari 120 bulan, rasio 1,23), dan S1 skor 1 (230 dari 120 bulan, rasio 1,92). Empat kriteria lainnya dinilai dari hasil penguraian pada Tabel~\ref{tab:a-3-alt1} dan dari plafon biaya purwarupa Rp3.000.000.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4600\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Matriks keputusan berbobot alternatif solusi yang lolos penyaringan}\label{tab:a-3-alt3}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Baterai} & \textbf{S5 IoT} & \textbf{S6 Diverter} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Baterai} & \textbf{S5 IoT} & \textbf{S6 Diverter} \\ \hline
+\endhead
+Kelayakan ekonomi: \textit{payback} terhadap umur pakai (0,30) & 1 & 5 & 2 \\ \hline
+Efektivitas penyerapan surplus menjadi kerja berguna (0,20) & 5 & 4 & 3 \\ \hline
+Perlindungan baterai dan keselamatan (0,20) & 4 & 5 & 4 \\ \hline
+Fleksibilitas beban dan kendali oleh penghuni (0,15) & 2 & 5 & 2 \\ \hline
+Dapat diwujudkan dalam plafon biaya dan waktu Capstone (0,15) & 2 & 5 & 2 \\ \hline
+\textbf{Skor terbobot} & \textbf{2,70} & \textbf{4,80} & \textbf{2,60} \\ \hline
+\end{longtable}
+\endgroup
+
+Skor terbobot dihitung dengan menjumlahkan hasil kali setiap skor dengan bobotnya. Untuk S5, skornya adalah $0{,}30 \times 5 + 0{,}20 \times 4 + 0{,}20 \times 5 + 0{,}15 \times 5 + 0{,}15 \times 5 = 4{,}80$. S1 unggul dalam efektivitas karena dapat menyimpan seluruh energi terbuang, tetapi harganya Rp12.000.000 sehingga modalnya baru kembali setelah umur kalender baterai habis. S6 menyerap surplus secara kontinu, tetapi hanya ke satu beban pemanas, bersifat tertutup sehingga tidak dapat dihubungkan dengan pemantauan kustom, dan harganya $\pm$Rp7.500.000 melampaui plafon purwarupa. S5 memperoleh skor 4 pada efektivitas karena simulasi menunjukkan 96,2 \% surplus terserap, bukan seluruhnya, tetapi unggul pada keempat kriteria lainnya.
+
+Urutan ini juga tidak berubah ketika jumlah bulan kurtailmen dalam setahun lebih sedikit. Pada skenario 6 bulan kurtailmen per tahun, \textit{payback} S5 menjadi $\pm$45 bulan (rasio 0,47, skor ekonomi 4), sedangkan \textit{payback} S1 dan S6 memanjang lebih dari dua kali lipat sehingga keduanya mendapat skor 1. Skor terbobot S5 menjadi 4,50 dan tetap tertinggi (Subbab~\ref{sec:1.5}).
+
+
+\setcounter{subsection}{3}
+
+\subsection{Keputusan Pemilihan Solusi}\label{sec:3.0.4}
+
+Berdasarkan keempat tahap tersebut, \textbf{alternatif S5, yaitu pengalihan beban otomatis berbasis IoT (JDSS EMS), akhirnya dipilih} karena:
+\begin{enumerate}
+\item S5 adalah satu-satunya alternatif yang lolos ketiga syarat wajib sekaligus kembali modal jauh sebelum umur pakainya habis, yaitu 21 dari 96 bulan pada skenario dasar.
+\item Logikanya hanya membutuhkan tegangan dan arus baterai, besaran yang benar-benar tersedia, sehingga surplus dapat dikenali walaupun daya yang dipangkas inverter tidak terukur.
+\item Baterai tetap terjaga, karena beban dilepas begitu baterai tidak lagi penuh dan proteksi tegangan rendah berlaku untuk semua kanal.
+\item Surplus diubah menjadi kerja produktif pada beberapa beban sekaligus menurut urutan prioritas, sementara penghuni tetap dapat mengambil alih setiap beban melalui mode MANUAL.
+\item Purwarupanya dapat dibangun dalam plafon Rp3.000.000 dan dalam rentang waktu Capstone, dan versi rumahnya hanya membutuhkan modul kendali seharga Rp1.001.910.
+\end{enumerate}
+
+Setelah bentuk solusi ditetapkan, subbab berikutnya memilih metode untuk setiap subsistem S5: metode manajemen energi dan pengalihan beban (Subbab~\ref{sec:3.1}), metode pengukuran (Subbab~\ref{sec:3.2}), metode komunikasi IoT (Subbab~\ref{sec:3.3}), serta metode penyimpanan data dan \textit{dashboard} (Subbab~\ref{sec:3.4}).
+

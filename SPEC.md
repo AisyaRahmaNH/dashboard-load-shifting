@@ -2009,6 +2009,13 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - Revisi pembimbing 20 Nov 2026: judul aktif/pertanyaan menjadi frasa benda; Subbab 1.2 (definisi problem) ditulis ulang agar mengalir; tabel tegas (garis 0,7 pt di main.tex, header abu 0.82, teks rata kiri, angka rata kanan, kolom pendek di tengah); catatan revisi V.0.1 (Revisi_01.tex, dipanggil dari HalamanAwal.tex karena halaman revisi bawaan kelas diganti tim; NoRev 01). Skrip `skrip/overleaf/judul_definisi_tabel.py`. `untuk_overleaf/` kini berisi set lengkap semua .tex.
 - Belum sinkron: draf Aisya (`laporan/c501-aisya`, masih Rp1.369.740 per tahun).
 
+### 7.101 Laporan C-501: analisis alternatif dipindah ke Bab 3 (20 Nov 2026)
+
+- Dasar: unduhan Overleaf `revisi_19Nov (3) (1).zip` (tim menulis ulang Bab 1, menambah `zh_alur_metodeB.png`, V.0.1 ditaruh di `Revisi_00.tex`; `Revisi_01.tex` tidak dipakai lagi).
+- **Sistematika baru (keputusan Aisya):** Subbab 1.5.1–1.5.5 pindah ke Bab 3: 3.1 Alternatif Solusi dan Cara Kerjanya (basis + cara kerja/algoritma S1–S6), 3.2 Analisis Ekonomi Alternatif (label `sec:1.5` ikut pindah ke sini), 3.3 Seleksi dan Keputusan Solusi (matriks kualitatif, penyaringan 3 syarat wajib: legal, manfaat bersih > 0, tidak menguras baterai -> S2, S3, S4 gugur; matriks berbobot S1 2,70 / S5 4,80 / S6 2,60; keputusan S5). Bab 1.5 = Kelayakan dan Sasaran Proyek. Metode lama Bab 3 menjadi 3.4–3.9. Skrip `skrip/overleaf/pindah_15_ke_bab3.py`.
+- Gambar a_01, a_02, a_03, a_13, a_14 di Overleaf masih versi lama; harus diunggah dari `untuk_overleaf/fig`.
+- Perlu keputusan tim: nama asli Narasumber 1 kini tertulis di Bab 1 (sebelumnya disamarkan atas permintaan narasumber, Tabel 1.5); diagram `zh_alur_metodeB.png` menulis "30 hari" (Juli = 31 hari); nomor revisi di pengesahan masih 00 padahal ada V.0.1.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2379,3 +2386,4 @@ akhir menggantikan `logo-a02*`.
 | 19 Nov 2026 | Claude | C-501: persamaan Bab 1–6 dalam math mode LaTeX; istilah sensitivitas menjadi bulan kurtailmen per tahun (laporan + slide); PDF/PPT dikeluarkan dari repo dan di-.gitignore (7.100) |
 | 20 Nov 2026 | Claude | C-501 revisi pembimbing: judul frasa benda, Subbab 1.2 mengalir, tampilan tabel tegas, catatan revisi V.0.1 / nomor revisi 01; untuk_overleaf berisi semua .tex (7.100) |
 | 20 Nov 2026 | Claude | C-501: kuantifikasi kurtailmen hanya memakai metode hari referensi ("Metode B"), pembanding Metode A dihapus; versi bertanda merah di `laporan/c501-gabungan/untuk_overleaf_merah/`. Slide masih menyebut Metode A/B |
+| 20 Nov 2026 | Claude | C-501: analisis enam alternatif (1.5.1–1.5.5) dipindah ke Bab 3 sebagai 3.1–3.3 dengan tahapan cara kerja -> ekonomi -> penyaringan -> matriks berbobot -> keputusan S5; Bab 1.5 = kelayakan & sasaran; rujukan disesuaikan (7.101) |

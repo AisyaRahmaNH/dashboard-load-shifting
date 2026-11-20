@@ -24,8 +24,7 @@ Purwarupa memakai satu modul monokristal 36 sel ST Solar SP050W-36-M dengan $P_\
 
 \subsection{Klasifikasi Modul Surya}\label{sec:2.1.2}
 
-Modul komersial umumnya dibedakan atas monokristal, polikristal, dan lapis tipis. Modul monokristal memiliki efisiensi tertinggi per luas sehingga paling umum pada atap rumah; polikristal sedikit lebih murah dengan efisiensi lebih rendah; lapis tipis lebih toleran terhadap suhu tetapi memerlukan luas lebih besar \cite{i-5}. Baik sistem rumah studi kasus (9 $\times$ 550~Wp) maupun purwarupa (50~Wp) memakai modul monokristal. Perbedaan jenis modul tidak memengaruhi logika kendali, karena keputusan diambil dari kondisi baterai, bukan dari karakteristik modul. [Subbab ini opsional menurut dokumen pembagian; hapus bila halaman berlebih.]
-
+Modul komersial umumnya dibedakan atas monokristal, polikristal, dan lapis tipis. Modul monokristal memiliki efisiensi tertinggi per luas sehingga paling umum pada atap rumah; polikristal sedikit lebih murah dengan efisiensi lebih rendah; lapis tipis lebih toleran terhadap suhu tetapi memerlukan luas lebih besar \cite{i-5}. Baik sistem rumah studi kasus (9 $\times$ 550~Wp) maupun purwarupa (50~Wp) memakai modul monokristal. 
 
 \setcounter{subsection}{2}
 
@@ -50,15 +49,14 @@ Rumah studi kasus memakai konfigurasi \textit{hybrid}. Inverter-nya mengutamakan
 
 \subsection{Konsep MPPT}\label{sec:2.2.1}
 
-Karena MPP berpindah mengikuti iradiansi dan suhu, daya maksimum hanya dapat diambil bila tegangan kerja panel terus diatur. Pengendali MPPT menyisipkan pengubah DC--DC di antara panel dan beban/baterai, lalu mengatur siklus kerjanya agar tegangan panel tetap di sekitar $V_\mathrm{mp}$ \cite{i-7}. Hal penting untuk proyek ini adalah kebalikannya: ketika baterai sudah penuh dan beban kecil, MPPT \textit{sengaja} menggeser titik kerja menjauhi MPP agar daya yang diambil sama dengan yang dibutuhkan. Pada sistem rumah, pergeseran ini tampak sebagai naiknya tegangan PV mendekati $V_\mathrm{oc}$ saat baterai penuh (Subbab~1.1.3).
+Karena \textit{maximum power point} (MPP) berpindah mengikuti iradiansi dan suhu, daya maksimum hanya dapat diambil bila tegangan kerja panel terus diatur. Pengendali MPPT menyisipkan pengubah DC--DC di antara panel dan beban/baterai, lalu mengatur siklus kerjanya agar tegangan panel tetap di sekitar $V_\mathrm{mp}$ \cite{i-7}. Hal penting untuk proyek ini adalah kebalikannya: ketika baterai sudah penuh dan beban kecil, MPPT \textit{sengaja} menggeser titik kerja menjauhi MPP agar daya yang diambil sama dengan yang dibutuhkan. Pada sistem rumah, pergeseran ini tampak sebagai naiknya tegangan PV mendekati $V_\mathrm{oc}$ saat baterai penuh (Subbab~1.1.3).
 
 
 \setcounter{subsection}{1}
 
 \subsection{Algoritma MPPT}\label{sec:2.2.2}
 
-Algoritma yang paling banyak dipakai adalah \textit{perturb and observe} (P\&O), yang mengubah tegangan kerja sedikit demi sedikit dan mempertahankan arah perubahan selama daya naik \cite{i-7}, serta \textit{incremental conductance}, yang memakai syarat dI/dV = -I/V di MPP. Tim tidak merancang algoritma MPPT, karena MPPT sudah terpasang di inverter rumah, sedangkan purwarupa memakai SCC jenis PWM. [Subbab ini opsional menurut dokumen pembagian.]
-
+Algoritma yang paling banyak dipakai adalah \textit{perturb and observe} (P\&O), yang mengubah tegangan kerja sedikit demi sedikit dan mempertahankan arah perubahan selama daya naik \cite{i-7}, serta \textit{incremental conductance}, yang memakai syarat dI/dV = -I/V di MPP. Tim tidak merancang algoritma MPPT, karena MPPT sudah terpasang di inverter rumah, sedangkan purwarupa memakai SCC jenis PWM.
 
 \setcounter{subsection}{2}
 
@@ -75,7 +73,7 @@ Pada SCC PWM, daya yang dapat diambil dari panel karena itu mendekati
 \begin{equation}\label{eq:i-2-2}
 P_\mathrm{PWM} \approx V_\mathrm{aki} \, I_\mathrm{panel}(V_\mathrm{aki})
 \end{equation}
-dan bukan $V_\mathrm{mp}$ $I_\mathrm{mp}$. Untuk modul purwarupa, pada $V_\mathrm{aki}$ $\approx$ 13,5~V arus panel mendekati $I_\mathrm{sc}$, sehingga daya maksimum yang terambil pada kondisi uji standar adalah $\pm$ 13,5 $\times$ 2,8 $\approx$ 38~W dari 50~Wp. Ini taksiran dari lembar data panel, belum diukur.
+dan bukan $V_\mathrm{mp}$ $I_\mathrm{mp}$. Untuk modul purwarupa, pada $V_\mathrm{aki}$ $\approx$ 13,5~V arus panel mendekati $I_\mathrm{sc}$, sehingga daya maksimum yang terambil pada kondisi uji standar adalah $\pm$ 13,5 $\times$ 2,8 $\approx$ 38~W dari 50~Wp. Ini taksiran dari lembar data panel.
 
 Kedua jenis SCC mengisi baterai timbal-asam dalam tiga tahap \cite{i-8,z-Z32}:
 
@@ -85,9 +83,9 @@ Kedua jenis SCC mengisi baterai timbal-asam dalam tiga tahap \cite{i-8,z-Z32}:
 
 3. \textit{Float}: tegangan diturunkan dan ditahan pada tegangan \textit{float}.
 
-Selama tegangan ditahan, SCC PWM membuka-tutup sakelar sehingga arus rata-rata dari panel turun mengikuti kebutuhan beban dan arus ekor baterai. Energi panel yang tidak diambil pada tahap ini adalah kurtailmen.
+Selama tegangan ditahan, SCC PWM membuka-tutup sakelar sehingga arus rata-rata dari panel turun mengikuti kebutuhan beban dan arus ekor baterai. Energi panel yang tidak diambil pada tahap ini disebut kurtailmen.
 
-Bagi sistem A-02, perilaku SCC tersebut adalah sumber informasi utama: \textbf{tegangan baterai yang tertahan pada setelan} \textbf{\textit{float}} \textbf{bersamaan dengan arus pengisian yang kecil} menandakan bahwa SCC sedang memangkas panel, artinya ada surplus. Purwarupa memakai SCC PWM Mitsuyama MS-SC30A (12/24~V, 30~A) \cite{i-6}. Firmware memakai tegangan \textit{float} 13,6~V sebagai nilai bawaan (dapat diubah dari \textit{dashboard}) dan menganggap ada surplus bila tegangan terfilter $\geq$ 13,5~V. Label aki menyebut tegangan pengisian siaga 13,5--13,8~V dan siklus 14,5--14,9~V \cite{i-6}. Nilai 13,6~V berada di tengah rentang label tersebut. Tegangan aki penuh yang sudah diistirahatkan lebih rendah ($\pm$13,0--13,2~V), sehingga tegangan float hanya teramati selama SCC masih menahan pengisian.
+Bagi sistem A-02, perilaku SCC tersebut adalah sumber informasi utama: \textbf{tegangan baterai yang tertahan pada setelan} \textbf{\textit{float}} \textbf{bersamaan dengan arus pengisian yang kecil} menandakan bahwa SCC sedang memangkas panel, yang berarti adanya surplus. Purwarupa memakai SCC PWM Mitsuyama MS-SC30A (12/24~V, 30~A) \cite{i-6}. Firmware memakai tegangan \textit{float} 13,6~V sebagai nilai bawaan (yang dapat diubah dari \textit{dashboard}) dan menganggap ada surplus bila tegangan terfilter $\geq$ 13,5~V. Label aki menyebut tegangan pengisian siaga 13,5--13,8~V dan siklus 14,5--14,9~V \cite{i-6}. Nilai 13,6~V masih berada di tengah rentang label tersebut. Tegangan aki penuh yang sudah diistirahatkan akan lebih rendah ($\pm$13,0--13,2~V), sehingga tegangan float hanya teramati selama SCC masih menahan pengisian.
 
 
 \setcounter{section}{2}
@@ -100,12 +98,11 @@ Bagi sistem A-02, perilaku SCC tersebut adalah sumber informasi utama: \textbf{t
 
 Dua jenis baterai dibahas pada dokumen ini, dan keduanya dibedakan secara konsisten:
 
-1. \textbf{Rumah studi kasus}: lima modul 48~V 100~Ah (24~kWh nominal) berkimia litium besi fosfat (LFP). Baterai LFP memiliki kurva tegangan yang sangat datar di tengah, sehingga SoC sulit ditaksir dari tegangan kecuali di ujung penuh atau kosong \cite{i-8}. Pengisian rumah ini berhenti pada 52,5~V; bila baterai tersusun 15 sel seri, itu setara 3,50~V/sel [konfirmasi jumlah sel].
+1. \textbf{Rumah studi kasus}: lima modul 48~V 100~Ah (24~kWh nominal) berkimia litium besi fosfat (LFP). Baterai LFP memiliki kurva tegangan yang sangat datar di tengah, sehingga SoC sulit ditaksir dari tegangan kecuali di ujung penuh atau kosong \cite{i-8}. Pengisian rumah ini akan berhenti pada 52,5~V.
 
 2. \textbf{Purwarupa}: tiga aki VRLA (\textit{valve-regulated lead-acid}) Baole 6-DFM-8 12~V 9~Ah (laju 20 jam) yang dirangkai paralel menjadi 27~Ah atau $\pm$324~Wh \cite{i-6}. VRLA dipilih karena murah, mudah didapat, dan aman untuk skala meja.
 
-Umur siklus VRLA sangat dipengaruhi kedalaman pengosongan (DoD), sehingga praktik umum membatasi DoD sekitar 50 \% \cite{i-8}. Dengan batas ini, energi pakai purwarupa $\pm$162~Wh. Ketiga aki dihubungkan model bintang, yaitu tiap aki punya kabel positif dan negatif sendiri dengan panjang sama ke terminal bersama, agar arus terbagi merata \cite{i-10}. Tidak ada sekring per aki. Risiko sisa ini diterima dan dimitigasi dengan kabel sependek mungkin serta aki sejenis dan seumur \cite{i-6}.
-
+Umur siklus VRLA sangat dipengaruhi kedalaman pengosongan (DoD), sehingga praktik umum membatasi DoD sekitar 50 \% \cite{i-8}. Dengan batas ini, energi pakai purwarupa $\pm$162~Wh. Ketiga aki dihubungkan secara paralel, yaitu tiap aki punya kabel positif dan negatif sendiri dengan panjang sama ke terminal bersama, agar arus terbagi merata \cite{i-10}.
 
 \setcounter{subsection}{1}
 
@@ -124,26 +121,26 @@ Purwarupa memakai \textit{Coulomb counting} yang dikoreksi berkala. Muatan tersi
 \begin{equation}\label{eq:i-2-3}
 Q_{k+1} = \begin{cases} Q_k + \eta_\mathrm{c} \, I \, \Delta t, & I > 0 \\ Q_k - I_\mathrm{ef} \, \Delta t, & I < 0 \end{cases} \qquad \mathrm{SoC} = \frac{Q}{C_\mathrm{n}} \times 100\,\%
 \end{equation}
-dengan $\eta_\mathrm{c}$ = 0,90 efisiensi \textit{coulomb} saat mengisi dan $C_\mathrm{n}$ = 27~Ah. Pada pengosongan dengan arus melebihi arus laju 20 jam ($I_{20}$ = $C_\mathrm{n}$/20 = 1,35~A), kapasitas efektif aki timbal-asam mengecil. Hal ini dimodelkan dengan hukum Peukert \cite{i-8}:
+dengan $\eta_\mathrm{c}$ = 0,90 efisiensi \textit{coulomb} saat mengisi dan $C_\mathrm{n}$ = 27~Ah. Pada pengosongan dengan arus melebihi arus laju 20 jam ($I_{20}$ = $C_\mathrm{n}$/20 = 1,35~A), kapasitas efektif aki timbal-asam akan mengecil. Hal ini dimodelkan dengan hukum Peukert \cite{i-8}:
 
 \begin{equation}\label{eq:i-2-4}
 I_\mathrm{ef} = I_{20} \left(\frac{|I|}{I_{20}}\right)^{k}, \qquad k = 1{,}15
 \end{equation}
 Arus dengan nilai mutlak di bawah 0,05~A diabaikan supaya \textit{offset} sensor tidak menumpuk menjadi galat.
 
-Galat \textit{Coulomb counting} tetap tumbuh dari waktu ke waktu, sehingga perlu titik acuan. Firmware menetapkan aki \textbf{penuh} (SoC = 100 \%) bila tegangan terfilter $\geq$ $V_\mathrm{float}$ - 0,1~V \textit{dan} arus $\leq$ 2 \% $C_\mathrm{n}$ (0,54~A) bertahan 3 menit. Kombinasi ini disebut sinkron penuh, dan mengikuti ciri akhir pengisian: tegangan ditahan dan arus mengecil ke arus ekor \cite{i-8}. Bila SoC belum pernah punya acuan, nilai awal ditaksir dari tabel OCV setelah aki beristirahat 30 menit. Penentuan penuh ini sekaligus menjadi syarat surplus dalam logika kendali (Subbab~2.2.3).
+Galat \textit{Coulomb counting} tetap tumbuh dari waktu ke waktu, sehingga perlu titik acuan. Firmware menetapkan aki \textbf{penuh} (SoC = 100 \%) bila tegangan terfilter $\geq$ $V_\mathrm{float}$ - 0,1~V \textit{dan} arus $\leq$ 2 \% $C_\mathrm{n}$ (0,54~A) bertahan 3 menit. Kombinasi ini disebut sinkron penuh, dan mengikuti ciri akhir pengisian, tegangan ditahan dan arus mengecil ke arus ekor \cite{i-8}. Bila SoC belum pernah punya acuan, nilai awal ditaksir dari tabel OCV setelah aki beristirahat 30 menit. Penentuan penuh ini sekaligus menjadi syarat surplus dalam logika kendali (Subbab~2.2.3).
 
 
 \setcounter{subsection}{2}
 
 \subsection{Kapasitas dan Biaya Siklus Baterai}\label{sec:2.3.3}
 
-Energi tersimpan baterai adalah E = $V_\mathrm{nom}$ $\times$ $C_\mathrm{n}$, dan energi pakainya $E_\mathrm{pakai}$ = E $\times$ DoD. Biaya degradasi per kWh yang dilewatkan baterai dapat didekati dengan
+Formula Energi tersimpan baterai adalah E = $V_\mathrm{nom}$ $\times$ $C_\mathrm{n}$, dan energi pakainya $E_\mathrm{pakai}$ = E $\times$ DoD. Biaya degradasi per kWh yang dilewatkan baterai dapat didekati dengan
 
 \begin{equation}\label{eq:i-2-5}
 c_\mathrm{siklus} = \frac{H_\mathrm{baterai}}{N_\mathrm{siklus} \times E_\mathrm{pakai}}
 \end{equation}
-dengan $H_\mathrm{baterai}$ harga baterai dan $N_\mathrm{siklus}$ umur siklus pada DoD tersebut. Persamaan ini dipakai pada analisis alternatif solusi (Subbab~1.5, ditulis Aisya), misalnya untuk menilai alternatif penambahan baterai atau beban yang ikut menguras baterai.
+dengan $H_\mathrm{baterai}$ harga baterai dan $N_\mathrm{siklus}$ umur siklus pada DoD tersebut. Persamaan ini dipakai pada analisis alternatif solusi (Subbab~3.2, ditulis Aisya), misalnya untuk menilai alternatif penambahan baterai atau beban yang ikut menguras baterai.
 
 
 \setcounter{section}{3}
@@ -152,7 +149,7 @@ dengan $H_\mathrm{baterai}$ harga baterai dan $N_\mathrm{siklus}$ umur siklus pa
 
 Inverter mengubah tegangan DC baterai menjadi AC 220~V/50~Hz untuk beban rumah tangga. Bentuk gelombangnya dibedakan menjadi sinus murni dan sinus termodifikasi (gelombang bertingkat). Gelombang termodifikasi lebih murah, tetapi kandungan harmoniknya tinggi, sehingga dapat membuat sebagian beban lebih panas dan membuat alat ukur yang mengasumsikan gelombang sinus kurang akurat \cite{i-5}.
 
-Purwarupa memakai inverter VOZ 300~W gelombang sinus termodifikasi \cite{i-6}. Uji fungsi 4 November 2026 mencatat bahwa tanpa beban AC dan dengan satu relai menyala, aki mengeluarkan $\pm$12,82~V $\times$ 0,82~A $\approx$ 10,5~W. Angka ini adalah konsumsi inverter tanpa beban ditambah modul kendali \cite{i-13}. Konsumsi tetap ini penting untuk neraca energi, karena pada panel 50~Wp angka itu sudah sebanding dengan daya pompa. Inverter juga memutus keluarannya sendiri pada tegangan aki rendah, $\pm$10,5~V [cek manual inverter]. Batas ini terlalu dalam untuk VRLA, sehingga purwarupa menambahkan proteksi tegangan rendah sendiri (Subbab~5.2, \textit{Improvement}).
+Purwarupa memakai inverter VOZ 300~W gelombang sinus termodifikasi \cite{i-6}. Uji fungsi 4 November 2026 mencatat bahwa tanpa beban AC dan dengan satu relai menyala, aki mengeluarkan $\pm$12,82~V $\times$ 0,82~A $\approx$ 10,5~W. Angka ini adalah konsumsi inverter tanpa beban ditambah modul kendali \cite{i-13}. Konsumsi tetap ini penting untuk neraca energi, karena pada panel 50~Wp angka itu sudah sebanding dengan daya pompa. Inverter juga memutus keluarannya sendiri pada tegangan aki rendah, $\pm$10,5~V. Batas ini terlalu dalam untuk VRLA, sehingga purwarupa menambahkan proteksi tegangan rendah sendiri (Subbab~5.2, \textit{Improvement}).
 
 
 \setcounter{section}{4}
@@ -163,8 +160,7 @@ Purwarupa memakai inverter VOZ 300~W gelombang sinus termodifikasi \cite{i-6}. U
 
 \subsection{Home Energy Management System}\label{sec:2.5.1}
 
-\textit{Home energy management system} (HEMS) memantau produksi, penyimpanan, dan konsumsi energi rumah, lalu mengatur beban atau baterai untuk mencapai tujuan tertentu, misalnya menaikkan konsumsi mandiri PV atau menekan biaya \cite{z-Z14}. Sistem A-02 adalah HEMS yang sangat terfokus: hanya mengatur beban fleksibel berdasarkan kondisi baterai, tanpa optimasi tarif dan tanpa peramalan. [Opsional menurut dokumen pembagian.]
-
+\textit{Home energy management system} (HEMS) memantau produksi, penyimpanan, dan konsumsi energi rumah, lalu mengatur beban atau baterai untuk mencapai tujuan tertentu, misalnya menaikkan konsumsi mandiri PV atau menekan biaya \cite{z-Z14}. Sistem A-02 adalah HEMS yang sangat terfokus: hanya mengatur beban fleksibel berdasarkan kondisi baterai, tanpa optimasi tarif dan tanpa peramalan.
 
 \setcounter{subsection}{1}
 
@@ -201,7 +197,7 @@ Histeresis memakai dua ambang yang berbeda, satu untuk menyalakan dan satu untuk
 \begin{equation}\label{eq:z-2-1}
 u(t) = \begin{cases} 1, & x(t) \ge \alpha_\mathrm{on} \\ 0, & x(t) \le \alpha_\mathrm{off} \\ u(t^-), & \alpha_\mathrm{off} < x(t) < \alpha_\mathrm{on} \end{cases}
 \end{equation}
-dengan $\alpha_\mathrm{on}$ \textgreater{} $\alpha_\mathrm{off}$. Agar efektif, lebar pita $\alpha_\mathrm{on}$ $-$ $\alpha_\mathrm{off}$ harus melampaui amplitudo derau sinyal; kaidah yang lazim adalah sekurang-kurangnya enam kali simpangan baku derau. Pada C-251, histeresis diterapkan pada daya surplus. Karena daya surplus tidak terukur pada purwarupa (Subbab 3.6), histeresis dipindah ke besaran aki: beban hanya ditambah ketika aki berstatus penuh (SoC sinkron 100 \%), tetapi baru dilepas ketika SoC turun di bawah 98 \%; kanal AUTO terakhir (pompa) baru dilepas di bawah 90 \%. Pola yang sama dipakai pada proteksi tegangan rendah: proteksi aktif pada V $\leq$ protV atau SoC \textless{} 50 \%, dan baru pulih pada V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \%.
+dengan $\alpha_\mathrm{on}$ \textgreater{} $\alpha_\mathrm{off}$. Agar efektif, lebar pita $\alpha_\mathrm{on}$ $-$ $\alpha_\mathrm{off}$ harus melampaui amplitudo derau sinyal; kaidah yang lazim adalah sekurang-kurangnya enam kali simpangan baku derau. Pada C-251, histeresis diterapkan pada daya surplus. Karena daya surplus tidak terukur pada purwarupa (Subbab 3.9), histeresis dipindah ke besaran aki: beban hanya ditambah ketika aki berstatus penuh (SoC sinkron 100 \%), tetapi baru dilepas ketika SoC turun di bawah 98 \%; kanal AUTO terakhir (pompa) baru dilepas di bawah 90 \%. Pola yang sama dipakai pada proteksi tegangan rendah: proteksi aktif pada V $\leq$ protV atau SoC \textless{} 50 \%, dan baru pulih pada V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \%.
 
 
 \setcounter{subsection}{1}
@@ -329,11 +325,11 @@ Kedua meter ini \textbf{tidak ikut menentukan keputusan kendali}:
 
 \subsection{Modul Relai}\label{sec:2.8.4}
 
-Relai elektromekanis memutus dan menyambung rangkaian beban dengan kontak yang digerakkan kumparan. Modul yang dipakai berisi empat relai Songle SRD-05VDC-SL-C dengan kumparan 5~V, kontak 10~A 250~V AC, dan masukan aktif-LOW melalui optokopler \cite{i-19,i-6}.
+Relai elektromekanis berfungsi untuk memutus dan menyambung rangkaian beban dengan kontak yang digerakkan kumparan. Modul yang dipakai berisi empat relai Songle SRD-05VDC-SL-C dengan kumparan 5~V, kontak 10~A 250~V AC, dan masukan aktif-LOW melalui optokopler \cite{i-19,i-6}.
 
-Umur elektrik kontak sekitar $10^{5}$ operasi \cite{i-19}. Batas ini menjadi dasar waktu tunda antarpenyalaan pada C-251 \cite{i-1}. Arus beban purwarupa jauh di bawah rating relai: daya total \textless{} 100~W pada 220~V berarti \textless{} 0,5~A. Pada instalasi rumah dengan beban di atas 1~kW, relai cukup berfungsi sebagai pilot bagi kontaktor sesuai PUIL 2011 \cite{h-H6}.
+Umur elektrik kontak ini sekitar $10^{5}$ operasi \cite{i-19}. Batas ini menjadi dasar waktu tunda antarpenyalaan. Arus beban purwarupa jauh di bawah rating relai, daya total \textless{} 100~W pada 220~V berarti \textless{} 0,5~A. Pada instalasi rumah dengan beban di atas 1~kW, relai cukup berfungsi sebagai pilot bagi kontaktor sesuai PUIL 2011 \cite{h-H6}.
 
-Relai hanya memutus kabel fasa (L); kabel netral langsung ke stop kontak. Tiga kanal dipakai (pompa, pemanas, LED) dan satu kanal cadangan.
+Relai hanya memutus kabel fasa (L), dan kabel netral langsung ke stop kontak. Tiga kanal dipakai (pompa, pemanas, LED) dan satu kanal cadangan.
 
 
 \setcounter{section}{8}

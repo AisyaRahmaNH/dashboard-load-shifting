@@ -1,25 +1,19 @@
-# Berkas terbaru untuk proyek Overleaf C-501 (20 Nov 2026)
+# Berkas terbaru untuk proyek Overleaf C-501 (20 Nov 2026, sore)
 
-Folder ini berisi **seluruh** berkas `.tex` laporan versi terbaru (semua bab, halaman awal, catatan revisi)
-dan 5 gambar yang berubah. Unggah dan timpa ke folder yang sama di Overleaf. Basis isi: versi tim Overleaf
-(C0 modul kendali Rp1.001.910, angka ekonomi per bulan, Lampiran A–D tetap ada).
+Dasar: unduhan Overleaf `C501_A-02_Gabungan_Overleaf_revisi_19Nov (3) (1).zip` (berisi editan tim terbaru:
+Bab 1 yang ditulis ulang, diagram alir `zh_alur_metodeB.png`, catatan revisi V.0.1 di `Revisi_00.tex`).
+Editan tim itu **dipertahankan**. Folder ini berisi set lengkap `.tex`; timpa semuanya di Overleaf.
+Versi bertanda merah (untuk disalin manual) ada di `../untuk_overleaf_merah/`.
 
-## Perubahan sejak unduhan Overleaf tim 19 Nov (3)
+## Perubahan di atas unduhan tersebut
 
-| Revisi | Isi |
+| Perubahan | Isi |
 |---|---|
-| Referensi | 9 entri internal yang hilang dikembalikan (sebelumnya 124 sitasi tampil [?]) |
-| Kompilasi | Kurung kurawal di catatan revisi; path dua flowchart baru (`Flowchart_*.png`) |
-| Data | Sebutan data di luar Juli 2026 dihapus (Bab 4 indeks awan, hari Simulasi Beban 1 Juli, tabel luaran, menu Rumah); gambar a_03, a_13, a_14 versi Juli |
-| Lampiran | Rujukan Lampiran C/E dan "log Lampiran 3" dibetulkan |
-| Grafik | a_01, a_02 tanpa tulisan "seperti Juli"; a_02 = payback terhadap lama kurtailmen 2 bulan, 6 bulan, 1 tahun |
-| Matematika | 42 persamaan Bab 1–6 ditulis dalam math mode LaTeX (`\frac`, `\sum`, `\int`, `cases`); variabel di kalimat jadi math inline; persamaan dioda (2.1) dibetulkan |
-| Istilah | "x % bulan seperti Juli" menjadi "jumlah bulan kurtailmen per tahun"; Langkah 3b (alasan memakai Juli 2026) dipertegas |
-| Judul (20 Nov) | Judul berupa kalimat aktif/pertanyaan diubah menjadi frasa benda, misalnya 1.1.2 "Kuantifikasi Energi PV yang Terbuang", 1.2.2 "Ketiadaan Solusi yang Gamblang", Langkah 1–3 "Penandaan/Penaksiran/Penjumlahan ...", judul tebal Rumusan Masalah dan Saran |
-| Definisi problem (20 Nov) | Subbab 1.2 ditulis ulang agar mengalir: pembuka dari masalah umum ke tiga tuntutan teknis, kalimat penghubung di awal 1.2.1–1.2.5, dan penutup menuju Subbab 1.3 |
-| Tabel (20 Nov) | Garis tabel 0,7 pt (`main.tex`), header abu lebih tegas (0.82), teks rata kiri tanpa celah, angka rata kanan, kolom No/Qty/jumlah pendek rata tengah |
-| Satu metode (20 Nov) | Hanya metode hari referensi (dulu "Metode B") yang ditampilkan; pembanding Metode A (28,53 kWh) dihapus dari Bab 1 (teks, Tabel 1.3, 1.12, 1.13), Bab 6, Bab 7, Lampiran A R5, Intisari. Versi bertanda merah ada di `../untuk_overleaf_merah/` |
-| Catatan revisi (20 Nov) | Baris baru V.0.1 (20/11/2026) di `Catatan_Revisi/Revisi_01.tex`, dipanggil dari `Main/HalamanAwal.tex`; nomor revisi menjadi 01 (`Data_Capstone.tex` dan halaman pengesahan); versi awal ditulis V.0.0 |
+| **Sistematika (baru)** | Isi lama Subbab 1.5.1–1.5.5 (alternatif solusi dan ekonomi) dipindah ke Bab 3. Bab 3 sekarang dibuka dengan 3.1 Alternatif Solusi dan Cara Kerjanya (3.1.1 Basis Perbandingan, 3.1.2 Cara Kerja dan Algoritma Tiap Alternatif), 3.2 Analisis Ekonomi Alternatif (3.2.1 Perbandingan Investasi, 3.2.2 Turunan Perhitungan, 3.2.3 Beban Fleksibel, 3.2.4 Rincian Payback), 3.3 Seleksi dan Keputusan Solusi (3.3.1 Matriks Kualitatif, 3.3.2 Penyaringan Syarat Wajib, 3.3.3 Penilaian Berbobot, 3.3.4 Keputusan: "S5 akhirnya dipilih karena ..."). Subbab metode lama menjadi 3.4–3.9 |
+| Bab 1 | 1.5 menjadi "Kelayakan dan Sasaran Proyek" (isi lama 1.5.6–1.5.7, kini 1.5.1–1.5.2); 1.6 dan 1.7 tetap |
+| Rujukan | Semua "Subbab 1.5.x" dan "Subbab 3.x" yang ditulis manual di Bab 1–7 dan Lampiran disesuaikan; "Tabel 3.1" dan "Persamaan 3.1/3.2" di Bab 3 diganti `\ref` |
+| Satu metode | Sisa "Metode A/B" dihapus (Bab 1, 6, 7, Lampiran A R5, Intisari) |
+| Tabel | `main.tex`: garis tabel 0,7 pt (belum terunggah sebelumnya) |
+| **Gambar (wajib diunggah)** | `fig/a_01.png`, `a_02.png`, `a_03.png`, `a_13.png`, `a_14.png`. Versi di Overleaf masih gambar lama: a_02 masih berbasis Rp1.369.740 per tahun, a_03/a_13/a_14 masih memuat data di luar Juli 2026 |
 
-`DTETI_CP_C501.cls` tidak berubah (disertakan agar set lengkap). Hasil kompilasi: 179 halaman, 0 sitasi [?],
-0 rujukan tak terdefinisi.
+Hasil kompilasi: 0 sitasi [?], 0 rujukan tak terdefinisi.

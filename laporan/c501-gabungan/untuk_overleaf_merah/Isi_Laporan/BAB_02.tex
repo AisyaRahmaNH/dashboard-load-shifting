@@ -1,0 +1,435 @@
+% BAB 2 -- digabung otomatis dari draf Zhafran, Ivan, Aisya, Heikmal
+Bab ini menguraikan teori yang dipakai langsung oleh sistem JDSS EMS. Uraian dimulai dari sisi sumber (panel surya dan pengendali pengisian), dilanjutkan ke penyimpanan (baterai) dan konversi (inverter), lalu ke konsep manajemen energi dan beban penyerap surplus, dan diakhiri dengan perangkat ukur dan aktuator. Setiap subbab ditutup dengan peran teori tersebut pada purwarupa 12~V maupun pada sistem rumah studi kasus.
+
+
+\setcounter{section}{0}
+
+\section{Pembangkit Listrik Tenaga Surya (PLTS)}\label{sec:2.1}
+
+\setcounter{subsection}{0}
+
+\subsection{Prinsip Konversi Fotovoltaik}\label{sec:2.1.1}
+
+Sel fotovoltaik adalah sambungan p--n semikonduktor. Foton dengan energi melebihi celah pita membangkitkan pasangan elektron--lubang, dan medan listrik di daerah deplesi memisahkan keduanya sehingga timbul arus foto $I_\mathrm{ph}$ yang sebanding dengan iradiansi \cite{i-5}. Model satu dioda menyatakan arus keluaran sel sebagai
+
+\begin{equation}\label{eq:i-2-1}
+I = I_\mathrm{ph} - I_0 \left[\exp\!\left(\frac{V + I R_\mathrm{s}}{n V_\mathrm{T}}\right) - 1\right] - \frac{V + I R_\mathrm{s}}{R_\mathrm{sh}}
+\end{equation}
+dengan $I_0$ arus saturasi dioda, n faktor idealitas, $V_\mathrm{T}$ tegangan termal, serta $R_\mathrm{s}$ dan $R_\mathrm{sh}$ resistansi seri dan paralel. Persamaan (\ref{eq:i-2-1}) menghasilkan kurva I--V dengan tiga titik penting: arus hubung singkat $I_\mathrm{sc}$ pada V = 0, tegangan rangkaian terbuka $V_\mathrm{oc}$ pada I = 0, dan titik daya maksimum (MPP) pada ($V_\mathrm{mp}$, $I_\mathrm{mp}$) ketika dP/dV = 0. Arus $I_\mathrm{sc}$ hampir sebanding dengan iradiansi, sedangkan $V_\mathrm{oc}$ turun ketika suhu sel naik \cite{i-5}.
+
+Purwarupa memakai satu modul monokristal 36 sel ST Solar SP050W-36-M dengan $P_\mathrm{max}$ 50~W, $V_\mathrm{mp}$ 18,24~V, $I_\mathrm{mp}$ 2,75~A, $V_\mathrm{oc}$ 21,8~V, dan $I_\mathrm{sc}$ 2,87~A pada kondisi uji standar \cite{i-6}. Nilai $I_\mathrm{sc}$ dipakai untuk memilih fuse panel (Subbab~4.3.2.6), sedangkan selisih antara $V_\mathrm{mp}$ dan tegangan aki menentukan berapa daya yang dapat diambil oleh SCC PWM (Subbab~2.2.3).
+
+
+\setcounter{subsection}{1}
+
+\subsection{Klasifikasi Modul Surya}\label{sec:2.1.2}
+
+Modul komersial umumnya dibedakan atas monokristal, polikristal, dan lapis tipis. Modul monokristal memiliki efisiensi tertinggi per luas sehingga paling umum pada atap rumah; polikristal sedikit lebih murah dengan efisiensi lebih rendah; lapis tipis lebih toleran terhadap suhu tetapi memerlukan luas lebih besar \cite{i-5}. Baik sistem rumah studi kasus (9 $\times$ 550~Wp) maupun purwarupa (50~Wp) memakai modul monokristal. 
+
+\setcounter{subsection}{2}
+
+\subsection{Konfigurasi Sistem PLTS}\label{sec:2.1.3}
+
+Berdasarkan hubungannya dengan jaringan, PLTS dibedakan menjadi tiga konfigurasi \cite{i-5}:
+
+1. \textit{On-grid}: inverter tersinkron dengan jaringan tanpa baterai; kelebihan produksi mengalir ke jaringan.
+
+2. \textit{Off-grid}: tidak terhubung jaringan; seluruh kebutuhan dipenuhi PV dan baterai, sehingga kelebihan produksi yang tidak dapat disimpan harus dipangkas.
+
+3. \textit{Hybrid}: memiliki baterai sekaligus sambungan jaringan. Jaringan dipakai sebagai cadangan saat baterai rendah.
+
+Rumah studi kasus memakai konfigurasi \textit{hybrid}. Inverter-nya mengutamakan PV dan baterai, lalu memindahkan beban ke PLN ketika tegangan baterai mencapai titik \textit{back-to-grid} (Tabel~1.1). Karena ekspor tidak lagi diperhitungkan dalam tagihan \cite{i-4}, perilaku rumah ini pada siang hari sama dengan sistem \textit{off-grid}: surplus yang tidak tertampung baterai terbuang. Purwarupa dirancang sebagai sistem \textit{off-grid} 12~V murni, sehingga perilaku pemangkasan tersebut dapat diamati dan dikendalikan dalam skala meja.
+
+
+\setcounter{section}{1}
+
+\section{Maximum Power Point Tracking dan Solar Charge Controller}\label{sec:2.2}
+
+\setcounter{subsection}{0}
+
+\subsection{Konsep MPPT}\label{sec:2.2.1}
+
+Karena \textit{maximum power point} (MPP) berpindah mengikuti iradiansi dan suhu, daya maksimum hanya dapat diambil bila tegangan kerja panel terus diatur. Pengendali MPPT menyisipkan pengubah DC--DC di antara panel dan beban/baterai, lalu mengatur siklus kerjanya agar tegangan panel tetap di sekitar $V_\mathrm{mp}$ \cite{i-7}. Hal penting untuk proyek ini adalah kebalikannya: ketika baterai sudah penuh dan beban kecil, MPPT \textit{sengaja} menggeser titik kerja menjauhi MPP agar daya yang diambil sama dengan yang dibutuhkan. Pada sistem rumah, pergeseran ini tampak sebagai naiknya tegangan PV mendekati $V_\mathrm{oc}$ saat baterai penuh (Subbab~1.1.3).
+
+
+\setcounter{subsection}{1}
+
+\subsection{Algoritma MPPT}\label{sec:2.2.2}
+
+Algoritma yang paling banyak dipakai adalah \textit{perturb and observe} (P\&O), yang mengubah tegangan kerja sedikit demi sedikit dan mempertahankan arah perubahan selama daya naik \cite{i-7}, serta \textit{incremental conductance}, yang memakai syarat dI/dV = -I/V di MPP. Tim tidak merancang algoritma MPPT, karena MPPT sudah terpasang di inverter rumah, sedangkan purwarupa memakai SCC jenis PWM.
+
+\setcounter{subsection}{2}
+
+\subsection{Solar Charge Controller}\label{sec:2.2.3}
+
+\textit{Solar charge controller} (SCC) mengatur aliran energi dari panel ke baterai agar baterai terisi tanpa kelebihan tegangan. Ada dua jenis utama:
+
+1. \textbf{SCC MPPT} memakai pengubah DC--DC sehingga panel dapat bekerja di $V_\mathrm{mp}$ sementara baterai menerima tegangan yang lebih rendah dengan arus lebih besar.
+
+2. \textbf{SCC PWM} hanya berupa sakelar elektronik di antara panel dan baterai. Saat sakelar tertutup, panel dipaksa bekerja pada tegangan baterai.
+
+Pada SCC PWM, daya yang dapat diambil dari panel karena itu mendekati
+
+\begin{equation}\label{eq:i-2-2}
+P_\mathrm{PWM} \approx V_\mathrm{aki} \, I_\mathrm{panel}(V_\mathrm{aki})
+\end{equation}
+dan bukan $V_\mathrm{mp}$ $I_\mathrm{mp}$. Untuk modul purwarupa, pada $V_\mathrm{aki}$ $\approx$ 13,5~V arus panel mendekati $I_\mathrm{sc}$, sehingga daya maksimum yang terambil pada kondisi uji standar adalah $\pm$ 13,5 $\times$ 2,8 $\approx$ 38~W dari 50~Wp. Ini taksiran dari lembar data panel.
+
+Kedua jenis SCC mengisi baterai timbal-asam dalam tiga tahap \cite{i-8,z-Z32}:
+
+1. \textit{Bulk}: arus sebesar yang tersedia dari panel.
+
+2. Absorpsi: tegangan ditahan pada tegangan absorpsi sampai arus mengecil.
+
+3. \textit{Float}: tegangan diturunkan dan ditahan pada tegangan \textit{float}.
+
+Selama tegangan ditahan, SCC PWM membuka-tutup sakelar sehingga arus rata-rata dari panel turun mengikuti kebutuhan beban dan arus ekor baterai. Energi panel yang tidak diambil pada tahap ini disebut kurtailmen.
+
+Bagi sistem A-02, perilaku SCC tersebut adalah sumber informasi utama: \textbf{tegangan baterai yang tertahan pada setelan} \textbf{\textit{float}} \textbf{bersamaan dengan arus pengisian yang kecil} menandakan bahwa SCC sedang memangkas panel, yang berarti adanya surplus. Purwarupa memakai SCC PWM Mitsuyama MS-SC30A (12/24~V, 30~A) \cite{i-6}. Firmware memakai tegangan \textit{float} 13,6~V sebagai nilai bawaan (yang dapat diubah dari \textit{dashboard}) dan menganggap ada surplus bila tegangan terfilter $\geq$ 13,5~V. Label aki menyebut tegangan pengisian siaga 13,5--13,8~V dan siklus 14,5--14,9~V \cite{i-6}. Nilai 13,6~V masih berada di tengah rentang label tersebut. Tegangan aki penuh yang sudah diistirahatkan akan lebih rendah ($\pm$13,0--13,2~V), sehingga tegangan float hanya teramati selama SCC masih menahan pengisian.
+
+
+\setcounter{section}{2}
+
+\section{Baterai}\label{sec:2.3}
+
+\setcounter{subsection}{0}
+
+\subsection{Karakteristik Baterai Sistem}\label{sec:2.3.1}
+
+Dua jenis baterai dibahas pada dokumen ini, dan keduanya dibedakan secara konsisten:
+
+1. \textbf{Rumah studi kasus}: lima modul 48~V 100~Ah (24~kWh nominal) berkimia litium besi fosfat (LFP). Baterai LFP memiliki kurva tegangan yang sangat datar di tengah, sehingga SoC sulit ditaksir dari tegangan kecuali di ujung penuh atau kosong \cite{i-8}. Pengisian rumah ini akan berhenti pada 52,5~V.
+
+2. \textbf{Purwarupa}: tiga aki VRLA (\textit{valve-regulated lead-acid}) Baole 6-DFM-8 12~V 9~Ah (laju 20 jam) yang dirangkai paralel menjadi 27~Ah atau $\pm$324~Wh \cite{i-6}. VRLA dipilih karena murah, mudah didapat, dan aman untuk skala meja.
+
+Umur siklus VRLA sangat dipengaruhi kedalaman pengosongan (DoD), sehingga praktik umum membatasi DoD sekitar 50 \% \cite{i-8}. Dengan batas ini, energi pakai purwarupa $\pm$162~Wh. Ketiga aki dihubungkan secara paralel, yaitu tiap aki punya kabel positif dan negatif sendiri dengan panjang sama ke terminal bersama, agar arus terbagi merata \cite{i-10}.
+
+\setcounter{subsection}{1}
+
+\subsection{State of Charge dan Penentuan Aki Penuh}\label{sec:2.3.2}
+
+\textit{State of charge} (SoC) menyatakan muatan tersisa relatif terhadap kapasitas. Tiga pendekatan umum dipakai untuk menaksirnya \cite{i-11}:
+
+1. Tegangan rangkaian terbuka (OCV). Sederhana, tetapi baterai harus beristirahat lama.
+
+2. Penghitungan muatan (\textit{Coulomb counting}). Akurat dalam jangka pendek, tetapi galatnya menumpuk.
+
+3. Estimasi berbasis model, misalnya \textit{extended Kalman filter}. Lebih tahan derau, tetapi lebih rumit.
+
+Purwarupa memakai \textit{Coulomb counting} yang dikoreksi berkala. Muatan tersisa Q diperbarui tiap selang $\Delta$ t dari arus terukur I (positif saat mengisi):
+
+\begin{equation}\label{eq:i-2-3}
+Q_{k+1} = \begin{cases} Q_k + \eta_\mathrm{c} \, I \, \Delta t, & I > 0 \\ Q_k - I_\mathrm{ef} \, \Delta t, & I < 0 \end{cases} \qquad \mathrm{SoC} = \frac{Q}{C_\mathrm{n}} \times 100\,\%
+\end{equation}
+dengan $\eta_\mathrm{c}$ = 0,90 efisiensi \textit{coulomb} saat mengisi dan $C_\mathrm{n}$ = 27~Ah. Pada pengosongan dengan arus melebihi arus laju 20 jam ($I_{20}$ = $C_\mathrm{n}$/20 = 1,35~A), kapasitas efektif aki timbal-asam akan mengecil. Hal ini dimodelkan dengan hukum Peukert \cite{i-8}:
+
+\begin{equation}\label{eq:i-2-4}
+I_\mathrm{ef} = I_{20} \left(\frac{|I|}{I_{20}}\right)^{k}, \qquad k = 1{,}15
+\end{equation}
+Arus dengan nilai mutlak di bawah 0,05~A diabaikan supaya \textit{offset} sensor tidak menumpuk menjadi galat.
+
+Galat \textit{Coulomb counting} tetap tumbuh dari waktu ke waktu, sehingga perlu titik acuan. Firmware menetapkan aki \textbf{penuh} (SoC = 100 \%) bila tegangan terfilter $\geq$ $V_\mathrm{float}$ - 0,1~V \textit{dan} arus $\leq$ 2 \% $C_\mathrm{n}$ (0,54~A) bertahan 3 menit. Kombinasi ini disebut sinkron penuh, dan mengikuti ciri akhir pengisian, tegangan ditahan dan arus mengecil ke arus ekor \cite{i-8}. Bila SoC belum pernah punya acuan, nilai awal ditaksir dari tabel OCV setelah aki beristirahat 30 menit. Penentuan penuh ini sekaligus menjadi syarat surplus dalam logika kendali (Subbab~2.2.3).
+
+
+\setcounter{subsection}{2}
+
+\subsection{Kapasitas dan Biaya Siklus Baterai}\label{sec:2.3.3}
+
+Formula Energi tersimpan baterai adalah E = $V_\mathrm{nom}$ $\times$ $C_\mathrm{n}$, dan energi pakainya $E_\mathrm{pakai}$ = E $\times$ DoD. Biaya degradasi per kWh yang dilewatkan baterai dapat didekati dengan
+
+\begin{equation}\label{eq:i-2-5}
+c_\mathrm{siklus} = \frac{H_\mathrm{baterai}}{N_\mathrm{siklus} \times E_\mathrm{pakai}}
+\end{equation}
+dengan $H_\mathrm{baterai}$ harga baterai dan $N_\mathrm{siklus}$ umur siklus pada DoD tersebut. Persamaan ini dipakai pada analisis alternatif solusi (\textcolor{red}{Subbab~3.2}, ditulis Aisya), misalnya untuk menilai alternatif penambahan baterai atau beban yang ikut menguras baterai.
+
+
+\setcounter{section}{3}
+
+\section{Inverter}\label{sec:2.4}
+
+Inverter mengubah tegangan DC baterai menjadi AC 220~V/50~Hz untuk beban rumah tangga. Bentuk gelombangnya dibedakan menjadi sinus murni dan sinus termodifikasi (gelombang bertingkat). Gelombang termodifikasi lebih murah, tetapi kandungan harmoniknya tinggi, sehingga dapat membuat sebagian beban lebih panas dan membuat alat ukur yang mengasumsikan gelombang sinus kurang akurat \cite{i-5}.
+
+Purwarupa memakai inverter VOZ 300~W gelombang sinus termodifikasi \cite{i-6}. Uji fungsi 4 November 2026 mencatat bahwa tanpa beban AC dan dengan satu relai menyala, aki mengeluarkan $\pm$12,82~V $\times$ 0,82~A $\approx$ 10,5~W. Angka ini adalah konsumsi inverter tanpa beban ditambah modul kendali \cite{i-13}. Konsumsi tetap ini penting untuk neraca energi, karena pada panel 50~Wp angka itu sudah sebanding dengan daya pompa. Inverter juga memutus keluarannya sendiri pada tegangan aki rendah, $\pm$10,5~V. Batas ini terlalu dalam untuk VRLA, sehingga purwarupa menambahkan proteksi tegangan rendah sendiri (Subbab~5.2, \textit{Improvement}).
+
+
+\setcounter{section}{4}
+
+\section{Manajemen Energi pada Sistem PLTS Residensial}\label{sec:2.5}
+
+\setcounter{subsection}{0}
+
+\subsection{Home Energy Management System}\label{sec:2.5.1}
+
+\textit{Home energy management system} (HEMS) memantau produksi, penyimpanan, dan konsumsi energi rumah, lalu mengatur beban atau baterai untuk mencapai tujuan tertentu, misalnya menaikkan konsumsi mandiri PV atau menekan biaya \cite{z-Z14}. Sistem A-02 adalah HEMS yang sangat terfokus: hanya mengatur beban fleksibel berdasarkan kondisi baterai, tanpa optimasi tarif dan tanpa peramalan.
+
+\setcounter{subsection}{1}
+
+\subsection{Kelebihan Daya dan Kurtailmen}\label{sec:2.5.2}
+
+Kurtailmen adalah energi yang sebenarnya dapat dihasilkan panel tetapi tidak diambil karena tidak ada tempat menyalurkannya: baterai penuh, beban kecil, dan ekspor tidak dimungkinkan. Secara umum
+
+\begin{equation}\label{eq:i-2-6}
+E_\mathrm{kurtail} = \int_{t \in T_\mathrm{penuh}} \big(P_\mathrm{potensi}(t) - P_\mathrm{PV}(t)\big)\, dt
+\end{equation}
+dengan $T_\mathrm{penuh}$ selang waktu ketika pengisian dibatasi. Karena $P_\mathrm{potensi}$ tidak terukur langsung, besarnya harus ditaksir, misalnya dari radiasi matahari atau dari selubung daya PV pada hari tanpa pembatasan \cite{i-2}. Pada sistem \textit{off-grid} yang dirancang berlebih untuk musim mendung, kelebihan energi siang merupakan masalah yang lazim \cite{z-Z33}.
+
+
+\setcounter{subsection}{2}
+
+\subsection{Load Scheduling dan Demand Response}\label{sec:2.5.3}
+
+Penjadwalan beban (\textit{load scheduling} atau \textit{load shifting}) memindahkan waktu kerja beban fleksibel ke saat energi tersedia. Tinjauan Luthander dkk. menyebut pengendalian beban sebagai salah satu cara utama menaikkan konsumsi mandiri PV di samping penyimpanan baterai \cite{z-Z14}. Beban yang paling cocok adalah beban yang memiliki ``penyimpanan'' sendiri. Air yang dipompa ke tandon atau air yang dipanaskan dapat dipakai kemudian, sehingga waktu kerjanya dapat digeser tanpa mengurangi layanan. Prinsip inilah yang dipakai untuk memilih beban penyerap surplus pada Subbab~2.7.
+
+
+\setcounter{section}{5}
+
+\section{Kendali Histeresis dan Pembatas Siklus}\label{sec:2.6}
+
+Pengendali dua posisi (\textit{on-off}) dengan satu ambang rentan terhadap \textit{chattering}, yaitu peralihan status yang cepat dan berulang ketika sinyal masukan berfluktuasi di sekitar ambang. Pada sistem yang menggerakkan relai elektromekanis, \textit{chattering} mempercepat aus kontak relai. Pada sistem ini, sinyal masukan adalah tegangan dan arus aki yang berderau akibat arus asut beban, pensaklaran PWM pada SCC, dan awan yang lewat. Empat mekanisme berikut dipakai untuk menekan peralihan yang tidak perlu.
+
+
+\setcounter{subsection}{0}
+
+\subsection{Histeresis Dua Ambang}\label{sec:2.6.1}
+
+Histeresis memakai dua ambang yang berbeda, satu untuk menyalakan dan satu untuk mematikan:
+
+\begin{equation}\label{eq:z-2-1}
+u(t) = \begin{cases} 1, & x(t) \ge \alpha_\mathrm{on} \\ 0, & x(t) \le \alpha_\mathrm{off} \\ u(t^-), & \alpha_\mathrm{off} < x(t) < \alpha_\mathrm{on} \end{cases}
+\end{equation}
+dengan $\alpha_\mathrm{on}$ \textgreater{} $\alpha_\mathrm{off}$. Agar efektif, lebar pita $\alpha_\mathrm{on}$ $-$ $\alpha_\mathrm{off}$ harus melampaui amplitudo derau sinyal; kaidah yang lazim adalah sekurang-kurangnya enam kali simpangan baku derau. Pada C-251, histeresis diterapkan pada daya surplus. Karena daya surplus tidak terukur pada purwarupa (\textcolor{red}{Subbab 3.9}), histeresis dipindah ke besaran aki: beban hanya ditambah ketika aki berstatus penuh (SoC sinkron 100 \%), tetapi baru dilepas ketika SoC turun di bawah 98 \%; kanal AUTO terakhir (pompa) baru dilepas di bawah 90 \%. Pola yang sama dipakai pada proteksi tegangan rendah: proteksi aktif pada V $\leq$ protV atau SoC \textless{} 50 \%, dan baru pulih pada V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \%.
+
+
+\setcounter{subsection}{1}
+
+\subsection{Waktu Konfirmasi}\label{sec:2.6.2}
+
+Waktu konfirmasi (\textit{persistence} atau \textit{debounce}) mensyaratkan suatu kondisi bertahan selama N sampel berturut-turut sebelum ditindaklanjuti:
+
+\begin{equation}\label{eq:z-2-2}
+t_\mathrm{konf} = N \times \Delta t
+\end{equation}
+Dengan selang sampel $\Delta$t = 2 s dan N = 3, kondisi harus bertahan 6 s. Waktu ini cukup untuk mengabaikan turunnya tegangan sesaat ketika pompa menyala (arus asut motor), tetapi tetap cepat dibandingkan lamanya awan menutup panel.
+
+
+\setcounter{subsection}{2}
+
+\subsection{Waktu Kunci dan Pembatas Siklus}\label{sec:2.6.3}
+
+Mekanisme ketiga adalah waktu kunci (\textit{lockout}): setelah sebuah beban dilepas, penambahan beban ditahan selama $t_\mathrm{kunci}$. Bersama jeda antarpenambahan $t_\mathrm{tunggu}$, waktu kunci memberikan batas atas jumlah siklus nyala--padam per kanal dalam satu jendela surplus $T_\mathrm{surplus}$:
+
+\begin{equation}\label{eq:z-2-3}
+n_\mathrm{siklus} \le \frac{T_\mathrm{surplus}}{t_\mathrm{kunci} + t_\mathrm{tunggu}}, \qquad N_\mathrm{operasi/hari} = 2 \times n_\mathrm{siklus}
+\end{equation}
+Batas ini dapat dibandingkan langsung dengan umur elektrik relai. Sebagai contoh, dengan $t_\mathrm{kunci}$ = 10 menit, $t_\mathrm{tunggu}$ = 1 menit, dan jendela surplus 4 jam, satu kanal paling banyak menjalani 21,8 siklus atau $\pm$44 operasi per hari. Bahkan pada kasus terburuk yang berulang setiap hari tersebut, umur elektrik $10^{5}$ operasi baru habis setelah $\pm$6 tahun. Kondisi nyata jauh lebih ringan: pada uji lapangan 14 November hanya terjadi dua penambahan dan satu pelepasan dalam sehari (Subbab 5.1.11), dan beban purwarupa (\textless{} 1 A) jauh di bawah rating kontak 10 A yang menjadi dasar umur elektrik tersebut.
+
+
+\setcounter{subsection}{3}
+
+\subsection{Penapis EMA dan Penolak Lonjakan}\label{sec:2.6.4}
+
+Sebelum dibandingkan dengan ambang, sinyal ditapis dengan rata-rata bergerak eksponensial (\textit{exponential moving average}, EMA):
+
+\begin{equation}\label{eq:z-2-4}
+y_k = \alpha \, x_k + (1 - \alpha) \, y_{k-1}, \qquad \tau = -\frac{\Delta t}{\ln(1 - \alpha)}
+\end{equation}
+dengan $\alpha$ faktor penghalusan (0 \textless{} $\alpha$ $\leq$ 1) dan $\tau$ konstanta waktu setara. Untuk $\Delta$t = 2 s, $\alpha$ = 0,3 memberikan $\tau$ $\approx$ 5,6 s dan $\alpha$ = 0,2 memberikan $\tau$ $\approx$ 9,0 s. Dibandingkan rata-rata bergerak N sampel pada C-251, EMA hanya menyimpan satu nilai per sinyal dan bereaksi lebih cepat terhadap perubahan yang menetap. EMA dilengkapi penolak lonjakan: sampel yang menyimpang terlalu jauh dari nilai terfilter (lebih dari 2 V untuk tegangan aki 12 V) dibuang sebagai galat baca, bukan dimasukkan ke penapis.
+
+\textbf{Dalam sistem ini}, keempat mekanisme dipakai bersama: EMA dan penolak lonjakan menyiapkan tegangan dan arus aki yang bersih; histeresis SoC 98--100 \% serta pita pemulihan proteksi 5 \% SoC dan 0,3 V mencegah beban dan proteksi bolak-balik; waktu konfirmasi 6 s mengabaikan arus asut; dan waktu kunci 10 menit membatasi jumlah operasi relai. Nilai-nilainya diturunkan pada Subbab 4.3.3.2.
+
+
+\setcounter{section}{6}
+
+\section{Beban Penyerap Surplus}\label{sec:2.7}
+
+Dokumen C-251 memakai pengisi daya kendaraan listrik, pemanas air, dan pompa tandon sebagai beban penyerap \cite{i-1}. Pada purwarupa, ketiganya diwakili beban AC berdaya kecil dengan urutan prioritas pompa $\rightarrow$ pemanas $\rightarrow$ lampu LED.
+
+
+\setcounter{subsection}{0}
+
+\subsection{Pompa Air}\label{sec:2.7.1}
+
+Pompa mengubah energi listrik menjadi energi potensial air: untuk mengangkat volume V setinggi h diperlukan E = g V h / $\eta_\mathrm{pompa}$. Air yang sudah terangkat ke tandon tersimpan tanpa rugi berarti, sehingga pompa berperilaku seperti ``baterai'' yang murah \cite{i-1}. Pompa digerakkan motor, sehingga arus asutnya lebih besar daripada arus kerja. Hal ini perlu dipertimbangkan pada pemilihan relai dan filter pengukuran. Purwarupa memakai pompa akuarium berlabel 25~W Pompa akuarium purwarupa menarik $\pm$18~W..
+
+
+\setcounter{subsection}{1}
+
+\subsection{Pemanas Air}\label{sec:2.7.2}
+
+Pemanas resistif menyimpan energi sebagai panas air, E = m c $\Delta$ T, dengan faktor daya mendekati satu. Pemanas umumnya dilengkapi termostat yang memutus sendiri ketika suhu target tercapai, sehingga daya yang terukur bisa nol walaupun relainya menyala. Purwarupa memakai pemanas akuarium berlabel 25~W. Pada uji 4 November 2026, kanal pemanas tercatat menarik daya DC jauh di atas label ($\pm$70--76~W), dan hal ini masih perlu dikonfirmasi \cite{i-13} Pada purwarupa, daya pemanas akuarium melonjak jauh di atas labelnya (25~W)..
+
+
+\setcounter{subsection}{2}
+
+\subsection{Lampu LED}\label{sec:2.7.3}
+
+Kanal ketiga memakai lampu LED rumah biasa pada maket mobil listrik. Lampu ini mewakili pengisian kendaraan listrik, yaitu beban berdaya besar pada skala rumah yang dapat ditunda dan juga dapat diisi dari sumber lain. LED dipakai karena dayanya tetap dan nyalanya terlihat jelas oleh pengunjung pameran. LED tidak dimaksudkan meniru karakteristik pengisi daya sebenarnya.
+
+
+\setcounter{section}{7}
+
+\section{Mikrokontroler dan Sistem Akuisisi Data}\label{sec:2.8}
+
+Sistem akuisisi data purwarupa membaca dua sisi. Sisi DC (tegangan dan arus aki) dibaca sensor INA226 melalui antarmuka $I^2$C dan menjadi masukan seluruh keputusan kendali. Sisi AC (tegangan, daya, dan energi beban) dibaca meter PZEM-004T melalui UART dengan protokol Modbus-RTU dan dipakai untuk pemantauan. Mikrokontroler mengolah kedua masukan, menjalankan logika kendali, menggerakkan relai, dan mengirim data ke internet. Teori mikrokontroler diuraikan pada Subbab 2.8.1, sedangkan sensor dan relai pada Subbab 2.8.2--2.8.4.
+
+
+\setcounter{subsection}{0}
+
+\subsection{Mikrokontroler ESP32}\label{sec:2.8.1}
+
+ESP32 adalah \textit{system-on-chip} buatan Espressif yang menggabungkan prosesor Xtensa LX6 32-bit dua inti berkecepatan hingga 240 MHz, SRAM 520 KB, Wi-Fi 2,4 GHz IEEE 802.11 b/g/n, dan Bluetooth \cite{z-Z5}. Periferalnya mencakup tiga UART, dua $I^2$C, beberapa SPI, ADC 12-bit, dan pewaktu perangkat keras. Fitur yang paling relevan bagi proyek ini adalah sebagai berikut.
+
+\begin{itemize}
+\item \textbf{Akselerator kriptografi perangkat keras} (AES, SHA, RSA) dan pembangkit bilangan acak \cite{z-Z5}. Fitur ini membuat sambungan TLS ke broker MQTT dan HTTPS ke Firebase dapat dijalankan pada mikrokontroler tanpa prosesor tambahan.
+\item \textbf{Penyimpanan tak-mudah-hilang (NVS)} pada partisi memori \textit{flash}, berupa pasangan kunci--nilai yang tetap ada setelah daya padam \cite{z-Z6}. Fitur ini dipakai untuk menyimpan SoC dan pengaturan.
+\item \textbf{Pembagian kerja dua inti.} Pada \textit{core} Arduino untuk ESP32, tumpukan Wi-Fi berjalan pada inti 0, sedangkan fungsi loop() program berjalan pada inti 1. Dengan begitu, program kendali dapat ditulis sebagai satu loop() tanpa membuat \textit{task} FreeRTOS sendiri.
+\item \textbf{Batasan pin.} GPIO0, 2, 5, 12, dan 15 adalah pin \textit{strapping} yang menentukan mode \textit{boot}, sehingga tidak cocok untuk relai. GPIO34--39 hanya dapat menjadi masukan \cite{z-Z5}.
+\item \textbf{Detektor} \textbf{\textit{brownout}} yang mereset chip bila tegangan catu turun. Karena itu catu 3,3 V harus tetap stabil ketika koil relai menyala bersamaan (diuji pada Subbab 5.1.3).
+\end{itemize}
+\textbf{Dalam sistem ini}, ESP32 (modul ESP32-WROOM-32D, chip ESP32-D0WD dua inti, \textit{flash} SPI 4 MB dipasang pada PCB buatan tim dan dipakai untuk membaca INA226 dan PZEM-004T, menjalankan logika kendali setiap 2 s, menggerakkan tiga relai melalui GPIO33, GPIO25, dan GPIO26, menyimpan SoC dan pengaturan di NVS, serta berkomunikasi dengan broker MQTT dan Firebase melalui Wi-Fi. Relai keempat (GPIO27) tidak dipakai dan dijaga padam.
+
+
+\setcounter{subsection}{1}
+
+\subsection{Sensor Arus dan Tegangan INA226}\label{sec:2.8.2}
+
+INA226 adalah pemantau arus dan daya digital dengan antarmuka $I^2$C. Arus diukur dari tegangan pada resistor \textit{shunt}, I = $V_\mathrm{shunt}$/$R_\mathrm{shunt}$, dan tegangan bus diukur pada pin terpisah \cite{z-Z24}. Resolusi ADC 16 bit memberi langkah 2,5~$\mu$V untuk tegangan \textit{shunt} (rentang $\pm$81,92~mV) dan 1,25~mV untuk tegangan bus. Waktu konversi dan jumlah rata-rata dapat diatur, sehingga derau dapat ditekan dengan rata-rata di dalam cip \cite{z-Z24}.
+
+Purwarupa memakai \textit{shunt} eksternal 50~A/75~mV, artinya $R_\mathrm{shunt}$ = 75 mV/50 A = 1,5~m$\Omega$. Dengan nilai ini:
+
+\begin{itemize}
+\item rentang ukur INA226 adalah 81,92 mV/1,5 m$\Omega$ $\approx$ $\pm$ 54,6~A, jauh di atas arus purwarupa (\textless{} 10~A);
+\item resolusi arusnya 2,5 $\mu$V/1,5 m$\Omega$ $\approx$ 1,7~mA.
+\end{itemize}
+Resistor \textit{shunt} bawaan modul (0,1~$\Omega$) dilepas \cite{i-6}. \textit{Shunt} dipasang pada kabel negatif aki, sehingga INA226 mengukur arus bersih aki (positif saat mengisi). Firmware merata-rata 256 sampel, sehingga satu pembacaan mewakili $\pm$2,1~s.
+
+Dalam sistem ini INA226 adalah \textbf{sensor utama keputusan kendali}. Tegangan dan arusnya dipakai untuk menentukan aki penuh, menghitung SoC (Persamaan~2.3), dan memicu pelepasan beban.
+
+
+\setcounter{subsection}{2}
+
+\subsection{Meter Daya PZEM-004T dan PZEM-015}\label{sec:2.8.3}
+
+PZEM-004T v3.0 adalah modul meter AC yang mengukur tegangan efektif (80--260~V), arus (melalui \textit{current transformer} jenis klem), daya aktif, energi, frekuensi, dan faktor daya, lalu mengirimkannya melalui UART dengan protokol Modbus-RTU \cite{i-17}. Pabrik menyatakan akurasi $\pm$0,5 \% \cite{i-17}. Pada daya yang sangat kecil dibanding rentang CT, dan pada gelombang sinus termodifikasi, akurasi praktisnya perlu diuji (Subbab~5.1.2). CT harus melingkupi kabel fasa saja.
+
+PZEM-015 adalah meter baterai DC dengan layar yang memakai \textit{shunt} eksternal \cite{i-18}. Pada purwarupa, PZEM-015 dipasang di pintu box dan berbagi \textit{shunt} yang sama dengan INA226 \cite{i-6}.
+
+Kedua meter ini \textbf{tidak ikut menentukan keputusan kendali}:
+
+\begin{itemize}
+\item PZEM-004T dibaca ESP32 hanya untuk pemantauan daya beban dan riwayat energi.
+\item PZEM-015 tidak dibaca ESP32. Perannya sebagai tampilan lokal dan sebagai pembanding independen saat menguji INA226.
+\end{itemize}
+
+\setcounter{subsection}{3}
+
+\subsection{Modul Relai}\label{sec:2.8.4}
+
+Relai elektromekanis berfungsi untuk memutus dan menyambung rangkaian beban dengan kontak yang digerakkan kumparan. Modul yang dipakai berisi empat relai Songle SRD-05VDC-SL-C dengan kumparan 5~V, kontak 10~A 250~V AC, dan masukan aktif-LOW melalui optokopler \cite{i-19,i-6}.
+
+Umur elektrik kontak ini sekitar $10^{5}$ operasi \cite{i-19}. Batas ini menjadi dasar waktu tunda antarpenyalaan. Arus beban purwarupa jauh di bawah rating relai, daya total \textless{} 100~W pada 220~V berarti \textless{} 0,5~A. Pada instalasi rumah dengan beban di atas 1~kW, relai cukup berfungsi sebagai pilot bagi kontaktor sesuai PUIL 2011 \cite{h-H6}.
+
+Relai hanya memutus kabel fasa (L), dan kabel netral langsung ke stop kontak. Tiga kanal dipakai (pompa, pemanas, LED) dan satu kanal cadangan.
+
+
+\setcounter{section}{8}
+
+\section{Komunikasi IoT dan Arsitektur Pemantauan}\label{sec:2.9}
+
+Purwarupa memakai dua jalur komunikasi. Jalur pertama adalah MQTT melalui broker terkelola EMQX Cloud. Jalur ini membawa telemetri setiap 2 s dari ESP32 ke \textit{dashboard}, serta perintah manual dan pengaturan dari \textit{dashboard} ke ESP32. Jalur kedua adalah HTTPS ke Firebase Realtime Database untuk riwayat per menit dan log kejadian. Subbab ini membahas MQTT, broker, dan keamanannya. Firebase dan \textit{dashboard} web dibahas pada Subbab 2.9.3--2.9.4.
+
+
+\setcounter{subsection}{0}
+
+\subsection{Protokol MQTT}\label{sec:2.9.1}
+
+MQTT (\textit{Message Queuing Telemetry Transport}) adalah protokol \textit{publish--subscribe} ringan di atas TCP yang dirancang untuk perangkat dengan daya dan \textit{bandwidth} terbatas \cite{z-Z7,z-Z9}. Klien tidak berkomunikasi langsung satu sama lain. Setiap pesan dikirim (\textit{publish}) ke sebuah topik pada broker, lalu broker meneruskannya ke semua klien yang berlangganan (\textit{subscribe}) topik tersebut. Header tetap MQTT hanya 2 byte. Konsep yang dipakai pada proyek ini adalah sebagai berikut \cite{z-Z7,z-Z8}:
+
+\begin{itemize}
+\item \textbf{Topik} berbentuk hierarki yang dipisah garis miring. Pelanggan dapat memakai \textit{wildcard} + (satu tingkat) dan \# (semua tingkat di bawahnya).
+\item \textbf{Quality of Service (QoS).} QoS 0 mengirim paling banyak sekali tanpa konfirmasi; QoS 1 menjamin pesan sampai paling sedikit sekali (bisa terduplikasi); QoS 2 menjamin tepat sekali dengan jabat tangan empat langkah.
+\item \textbf{Pesan} \textbf{\textit{retained}} disimpan broker sebagai nilai terakhir suatu topik dan langsung dikirim kepada pelanggan baru. Fitur ini cocok untuk status dan pengaturan.
+\item \textbf{Last Will and Testament (LWT)} adalah pesan yang didaftarkan klien saat tersambung dan diterbitkan broker bila klien terputus tidak wajar. Fitur ini dapat dipakai sebagai penanda daring/luring perangkat.
+\item \textbf{\textit{Keep-alive}} adalah selang maksimum tanpa lalu lintas sebelum klien atau broker menganggap sambungan putus.
+\end{itemize}
+Versi yang paling luas didukung adalah MQTT 3.1.1 (standar OASIS 2014) \cite{z-Z7} dan MQTT 5.0 (2019) \cite{z-Z8}. MQTT berjalan di atas TCP port 1883 tanpa enkripsi, port 8883 dengan TLS (MQTTS), atau di atas WebSocket agar dapat dipakai langsung dari peramban.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2444\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3777\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3779\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Perbandingan MQTT dan HTTP(S) sesuai perannya di JDSS EMS \cite{z-Z7,z-Z9}}\label{tab:z-2-1}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{MQTT} & \textbf{HTTP(S)} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{MQTT} & \textbf{HTTP(S)} \\ \hline
+\endhead
+Pola komunikasi & \textit{Publish--subscribe} melalui broker; sambungan tetap & \textit{Request--response}; sambungan per permintaan \\ \hline
+Arah data & Dua arah; broker mendorong pesan ke klien & Klien harus meminta (\textit{polling}) untuk menerima data baru \\ \hline
+Overhead & Header tetap 2 byte & Header teks ratusan byte per permintaan \\ \hline
+Peran di sistem ini & Telemetri 2 s, perintah manual, pengaturan & Riwayat per menit dan log kejadian ke Firebase \\ \hline
+\end{longtable}
+\endgroup
+\textbf{Dalam sistem ini}, MQTT dipakai karena ESP32 berada di balik jaringan Wi-Fi tanpa alamat IP publik. ESP32 membuka sambungan keluar ke broker dan tetap tersambung, sehingga perintah dari \textit{dashboard} dapat sampai tanpa \textit{polling}.
+
+
+\setcounter{subsection}{1}
+
+\subsection{Broker MQTT (EMQX Cloud)}\label{sec:2.9.2}
+
+EMQX adalah broker MQTT sumber terbuka yang mendukung MQTT 3.1, 3.1.1, dan 5.0. EMQX Cloud adalah layanan broker terkelola dari pengembang yang sama, sehingga pengguna tidak perlu menyiapkan server. Paket Serverless berjalan di atas infrastruktur bersama (\textit{multi-tenant}) dan hanya membuka port 8883 (MQTT di atas TLS) dan 8084 (MQTT di atas WebSocket aman). Klien yang memerlukan berkas sertifikat CA dapat mengunduhnya dari halaman ringkasan \textit{deployment} \cite{z-Z10}.
+
+Paket Serverless memberikan kuota gratis bulanan sebesar 1 juta \textit{session minute} dan 1 GB lalu lintas data. Bila salah satu kuota terlampaui dan batas belanja dibiarkan nol, \textit{deployment} dihentikan \cite{z-Z10}. Satu \textit{session minute} adalah satu sambungan klien selama satu menit, dan sambungan yang kurang dari satu menit dihitung satu menit penuh \cite{z-Z10}. Satu klien yang tersambung terus selama 30 hari memakai 30 $\times$ 24 $\times$ 60 = 43.200 \textit{session minute}. Kuota sambungan karena itu longgar untuk purwarupa, sedangkan kuota lalu lintas perlu diperhitungkan (Subbab 4.3.4.1).
+
+\textbf{Dalam sistem ini}, ESP32 tersambung ke \textit{deployment} EMQX Cloud di region Asia Tenggara (asia-southeast1) melalui port 8883 dengan TLS dan akun khusus perangkat, sedangkan \textit{dashboard} di peramban tersambung ke broker yang sama melalui WebSocket aman. Pada firmware saat ini sertifikat CA broker belum dipasang, sehingga lalu lintas terenkripsi tetapi identitas server belum diverifikasi (Subbab 2.9.5).
+
+
+\setcounter{subsection}{2}
+
+\subsection{Firebase Authentication dan Realtime Database}\label{sec:2.9.3}
+
+C-251 Subbab 2.9.3 hanya menyebut Grafana, Node-RED, dan \textit{dashboard} kustom yang membaca broker melalui MQTT-over-WebSocket, tanpa lapisan penyimpanan maupun akun pengguna. Pada C-501, penyimpanan riwayat dan akun dipindahkan ke Firebase. Firebase adalah platform \textit{backend-as-a-service} milik Google yang menyediakan layanan siap pakai bagi aplikasi web dan seluler, sehingga pengembang tidak perlu membangun dan merawat server sendiri \cite{i-2}. Dua layanan yang dipakai adalah Firebase Authentication dan Firebase Realtime Database.
+
+\textbf{Firebase Authentication} mengelola akun pengguna dan proses masuk. Untuk metode surel dan kata sandi, aplikasi mengirim kredensial ke layanan Authentication; bila benar, layanan mengembalikan \textit{ID token} berformat JSON Web Token (JWT) \cite{i-2} yang memuat identitas unik pengguna (uid). Token berlaku satu jam dan diperbarui otomatis oleh SDK selama sesi masih aktif \cite{a-A13}. Token ini kemudian dikirim pada setiap permintaan ke Realtime Database, sehingga server dapat mengetahui siapa yang meminta data.
+
+\textbf{Firebase Realtime Database} adalah basis data NoSQL yang menyimpan data sebagai satu pohon JSON. Setiap klien yang berlangganan pada suatu jalur (\textit{path}) menerima perubahan data secara langsung melalui koneksi yang tetap terbuka, tanpa perlu meminta ulang (\textit{polling}). Selain melalui SDK, basis data dapat diakses lewat REST API: menambahkan akhiran.json pada alamat jalur dan menyertakan \textit{ID token} sebagai parameter auth. Jalur REST ini cocok untuk mikrokontroler yang tidak menjalankan SDK, misalnya ESP32 yang cukup mengirim permintaan HTTPS PUT atau POST.
+
+Hak akses ditetapkan dengan \textbf{Firebase Realtime Database Security Rules}, yaitu aturan deklaratif berbentuk JSON yang dievaluasi di server untuk setiap baca dan tulis \cite{a-A13}. Aturan.read dan.write menentukan siapa yang boleh membaca atau menulis sebuah jalur, sedangkan.validate memeriksa bentuk dan rentang nilai data yang akan ditulis. Di dalam aturan tersedia variabel auth (uid pengguna yang masuk), root dan data (isi basis data saat ini), serta newData (data yang akan ditulis). Aturan.read dan.write berlaku turun ke seluruh anak jalur, sedangkan.validate tidak. Karena dievaluasi di server, aturan ini tetap berlaku walaupun seseorang memanggil basis data langsung tanpa melalui tampilan aplikasi.
+
+Paket gratis Spark membatasi Realtime Database pada 100 koneksi serentak, 1 GB data tersimpan, dan 10 GB unduhan per bulan \cite{a-A13}; batas 100 koneksi tidak dapat dinaikkan, dan bila batas penyimpanan atau unduhan terlampaui basis data dimatikan sampai periode berikutnya \cite{a-A13}.
+
+Dalam sistem JDSS EMS, Firebase Authentication dipakai untuk akun anggota rumah dan akun perangkat ESP32, sedangkan Realtime Database menyimpan riwayat telemetri per menit, log kejadian AUTO/MANUAL, pengaturan, dan peran pengguna; riwayat pada C-251 direncanakan disimpan di memori SPIFFS ESP32 (rekap 5 menit, $\pm$88 hari).
+
+
+\setcounter{subsection}{3}
+
+\subsection{Aplikasi Web Dashboard dan Hosting Vercel}\label{sec:2.9.4}
+
+\textit{Dashboard} JDSS EMS dibangun sebagai aplikasi web halaman tunggal (\textit{single-page application}, SPA): seluruh tampilan dimuat sekali, lalu berpindah halaman dan memperbarui data di dalam peramban tanpa memuat ulang halaman. Teknologi penyusunnya adalah sebagai berikut.
+
+\begin{itemize}
+\item \textbf{React} adalah pustaka JavaScript untuk membangun antarmuka dari komponen-komponen yang dapat dipakai ulang. Pengembang menuliskan tampilan sebagai fungsi dari data (\textit{state}); ketika data berubah, React menghitung bagian tampilan yang perlu diperbarui dan hanya mengubah bagian itu \cite{a-A15}.
+\item \textbf{TypeScript} menambahkan tipe statis pada JavaScript sehingga kesalahan bentuk data, misalnya nama kolom payload MQTT yang salah tulis, terdeteksi saat kompilasi \cite{a-A15}.
+\item \textbf{Vite} adalah perkakas pengembangan dan \textit{bundler} yang menyediakan server lokal dengan pembaruan instan saat kode diubah, lalu membangun berkas statis teroptimasi untuk produksi \cite{a-A17}.
+\item \textbf{Tailwind CSS} adalah kerangka CSS berbasis kelas utilitas, sehingga gaya tampilan ditulis langsung pada komponen \cite{a-A17}. \textbf{Recharts} dipakai untuk grafik berbasis SVG \cite{a-A17}.
+\item \textbf{MQTT.js} adalah klien MQTT untuk peramban. Peramban tidak dapat membuka koneksi TCP biasa, sehingga MQTT dijalankan di atas WebSocket \cite{a-A17}; dengan TLS koneksinya menjadi WebSocket Secure (WSS) \cite{a-A17}.
+\end{itemize}
+Karena seluruh logika tampilan berjalan di peramban, hasil \textit{build} hanya berupa berkas statis (HTML, JavaScript, CSS, dan data CSV) yang dapat disajikan oleh layanan \textit{hosting} statis. \textbf{Vercel} adalah platform \textit{hosting} yang menyajikan berkas statis melalui jaringan pengiriman konten (CDN) global dan terhubung langsung ke repositori Git: setiap \textit{push} ke cabang utama memicu \textit{build} dan \textit{deploy} otomatis, sedangkan \textit{build} yang gagal tidak menggantikan versi yang sedang berjalan. Paket Hobby gratis untuk proyek pribadi nonkomersial \cite{a-A17}.
+
+Dalam sistem ini, aplikasi web dipakai untuk memantau purwarupa secara langsung, melihat riwayat, mengendalikan kanal secara manual, dan menampilkan data rumah studi kasus; aplikasi di-\textit{hosting} di Vercel pada alamat lsh-a02.vercel.app. C-251 Subbab 9.2 merencanakan \textit{hosting dashboard} statis tanpa menyebut layanan tertentu.
+
+
+\setcounter{subsection}{4}
+
+\subsection{Aspek Keamanan Komunikasi}\label{sec:2.9.5}
+
+Komunikasi IoT yang dapat menggerakkan beban memerlukan sekurang-kurangnya tiga lapis pengamanan.
+
+\begin{itemize}
+\item \textbf{Enkripsi dan autentikasi server.} TLS mengenkripsi lalu lintas dan, bila sertifikat server diverifikasi terhadap CA tepercaya, memastikan klien benar-benar tersambung ke broker yang dimaksud \cite{z-Z13}.
+\item \textbf{Autentikasi klien.} Setiap klien masuk dengan nama pengguna dan kata sandi, atau dengan sertifikat klien.
+\item \textbf{Otorisasi.} Daftar kendali akses (ACL) pada broker membatasi topik yang boleh diterbitkan dan dilanggani setiap akun.
+\end{itemize}
+TLS tanpa verifikasi sertifikat tetap mengenkripsi lalu lintas, tetapi tidak dapat memastikan bahwa lawan bicaranya adalah server yang benar. Penyerang yang berada di jaringan yang sama dapat menyamar sebagai broker (\textit{man-in-the-middle}). Kelemahan umum lainnya adalah kredensial yang ditulis langsung di kode sumber: bila berkas kode tersebar, siapa pun dapat masuk ke broker dan basis data.
+
+\textbf{Dalam sistem ini}, ESP32 memakai TLS port 8883 dengan akun broker khusus perangkat dan login akun perangkat Firebase untuk menulis riwayat. Dua kelemahan masih ada dan dicatat terbuka. Pertama, sertifikat CA broker dan Firebase belum dipasang (setInsecure()), sehingga identitas server belum diverifikasi; firmware sudah menyediakan opsi PAKAI\_CA\_EMQX untuk memasangnya. Kedua, kredensial Wi-Fi, MQTT, dan Firebase masih tersimpan sebagai teks di firmware. Karena itu berkas firmware tidak dilampirkan apa adanya pada laporan maupun tempat publik, dan kedua perbaikan diajukan sebagai saran (Bab 7).
+

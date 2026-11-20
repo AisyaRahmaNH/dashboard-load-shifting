@@ -5,18 +5,6 @@
 
 Pengujian bertujuan membuktikan bahwa setiap spesifikasi luaran pada Subbab~4.1 terpenuhi, dan bahwa sistem benar-benar memakai surplus tanpa menguras aki. Setiap subbab mengikuti pola yang sama: tujuan, alat pembanding dan skenario, hasil, analisis, lalu status. Tabel~5.1 memetakan spesifikasi ke subbab uji beserta statusnya.
 
-Tim memutuskan pada 16 November 2026 bahwa tidak ada uji ulang sebelum tenggat C-501. Karena itu bab ini hanya memakai data yang sudah ada:
-
-1. pengukuran langsung pada alat sebelum Capstone Expo, sebagaimana tercantum pada X-Banner \cite{z-Z29};
-
-2. uji fungsi purwarupa 4 November 2026, yang dijalankan dalam \textit{mode uji} dengan ambang tegangan yang diturunkan dan tanpa sumber pengisian \cite{i-13};
-
-3. log kejadian Firebase selama pengembangan dan Capstone Expo (Subbab~5.1.10);
-
-4. uji lapangan di rumah studi kasus pada 14 November 2026 dengan data inverter (Subbab~5.1.11);
-
-5. log Serial purwarupa 18 November 2026: aki $\pm$12,3~V (SoC estimasi 76 \%), panel tidak mengisi, inverter menyala, kanal dinyalakan dan dimatikan dari \textit{dashboard} (MANUAL) lalu dikembalikan ke AUTO \cite{i-13}.
-
 Uji fungsi 4 November membuktikan logika keputusan pada alat fisik, tetapi belum membuktikan pemanfaatan surplus pada purwarupa, karena tidak ada daya PV yang dipangkas selama uji. Uji yang belum dilakukan tidak diberi angka; statusnya ditulis \textbf{belum diuji} dan menjadi keterbatasan pada Bab~7. Uji 4 November juga masih memakai firmware sebelum perubahan 14 November (ambang lepas SoC 90 \%, tanpa proteksi untuk kanal MANUAL, tanpa riwayat daya AC).
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
@@ -347,7 +335,7 @@ Subbab ini menjelaskan perubahan rancangan dari C-251 ke purwarupa yang dibangun
 
 \textbf{Rancangan C-251.} Surplus dihitung dari daya terukur, S(t) = $P_\mathrm{PV}$ - $P_\mathrm{beban}$ - $P_\mathrm{isi}$, dengan satu PZEM-004T di keluaran inverter. SoC purwarupa ditaksir dari pembagi tegangan dan model neraca energi \cite{i-1}.
 
-\textbf{Masalah.} PZEM-004T di sisi AC hanya mengukur beban, sehingga $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur dan S(t) tidak dapat dihitung. Daya panel yang dipangkas SCC juga tidak terukur oleh sensor apa pun. Pembagi tegangan tidak dapat membedakan aki yang benar-benar penuh dari aki yang tegangannya sedang naik karena diisi, dan tidak memberikan arus untuk menghitung muatan (Subbab~3.2).
+\textbf{Masalah.} PZEM-004T di sisi AC hanya mengukur beban, sehingga $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur dan S(t) tidak dapat dihitung. Daya panel yang dipangkas SCC juga tidak terukur oleh sensor apa pun. Pembagi tegangan tidak dapat membedakan aki yang benar-benar penuh dari aki yang tegangannya sedang naik karena diisi, dan tidak memberikan arus untuk menghitung muatan (Subbab~3.5).
 
 \textbf{Perubahan.} INA226 dengan \textit{shunt} 50~A/75~mV ditambahkan pada kabel negatif aki. Keputusan kendali dipindah ke sisi DC: aki dinyatakan penuh bila tegangan tertahan pada setelan \textit{float} dengan arus ekor kecil, lalu SoC dihitung dengan \textit{Coulomb counting} (Subbab~2.3.2). PZEM-004T tetap dipasang untuk pemantauan beban.
 
