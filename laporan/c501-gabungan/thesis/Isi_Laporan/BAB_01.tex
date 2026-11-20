@@ -334,13 +334,13 @@ Energi diberi nilai dengan tarif PLN Rp1.444,70/kWh walaupun pada Juli 2026 hamp
 Tabel~\ref{tab:a-1-1} merangkum hasil perbandingan. Kolom energi diselamatkan adalah energi yang benar-benar dapat dimanfaatkan per bulan pada kondisi Juli 2026, dibatasi oleh jumlah kurtailmen yang tersedia. Tidak ada alternatif yang dapat menyelamatkan energi melebihi energi yang memang terbuang.
 
 \begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2625\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1312\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1212\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2020\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1114\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2625\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1312\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1212\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2020\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1114\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Perbandingan ekonomi enam alternatif solusi (basis Juli 2026: 36,2 kWh/bulan)}\label{tab:a-1-1}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Investasi awal} & \textbf{Biaya oper./bln} & \textbf{Umur pakai} & \textbf{Energi diselamatkan/bln} & \textbf{Payback} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Alternatif} & \centering\arraybackslash \textbf{Investasi awal} & \centering\arraybackslash \textbf{Biaya oper./bln} & \centering\arraybackslash \textbf{Umur pakai} & \centering\arraybackslash \textbf{Energi diselamatkan/bln} & \centering\arraybackslash \textbf{Payback} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Investasi awal} & \textbf{Biaya oper./bln} & \textbf{Umur pakai} & \textbf{Energi diselamatkan/bln} & \textbf{Payback} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Alternatif} & \centering\arraybackslash \textbf{Investasi awal} & \centering\arraybackslash \textbf{Biaya oper./bln} & \centering\arraybackslash \textbf{Umur pakai} & \centering\arraybackslash \textbf{Energi diselamatkan/bln} & \centering\arraybackslash \textbf{Payback} \\ \hline
 \endhead
 S0 Status quo & Rp0 & Rp0 & -- & 0 kWh & -- \\ \hline
 S1 Tambah baterai & Rp12.000.000 & Rp0 & 120 bln (kalender) & $\leq$ 36,2 kWh & $\geq$ 230 bln \\ \hline
@@ -440,30 +440,30 @@ Tabel~\ref{tab:a-1-2} menilai keenam alternatif pada empat parameter ukur yang s
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Rubrik penilaian alternatif solusi}\label{tab:a-1-2r}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
 \endhead
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Efektivitas teknis (bobot 0,30)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Efektivitas teknis (bobot 0,30)}} \\ \hline
 5 & Menyerap hampir seluruh kurtailmen ($\geq$ 90 \%) tanpa efek samping \\ \hline
 4 & Menyerap sebagian besar kurtailmen, tetapi bergantung pada syarat di luar alat \\ \hline
 3 & Hanya menyerap sebagian kurtailmen (satu beban) atau bergantung pada izin pihak lain \\ \hline
 2 & Mengurangi kurtailmen dengan efek samping, misalnya produksi ikut turun atau beban menyala tanpa surplus \\ \hline
 1 & Tidak mengurangi kurtailmen \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Ekonomi (bobot 0,25)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Ekonomi (bobot 0,25)}} \\ \hline
 5 & Modal kembali dalam 12 bulan atau kurang \\ \hline
 4 & Modal kembali dalam umur pakai \\ \hline
 3 & Modal kembali dalam umur pakai hanya pada skenario terbaik \\ \hline
 2 & Modal kembali setelah umur pakai habis, paling lama 1,5 kali umur pakai \\ \hline
 1 & Modal tidak kembali, manfaat bersih negatif, atau payback lebih dari 1,5 kali umur pakai \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Keselamatan (bobot 0,25)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Keselamatan (bobot 0,25)}} \\ \hline
 5 & Tidak menambah risiko listrik baru, atau perangkatnya bersertifikat \\ \hline
 4 & Menambah perangkat atau energi tersimpan baru yang dilengkapi proteksi, tetapi belum bersertifikat \\ \hline
 3 & Menambah risiko kecil yang dapat dikendalikan dengan prosedur \\ \hline
 2 & Memerlukan izin dan proteksi khusus, atau berjalan tanpa proteksi \\ \hline
 1 & Membahayakan sistem atau penghuni \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Sosial dan kepraktisan (bobot 0,20)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Sosial dan kepraktisan (bobot 0,20)}} \\ \hline
 5 & Tidak mengubah kebiasaan penghuni dan siap pakai \\ \hline
 4 & Praktis, tetapi penghuni perlu mengenal fitur atau prosedur baru \\ \hline
 3 & Mengurangi kenyamanan atau kemampuan sistem \\ \hline
@@ -476,10 +476,10 @@ Tabel~\ref{tab:a-1-2} menilai keenam alternatif pada empat parameter ukur yang s
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks keputusan berbobot alternatif solusi menurut parameter ukur}\label{tab:a-1-2}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Tambah baterai} & \textbf{S2 Kurangi modul surya} & \textbf{S3 Ekspor ke jaringan} & \textbf{S4 Timer statis} & \textbf{S5 Pengalihan beban IoT} & \textbf{S6 Diverter PV komersial} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{S1 Tambah baterai} & \centering\arraybackslash \textbf{S2 Kurangi modul surya} & \centering\arraybackslash \textbf{S3 Ekspor ke jaringan} & \centering\arraybackslash \textbf{S4 Timer statis} & \centering\arraybackslash \textbf{S5 Pengalihan beban IoT} & \centering\arraybackslash \textbf{S6 Diverter PV komersial} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Tambah baterai} & \textbf{S2 Kurangi modul surya} & \textbf{S3 Ekspor ke jaringan} & \textbf{S4 Timer statis} & \textbf{S5 Pengalihan beban IoT} & \textbf{S6 Diverter PV komersial} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{S1 Tambah baterai} & \centering\arraybackslash \textbf{S2 Kurangi modul surya} & \centering\arraybackslash \textbf{S3 Ekspor ke jaringan} & \centering\arraybackslash \textbf{S4 Timer statis} & \centering\arraybackslash \textbf{S5 Pengalihan beban IoT} & \centering\arraybackslash \textbf{S6 Diverter PV komersial} \\ \hline
 \endhead
 Efektivitas teknis (0,30) & 5 & 2 & 3 & 2 & 5 & 3 \\ \hline
 Ekonomi (0,25) & 1 & 1 & 1 & 1 & 4 & 2 \\ \hline
@@ -545,10 +545,10 @@ Alur perhitungan waktu pengembalian modal S5 ditunjukkan pada Gambar~\ref{fig:a-
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.0930\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3488\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2093\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3490\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komponen arus kas modul kendali \textit{load shifting} (S5), basis Juli 2026}\label{tab:a-1-3}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Komponen} & \textbf{Nilai} & \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Sumber} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Kode} & \textbf{Komponen} & \textbf{Nilai} & \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Sumber} \\ \hline
 \endhead
 $C_0$ & Investasi awal: modul kendali 3 kanal dan material pemasangan & Rp1.001.910 & Subbab 4.4.3; Lampiran A R9 \\ \hline
 $E_\mathrm{s}$ & Surplus terserap per bulan & 34,8 kWh & 96,2 \% $\times$ 36,19 kWh; Lampiran A R8 \\ \hline
@@ -571,10 +571,10 @@ Asumsi keuangan disesuaikan dengan kondisi saat laporan disusun (November 2026),
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1662\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2229\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Arus kas terdiskonto S5 selama umur pakai modul kendali (basis Juli 2026, dirangkum per 12 bulan)}\label{tab:a-1-4}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Bulan ke-} & \textbf{Arus kas (Rp)} & \textbf{Jumlah faktor diskonto} & \textbf{Nilai kini (Rp)} & \textbf{Kumulatif (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Bulan ke-} & \centering\arraybackslash \textbf{Arus kas (Rp)} & \centering\arraybackslash \textbf{Jumlah faktor diskonto} & \centering\arraybackslash \textbf{Nilai kini (Rp)} & \centering\arraybackslash \textbf{Kumulatif (Rp)} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Bulan ke-} & \textbf{Arus kas (Rp)} & \textbf{Jumlah faktor diskonto} & \textbf{Nilai kini (Rp)} & \textbf{Kumulatif (Rp)} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Bulan ke-} & \centering\arraybackslash \textbf{Arus kas (Rp)} & \centering\arraybackslash \textbf{Jumlah faktor diskonto} & \centering\arraybackslash \textbf{Nilai kini (Rp)} & \centering\arraybackslash \textbf{Kumulatif (Rp)} \\ \hline
 \endhead
 0 & $-$1.001.910 & 1,0000 & $-$1.001.910 & $-$1.001.910 \\ \hline
 1--12 & 571.311 & 11,629 & 553.638 & $-$448.272 \\ \hline
@@ -594,13 +594,13 @@ Dengan basis Juli 2026, kumulatif nilai kini menjadi positif pada bulan ke-23 (\
 Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap \textit{payback}. Skenario disusun menurut jumlah bulan kurtailmen dalam setahun. Pada bulan kurtailmen, besarnya sama dengan Juli 2026 (36,19 kWh per bulan, Subbab 1.1.2). Bulan lain dianggap tanpa kurtailmen. Rasio serapan 96,2 \% diambil dari simulasi ambang 98 \% pada data Juli. Gambar~\ref{fig:a-1-2} memperlihatkan kurva yang menandai skenario kurtailmen 2, 6, dan 12 bulan per tahun beserta waktu balik modalnya.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Sensitivitas waktu balik modal (\textit{payback}) S5 terhadap jumlah bulan kurtailmen dalam setahun}\label{tab:a-1-5}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Waktu balik modal} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skenario} & \centering\arraybackslash \textbf{Kurtailmen rata-rata (kWh/bln)} & \centering\arraybackslash \textbf{Surplus terserap (kWh/bln)} & \centering\arraybackslash \textbf{Manfaat bersih (Rp/bln)} & \centering\arraybackslash \textbf{Waktu balik modal} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Skenario} & \textbf{Kurtailmen rata-rata (kWh/bln)} & \textbf{Surplus terserap (kWh/bln)} & \textbf{Manfaat bersih (Rp/bln)} & \textbf{Waktu balik modal} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skenario} & \centering\arraybackslash \textbf{Kurtailmen rata-rata (kWh/bln)} & \centering\arraybackslash \textbf{Surplus terserap (kWh/bln)} & \centering\arraybackslash \textbf{Manfaat bersih (Rp/bln)} & \centering\arraybackslash \textbf{Waktu balik modal} \\ \hline
 \endhead
 Kurtailmen 2 bulan/tahun & 6,0 & 5,8 & 5.696 & 176 bulan \\ \hline
 Kurtailmen 3 bulan/tahun & 9,0 & 8,7 & 9.887 & 101 bulan \\ \hline
@@ -622,13 +622,13 @@ Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (96 bu
 Juli 2026 dipakai sebagai basis karena tiga alasan. Pertama, data DESS bulan ini hampir lengkap (8.590 sampel lima menit; 28 dari 31 hari memiliki data siang utuh) dan memuat hari berproduksi tinggi tanpa sampel penuh (8 Juli) yang dibutuhkan sebagai profil referensi; seluruh angka masalah pada Subbab 1.1.2 diturunkan dari bulan yang sama. Kedua, Juli termasuk bulan dengan produksi PV tinggi, ketika surplus siang paling mungkin muncul, sehingga basis ini memberi batas atas manfaat yang jelas: bila S5 tidak layak pada intensitas Juli, S5 juga tidak akan layak pada bulan dengan produksi PV lebih rendah. Ketiga, ketidakpastian jumlah bulan kurtailmen dalam setahun ditangani dengan analisis sensitivitas pada Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} (2 sampai 12 bulan per tahun), sehingga kesimpulan tidak bergantung pada satu angka tahunan. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut \cite{z-Z29}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Ringkasan kurtailmen rumah studi kasus, Juli 2026 (data DESS)}\label{tab:a-1-6}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Keterangan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Parameter} & \textbf{Nilai} & \textbf{Keterangan} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Keterangan} \\ \hline
 \endhead
 Hari data lengkap & 28 dari 31 hari & Hari dengan data siang utuh \\ \hline
 Hari aki penuh & 13 hari & Hari dengan $V_\mathrm{bat}$ $\geq$ 52,5 V (Subbab 1.1.2) \\ \hline

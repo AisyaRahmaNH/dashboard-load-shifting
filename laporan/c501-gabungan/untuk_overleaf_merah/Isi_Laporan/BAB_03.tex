@@ -252,10 +252,10 @@ Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada 
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2618\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2978\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komparasi platform penyimpanan data dan dashboard}\label{tab:a-3-1}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Faktor} & \centering\arraybackslash \textbf{ThingSpeak (cloud)} & \centering\arraybackslash \textbf{Node-RED (self-hosted)} & \centering\arraybackslash \textbf{Firebase + dashboard kustom} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Faktor} & \centering\arraybackslash \textbf{ThingSpeak (cloud)} & \centering\arraybackslash \textbf{Node-RED (self-hosted)} & \centering\arraybackslash \textbf{Firebase + dashboard kustom} \\ \hline
 \endhead
 Penyiapan & Sangat mudah, tanpa server & Perlu server 24 jam, broker, basis data & Sedang: perlu menulis aplikasi web \\ \hline
 Data langsung & Selang minimum \textcolor{red}{$\approx$}15 s & Bebas & Bebas (MQTT langsung ke peramban) \\ \hline
@@ -479,42 +479,42 @@ EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{\textcolor{red}{Rubrik penilaian platform penyimpanan dan \textit{dashboard}}}\label{tab:a-3-2r}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Skor}} & \textbf{\textcolor{red}{Definisi}} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{\textcolor{red}{Skor}} & \centering\arraybackslash \textbf{\textcolor{red}{Definisi}} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Skor}} & \textbf{\textcolor{red}{Definisi}} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{\textcolor{red}{Skor}} & \centering\arraybackslash \textbf{\textcolor{red}{Definisi}} \\ \hline
 \endhead
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Keamanan dan hak akses per peran (bobot 0,25)}}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{\textcolor{red}{Keamanan dan hak akses per peran (bobot 0,25)}}} \\ \hline
 \textcolor{red}{5} & \textcolor{red}{Hak akses per peran ditegakkan di server secara bawaan} \\ \hline
 \textcolor{red}{4} & \textcolor{red}{Hak akses per peran tersedia, tetapi perlu konfigurasi tambahan yang sudah teruji} \\ \hline
 \textcolor{red}{3} & \textcolor{red}{Pembatasan per peran harus disusun sendiri dan belum teruji} \\ \hline
 \textcolor{red}{2} & \textcolor{red}{Hanya kunci API atau kanal privat tanpa pemisahan peran} \\ \hline
 \textcolor{red}{1} & \textcolor{red}{Tanpa pengamanan akses} \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Kendali manual \textit{real-time} dan integrasi MQTT (bobot 0,25)}}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{\textcolor{red}{Kendali manual \textit{real-time} dan integrasi MQTT (bobot 0,25)}}} \\ \hline
 \textcolor{red}{5} & \textcolor{red}{Kendali kanal dua arah langsung melalui MQTT dan dibatasi per peran} \\ \hline
 \textcolor{red}{4} & \textcolor{red}{Kendali kanal melalui MQTT tersedia, tetapi tanpa pembatasan peran bawaan} \\ \hline
 \textcolor{red}{3} & \textcolor{red}{Kendali tersedia, tetapi dengan jeda atau melalui perantara tambahan} \\ \hline
 \textcolor{red}{2} & \textcolor{red}{Hanya pemantauan dengan kendali sangat terbatas} \\ \hline
 \textcolor{red}{1} & \textcolor{red}{Tidak ada kendali kanal} \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Biaya operasional (bobot 0,15)}}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{\textcolor{red}{Biaya operasional (bobot 0,15)}}} \\ \hline
 \textcolor{red}{5} & \textcolor{red}{Rp0 dalam kuota gratis yang jauh di atas kebutuhan} \\ \hline
 \textcolor{red}{4} & \textcolor{red}{Gratis, tetapi kuotanya mendekati kebutuhan} \\ \hline
 \textcolor{red}{3} & \textcolor{red}{Biaya berlangganan kecil} \\ \hline
 \textcolor{red}{2} & \textcolor{red}{Memerlukan server berbayar atau perangkat yang menyala 24 jam} \\ \hline
 \textcolor{red}{1} & \textcolor{red}{Biaya tinggi} \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Kemudahan pengembangan dan pemeliharaan (bobot 0,15)}}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{\textcolor{red}{Kemudahan pengembangan dan pemeliharaan (bobot 0,15)}}} \\ \hline
 \textcolor{red}{5} & \textcolor{red}{Siap pakai tanpa pemrograman dan tanpa server} \\ \hline
 \textcolor{red}{4} & \textcolor{red}{Sedikit konfigurasi dan tanpa server} \\ \hline
 \textcolor{red}{3} & \textcolor{red}{Aplikasi harus ditulis sendiri, tetapi tanpa server yang dirawat} \\ \hline
 \textcolor{red}{2} & \textcolor{red}{Server, broker, dan basis data harus dirawat sendiri} \\ \hline
 \textcolor{red}{1} & \textcolor{red}{Seluruh infrastruktur harus dikembangkan dan dirawat sendiri} \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Penyimpanan riwayat (bobot 0,10)}}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{\textcolor{red}{Penyimpanan riwayat (bobot 0,10)}}} \\ \hline
 \textcolor{red}{5} & \textcolor{red}{Tanpa batas praktis karena basis datanya milik sendiri} \\ \hline
 \textcolor{red}{4} & \textcolor{red}{Leluasa dalam kuota yang jauh di atas kebutuhan} \\ \hline
 \textcolor{red}{3} & \textcolor{red}{Dibatasi kuota pesan atau selang minimum} \\ \hline
 \textcolor{red}{2} & \textcolor{red}{Riwayat sangat terbatas} \\ \hline
 \textcolor{red}{1} & \textcolor{red}{Tanpa riwayat} \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{\textcolor{red}{Fleksibilitas tampilan (bobot 0,10)}}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{\textcolor{red}{Fleksibilitas tampilan (bobot 0,10)}}} \\ \hline
 \textcolor{red}{5} & \textcolor{red}{Tampilan dapat dirancang bebas} \\ \hline
 \textcolor{red}{4} & \textcolor{red}{Komponen baku yang dapat dikustomisasi luas} \\ \hline
 \textcolor{red}{3} & \textcolor{red}{Simpul \textit{dashboard} baku dengan kustomisasi terbatas} \\ \hline
@@ -527,10 +527,10 @@ EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2097\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{\textcolor{red}{Matriks keputusan berbobot platform penyimpanan dan \textit{dashboard}}}\label{tab:a-3-2}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Kriteria (bobot)}} & \textbf{\textcolor{red}{ThingSpeak}} & \textbf{\textcolor{red}{Node-RED}} & \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{\textcolor{red}{Kriteria (bobot)}} & \centering\arraybackslash \textbf{\textcolor{red}{ThingSpeak}} & \centering\arraybackslash \textbf{\textcolor{red}{Node-RED}} & \centering\arraybackslash \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{\textcolor{red}{Kriteria (bobot)}} & \textbf{\textcolor{red}{ThingSpeak}} & \textbf{\textcolor{red}{Node-RED}} & \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{\textcolor{red}{Kriteria (bobot)}} & \centering\arraybackslash \textbf{\textcolor{red}{ThingSpeak}} & \centering\arraybackslash \textbf{\textcolor{red}{Node-RED}} & \centering\arraybackslash \textbf{\textcolor{red}{Firebase + kustom}} \\ \hline
 \endhead
 \textcolor{red}{Keamanan dan hak akses per peran (0,25)} & \textcolor{red}{2} & \textcolor{red}{3} & \textcolor{red}{5} \\ \hline
 \textcolor{red}{Kendali manual \textit{real-time} dan integrasi MQTT (0,25)} & \textcolor{red}{1} & \textcolor{red}{4} & \textcolor{red}{5} \\ \hline

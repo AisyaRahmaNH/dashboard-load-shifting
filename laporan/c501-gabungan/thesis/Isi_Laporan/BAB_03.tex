@@ -252,10 +252,10 @@ Tabel~\ref{tab:a-3-1} membandingkan ketiga platform berdasarkan sifat masing-mas
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2618\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2978\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Komparasi platform penyimpanan data dan dashboard}\label{tab:a-3-1}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Faktor} & \centering\arraybackslash \textbf{ThingSpeak (cloud)} & \centering\arraybackslash \textbf{Node-RED (self-hosted)} & \centering\arraybackslash \textbf{Firebase + dashboard kustom} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{ThingSpeak (cloud)} & \textbf{Node-RED (self-hosted)} & \textbf{Firebase + dashboard kustom} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Faktor} & \centering\arraybackslash \textbf{ThingSpeak (cloud)} & \centering\arraybackslash \textbf{Node-RED (self-hosted)} & \centering\arraybackslash \textbf{Firebase + dashboard kustom} \\ \hline
 \endhead
 Penyiapan & Sangat mudah, tanpa server & Perlu server 24 jam, broker, basis data & Sedang: perlu menulis aplikasi web \\ \hline
 Data langsung & Selang minimum $\approx$15 s & Bebas & Bebas (MQTT langsung ke peramban) \\ \hline
@@ -478,42 +478,42 @@ Matriks keputusan berbobot untuk platform penyimpanan dan \textit{dashboard} dis
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Rubrik penilaian platform penyimpanan dan \textit{dashboard}}\label{tab:a-3-2r}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
 \endhead
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Keamanan dan hak akses per peran (bobot 0,25)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Keamanan dan hak akses per peran (bobot 0,25)}} \\ \hline
 5 & Hak akses per peran ditegakkan di server secara bawaan \\ \hline
 4 & Hak akses per peran tersedia, tetapi perlu konfigurasi tambahan yang sudah teruji \\ \hline
 3 & Pembatasan per peran harus disusun sendiri dan belum teruji \\ \hline
 2 & Hanya kunci API atau kanal privat tanpa pemisahan peran \\ \hline
 1 & Tanpa pengamanan akses \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kendali manual \textit{real-time} dan integrasi MQTT (bobot 0,25)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Kendali manual \textit{real-time} dan integrasi MQTT (bobot 0,25)}} \\ \hline
 5 & Kendali kanal dua arah langsung melalui MQTT dan dibatasi per peran \\ \hline
 4 & Kendali kanal melalui MQTT tersedia, tetapi tanpa pembatasan peran bawaan \\ \hline
 3 & Kendali tersedia, tetapi dengan jeda atau melalui perantara tambahan \\ \hline
 2 & Hanya pemantauan dengan kendali sangat terbatas \\ \hline
 1 & Tidak ada kendali kanal \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Biaya operasional (bobot 0,15)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Biaya operasional (bobot 0,15)}} \\ \hline
 5 & Rp0 dalam kuota gratis yang jauh di atas kebutuhan \\ \hline
 4 & Gratis, tetapi kuotanya mendekati kebutuhan \\ \hline
 3 & Biaya berlangganan kecil \\ \hline
 2 & Memerlukan server berbayar atau perangkat yang menyala 24 jam \\ \hline
 1 & Biaya tinggi \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kemudahan pengembangan dan pemeliharaan (bobot 0,15)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Kemudahan pengembangan dan pemeliharaan (bobot 0,15)}} \\ \hline
 5 & Siap pakai tanpa pemrograman dan tanpa server \\ \hline
 4 & Sedikit konfigurasi dan tanpa server \\ \hline
 3 & Aplikasi harus ditulis sendiri, tetapi tanpa server yang dirawat \\ \hline
 2 & Server, broker, dan basis data harus dirawat sendiri \\ \hline
 1 & Seluruh infrastruktur harus dikembangkan dan dirawat sendiri \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Penyimpanan riwayat (bobot 0,10)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Penyimpanan riwayat (bobot 0,10)}} \\ \hline
 5 & Tanpa batas praktis karena basis datanya milik sendiri \\ \hline
 4 & Leluasa dalam kuota yang jauh di atas kebutuhan \\ \hline
 3 & Dibatasi kuota pesan atau selang minimum \\ \hline
 2 & Riwayat sangat terbatas \\ \hline
 1 & Tanpa riwayat \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Fleksibilitas tampilan (bobot 0,10)}} \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Fleksibilitas tampilan (bobot 0,10)}} \\ \hline
 5 & Tampilan dapat dirancang bebas \\ \hline
 4 & Komponen baku yang dapat dikustomisasi luas \\ \hline
 3 & Simpul \textit{dashboard} baku dengan kustomisasi terbatas \\ \hline
@@ -526,10 +526,10 @@ Matriks keputusan berbobot untuk platform penyimpanan dan \textit{dashboard} dis
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2097\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks keputusan berbobot platform penyimpanan dan \textit{dashboard}}\label{tab:a-3-2}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{ThingSpeak} & \centering\arraybackslash \textbf{Node-RED} & \centering\arraybackslash \textbf{Firebase + kustom} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{ThingSpeak} & \centering\arraybackslash \textbf{Node-RED} & \centering\arraybackslash \textbf{Firebase + kustom} \\ \hline
 \endhead
 Keamanan dan hak akses per peran (0,25) & 2 & 3 & 5 \\ \hline
 Kendali manual \textit{real-time} dan integrasi MQTT (0,25) & 1 & 4 & 5 \\ \hline
