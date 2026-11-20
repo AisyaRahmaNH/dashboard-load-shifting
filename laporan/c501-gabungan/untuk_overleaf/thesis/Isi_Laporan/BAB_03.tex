@@ -256,7 +256,7 @@ Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada 
 
 \subsection{Komparasi Platform Penyimpanan dan Dashboard}\label{sec:3.4.4}
 
-Tabel~\ref{tab:a-3-1} membandingkan ketiga platform berdasarkan sifat masing-masing, lalu Tabel~\ref{tab:a-3-2} merangkum penilaian kualitatifnya terhadap kebutuhan di awal subbab. Keamanan dan kendali manual menjadi pertimbangan utama karena berkaitan langsung dengan keselamatan beban.
+Tabel~\ref{tab:a-3-1} membandingkan ketiga platform berdasarkan sifat masing-masing, lalu Tabel~\ref{tab:a-3-2} menilainya terhadap kebutuhan di awal subbab dengan matriks keputusan berbobot berskor 1--5, sama dengan matriks pada Subbab~\ref{sec:3.6}. Keamanan dan kendali manual diberi bobot terbesar (masing-masing 0,25) karena berkaitan langsung dengan keselamatan beban.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2618\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2978\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -278,24 +278,27 @@ Kepemilikan data & Pihak ketiga & Penuh di pengguna & Pihak ketiga (ekspor JSON 
 \end{longtable}
 \endgroup
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2096\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Penilaian kualitatif platform penyimpanan dan dashboard}\label{tab:a-3-2}\\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2096\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Matriks keputusan berbobot platform penyimpanan dan dashboard}\label{tab:a-3-2}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{ThingSpeak} & \textbf{Node-RED} & \textbf{Firebase + kustom} \\ \hline
 \endhead
-Keamanan \& hak akses per peran & Buruk & Sedang & Baik \\ \hline
-Kendali manual realtime \& integrasi MQTT & Buruk & Baik & Baik \\ \hline
-Biaya operasional & Murah (gratis nonkomersial) & Mahal (server 24 jam) & Murah (gratis) \\ \hline
-Fleksibilitas tampilan & Buruk & Sedang & Baik \\ \hline
-Penyimpanan riwayat & Sedang & Baik & Baik \\ \hline
-Kemudahan pengembangan \& pemeliharaan & Baik & Buruk & Sedang \\ \hline
-\textbf{Kesimpulan} & Tidak dipilih & Tidak dipilih & \textbf{Paling dipilih} \\ \hline
+Keamanan \& hak akses per peran (0,25) & 2 & 3 & 5 \\ \hline
+Kendali manual realtime \& integrasi MQTT (0,25) & 1 & 4 & 5 \\ \hline
+Biaya operasional (0,15) & 5 & 2 & 5 \\ \hline
+Kemudahan pengembangan \& pemeliharaan (0,15) & 5 & 2 & 3 \\ \hline
+Penyimpanan riwayat (0,10) & 3 & 5 & 4 \\ \hline
+Fleksibilitas tampilan (0,10) & 2 & 3 & 5 \\ \hline
+\textbf{Skor terbobot} & \textbf{2,75} & \textbf{3,15} & \textbf{4,60} \\ \hline
 \end{longtable}
 \endgroup
-Berdasarkan perbandingan tersebut, Firebase dengan \textit{dashboard} web kustom dipilih dengan justifikasi berikut.
+\begin{equation}\label{eq:a-3-1}
+(0{,}25 \times 5) + (0{,}25 \times 5) + (0{,}15 \times 5) + (0{,}15 \times 3) + (0{,}10 \times 4) + (0{,}10 \times 5) = 4{,}60
+\end{equation}
+Firebase dengan \textit{dashboard} kustom memperoleh skor tertinggi (4,60), jauh di atas Node-RED (3,15) dan ThingSpeak (2,75). ThingSpeak paling mudah disiapkan dan gratis, tetapi tidak memiliki hak akses per peran maupun kendali kanal. Node-RED unggul dalam penyimpanan riwayat karena basis datanya milik sendiri, tetapi memerlukan server yang menyala 24 jam beserta biaya dan perawatannya. Firebase hanya kalah pada kemudahan pengembangan, karena aplikasi webnya harus ditulis sendiri. Firebase dengan \textit{dashboard} web kustom karena itu dipilih dengan justifikasi berikut.
 
 \begin{enumerate}
 \item Hak akses per peran ditegakkan di server oleh Security Rules, sehingga kendali kanal dan perubahan pengaturan tidak dapat dilakukan tamu walaupun memanggil basis data secara langsung.
@@ -341,7 +344,7 @@ Batas 2 \% ini berorde sama dengan penalti 1,04 \% pada C-251 (1,5 kW $\times$ 1
 
 \subsection{Kecilnya Nilai Tambah Peramalan terhadap Kendali Reaktif}\label{sec:3.5.3}
 
-C-251 mengutip bahwa strategi \textit{persistence}, yaitu menganggap kondisi berikutnya sama dengan kondisi sekarang, hanya sekitar 4,4 \% lebih buruk dibanding peramalan sempurna. Terlepas dari angka itu, batas atas manfaat peramalan pada sistem ini dapat dihitung sendiri: peramalan sempurna paling banyak memulihkan energi yang hilang selama jeda reaktif ($\leq$ 2,5 Wh per kejadian, Persamaan 3.1) dan menghindari pinjaman aki yang memang disengaja ($\leq$ 7 Wh, Persamaan 3.2). Sebaliknya, peramalan menambah pemodelan, kebutuhan data cuaca, dan ketergantungan pada internet, padahal lintasan keputusan sistem ini dirancang tetap berjalan tanpa internet (Subbab 4.2.4). C-251 sudah menetapkan bahwa peramalan baru dipertimbangkan bila pengujian lapangan menunjukkan kehilangan akibat jeda reaktif melebihi 5 \% kurtailmen; ketentuan itu tetap dipakai.
+C-251 mengutip bahwa strategi \textit{persistence}, yaitu menganggap kondisi berikutnya sama dengan kondisi sekarang, hanya sekitar 4,4 \% lebih buruk dibanding peramalan sempurna. Terlepas dari angka itu, batas atas manfaat peramalan pada sistem ini dapat dihitung sendiri: peramalan sempurna paling banyak memulihkan energi yang hilang selama jeda reaktif ($\leq$ 2,5 Wh per kejadian, Persamaan~\ref{eq:h-3-1}) dan menghindari pinjaman aki yang memang disengaja ($\leq$ 7 Wh, Persamaan~\ref{eq:h-3-2}). Sebaliknya, peramalan menambah pemodelan, kebutuhan data cuaca, dan ketergantungan pada internet, padahal lintasan keputusan sistem ini dirancang tetap berjalan tanpa internet (Subbab 4.2.4). C-251 sudah menetapkan bahwa peramalan baru dipertimbangkan bila pengujian lapangan menunjukkan kehilangan akibat jeda reaktif melebihi 5 \% kurtailmen; ketentuan itu tetap dipakai.
 
 
 \setcounter{subsection}{3}

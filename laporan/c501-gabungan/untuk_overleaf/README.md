@@ -27,11 +27,13 @@ Skrip: `skrip/overleaf/perbaikan_bagian_aisya.py`, `bersihkan_pm2.py`; versi mer
 | Bab 1.5 | "hampir lengkap (28 dari 31 hari)"; sel S5 Tabel 1.9 (sekitar 21 bulan, impas lebih dari 3,1 bulan/tahun); baris "S5 paling dipilih" dihapus; Narasumber 2 merujuk Lampiran B; alasan rasio 96,2 %; kalimat tambahan impor PLN; baris kurtailmen 2 bulan di Tabel 1.12; 22,5 jam (Tabel 1.2 dan 1.13); "anomali A6" dihapus; ± diganti "sekitar"/≈ |
 | Bab 2.9.3–2.9.4 | Catatan "ditulis Aisya" dihapus; sitasi Firebase, batas Spark, Vercel dibetulkan |
 | Bab 3.4 | Sitasi Node-RED (a-A45) dan ThingSpeak (a-A26) dibetulkan |
-| Bab 4 | Semua rujukan Gambar/Tabel/Persamaan memakai `ef`; nomor uji Tabel 4.2 dibetulkan; prioritas dan pelepasan bertingkat sesuai firmware 18 Nov; catatan internal, nama orang, dan kode log diganti sitasi; angka aki (162 Wh, 1,3 jam, 125 W); Tabel 4.12 rapi; NASA POWER dan PZEM-017 diberi sitasi; 3,2 -> 3,1 jam; ± yang berarti "kira-kira" diganti "sekitar"/≈ (toleransi seperti 5 V ± 5 % tetap) |
+| Bab 4 | Semua rujukan Gambar/Tabel/Persamaan memakai `
+ef`; nomor uji Tabel 4.2 dibetulkan; prioritas dan pelepasan bertingkat sesuai firmware 18 Nov; catatan internal, nama orang, dan kode log diganti sitasi; angka aki (162 Wh, 1,3 jam, 125 W); Tabel 4.12 rapi; NASA POWER dan PZEM-017 diberi sitasi; 3,2 -> 3,1 jam; ± yang berarti "kira-kira" diganti "sekitar"/≈ (toleransi seperti 5 V ± 5 % tetap) |
 | Bab 5, 7 | Sitasi Open-Meteo; 3,2 -> 3,1 jam |
 | Lampiran | Baris R7, R13, P2, P3, P6, P8, P10, P13, P14; judul Lampiran B; Lampiran C menjadi tabel 4 kolom |
 | Intisari, Ringkasan | Pelepasan bertingkat, pemutus MANUAL 11,5 V, 3,1 jam, bahasa "sekitar" |
 | Referensi | a-A30 = dokumen SPEC/uji tim; a-A5 (duplikat) dihapus; a-A45 Node-RED dan a-A46 NASA POWER ditambahkan |
+| **Skor 1–5 (seperti Zhafran)** | Tabel 1.9 (S1–S6) dan Tabel 3.5 (platform dashboard) diganti matriks keputusan berbobot skor 1–5: baris kriteria (bobot), baris skor terbobot, persamaan contoh (1.13, 3.1), dan dasar skor. Hasil: S5 4,30 (S1 3,75; S6 3,65); Firebase 4,60 (Node-RED 3,15; ThingSpeak 2,75). Judul 1.5.3 menjadi "Matriks Keputusan Berbobot per Parameter Ukur". Rujukan "Persamaan 3.1/3.2" di 3.5.3 diganti `ef` karena nomornya bergeser |
 | Gambar | `a_02.png` diperbarui (anotasi "≥ 3,1 bulan" tanpa ±) |
 
 Hasil kompilasi (bersih dan merah): 0 sitasi [?], 0 rujukan tak terdefinisi. Satu peringatan lama di luar bagian Aisya: label ganda `tab:5-2-7b` (Bab 5.2.7).

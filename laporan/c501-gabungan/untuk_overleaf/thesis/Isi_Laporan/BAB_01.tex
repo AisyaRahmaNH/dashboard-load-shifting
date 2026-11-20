@@ -427,28 +427,37 @@ Perangkat \textit{PV power diverter} impor seharga sekitar Rp7,5 juta hanya mela
 
 \setcounter{subsection}{2}
 
-\subsection{Matriks Kelebihan dan Kekurangan per Parameter Ukur}\label{sec:1.5.3}
+\subsection{Matriks Keputusan Berbobot per Parameter Ukur}\label{sec:1.5.3}
 
-Tabel~\ref{tab:a-1-2} menilai keenam alternatif pada empat parameter ukur yang sama dengan C-251. Kolom ekonomi diperbarui; kolom efektivitas teknis kini memakai hasil simulasi \textit{replay} alih-alih estimasi kapasitas serap.
+Tabel~\ref{tab:a-1-2} menilai keenam alternatif pada empat parameter ukur yang sama dengan C-251 memakai matriks keputusan berbobot dengan skor 1--5, sama dengan matriks pada Subbab~\ref{sec:3.6}. Skor 1 berarti alternatif sangat tidak memenuhi kriteria, skor 3 cukup, dan skor 5 sangat memenuhi. Bobot terbesar (0,30) diberikan pada efektivitas teknis karena tujuan utama adalah menyerap surplus PV; ekonomi dan keselamatan masing-masing 0,25; sosial dan kepraktisan 0,20. Skor ekonomi diturunkan dari payback pada Tabel~\ref{tab:a-1-1}, sedangkan skor efektivitas teknis S5 memakai hasil simulasi \textit{replay}.
 
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1386\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2376\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2178\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2079\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1981\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Matriks alternatif solusi menurut parameter ukur (penilaian kualitatif)}\label{tab:a-1-2}\\
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Matriks keputusan berbobot alternatif solusi menurut parameter ukur}\label{tab:a-1-2}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Tambah baterai} & \textbf{S2 Kurangi modul surya} & \textbf{S3 Ekspor ke jaringan} & \textbf{S4 Timer statis} & \textbf{S5 Pengalihan beban IoT} & \textbf{S6 Diverter PV komersial} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Tambah baterai} & \textbf{S2 Kurangi modul surya} & \textbf{S3 Ekspor ke jaringan} & \textbf{S4 Timer statis} & \textbf{S5 Pengalihan beban IoT} & \textbf{S6 Diverter PV komersial} \\ \hline
 \endhead
-S1 Tambah baterai & Baik: dapat menyimpan seluruh kurtailmen & Buruk/mahal: modal tidak kembali dalam umur pakai & Baik: tanpa perubahan perilaku & Baik: tanpa sirkuit AC baru \\ \hline
-S2 Kurangi modul surya & Sedang: puncak turun, produksi ikut turun & Buruk: kerugian jauh lebih besar daripada masalah & Sedang & Baik \\ \hline
-S3 Ekspor ke jaringan & Baik bila legal & Buruk: tidak diperhitungkan dalam tagihan & Baik & Sedang: perlu izin dan proteksi \textit{anti-islanding} \\ \hline
-S4 Timer statis & Buruk: buta cuaca dan kondisi aki & Buruk: biaya penggantian dan pemburukan aki lebih besar daripada manfaat & Buruk: perlu setel ulang manual & Sedang: tanpa proteksi \\ \hline
-S5 Pengalihan beban IoT & Baik: hampir seluruh surplus terserap (simulasi) & Baik: kembali modal sekitar 21 bulan; tetap dalam umurnya bila kurtailmen terjadi lebih dari 3,1 bulan per tahun & Baik: ada kendali manual dan pemantauan & Baik: proteksi tegangan rendah kanal AUTO dan pemutus keras kanal MANUAL; relai 30 A berisolasi optokopler, sirkuit dilindungi MCB rumah; PUIL 2011 \\ \hline
-S6 Diverter PV komersial & Sedang: satu beban saja & Buruk/mahal & Baik: \textit{plug and play} & Baik: bersertifikat \\ \hline
+Efektivitas teknis (0,30) & 5 & 2 & 3 & 2 & 5 & 3 \\ \hline
+Ekonomi (0,25) & 1 & 1 & 1 & 1 & 4 & 2 \\ \hline
+Keselamatan (0,25) & 4 & 5 & 2 & 2 & 4 & 5 \\ \hline
+Sosial / kepraktisan (0,20) & 5 & 3 & 4 & 2 & 4 & 5 \\ \hline
+\textbf{Skor terbobot} & \textbf{3,75} & \textbf{2,70} & \textbf{2,45} & \textbf{1,75} & \textbf{4,30} & \textbf{3,65} \\ \hline
 \end{longtable}
 \endgroup
-S5 tetap menjadi alternatif terbaik secara teknis dan merupakan satu-satunya yang dapat dikembangkan untuk beban jamak serta dipantau dari jarak jauh. Namun keunggulannya tidak lagi bersandar pada penghematan tagihan; alasannya dirinci pada Subbab 1.5.5.
+\begin{equation}\label{eq:a-1-13}
+(0{,}30 \times 5) + (0{,}25 \times 4) + (0{,}25 \times 4) + (0{,}20 \times 4) = 4{,}30
+\end{equation}
+S5 memperoleh skor terbobot tertinggi (4,30), disusul S1 (3,75) dan S6 (3,65). Dasar skornya sebagai berikut.
+\begin{itemize}
+\item \textbf{Efektivitas teknis.} S1 dan S5 bernilai 5 karena dapat menyerap hampir seluruh kurtailmen (S5: 34,8 dari 36,2 kWh/bulan pada simulasi). S6 bernilai 3 karena hanya melayani satu beban. S3 bernilai 3 karena energi hanya tersalur bila ekspor legal dan diizinkan. S2 menurunkan puncak sekaligus produksi, dan S4 buta cuaca serta kondisi aki, sehingga keduanya bernilai 2.
+\item \textbf{Ekonomi.} S5 bernilai 4: modal kembali sekitar 21 bulan dan tetap dalam umur pakai 96 bulan bila kurtailmen terjadi lebih dari 3,1 bulan per tahun. S6 bernilai 2 karena payback 148 bulan melewati umur pakainya. S1 ($\geq$ 230 bulan), S2 (rugi netto), S3 (tidak diperhitungkan dalam tagihan), dan S4 (biaya penggantian aki lebih besar daripada manfaat) bernilai 1.
+\item \textbf{Keselamatan.} S2 dan S6 (bersertifikat) bernilai 5. S1 bernilai 4 karena tidak menambah sirkuit AC baru, tetapi menambah bank aki. S5 bernilai 4: kanal AUTO dilindungi proteksi tegangan rendah, kanal MANUAL dilindungi pemutus keras, relai 30 A berisolasi optokopler, dan sirkuit dilindungi MCB rumah sesuai PUIL 2011, tetapi modul belum bersertifikat. S3 (perlu izin dan proteksi \textit{anti-islanding}) dan S4 (tanpa proteksi) bernilai 2.
+\item \textbf{Sosial dan kepraktisan.} S1 dan S6 bernilai 5 karena tidak mengubah kebiasaan penghuni dan siap pakai. S3 bernilai 4. S5 bernilai 4 karena tersedia kendali manual dan pemantauan dari jarak jauh, tetapi penghuni perlu mengenal \textit{dashboard}. S2 bernilai 3, dan S4 bernilai 2 karena jadwalnya harus disetel ulang secara manual.
+\end{itemize}
+S5 juga satu-satunya alternatif yang dapat dikembangkan untuk beban jamak serta dipantau dari jarak jauh. Namun keunggulannya tidak bersandar pada penghematan tagihan; alasannya dirinci pada Subbab~\ref{sec:1.5.5}.
 
 
 \setcounter{subsection}{3}
