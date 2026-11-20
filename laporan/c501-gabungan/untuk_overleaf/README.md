@@ -11,7 +11,7 @@ Folder ini berisi set lengkap `.tex`; timpa semuanya. Versi bertanda merah (hany
 ## Gambar yang wajib diunggah ke folder `fig`
 
 `a_01.png`, `a_02.png`, `a_03.png`, `a_13.png` (versi di Overleaf masih lama).
-`a_alur_payback.png` sudah sama. `a_14.png` tidak dipakai lagi (validasi satelit dihapus dari 4.3.5.7).
+`a_alur_payback.png` sudah sama. `a_14.png`, `a_17.png`, dan `a_19.png` tidak dipakai lagi.
 
 ## Perubahan
 
@@ -24,6 +24,8 @@ Folder ini berisi set lengkap `.tex`; timpa semuanya. Versi bertanda merah (hany
 | Subbab 4.3.5 (tanpa cuaca) | Baris "profil cuaca" di tabel teknologi menjadi "profil PV"; kalimat Kartu Cuaca di 4.3.5.5 dihapus; di 4.3.5.7 kategori hari cerah/berawan/mendung, jumlah hari cerah, paragraf validasi satelit/reanalisis, dan Gambar a_14 dihapus; referensi a-A46 dihapus (tidak dikutip lagi) |
 | Tanpa sebutan cuaca (semua bagian Aisya) | Bab 1.5: musim/cerah/mendung diganti "produksi PV tinggi/rendah", sumber radiasi simulasi tidak disebut; Bab 4: "indeks langit cerah" menjadi "indeks produksi PV" dan "profil PV acuan" ($P_\mathrm{acuan}$), batasan "Cuaca" menjadi "Waktu pengujian", "layanan awan" menjadi "layanan cloud"; 5.1.9 tanpa kartu cuaca; 5.1.10 kesetaraan hari dari data inverter saja; Intisari dan Ringkasan tanpa istilah cuaca; referensi Open-Meteo (a-A34) dihapus |
 | Judul miring | `HalamanAwal.tex`: sampul dan halaman pengesahan memakai `\@judul`/`\@title` dari `Data_Capstone.tex`, sehingga *Load Shifting* dan *Excess Energy* miring |
+| Nama payback yang jelas | Gambar 1.7 (`a_02.png`) dibuat ulang: label "Kurtailmen 12 bln/tahun (skenario dasar) → balik modal 21 bulan" (bukan "Perkiraan 1 tahun: 21 bln"), sumbu "Jumlah bulan kurtailmen dalam setahun" dan "Waktu balik modal (bulan)", zona layak/tidak layak, batas 3,1 bulan per tahun. Tabel 1.12/1.13: kolom "Waktu balik modal", baris "Kurtailmen 12 bulan/tahun (skenario dasar)", satuan "bulan" |
+| Lampiran D | Tangkapan layar Beranda mode gelap dan Beranda ponsel dihapus; tersisa galat masuk, Log Kejadian + unduh CSV, dan konsol EMQX |
 | Lampiran A | P3 menyebut dashboard tidak mengirim config |
 | Intisari | Istilah teknis diganti uraian awam, C-251 dijelaskan, hasil uji lapangan indikatif (300 kata) |
 | Ringkasan | Catatan bahwa dua hari uji tidak sepenuhnya setara |

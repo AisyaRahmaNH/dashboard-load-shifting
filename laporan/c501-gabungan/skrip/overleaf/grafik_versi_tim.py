@@ -51,24 +51,30 @@ fig.savefig(f"{OUT}/a_01.png")
 plt.close(fig)
 
 # ------------------------------------------------------------------ a_02
-fig, ax = plt.subplots(figsize=(9.2, 4.8), dpi=150)
+fig, ax = plt.subplots(figsize=(9.6, 5.2), dpi=150)
 b = np.linspace(2, 12, 300)
-ax.plot(b, payback(b), color=BIRU, lw=2.2, label="Payback sederhana S5")
-ax.axhline(96, color=MERAH, ls="--", lw=1.3, label="Umur modul 96 bulan")
-impas = 12 * (C0 / 96 + PARASIT) / KOTOR          # +-3,1 bulan per tahun (26 %)
+impas = 12 * (C0 / 96 + PARASIT) / KOTOR          # sekitar 3,1 bulan kurtailmen per tahun
+# latar: kiri batas = modal tidak kembali dalam umur modul, kanan = kembali dalam umur modul
+ax.axvspan(1.5, impas, color=MERAH, alpha=0.06, lw=0)
+ax.axvspan(impas, 12.5, color="#2E8B57", alpha=0.06, lw=0)
+ax.text((1.5 + impas) / 2, 6, "tidak balik modal\ndalam umur modul", ha="center", va="bottom", fontsize=9, color=MERAH)
+ax.text(8.6, 192, "balik modal dalam umur modul", ha="center", va="top", fontsize=9, color="#2E7D4F")
+ax.plot(b, payback(b), color=BIRU, lw=2.2, label="Waktu balik modal (payback) S5")
+ax.axhline(96, color=MERAH, ls="--", lw=1.3, label="Umur modul kendali: 96 bulan (8 tahun)")
 ax.axvline(impas, color="#777777", ls=":", lw=1.2)
-ax.text(impas + 0.12, 150, f"impas dalam umur:\n≥ {impas:.1f} bulan\nper tahun".replace(".", ","), fontsize=9.5, color="#555555", va="top")
-for bln, label, off in ((2, "Perkiraan 2 bulan", (10, 2)), (6, "Perkiraan 6 bulan", (-20, 12)), (12, "Perkiraan 1 tahun", (-150, 12))):
+ax.text(impas + 0.12, 150, f"Batas layak:\nkurtailmen ≥ {impas:.1f}\nbulan per tahun".replace(".", ","), fontsize=9.5, color="#555555", va="top")
+for bln, label, off in ((2, "Kurtailmen 2 bln/tahun", (12, -6)),
+                        (6, "Kurtailmen 6 bln/tahun", (-30, 14)),
+                        (12, "Kurtailmen 12 bln/tahun\n(skenario dasar)", (-205, 16))):
     v = payback(bln)
     ax.plot([bln], [v], "o", color=BIRU, ms=7)
-    ax.annotate(f"{label}: {v:.0f} bln", (bln, v), textcoords="offset points", xytext=off, fontsize=10.5)
+    ax.annotate(f"{label}\n→ balik modal {v:.0f} bulan", (bln, v), textcoords="offset points", xytext=off, fontsize=9.5)
 ax.set_xlim(1.5, 12.5)
 ax.set_ylim(0, 200)
-ax.set_xticks([2, 4, 6, 8, 10, 12])
-ax.set_xticklabels(["2", "4", "6", "8", "10", "12\n(1 tahun)"])
-ax.set_xlabel("Perkiraan lama kurtailmen dalam setahun (bulan)")
-ax.set_ylabel("Payback (bulan)")
-ax.legend(frameon=False, loc="upper right")
+ax.set_xticks([2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12])
+ax.set_xlabel("Jumlah bulan kurtailmen dalam setahun")
+ax.set_ylabel("Waktu balik modal (bulan)")
+ax.legend(frameon=False, loc="upper right", bbox_to_anchor=(1.0, 0.9), fontsize=10)
 fig.tight_layout()
 fig.savefig(f"{OUT}/a_02.png")
 plt.close(fig)
