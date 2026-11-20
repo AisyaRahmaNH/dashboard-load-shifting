@@ -323,6 +323,8 @@ Kriteria IABEE 2 menuntut alternatif solusi disebutkan dan dievaluasi menurut pa
 \end{equation}
 Waktu pengembalian modal (\textit{payback}) dihitung dalam bulan pada skenario dasar, yaitu kurtailmen terjadi sepanjang tahun dengan intensitas Juli 2026 (36,19 kWh/bulan). Anggapan ini adalah batas atas, karena Juli berada pada musim kemarau, sedangkan pada musim hujan hari cerah lebih sedikit sehingga aki diperkirakan lebih jarang mencapai penuh. Pengaruh jumlah bulan kurtailmen dalam setahun diuji pada analisis sensitivitas Subbab 1.5.5.
 
+Energi diberi nilai dengan tarif PLN Rp1.444,70/kWh walaupun pada Juli 2026 hampir seluruh sampel tercatat tanpa tegangan PLN (Subbab~\ref{sec:1.5.5}). Karena itu Rp52.283/bulan dibaca sebagai nilai ekonomi energi yang terselamatkan, yaitu energi yang pada hari lain harus diambil dari aki atau diimpor dari PLN, bukan sebagai penghematan tagihan tunai.
+
 
 \setcounter{subsection}{0}
 
@@ -341,7 +343,7 @@ Tabel~\ref{tab:a-1-1} merangkum hasil perbandingan. Kolom energi diselamatkan ad
 \endhead
 S0 Status quo & Rp0 & Rp0 & -- & 0 kWh & -- \\ \hline
 S1 Tambah baterai & Rp12.000.000 & Rp0 & 120 bln (kalender) & $\leq$ 36,2 kWh & $\geq$ 230 bln \\ \hline
-S2 Kurangi modul surya & $-$Rp1.050.000 & Rp0 & -- & $-$183,6 kWh (rugi netto) & negatif \\ \hline
+S2 Kurangi modul surya & Rp0 & Rp0 & -- & $-$183,6 kWh (rugi netto) & negatif \\ \hline
 S3 Ekspor ke jaringan & Rp3--6 juta & Rp0 & 240 bln & 0 kWh (Rp0) & tak berlaku \\ \hline
 S4 Timer statis & Rp225.000 & Rp100.514 & 36 bln & $\leq$ 36,2 kWh & tidak kembali \\ \hline
 S5 Pengalihan beban IoT & Rp1.001.910 & Rp2.687 & 96 bln & 34,8 kWh terserap (simulasi) & 21 bln \\ \hline
@@ -379,7 +381,7 @@ Melepas 3 dari 9 modul menghilangkan sepertiga produksi sepanjang hari, bukan ha
 \begin{equation}\label{eq:a-1-5}
 \frac{219{,}8 - 36{,}2}{36{,}2} = 5{,}1\ \text{kali nilai masalah}
 \end{equation}
-Kerugian bersihnya sekitar 183,6 kWh atau sekitar Rp265 ribu per bulan. Karena produksi dan konsumsi rumah hampir seimbang, setiap kWh produksi yang hilang harus digantikan aki atau impor PLN. Alternatif ini menyelesaikan gejala dengan merusak aset dan menurunkan ketahanan sistem pada hari mendung.
+Kerugian bersihnya sekitar 183,6 kWh atau sekitar Rp265 ribu per bulan. Karena produksi dan konsumsi rumah hampir seimbang, setiap kWh produksi yang hilang harus digantikan aki atau impor PLN. Alternatif ini menyelesaikan gejala dengan merusak aset dan menurunkan ketahanan sistem pada hari mendung. Melepas modul tidak memerlukan biaya perangkat, sehingga investasinya ditulis Rp0; nilai jual kembali tiga modul tidak diperhitungkan karena tidak ada harga bekas yang dapat diverifikasi.
 
 
 \subjudul{S3 -- Ekspor ke jaringan}
@@ -398,6 +400,7 @@ Biaya bulanannya Rp22.500 (pemburukan, 54 $\times$ 416,67) ditambah Rp78.014 (pe
 
 
 \subjudul{S5 -- Pengalihan beban IoT (JDSS EMS)}
+JDSS EMS adalah nama sistem manajemen energi (\textit{energy management system}, EMS) yang dikembangkan tim pada proyek ini.
 
 Investasi awal adalah modul kendali tiga kanal beserta material pemasangannya, Rp1.001.910 (Subbab 4.4.3, Lampiran A R9); panel, inverter, aki, dan beban tidak termasuk karena sudah ada di rumah, dan pemasangan dikerjakan sendiri tanpa jasa tukang. Biaya operasional adalah konsumsi daya modul kendali sendiri selama 31 hari:
 

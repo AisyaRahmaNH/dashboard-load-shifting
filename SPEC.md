@@ -2394,4 +2394,5 @@ akhir menggantikan `logo-a02*`.
 | 20 Nov 2026 | Claude | Keputusan Aisya: analisis enam alternatif tetap di Bab 1 (Subbab 1.5); pemindahan ke Bab 3 dibatalkan (7.101) |
 | 20 Nov 2026 | Claude | C-501 perbaikan bagian Aisya dari daftar tinjauan (Bab 1.5, 2.9.3–2.9.4, 3.4, Bab 4, Lampiran A–C, Intisari, Ringkasan, Referensi): rujukan `
 | 20 Nov 2026 | Claude | C-501 permintaan Aisya: tabel penilaian kualitatif (Tabel 1.9 S1–S6, Tabel 3.5 platform dashboard) diganti matriks keputusan berbobot skor 1–5 seperti Subbab 3.6; S5 4,30, Firebase 4,60 (7.101) |
+| 20 Nov 2026 | Claude | C-501 perbaikan bagian Aisya dari QC Naskah V.0.1 (Ivan): Bab 4 disamakan dengan firmware 18 Nov (MANUAL saat proteksi, ts ms, langkah 3 dashboard = syarat lepas), 230 V, rujukan 5.2.7/5.1.10/4.2.3, Tabel 4.23 arus terukur, 4.3.5.7 indeks langit cerah; Bab 1.5 S2 Rp0, JDSS EMS, nilai tarif; Lampiran A; Intisari awam (7.101) |
 ef`, sitasi, catatan internal dihapus, angka disamakan dengan firmware 18 Nov, ± bermakna "kira-kira" diganti "sekitar" (7.101) |

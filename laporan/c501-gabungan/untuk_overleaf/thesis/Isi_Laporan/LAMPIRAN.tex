@@ -1,6 +1,6 @@
 \lampiran{A}{DAFTAR ASUMSI, NILAI, DAN SUMBER}
 
-Aturan tim: setiap angka masuk tabel ini lebih dulu, lalu bab lain mengutip kodenya. Kode \textbf{R} untuk rumah studi kasus, \textbf{P} untuk purwarupa, dan \textbf{D} untuk analisis dampak.
+Tabel ini menghimpun angka yang dipakai di beberapa bab beserta sumbernya; bab lain merujuk angka tersebut dengan kodenya. Kode \textbf{R} untuk rumah studi kasus, \textbf{P} untuk purwarupa, dan \textbf{D} untuk analisis dampak.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|}
@@ -29,7 +29,7 @@ R14 & Tambahan impor PLN akibat beban AUTO & $\approx$1,8 kWh/bulan pada basis k
 \multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Purwarupa}} \\ \hline
 P1 & Panel surya & 50 Wp; $V_\mathrm{mp}$ 18,24 V; $I_\mathrm{mp}$ 2,75 A; $I_\mathrm{sc}$ 2,87 A & Lembar data ST Solar SP050W-36-M \\ \hline
 P2 & Kapasitas aki & 3 $\times$ 12 V 9 Ah = 27 Ah (324 Wh pada 12 V nominal) & Firmware KAPASITAS\_AH \\ \hline
-P3 & Tegangan \textit{float}; ambang sinkron & 13,6 V; 13,5 V & Firmware floatV (dapat diubah lewat MQTT \textit{config}) \\ \hline
+P3 & Tegangan \textit{float}; ambang sinkron & 13,6 V; 13,5 V & Firmware floatV (dapat diubah lewat MQTT \textit{config}; \textit{dashboard} versi akhir tidak mengirimnya) \\ \hline
 P4 & Arus ekor sinkron & $\leq$ 0,54 A (2 \%C) selama 3 menit; batal \textgreater{} 0,70 A & Firmware \\ \hline
 P5 & Efisiensi cas; Peukert; \textit{deadband} & 0,90; k = 1,15 di atas 1,35 A; 0,05 A & Firmware \\ \hline
 P6 & Batas PENUH; ambang lepas & Status PENUH lepas \textless{} 98 \%; pemanas dan LED lepas bila SoC \textless{} 98 \% atau V \textless{} 12,7 V (P7), pompa bila SoC \textless{} 90 \%; satu kanal per 6 s & Firmware 18 Nov BATAS\_LEPAS\_SOC \\ \hline
@@ -47,7 +47,7 @@ P17 & Pemetaan relai & CH1 pompa GPIO33, CH2 pemanas GPIO25, CH3 LED GPIO26, CH4
 P18 & Mode uji (Serial) & Tambah V $\geq$ 12,5 V; lepas V \textless{} 12,2 V; tunggu 10 s; hanya di RAM & Firmware 18 Nov \\ \hline
 P19 & Arus catu PCB (perkiraan) & Relai OFF $\approx$0,15 A; 3 relai ON $\approx$0,36 A; puncak $\approx$0,48 A & Tabel~\ref{tab:h-4-5} \\ \hline
 \multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Analisis dampak}} \\ \hline
-D1 & Faktor emisi sistem Jamali & 0,87 tCO\textsubscript{2}/MWh (sementara) & \cite{h-H16} \\ \hline
+D1 & Faktor emisi sistem Jamali & 0,87 tCO\textsubscript{2}/MWh & \cite{h-H16} \\ \hline
 D2 & Biaya produksi PLTD 2023 & Rp8.748/kWh & IEEFA melalui \cite{h-H14} \\ \hline
 D3 & BPP wilayah non-interkoneksi & Rp2.500--3.000/kWh & \cite{h-H14} \\ \hline
 \end{longtable}
