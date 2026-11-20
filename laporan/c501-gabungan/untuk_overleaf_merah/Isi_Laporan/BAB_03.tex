@@ -42,7 +42,7 @@ S1 Tambah baterai & Satu modul 48 V 100 Ah (4,8 kWh) dipasang paralel pada bank 
 S2 Kurangi modul surya & Tiga dari sembilan modul (1,65 kWp) dilepas & Pasif: produksi turun sepertiga sepanjang hari, bukan hanya pada jam surplus & Tidak ada \\ \hline
 S3 Ekspor ke jaringan & Inverter dioperasikan dalam mode ekspor dengan meter ekspor--impor & Saat baterai penuh, inverter mengalirkan kelebihan daya ke jaringan dengan proteksi \textit{anti-islanding} & Izin dan meter ekspor dari PLN \\ \hline
 S4 Timer statis & Timer mekanik dipasang pada stopkontak setiap beban & JIKA jam berada dalam jadwal MAKA beban ON, SELAIN ITU beban OFF; kondisi baterai dan cuaca tidak dibaca & Jam saja \\ \hline
-S5 Pengalihan beban IoT (JDSS EMS) & ESP32 membaca kondisi baterai dan mengendalikan relai pada setiap beban; status dan perintah lewat MQTT ke \textit{dashboard} & CSTC v2: JIKA baterai PENUH (tegangan tertahan pada \textit{float} dan arus ekor kecil selama 3 menit) MAKA tambah satu beban setiap 60 s menurut prioritas; JIKA SoC \textless{} 98 \% atau tegangan turun MAKA lepas beban prioritas terendah; proteksi tegangan rendah memutus semua kanal & Tegangan dan arus baterai \\ \hline
+S5 Pengalihan beban IoT & ESP32 membaca kondisi baterai dan mengendalikan relai pada setiap beban; status dan perintah lewat MQTT ke \textit{dashboard} & CSTC v2: JIKA baterai PENUH (tegangan tertahan pada \textit{float} dan arus ekor kecil selama 3 menit) MAKA tambah satu beban setiap 60 s menurut prioritas; JIKA SoC \textless{} 98 \% atau tegangan turun MAKA lepas beban prioritas terendah; proteksi tegangan rendah memutus semua kanal & Tegangan dan arus baterai \\ \hline
 S6 Diverter PV komersial & Perangkat tertutup mengatur daya ke satu beban resistif (pemanas) & Kendali proporsional kontinu: daya pemanas dinaikkan atau diturunkan mengikuti surplus yang terbaca pada sensor arus di titik sambungan & Sensor arus di titik sambungan \\ \hline
 \end{longtable}
 \endgroup
@@ -73,12 +73,12 @@ Tabel~\ref{tab:a-1-1} merangkum hasil perbandingan. Kolom energi diselamatkan ad
 \rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Investasi awal} & \textbf{Biaya oper./bln} & \textbf{Umur pakai} & \textbf{Energi diselamatkan/bln} & \textbf{Payback} \\ \hline
 \endhead
 S0 Status quo & Rp0 & Rp0 & -- & 0 kWh & -- \\ \hline
-S1 Tambah baterai 4,8 kWh & Rp12.000.000 & Rp0 & 120 bln (kalender) & $\leq$ 36,2 kWh & $\geq$ 230 bln \\ \hline
-S2 Kurangi 3 modul PV & $-$Rp1.050.000 & Rp0 & -- & $-$183,6 kWh (rugi netto) & negatif \\ \hline
+S1 Tambah baterai & Rp12.000.000 & Rp0 & 120 bln (kalender) & $\leq$ 36,2 kWh & $\geq$ 230 bln \\ \hline
+S2 Kurangi modul surya & $-$Rp1.050.000 & Rp0 & -- & $-$183,6 kWh (rugi netto) & negatif \\ \hline
 S3 Ekspor ke jaringan & Rp3--6 juta & Rp0 & 240 bln & 0 kWh (Rp0) & tak berlaku \\ \hline
 S4 Timer statis & Rp225.000 & Rp100.514 & 36 bln & $\leq$ 36,2 kWh & tidak kembali \\ \hline
-S5 Load shifting IoT (JDSS EMS) & Rp1.001.910 & Rp2.687 & 96 bln & 34,8 kWh terserap (simulasi) & 21 bln \\ \hline
-S6 Diverter komersial & Rp7.500.000 & Rp1.667 & 120 bln & $\leq$ 36,2 kWh & 148 bln \\ \hline
+S5 Pengalihan beban IoT & Rp1.001.910 & Rp2.687 & 96 bln & 34,8 kWh terserap (simulasi) & 21 bln \\ \hline
+S6 Diverter PV komersial & Rp7.500.000 & Rp1.667 & 120 bln & $\leq$ 36,2 kWh & 148 bln \\ \hline
 \end{longtable}
 \endgroup
 Dibanding C-251, payback seluruh alternatif memanjang. Penyebabnya bukan perubahan harga perangkat, melainkan basis masalah yang ternyata jauh lebih kecil setelah dihitung dari satu bulan data penuh, bukan ekstrapolasi 10 hari; investasi S5 sendiri tetap $\pm$Rp1,0 juta (Subbab 4.4.3). Pada basis Juli 2026, hanya S5 yang modalnya kembali sebelum umur pakainya habis (21 dari 96 bulan); S1 dan S6 baru kembali modal setelah umur pakainya terlampaui, dan S4 tidak pernah kembali modal. Karena basis ini merupakan batas atas, keunggulan ekonomi S5 pun bergantung pada berapa bulan dalam setahun kurtailmen benar-benar terjadi. Konsekuensi temuan ini terhadap arah solusi dibahas pada akhir \textcolor{red}{Subbab 3.2.4}.
@@ -88,7 +88,7 @@ Dibanding C-251, payback seluruh alternatif memanjang. Penyebabnya bukan perubah
 \subsection{Turunan Perhitungan Tiap Alternatif}\label{sec:1.5.2}
 
 
-\subjudul{S1 -- Ekspansi kapasitas baterai}
+\subjudul{S1 -- Tambah baterai}
 
 Penambahan satu modul 48 V 100 Ah (4,8 kWh) seharga Rp12.000.000 menurut keterangan Narasumber 1 (Lampiran A, R12). Modul tambahan hanya terisi pada saat kurtailmen, sehingga energi yang dapat disimpannya paling banyak sama dengan seluruh energi terkurtailmen:
 
@@ -101,7 +101,7 @@ Penambahan satu modul 48 V 100 Ah (4,8 kWh) seharga Rp12.000.000 menurut keteran
 Umur kalender baterai LiFePO4 sekitar 10 tahun (120 bulan), sehingga modul habis umur jauh sebelum modalnya kembali. Asumsi optimistis C-251 (4,8 kWh setiap hari) tidak relevan karena pada Juli 2026 aki hanya penuh 13 dari 31 hari, dengan rata-rata $\pm$2,8 kWh terbuang per hari penuh.
 
 
-\subjudul{S2 -- Pengurangan jumlah modul surya}
+\subjudul{S2 -- Kurangi modul surya}
 
 Melepas 3 dari 9 modul menghilangkan sepertiga produksi sepanjang hari, bukan hanya pada jam surplus. Dengan produksi PV terukur Juli 2026 sebesar 659,3 kWh (Lampiran A, R6):
 
@@ -114,12 +114,12 @@ Melepas 3 dari 9 modul menghilangkan sepertiga produksi sepanjang hari, bukan ha
 Kerugian bersihnya $\pm$183,6 kWh atau $\pm$Rp265 ribu per bulan. Karena produksi dan konsumsi rumah hampir seimbang, setiap kWh produksi yang hilang harus digantikan aki atau impor PLN. Alternatif ini menyelesaikan gejala dengan merusak aset dan menurunkan ketahanan sistem pada hari mendung.
 
 
-\subjudul{S3 -- Ekspor kelebihan energi ke jaringan}
+\subjudul{S3 -- Ekspor ke jaringan}
 
 Gugur secara regulasi. Peraturan Menteri ESDM Nomor 2 Tahun 2024 \cite{i-4} menetapkan bahwa kelebihan energi listrik dari PLTS Atap yang masuk ke jaringan pemegang IUPTLU tidak diperhitungkan dalam penentuan jumlah tagihan pelanggan (Pasal 13). Nilai ekonomi ekspor adalah Rp0, sementara biaya konversi ke konfigurasi \textit{on-grid} dan perizinannya tetap harus dikeluarkan.
 
 
-\subjudul{S4 -- Timer statis atau mekanik}
+\subjudul{S4 -- Timer statis}
 
 Tiga timer mekanik seharga Rp75.000 per unit. Timer buta terhadap cuaca dan kondisi aki: pada hari aki tidak penuh, beban tetap menyala dan mengambil energi dari baterai. Pada Juli 2026 terdapat 18 hari aki tidak penuh. Bila timer menjalankan beban 3 kWh per hari (asumsi), 54 kWh/bulan diambil dari aki dan harus diganti, sedangkan biaya pemburukan baterai dihitung dari harga modul dan umur siklusnya:
 
@@ -129,7 +129,7 @@ c_\mathrm{siklus} = \frac{12.000.000}{6.000 \times 4{,}8} = \text{Rp}416{,}67\ \
 Biaya bulanannya Rp22.500 (pemburukan, 54 $\times$ 416,67) ditambah Rp78.014 (penggantian energi aki, 54 $\times$ 1.444,70), yaitu Rp100.514/bulan. Manfaat brutonya paling banyak Rp52.283/bulan, sehingga manfaat bersihnya negatif, sekitar $-$Rp48 ribu/bulan.
 
 
-\subjudul{S5 -- Pengalihan beban otomatis berbasis IoT (JDSS EMS)}
+\subjudul{S5 -- Pengalihan beban IoT (JDSS EMS)}
 
 Investasi awal adalah modul kendali tiga kanal beserta material pemasangannya, Rp1.001.910 (Subbab 4.4.3, Lampiran A R9); panel, inverter, aki, dan beban tidak termasuk karena sudah ada di rumah, dan pemasangan dikerjakan sendiri tanpa jasa tukang. Biaya operasional adalah konsumsi daya modul kendali sendiri selama 31 hari:
 
@@ -320,27 +320,26 @@ Hasil penguraian teknis pada Subbab~\ref{sec:3.0} dan analisis ekonomi pada Subb
 
 \subsection{Matriks Kelebihan dan Kekurangan per Parameter Ukur}\label{sec:1.5.3}
 
-Tabel~\ref{tab:a-1-2} menilai keenam alternatif pada empat parameter ukur yang sama dengan C-251. Kolom ekonomi diperbarui; kolom efektivitas teknis kini memakai hasil simulasi \textit{replay} alih-alih estimasi kapasitas serap.
+Langkah pertama menilai keenam alternatif secara kualitatif pada empat parameter ukur yang sama dengan C-251, yaitu efektivitas teknis, ekonomi, sosial dan kepraktisan, serta keselamatan (Tabel~\ref{tab:a-1-2}). Setiap sel diberi penilaian Baik, Sedang, atau Buruk beserta alasannya. Dibanding C-251, kolom ekonomi memakai hasil Subbab~\ref{sec:1.5} dan kolom efektivitas teknis memakai hasil simulasi \textit{replay}. Keempat parameter ini dipakai lagi dengan nama yang sama sebagai kriteria penilaian berbobot pada Subbab~\ref{sec:3.00.3}.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1386\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2376\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2178\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2079\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1981\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks alternatif solusi menurut parameter ukur (penilaian kualitatif)}\label{tab:a-1-2}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial dan kepraktisan} & \textbf{Keselamatan} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial / kepraktisan} & \textbf{Keselamatan} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Alternatif} & \textbf{Efektivitas teknis} & \textbf{Ekonomi} & \textbf{Sosial dan kepraktisan} & \textbf{Keselamatan} \\ \hline
 \endhead
-S1 Baterai & Baik: dapat menyimpan seluruh kurtailmen & Buruk/mahal: modal tidak kembali dalam umur pakai & Baik: tanpa perubahan perilaku & Baik: tanpa sirkuit AC baru \\ \hline
-S2 Kurangi PV & Sedang: puncak turun, produksi ikut turun & Buruk: kerugian jauh lebih besar daripada masalah & Sedang & Baik \\ \hline
-S3 Ekspor & Baik bila legal & Buruk: tidak diperhitungkan dalam tagihan & Baik & Sedang: perlu izin dan proteksi \textit{anti-islanding} \\ \hline
-S4 Timer & Buruk: buta cuaca dan kondisi aki & Buruk: biaya penggantian dan pemburukan aki lebih besar daripada manfaat & Buruk: perlu setel ulang manual & Sedang: tanpa proteksi \\ \hline
-S5 IoT & Baik: hampir seluruh surplus terserap (simulasi) & Baik: kembali modal $\pm$21 bulan; tetap dalam umurnya bila kurtailmen terjadi $\geq$ $\pm$3 bulan per tahun & Baik: ada kendali manual dan pemantauan & Baik: proteksi tegangan rendah semua kanal; relai 30 A berisolasi optokopler, sirkuit dilindungi MCB rumah; PUIL 2011 \\ \hline
-S6 Diverter & Sedang: satu beban saja & Buruk/mahal & Baik: \textit{plug and play} & Baik: bersertifikat \\ \hline
-\textbf{Kesimpulan} &  &  &  & \textbf{S5 paling dipilih} \\ \hline
+S1 Tambah baterai & Baik: dapat menyimpan seluruh kurtailmen & Buruk: modal tidak kembali dalam umur pakai (230 dari 120 bulan) & Sedang: tanpa perubahan perilaku, tetapi surplus tidak dapat diarahkan ke beban produktif & Baik: tanpa sirkuit AC baru \\ \hline
+S2 Kurangi modul surya & Sedang: puncak turun, produksi ikut turun & Buruk: kerugian jauh lebih besar daripada masalah & Sedang: tanpa perubahan perilaku & Baik: tanpa sirkuit baru \\ \hline
+S3 Ekspor ke jaringan & Baik bila legal & Buruk: tidak diperhitungkan dalam tagihan & Baik: tanpa perubahan perilaku & Sedang: perlu izin dan proteksi \textit{anti-islanding} \\ \hline
+S4 Timer statis & Buruk: buta cuaca dan kondisi baterai & Buruk: biaya penggantian energi dan keausan baterai lebih besar daripada manfaat & Buruk: perlu setel ulang manual & Sedang: tanpa proteksi baterai \\ \hline
+S5 Pengalihan beban IoT & Baik: hampir seluruh surplus terserap (simulasi) & Baik: kembali modal $\pm$21 bulan; tetap dalam umurnya bila kurtailmen terjadi $\geq$ $\pm$3 bulan per tahun & Baik: beban jamak berprioritas, kendali manual, dan pemantauan & Baik: proteksi tegangan rendah semua kanal; relai 30 A berisolasi optokopler, sirkuit dilindungi MCB rumah; PUIL 2011 \\ \hline
+S6 Diverter PV komersial & Sedang: satu beban resistif saja & Buruk: modal kembali setelah umur pakai habis (148 dari 120 bulan) & Sedang: \textit{plug and play}, tetapi hanya satu beban dan tertutup & Baik: bersertifikat \\ \hline
 \end{longtable}
 \endgroup
-S5 tetap menjadi alternatif terbaik secara teknis dan merupakan satu-satunya yang dapat dikembangkan untuk beban jamak serta dipantau dari jarak jauh. Namun keunggulannya tidak lagi bersandar pada penghematan tagihan; alasannya dirinci pada \textcolor{red}{Subbab 3.2.4}.
+Penilaian kualitatif ini menjadi dasar dua langkah berikutnya. Kolom ekonomi dan keselamatan dipertajam menjadi syarat wajib pada Subbab~\ref{sec:3.00.2}, sedangkan keempat parameter dikonversi menjadi skor angka pada Subbab~\ref{sec:3.00.3}.
 
 \setcounter{subsection}{1}
 
@@ -377,23 +376,23 @@ Penyaringan menggugurkan tiga alternatif. S2 menyelesaikan gejala dengan merugik
 
 \subsection{Penilaian Berbobot Alternatif yang Lolos}\label{sec:3.00.3}
 
-Tahap ketiga menilai S1, S5, dan S6 dengan lima kriteria berbobot dan skor 1--5, dengan 5 sebagai nilai terbaik. Bobot terbesar diberikan pada kelayakan ekonomi, karena alternatif yang modalnya tidak kembali dalam umur pakainya tidak akan dipilih pemilik rumah walaupun secara teknis bekerja. Skor ekonomi ditentukan dari rasio \textit{payback} terhadap umur pakai: rasio $\leq$ 0,25 diberi skor 5, 0,25--0,5 skor 4, 0,5--1 skor 3, 1--1,5 skor 2, dan di atas 1,5 skor 1. Dengan aturan ini S5 memperoleh skor 5 (21 dari 96 bulan, rasio 0,22), S6 skor 2 (148 dari 120 bulan, rasio 1,23), dan S1 skor 1 (230 dari 120 bulan, rasio 1,92). Empat kriteria lainnya dinilai dari hasil penguraian pada Tabel~\ref{tab:a-3-alt1} dan dari plafon biaya purwarupa Rp3.000.000.
+Tahap ketiga menilai S1, S5, dan S6 dengan lima kriteria berbobot dan skor 1--5, dengan 5 sebagai nilai terbaik. Bobot terbesar diberikan pada kelayakan ekonomi, karena alternatif yang modalnya tidak kembali dalam umur pakainya tidak akan dipilih pemilik rumah walaupun secara teknis bekerja. Skor ekonomi ditentukan dari rasio \textit{payback} terhadap umur pakai: rasio $\leq$ 0,25 diberi skor 5, 0,25--0,5 skor 4, 0,5--1 skor 3, 1--1,5 skor 2, dan di atas 1,5 skor 1. Dengan aturan ini S5 memperoleh skor 5 (21 dari 96 bulan, rasio 0,22), S6 skor 2 (148 dari 120 bulan, rasio 1,23), dan S1 skor 1 (230 dari 120 bulan, rasio 1,92). Tiga kriteria berikutnya, yaitu efektivitas teknis, keselamatan, serta sosial dan kepraktisan, diturunkan dari penilaian kualitatif pada Tabel~\ref{tab:a-1-2} dengan aturan Baik = 4--5, Sedang = 3, dan Buruk = 1--2; angka dalam satu rentang dibedakan oleh alasan yang tertulis pada tabel tersebut. Kriteria kelima, kelayakan pengerjaan, ditambahkan pada tahap ini karena purwarupa harus dapat dibangun dalam plafon Rp3.000.000 dan rentang waktu Capstone.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4600\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1800\linewidth-2\tabcolsep-1.2pt\relax}|}
 \caption{Matriks keputusan berbobot alternatif solusi yang lolos penyaringan}\label{tab:a-3-alt3}\\
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Baterai} & \textbf{S5 IoT} & \textbf{S6 Diverter} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Tambah baterai} & \textbf{S5 Pengalihan beban IoT} & \textbf{S6 Diverter PV komersial} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Baterai} & \textbf{S5 IoT} & \textbf{S6 Diverter} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{S1 Tambah baterai} & \textbf{S5 Pengalihan beban IoT} & \textbf{S6 Diverter PV komersial} \\ \hline
 \endhead
-Kelayakan ekonomi: \textit{payback} terhadap umur pakai (0,30) & 1 & 5 & 2 \\ \hline
-Efektivitas penyerapan surplus menjadi kerja berguna (0,20) & 5 & 4 & 3 \\ \hline
-Perlindungan baterai dan keselamatan (0,20) & 4 & 5 & 4 \\ \hline
-Fleksibilitas beban dan kendali oleh penghuni (0,15) & 2 & 5 & 2 \\ \hline
-Dapat diwujudkan dalam plafon biaya dan waktu Capstone (0,15) & 2 & 5 & 2 \\ \hline
-\textbf{Skor terbobot} & \textbf{2,70} & \textbf{4,80} & \textbf{2,60} \\ \hline
+Ekonomi: \textit{payback} terhadap umur pakai (0,30) & 1 & 5 & 2 \\ \hline
+Efektivitas teknis: surplus terserap menjadi kerja berguna (0,20) & 5 & 4 & 3 \\ \hline
+Keselamatan: perlindungan baterai dan instalasi (0,20) & 4 & 5 & 4 \\ \hline
+Sosial dan kepraktisan: beban jamak dan kendali penghuni (0,15) & 3 & 5 & 3 \\ \hline
+Kelayakan pengerjaan: plafon biaya dan waktu Capstone (0,15) & 2 & 5 & 2 \\ \hline
+\textbf{Skor terbobot} & \textbf{2,85} & \textbf{4,80} & \textbf{2,75} \\ \hline
 \end{longtable}
 \endgroup
 

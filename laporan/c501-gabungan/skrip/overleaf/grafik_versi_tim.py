@@ -26,7 +26,7 @@ assert round(payback(12), 1) == 21.0 and round(payback(6)) == 45 and round(payba
 
 # ------------------------------------------------------------------ a_01
 fig, ax = plt.subplots(figsize=(10.13, 5.12), dpi=150)
-nama = ["S1 Tambah\nbaterai", "S4 Timer\nstatis", "S5 JDSS EMS\n(rumah)", "S6 Diverter\nkomersial"]
+nama = ["S1 Tambah\nbaterai", "S4 Timer\nstatis", "S5 Pengalihan\nbeban IoT", "S6 Diverter\nPV komersial"]
 pb = [230, None, 21, 148]
 umur = [120, 36, 96, 120]
 x = np.arange(len(nama))
