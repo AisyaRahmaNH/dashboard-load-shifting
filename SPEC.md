@@ -8,7 +8,7 @@
 > **Jangan pernah menulis password, API key rahasia, atau isi file `.env` di sini.** Repo ini
 > bisa dibaca anggota tim dan AI. Cukup tulis *nama* variabelnya.
 
-Terakhir diperbarui: **16 Nov 2026**
+Terakhir diperbarui: **1 Des 2026**
 
 ---
 
@@ -2016,6 +2016,18 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - Gambar a_01, a_02, a_03, a_13, a_14 di Overleaf masih versi lama; harus diunggah dari `untuk_overleaf/fig`.
 - Perlu keputusan tim: nama asli Narasumber 1 kini tertulis di Bab 1 (sebelumnya disamarkan atas permintaan narasumber, Tabel 1.5); diagram `zh_alur_metodeB.png` menulis "30 hari" (Juli = 31 hari); nomor revisi di pengesahan masih 00 padahal ada V.0.1.
 
+### 7.102 Jeda kendali dashboard → relai diukur dari kode (1 Des 2026)
+
+- `src/services/jedaKendali.ts` (baru): jeda = t_status − t_kirim, keduanya `performance.now()` di peramban. t_kirim saat
+  perintah MANUAL ON/OFF diterbitkan; t_status saat pesan `status` ESP32 tiba dengan kanal itu MANUAL dan `on` sesuai
+  perintah. Pulang-pergi peramban → EMQX → ESP32 → relai → EMQX → peramban, jadi batas atas jeda dashboard → relai; tidak
+  perlu sinkron jam. Tanpa balasan sesuai dalam 10 s = gagal. Statistik 100 perintah terakhir (rata-rata, P95, min–maks).
+- Hanya saat `state.sumber === "mqtt"` (admin/anggota ke ESP32 asli). Kartu **Jeda Kendali Dashboard → Relai** di bawah
+  tiga kanal halaman Kontrol Beban (tombol Salin data dan Reset), tidak tampil untuk tamu.
+- **Belum diukur di alat.** Cara uji: ESP32 menyala dan online, login admin/anggota, tekan MANUAL ON lalu MANUAL OFF
+  bergantian ≥ 20 kali per kanal (beri jeda ±2 s), catat rata-rata dan P95. Angka ini menggantikan 0,09 s (stopwatch) di
+  laporan C-601 setelah diukur.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2404,3 +2416,4 @@ akhir menggantikan `logo-a02*`.
 | 20 Nov 2026 | Claude | C-501 zip (3)(4): isi zip tidak diubah; hanya urutan entri Referensi.tex disusun menurut kutipan pertama ([1]–[69] berurutan, z-Z30 dan z-Z36 tidak dikutip di akhir). Catatan: zip gagal kompilasi karena salinan terpotong Subbab 4.3.5 di BAB_04 baris 901–938 (tidak diperbaiki atas permintaan) (7.101) |
 | 20 Nov 2026 | Claude | C-501 zip (3)(4): HalamanAwal.tex kembali memuat halaman pengesahan hasil pindaian (`fig/Halaman_Pengesahan.pdf`, tidak di-push); isi lain zip tetap (7.101) |
 | 1 Des 2026 | Claude | C-601 Aisya (laporan individu) di `laporan/c601-aisya/`: template C601, Bab 1-6 dari bagian Aisya di C-501, Bab 7 kontribusi (peran manajer proyek organik, sebutan "penulis"/"anggota tim lainnya", grafik dan tabel commit asli, bukti B1-B8), Lampiran A tangkapan WhatsApp (tempat gambar), referensi Grid Neutral; tanpa sebutan cuaca, data 12 bulan, atau ESP32 palsu; zip di `C:\capstone\C601_Aisya_A-02.zip` (7.101) |
+| 1 Des 2026 | Claude | Dashboard: kartu Jeda Kendali Dashboard → Relai di Kontrol Beban (`jedaKendali.ts`, pulang-pergi perintah MANUAL → balasan status ESP32, rata-rata & P95); belum diukur di alat (7.102) |
