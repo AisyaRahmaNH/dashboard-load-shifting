@@ -54,7 +54,6 @@ s = baca(p)
 penanda = B + "setcounter{section}{5}\n\n" + B + "section{Kendali Histeresis dan Pembatas Siklus}"
 assert s.count(penanda) == 1
 k = s.index(penanda)
-s = s[:k] + bahan("b2_diverter.tex").strip("\n") + "\n\n" + s[k:]
 s = s.rstrip("\n") + "\n" + bahan("b2_akhir.tex")
 tulis(p, s)
 
@@ -93,7 +92,8 @@ tulis(os.path.join(IL, "LAMPIRAN.tex"), lamp.rstrip("\n") + "\n\n" + bahan("lamp
 # ---------- Main ----------
 for f in ("Data_Capstone.tex", "DTETI_CP_C601.cls"):
     shutil.copy(os.path.join(BAHAN, f), os.path.join(MAIN, f))
-shutil.copy(os.path.join(BAHAN, "Revisi_00.tex"), os.path.join(OUT, "thesis", "Catatan_Revisi", "Revisi_00.tex"))
+for f in ("Revisi_00.tex", "Revisi_01.tex", "Revisi_02.tex"):
+    shutil.copy(os.path.join(BAHAN, f), os.path.join(OUT, "thesis", "Catatan_Revisi", f))
 
 # Intisari dan Ringkasan: C-501 + tambahan kontribusi individu
 tulis(os.path.join(MAIN, "Intisari.tex"), baca(os.path.join(S_MAIN, "Intisari.tex")).rstrip("\n") + " " + bahan("intisari_tambah.tex").strip() + "\n")

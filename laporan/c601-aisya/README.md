@@ -9,13 +9,13 @@ sama dengan `A02_C501.pdf`) dan `Template_C601__Capstone_2026.zip`. Unggah selur
 | Bab | Isi |
 |---|---|
 | 1–6 | Sama dengan C-501 (nomor bab, subbab, tabel, gambar, dan referensi [1]–[67] tidak berubah) |
-| 2 (tambahan) | 2.5.4 *Solar Power Diverter*, 2.9.6 Pengukuran Latensi dan Sinkronisasi Waktu, 2.9.7 Prinsip Hak Akses Minimum, 2.10 Analisis Ekonomi Teknik, 2.11 Matriks Keputusan Berbobot, 2.12 Pengujian Perangkat Lunak. Ditaruh di akhir subbab/bab agar penomoran C-501 tidak bergeser |
+| 2 (tambahan) | 2.9.6 Pengukuran Latensi dan Sinkronisasi Waktu, 2.9.7 Prinsip Hak Akses Minimum, 2.10 Analisis Ekonomi Teknik, 2.11 Matriks Keputusan Berbobot, 2.12 Pengujian Perangkat Lunak. Ditaruh di akhir subbab/bab agar penomoran C-501 tidak bergeser |
 | 7 (baru) | Kontribusi dan Peran dalam Tim Capstone |
 | 8 | Kesimpulan dan Saran (Bab 7 C-501) + satu paragraf kesimpulan dan dua saran terkait kontribusi individu |
 | Lampiran A–D | Sama dengan C-501 |
 | Lampiran E (baru) | Tangkapan layar percakapan WhatsApp (tempat gambar) |
 
-Referensi baru [68]–[73] ditambahkan di akhir daftar.
+Referensi baru [68]–[72] ditambahkan di akhir daftar.
 
 ## Perubahan kecil pada teks C-501 (wajib agar konsisten / bisa dikompilasi)
 

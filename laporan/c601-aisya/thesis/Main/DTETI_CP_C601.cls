@@ -336,7 +336,7 @@
 	    
 		\vskip 10mm%
 		
-		\includegraphics[width=\textwidth, frame]{Bukti_Bebas_Plagiasi.pdf}%
+		\includegraphics[page=1, width=\textwidth, height=0.85\textheight, keepaspectratio, frame]{Bukti_Bebas_Plagiasi.pdf}%
 	\end{center} \par
 	
 	% Pengaturan Judul TOC, LOF dan LOT
