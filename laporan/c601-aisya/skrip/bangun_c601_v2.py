@@ -96,7 +96,7 @@ for f in ("Revisi_00.tex", "Revisi_01.tex", "Revisi_02.tex"):
     shutil.copy(os.path.join(BAHAN, f), os.path.join(OUT, "thesis", "Catatan_Revisi", f))
 
 # Intisari dan Ringkasan: C-501 + tambahan kontribusi individu
-tulis(os.path.join(MAIN, "Intisari.tex"), baca(os.path.join(S_MAIN, "Intisari.tex")).rstrip("\n") + " " + bahan("intisari_tambah.tex").strip() + "\n")
+tulis(os.path.join(MAIN, "Intisari.tex"), bahan("intisari_c601.tex").strip() + "\n")  # Intisari C-601 (lima komponen template)
 tulis(os.path.join(MAIN, "Ringkasan_Eksekutif.tex"), baca(os.path.join(S_MAIN, "Ringkasan_Eksekutif.tex")).rstrip("\n") + "\n\n" + bahan("ringkasan_tambah.tex").strip() + "\n")
 
 # Referensi: C-501 + entri baru di akhir
