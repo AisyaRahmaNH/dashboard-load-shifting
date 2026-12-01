@@ -1,0 +1,252 @@
+Bab ini menguraikan pekerjaan yang dilakukan penulis secara individu di dalam Kelompok A-02. Dalam bab ini, istilah ``penulis'' merujuk pada penyusun dokumen ini, sedangkan istilah ``anggota tim lainnya'' merujuk pada tiga anggota Kelompok A-02 yang lain. Setiap klaim kontribusi pada Subbab~\ref{sec:kontribusi_tahapan} dihubungkan dengan bukti bernomor pada Subbab~\ref{sec:bukti_kontribusi} dan Lampiran~A.
+
+\section{Peran dan Pembagian Tugas dalam Tim}
+\label{sec:peran_tugas}
+
+Kelompok A-02 beranggotakan empat mahasiswa. Anggota tim lainnya memegang subsistem IoT, komunikasi, dan \textit{firmware}, subsistem perangkat fisik (PLTS mini, aki, dan \textit{box} panel), serta PCB dan diagram sistem. Peran penulis di dalam tim adalah sebagai berikut.
+\begin{enumerate}
+	\item \textbf{Manajer proyek (\textit{project manager}).} Penulis mengingatkan tenggat dan kemajuan pekerjaan tim, menyediakan alat dan bahan yang diperlukan tim, mencari informasi dari kelompok \textit{capstone} lain sebagai bahan studi banding, mengurus nota pembelian dan RAB, serta menghubungi narasumber untuk meluruskan hal-hal yang diperlukan dalam perancangan.
+	\item \textbf{Pengembang \textit{dashboard} web dan lapisan data.} Penulis merancang dan membangun \textit{dashboard} dari antarmuka sampai layanan datanya, yaitu Firebase Authentication, Realtime Database beserta \textit{Security Rules}, sambungan MQTT-over-WebSocket ke EMQX Cloud, dan \textit{deployment} di Vercel.
+	\item \textbf{Analis ekonomi dan anggaran.} Penulis menyusun analisis enam alternatif solusi, matriks keputusan berbobot, perhitungan waktu balik modal, serta RAB rencana, realisasi, dan modul kendali untuk rumah studi kasus.
+	\item \textbf{PIC Bab 4 dan Lampiran C-501 serta penyunting naskah gabungan.} Penulis menyatukan tulisan seluruh anggota ke dalam satu naskah LaTeX, merapikan penomoran, tabel, rujukan silang, dan daftar pustaka, serta memeriksa hasil kompilasi.
+	\item \textbf{Pendukung perakitan perangkat keras.} Penulis membeli komponen dan membantu merangkai perangkat keras, termasuk pengkabelan panel.
+	\item \textbf{Pengelola repositori proyek.} Kode \textit{dashboard}, versi \textit{firmware} dari anggota tim lainnya, dokumen teknis, dan berkas laporan disimpan di repositori GitHub milik penulis, \texttt{AisyaRahmaNH/dashboard-load-shifting}.
+\end{enumerate}
+
+Peran tersebut terbentuk melalui dua cara. Tugas teknis, yaitu \textit{dashboard}, analisis ekonomi, RAB, serta PIC Bab 4 dan Lampiran, ditetapkan melalui kesepakatan bersama dan dituangkan dalam dokumen \textit{Pembagian Penulisan Laporan C501 -- Kelompok A-02} yang disusun penulis pada 13 November 2026 (Bukti B6). Peran manajer proyek tidak ditetapkan sejak awal, tetapi berkembang secara organik selama proyek berjalan. Peran ini muncul karena penulis berulang kali mengambil alih pekerjaan koordinasi yang belum memiliki pemegang, seperti mengingatkan tenggat, mengajak tim berkumpul, dan memastikan kebutuhan proyek terpenuhi. Selain itu, penulis menyatukan versi \textit{firmware} kiriman anggota tim lainnya ke repositori dan sempat mengajukan satu versi \textit{firmware} dengan perhitungan SoC \textit{Coulomb counting} (4 November 2026). Versi \textit{firmware} yang dipakai pada uji 18 November 2026 adalah versi tim.
+
+\section{Kontribusi Substantif per Tahapan Proyek}
+\label{sec:kontribusi_tahapan}
+
+Kontribusi penulis dipetakan ke tahapan yang sama dengan struktur dokumen C-501, ditambah tahap koordinasi proyek. Proporsi keterlibatan hanya disebutkan apabila dapat ditunjukkan dari pembagian tugas atau riwayat \textit{commit}.
+
+\subsection{Kontribusi pada Tahap Analisis Masalah dan Alternatif Solusi}
+\label{subsec:kontribusi_tahap1}
+
+\textbf{Pekerjaan.} Penulis menghitung ulang perbandingan enam alternatif solusi, mulai dari penambahan baterai (S1) sampai \textit{diverter} PV komersial (S6), dengan basis kurtailmen Juli 2026. Penulis juga menyusun rubrik skor 1--5 dan matriks keputusan berbobot, menurunkan arus kas S5 beserta waktu balik modal sederhana dan terdiskonto, serta menyusun analisis sensitivitas jumlah bulan kurtailmen per tahun. Untuk memastikan arah penyelesaian, penulis menghubungi narasumber praktisi PLTS.
+
+\textbf{Keluaran.} Subbab 1.5.1--1.5.5 dokumen C-501 (Subbab~\ref{sec:c601-3.1} dokumen ini), termasuk Gambar~\ref{fig:a-1-1}, Gambar~\ref{fig:a-1-alurpb}, Gambar~\ref{fig:a-1-2}, dan Tabel~\ref{tab:a-1-2}. Hasil utamanya adalah S5 memperoleh skor tertinggi 4,30, investasi modul kendali Rp1.001.910, waktu balik modal 21 bulan pada skenario dasar, dan batas layak kurtailmen sekitar 3,1 bulan per tahun.
+
+\textbf{Keterkaitan dengan anggota tim lainnya.} Angka kurtailmen berasal dari pengolahan data inverter oleh anggota tim lainnya (Subbab 1.1.2--1.1.3 dokumen C-501). Sebaliknya, angka ekonomi yang disusun penulis dipakai pada Bab 6 dan Intisari C-501.
+
+\textbf{Proporsi.} Subbab 1.5.1--1.5.5 C-501 ditulis seluruhnya oleh penulis sesuai pembagian tugas (Bukti B6).
+
+\subsection{Kontribusi pada Tahap Pemilihan Metode}
+\label{subsec:kontribusi_tahap2}
+
+\textbf{Pekerjaan.} Penulis membandingkan ThingSpeak, Node-RED, dan Firebase dengan \textit{dashboard} kustom dari sisi keamanan, biaya, perawatan, kendali manual, dan risiko integrasi, kemudian menyusun rubrik dan matriks keputusan berbobot platform.
+
+\textbf{Keluaran.} Subbab 3.4 dan matriks keputusan platform pada C-501 (Subbab~\ref{sec:3.4} dan \ref{sec:c601-3.3} dokumen ini) dengan hasil Firebase 4,60, Node-RED 3,15, dan ThingSpeak 2,75.
+
+\textbf{Keterkaitan.} Pilihan platform menentukan struktur data riwayat yang ditulis \textit{firmware}. Oleh karena itu, penulis menyusun dokumen kontrak data \textit{firmware}--\textit{dashboard} yang disepakati bersama anggota tim yang memegang \textit{firmware} (\textit{commit} \texttt{f1bd54a}, 19 Oktober 2026).
+
+\subsection{Kontribusi pada Tahap Implementasi}
+\label{subsec:kontribusi_tahap3}
+
+\textbf{Pekerjaan.} Penulis membangun \textit{dashboard} web React--TypeScript beserta seluruh halamannya, login dan pembatasan peran, struktur Realtime Database dan \textit{Security Rules} dengan validasi di sisi server, jalur data langsung MQTT-over-WebSocket, grafik riwayat per menit, unduhan CSV, perhitungan energi yang dialihkan dari daya terukur PZEM-004T, dan \textit{deployment} otomatis di Vercel yang aktif sejak 19 Oktober 2026. Pada sisi perangkat keras, penulis membeli komponen dan membantu merangkai pengkabelan panel. Penulis juga menyusun RAB rencana, realisasi, dan modul kendali rumah berdasarkan nota pembelian.
+
+\textbf{Keluaran.} Aplikasi di \texttt{lsh-a02.vercel.app}, berkas \texttt{database.rules.json}, serta Subbab 4.3.5 dan 4.4 C-501 (Subbab~\ref{sec:4.3.5} dan \ref{sec:4.4} dokumen ini). Riwayat git mencatat 86 \textit{commit} akun penulis yang mengubah kode \textit{dashboard} (folder \texttt{src}) dengan total sekitar 14.373 baris ditambahkan dan 5.701 baris dihapus, serta 6 \textit{commit} yang mengubah aturan Firebase (Bukti B1 dan B2).
+
+\textbf{Keterkaitan.} \textit{Dashboard} mengikuti kontrak telemetri \textit{firmware} yang dikembangkan anggota tim lainnya. Setiap kali \textit{firmware} berganti versi, penulis menyesuaikan tampilan dan perhitungan \textit{dashboard}, misalnya ambang lepas beban dari 90 menjadi 98~\% (17 November 2026), banner proteksi yang membaca penyebab dari \textit{firmware}, dan lama nyala per kanal yang dibaca dari riwayat (18 November 2026). Penulis juga menyimpan versi \textit{firmware} tim ke repositori setelah memindahkan kata sandi Wi-Fi, MQTT, dan Firebase ke berkas terpisah yang tidak diunggah.
+
+\subsection{Kontribusi pada Tahap Pengujian}
+\label{subsec:kontribusi_tahap4}
+
+\textbf{Pekerjaan.} Penulis menyusun skenario uji kotak hitam per halaman dan per peran, menguji validasi aturan Firebase melalui REST API, menambahkan kartu Latensi Data dengan cap waktu milidetik, serta menambahkan kolom \texttt{limit} dan \texttt{kuras} pada CSV riwayat untuk analisis \textit{before--after}.
+
+\textbf{Keluaran.} Subbab 5.1.9 C-501 (Subbab~\ref{sec:5.1.9} dokumen ini) beserta tabel hasil uji per peran, kartu Latensi Data, dan berkas CSV riwayat.
+
+\textbf{Keterkaitan.} Kendali MANUAL dari \textit{dashboard} dipakai tim pada uji 5 dan 18 November 2026, log kejadian Firebase dipakai sebagai sumber data uji, dan CSV riwayat menjadi masukan pengolahan \textit{before--after} bersama anggota tim lainnya.
+
+\subsection{Kontribusi pada Tahap Dokumentasi dan Integrasi Laporan}
+\label{subsec:kontribusi_tahap5}
+
+\textbf{Pekerjaan.} Penulis menyusun dokumen pembagian penulisan, menulis bagian C-501 sesuai pembagian, memegang PIC Bab 4 dan Lampiran, menjadi penyunting naskah LaTeX gabungan, dan menindaklanjuti hasil pemeriksaan naskah, misalnya penyeragaman tabel, rujukan silang, dan daftar pustaka. Penulis juga menyiapkan draf poster pendukung untuk Capstone Expo.
+
+\textbf{Keluaran.} Naskah C-501 gabungan, dokumen pembagian penulisan, dan berkas \texttt{.tex} siap unggah ke Overleaf. Riwayat git mencatat 58 \textit{commit} akun penulis pada folder laporan dan 147 \textit{commit} pada berkas catatan proyek (\texttt{SPEC.md}) yang mencatat keputusan dan perubahan.
+
+\textbf{Keterkaitan.} Naskah gabungan disusun dari tulisan seluruh anggota tim, dan pemeriksaan silang dilakukan secara berpasangan.
+
+\subsection{Kontribusi pada Koordinasi Proyek}
+\label{subsec:kontribusi_tahap6}
+
+\textbf{Pekerjaan.} Sebagai manajer proyek, penulis mengingatkan tenggat dan memastikan kebutuhan tiap tahap terpenuhi, mengajak tim berkumpul pada waktu dan tempat tertentu untuk perakitan dan pengujian, membeli alat dan bahan, mencari informasi dari kelompok \textit{capstone} lain sebagai bahan studi banding, mencatat masukan dosen pembimbing, serta membagikan contoh dokumen C-251, C-501, dan HKI dari kakak tingkat sebagai acuan.
+
+\textbf{Keluaran.} Notulensi masukan dosen pembimbing, dokumen pembagian tugas, nota pembelian yang menjadi dasar RAB realisasi, serta percakapan koordinasi tim (Lampiran~A).
+
+\textbf{Keterkaitan.} Pekerjaan koordinasi ini menjadi prasyarat bagi pekerjaan anggota tim lainnya, misalnya ketersediaan komponen sebelum perakitan dan kejelasan pembagian bab sebelum penulisan laporan.
+
+\section{Artefak dan Bukti Kontribusi}
+\label{sec:bukti_kontribusi}\label{sec:c601-7.3}
+
+Tabel~\ref{tab:c601-bukti} memuat daftar bukti beserta tanggal dan subbab yang diperkuatnya. Bukti B1, B2, dan B6 disusun dari data asli, yaitu riwayat git dan dokumen pembagian tugas. Bukti lainnya berupa tangkapan layar akun layanan yang dikelola penulis dan percakapan tim pada Lampiran~A.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0700\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3300\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Daftar artefak dan bukti kontribusi}\label{tab:c601-bukti}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Judul} & \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{Identitas penulis} & \centering\arraybackslash \textbf{Memperkuat} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Judul} & \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{Identitas penulis} & \centering\arraybackslash \textbf{Memperkuat} \\ \hline
+\endhead
+B1 & Grafik \textit{commit} per minggu (Gambar~\ref{fig:c601-b1}) & 13 Okt--20 Nov 2026 & Penulis \textit{commit} Aisya (akun AisyaRahmaNH) & \ref{subsec:kontribusi_tahap3}, \ref{subsec:kontribusi_tahap5} \\ \hline
+B2 & \textit{Commit} terpilih (Tabel~\ref{tab:c601-commit}) & 13 Okt--18 Nov 2026 & Penulis \textit{commit} Aisya & \ref{subsec:kontribusi_tahap2}--\ref{subsec:kontribusi_tahap4} \\ \hline
+B3 & Halaman \textit{Commits} repositori GitHub (Gambar~\ref{fig:c601-b3}) & sesuai tangkapan & \textit{Username} AisyaRahmaNH & \ref{subsec:kontribusi_tahap3} \\ \hline
+B4 & Firebase Console: pemilik proyek dan aturan basis data (Gambar~\ref{fig:c601-b4}) & sesuai tangkapan & Akun Google penulis sebagai pemilik & \ref{subsec:kontribusi_tahap3} \\ \hline
+B5 & Vercel dan EMQX Cloud: daftar \textit{deployment} dan akun klien (Gambar~\ref{fig:c601-b5}) & sesuai tangkapan & Akun penulis & \ref{subsec:kontribusi_tahap3} \\ \hline
+B6 & Dokumen \textit{Pembagian Penulisan Laporan C501} (Gambar~\ref{fig:c601-b6}) & 13 Nov 2026 & Label penulis \texttt{@aisya} & \ref{sec:peran_tugas}, \ref{subsec:kontribusi_tahap1}, \ref{subsec:kontribusi_tahap5} \\ \hline
+B7 & Riwayat Overleaf naskah C-501 (Gambar~\ref{fig:c601-b7}) & sesuai tangkapan & Nama penulis pada riwayat suntingan & \ref{subsec:kontribusi_tahap5} \\ \hline
+B8 & Percakapan WhatsApp koordinasi tim (Lampiran~A) & sesuai tangkapan & Nama dan nomor penulis sebagai pengirim pesan & \ref{subsec:kontribusi_tahap3}, \ref{subsec:kontribusi_tahap6} \\ \hline
+\end{longtable}
+\endgroup
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.92\linewidth]{b7_commit_mingguan.png}
+\caption{Bukti B1: jumlah \textit{commit} akun penulis per minggu pada repositori \texttt{dashboard-load-shifting} (diolah dari \texttt{git log})}\label{fig:c601-b1}
+\end{figure}
+
+Gambar~\ref{fig:c601-b1} menunjukkan bahwa seluruh 161 \textit{commit} pada repositori dibuat dari akun penulis. Lonjakan pada pekan 2--8 November 2026 bertepatan dengan persiapan Capstone Expo dan penyesuaian \textit{dashboard} terhadap \textit{firmware} baru, sedangkan pekan 16--22 November 2026 bertepatan dengan uji 18 November dan penyusunan naskah C-501. Sebagian \textit{commit} pada folder \textit{firmware} merupakan penyimpanan versi \textit{firmware} kiriman anggota tim lainnya, bukan tulisan penulis. Tabel~\ref{tab:c601-commit} memuat \textit{commit} yang mewakili tiap tahap kerja.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1300\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.5600\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Bukti B2: \textit{commit} terpilih akun penulis (penulis \textit{commit}: Aisya)}\label{tab:c601-commit}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Hash} & \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{Pesan \textit{commit}} & \centering\arraybackslash \textbf{Tahap} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Hash} & \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{Pesan \textit{commit}} & \centering\arraybackslash \textbf{Tahap} \\ \hline
+\endhead
+\texttt{7c8978e} & 13/10/2026 & Bagian 3: Rules Firebase, template data awal, update SPEC & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{720c312} & 17/10/2026 & Bagian 5: halaman login Firebase dan hak akses per peran & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{1293a83} & 19/10/2026 & Bagian 6A: dashboard memakai data asli MQTT + Firebase & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{af3eab3} & 19/10/2026 & Bagian 6B: grafik dari riwayat Firebase dan jam terpusat WIB & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{accf2eb} & 19/10/2026 & Bagian 8 selesai: dashboard online di Vercel & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{6b272c5} & 19/10/2026 & Rules Firebase: validasi pengaturan dan kejadian di server & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{301813b} & 29/10/2026 & Beban dari PZEM-004T di alur energi, kontrol perangkat, dan kartu beban & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{5940017} & 29/10/2026 & Font Plus Jakarta Sans, kontras teks 4,5:1, beban tampil strip bila PZEM tidak terbaca & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{e5bc2a8} & 03/11/2026 & Unduh CSV data sensor asli (INA226, SoC, PZEM-004T, relai) & \ref{subsec:kontribusi_tahap4} \\ \hline
+\texttt{fdb7a00} & 06/11/2026 & Energi dialihkan dari daya terukur PZEM-004T & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{ed749e9} & 17/11/2026 & Dashboard: ambang lepas beban 90 -> 98 \% mengikuti firmware tim & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{888c044} & 18/11/2026 & Dashboard membaca lama nyala per kanal dan rata-rata daya AC dari riwayat Firebase & \ref{subsec:kontribusi_tahap3} \\ \hline
+\texttt{f3df98a} & 18/11/2026 & Kartu Latensi Data di Beranda; firmware ts milidetik & \ref{subsec:kontribusi_tahap4} \\ \hline
+\texttt{62d953e} & 18/11/2026 & CSV riwayat: tambah kolom limit dan kuras untuk uji before-after & \ref{subsec:kontribusi_tahap4} \\ \hline
+\end{longtable}
+\endgroup
+
+\begin{figure}[!tbp]
+\centering
+\tempatgambar[6.5cm]{Bukti B3. Buka \texttt{github.com/AisyaRahmaNH/dashboard-load-shifting/commits/main} (login GitHub penulis), lalu tangkap layar daftar \textit{commit} yang memperlihatkan nama \textbf{AisyaRahmaNH}, pesan \textit{commit}, dan tanggal. Bila perlu, tambahkan tangkapan \textit{Insights} $\rightarrow$ \textit{Contributors}.}
+\caption{Bukti B3: riwayat \textit{commit} repositori GitHub dengan \textit{username} penulis}\label{fig:c601-b3}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\tempatgambar[6.5cm]{Bukti B4. Firebase Console proyek \textit{dashboard}: (a) \textit{Project settings} $\rightarrow$ \textit{Users and permissions} yang memperlihatkan akun penulis sebagai \textit{Owner}; (b) \textit{Realtime Database} $\rightarrow$ \textit{Rules}. Tutup (blur) alamat email anggota lain dan kunci API bila terlihat.}
+\caption{Bukti B4: Firebase Console dengan akun penulis sebagai pemilik proyek}\label{fig:c601-b4}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\tempatgambar[6.5cm]{Bukti B5. (a) Vercel: halaman \textit{Deployments} proyek \textit{dashboard} yang memperlihatkan \textit{deployment} oleh \textbf{AisyaRahmaNH}; (b) EMQX Cloud: halaman \textit{deployment} dan daftar akun klien (\textit{Authentication}) dengan akun \textit{dashboard}. Jangan tampilkan kata sandi.}
+\caption{Bukti B5: \textit{deployment} Vercel dan konsol EMQX Cloud yang dikelola penulis}\label{fig:c601-b5}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.85\linewidth]{b7_pembagian_hal1.png}\\[4pt]
+\includegraphics[width=0.85\linewidth]{b7_pembagian_aisya.png}
+\caption{Bukti B6: dokumen pembagian penulisan C-501 yang disusun penulis (atas: kepala dokumen bertanggal 13 November 2026 dengan label \texttt{@aisya}; bawah: baris tugas penulis)}\label{fig:c601-b6}
+\end{figure}
+
+\begin{figure}[!tbp]
+\centering
+\tempatgambar[6.5cm]{Bukti B7. Overleaf proyek C-501: menu \textit{History} yang memperlihatkan suntingan atas nama penulis pada berkas bab yang dipegang penulis (misalnya \texttt{BAB\_04.tex} dan \texttt{LAMPIRAN.tex}) beserta tanggalnya.}
+\caption{Bukti B7: riwayat suntingan Overleaf atas nama penulis}\label{fig:c601-b7}
+\end{figure}
+
+\section{Tantangan Individu dan Penyelesaiannya}
+\label{sec:tantangan_individu}
+
+Bagian ini menguraikan kendala yang penulis hadapi selama mengerjakan tanggung jawabnya. Setiap kendala dijelaskan dari uraian masalah, dampak, langkah penyelesaian beserta alternatif yang dipertimbangkan, serta hasil dan pembelajaran yang diperoleh.
+
+% CATATAN: tambahkan contoh kejadian nyata (tanggal, tahap) bila diperlukan.
+
+\subsection{Kerja Sama dan Koordinasi Tim}\label{subsec:c601-t1}
+
+\textbf{Uraian masalah.} Selama proyek berlangsung, penulis menghadapi beberapa masalah yang berkaitan dengan kerja sama tim, yaitu:
+\begin{enumerate}
+	\item komunikasi tim yang belum lancar, sehingga informasi penting sering tidak sampai kepada seluruh anggota;
+	\item pembagian tugas yang harus dipertegas berulang kali karena batas tanggung jawab tiap anggota belum tertulis rinci;
+	\item batas tugas yang menjadi kabur karena anggota tetap saling membantu walaupun tugas sudah dibagi;
+	\item ide dan alternatif yang harus ditegaskan berulang kali sebelum disepakati dan diterapkan bersama;
+	\item waktu anggota tim yang sulit dipertemukan karena jadwal kuliah dan kegiatan yang berbeda, padahal perakitan dan pengujian memerlukan kehadiran di satu lokasi;
+	\item inisiatif yang berkurang karena setiap anggota merasa cukup mengerjakan bagian yang sudah dibagikan, sehingga pekerjaan lintas bagian tidak memiliki pemegang.
+\end{enumerate}
+
+\textbf{Dampak.} Masalah tersebut membuat pekerjaan tim mundur dari rencana. Beberapa pekerjaan baru diselesaikan menjelang tenggat, dan pengumpulan dokumen dilakukan pada hari terakhir batas waktu sehingga hampir terlambat. Waktu penulis juga banyak tersita untuk menanyakan ulang pembagian tugas dan menyatukan hasil kerja yang berbeda versi.
+
+\textbf{Penyelesaian.} Penulis mengajukan diri untuk mengerjakan pekerjaan yang belum memiliki pemegang. Pertama, penulis menjadi penyunting naskah gabungan. Kedua, penulis mengingatkan tenggat dan memastikan hal-hal yang diperlukan pada tiap tahap terpenuhi. Ketiga, penulis membeli barang yang diperlukan proyek agar perakitan tidak tertunda. Keempat, penulis mengajak tim berkumpul pada waktu dan tempat tertentu untuk perakitan dan pengujian. Selain itu, penulis menyusun dokumen pembagian tugas tertulis yang memuat pemegang tiap subbab, PIC tiap bab, pasangan pemeriksa silang, serta keputusan yang harus diambil tim sebelum menulis (Bukti B6). Alternatif berupa pembagian per bab utuh tidak dipilih karena bagian teknis tiap bab paling tepat ditulis oleh pemegang subsistemnya.
+
+\textbf{Hasil dan pembelajaran.} Dengan pembagian tugas tertulis dan pengingat tenggat, pekerjaan dapat diselesaikan dan dokumen terkumpul sebelum batas waktu berakhir. Dari pengalaman ini, penulis menjadi lebih memaklumi bahwa setiap orang memiliki kepribadian, cara kerja, dan kesibukan yang berbeda. Penulis juga belajar bahwa kesepakatan tim perlu dicatat secara tertulis sejak awal, termasuk pemegang pekerjaan lintas bagian, dan bahwa peran koordinasi perlu disepakati secara terbuka agar tidak bergantung pada satu orang.
+
+\subsection{Lintas Bidang ke Teknologi Informasi}\label{subsec:c601-t2}
+
+\textbf{Uraian masalah.} Penulis berasal dari Program Studi Teknik Elektro, sedangkan tugas \textit{dashboard} web memerlukan kemampuan bidang Teknologi Informasi, seperti pemrograman antarmuka web, pengelolaan basis data, autentikasi pengguna, dan \textit{deployment} aplikasi.
+
+\textbf{Dampak.} Penulis memerlukan waktu lebih lama dibandingkan pekerjaan di bidang yang telah dipelajari di perkuliahan, terutama pada tahap awal pembangunan \textit{dashboard} dan perancangan aturan akses basis data.
+
+\textbf{Penyelesaian.} Penulis berkonsultasi dengan rekan dari bidang Teknologi Informasi, belajar secara mandiri melalui dokumentasi resmi dan sumber di internet, serta memanfaatkan bantuan kecerdasan buatan (\textit{artificial intelligence}) untuk membantu penulisan kode. Setiap hasil kode diuji langsung pada \textit{dashboard} dan alat, lalu keputusan dan perubahannya dicatat pada berkas catatan proyek agar dapat ditelusuri.
+
+\textbf{Hasil dan pembelajaran.} \textit{Dashboard} dapat diselesaikan, di-\textit{deploy}, dan dipakai tim pada pengujian. Penulis memperoleh pemahaman baru tentang arsitektur aplikasi web dan keamanan data, serta belajar bahwa bantuan kecerdasan buatan tetap memerlukan pemahaman dan pengujian dari penggunanya.
+
+\subsection{Pengamanan Kredensial pada Repositori}\label{subsec:c601-t3}
+
+\textbf{Uraian masalah.} Berkas \textit{firmware} yang dikirim anggota tim lainnya memuat kata sandi Wi-Fi, akun MQTT, dan akun Firebase langsung di dalam kode, padahal repositori dapat dibaca oleh beberapa pihak.
+
+\textbf{Dampak.} Apabila berkas diunggah tanpa perubahan, pihak yang dapat membaca repositori dapat masuk ke \textit{broker} dan menyalakan relai.
+
+\textbf{Penyelesaian.} Penulis memindahkan blok akun ke berkas \texttt{rahasia.h} yang dikecualikan dari git, sedangkan bagian kode lainnya disimpan sama persis dengan kiriman. Alternatif menutup akses repositori bagi anggota tim tidak dipilih karena kode perlu dibaca bersama.
+
+\textbf{Hasil dan pembelajaran.} Kode dapat dibagikan tanpa membuka kredensial. Penulis belajar untuk memisahkan konfigurasi rahasia dari kode sejak awal.
+
+\section{Kolaborasi dan Dampak terhadap Anggota Tim Lain}
+\label{sec:kolaborasi}
+
+Kontribusi penulis berdampak pada pekerjaan anggota tim lainnya dalam beberapa bentuk berikut.
+\begin{enumerate}
+	\item \textbf{Kontrak data dengan \textit{firmware}.} Penulis menyiapkan paket kontrak data dan folder \textit{firmware} untuk anggota tim yang memegang \textit{firmware} (19 Oktober 2026, \textit{commit} \texttt{f1bd54a}). Kontrak tersebut mendefinisikan topik MQTT, isi telemetri, dan jalur riwayat Firebase sehingga data dari ESP32 dapat langsung ditampilkan dan disimpan.
+	\item \textbf{Integrasi versi \textit{firmware}.} Versi \textit{firmware} dari anggota tim lainnya disimpan penulis di repositori dengan kredensial terpisah, sehingga riwayat perubahan \textit{firmware} tim dapat ditelusuri.
+	\item \textbf{Alat uji bagi tim.} Kendali MANUAL, log kejadian, kartu Latensi Data, dan unduhan CSV dipakai tim pada uji fungsi, demonstrasi Capstone Expo, dan uji \textit{before--after}.
+	\item \textbf{Angka ekonomi untuk bab lain.} Investasi modul, waktu balik modal, dan batas layak hasil analisis penulis dipakai pada Bab 6, Bab 7, Intisari, dan Ringkasan Eksekutif C-501.
+	\item \textbf{Ketersediaan alat dan bahan.} Penulis membeli komponen dan menyediakan alat yang diperlukan, serta membantu merangkai pengkabelan panel sehingga perakitan dan pengujian dapat berjalan.
+	\item \textbf{Kontribusi pendukung (\textit{enabling}).} Penulis mencatat notulensi masukan dosen pembimbing, membagikan contoh dokumen C-251, C-501, dan HKI dari kakak tingkat sebagai acuan penulisan, mencari informasi dari kelompok lain sebagai bahan studi banding, menghubungi narasumber untuk meluruskan hal yang diperlukan, menyusun dokumen pembagian penulisan, serta menyatukan dan merapikan naskah LaTeX seluruh anggota.
+\end{enumerate}
+
+\section{Penerapan Konsep Ilmiah/Teknis dalam Kontribusi}
+\label{sec:konsep}
+
+\subsection{Hak Akses Minimum dan Validasi di Sisi Server}\label{subsec:c601-k1}
+
+Prinsip hak akses minimum (\textit{least privilege}) menyatakan bahwa setiap pengguna hanya diberi akses yang benar-benar diperlukan. Penulis menerapkannya dengan tiga peran: tamu hanya membaca riwayat, anggota dapat menerima data langsung dan mengendalikan kanal (memindah mode AUTO/MANUAL serta menyalakan kanal MANUAL), dan admin dapat mengubah pengaturan serta menghapus data. Aturan ini ditegakkan oleh \textit{Security Rules} yang dievaluasi di server Firebase untuk setiap operasi baca dan tulis \cite{a-A13}, bukan hanya dengan menyembunyikan tombol di peramban. Pendekatan yang hanya mengandalkan sisi klien tidak dipilih karena dapat dilewati dengan memanggil REST API secara langsung. Pengujian enam nilai salah yang ditolak dan satu nilai benar yang diterima (Subbab~\ref{sec:4.3.5.3}) serta \textit{commit} \texttt{6b272c5} (Bukti B2) menunjukkan penerapan konsep ini.
+
+\subsection{Pemisahan Jalur Data Langsung dan Riwayat}\label{subsec:c601-k2}
+
+Data langsung memerlukan latensi rendah, sedangkan riwayat memerlukan penyimpanan yang tahan lama. Penulis memisahkan keduanya: telemetri 2~s dikirim melalui MQTT \textit{publish--subscribe} ke peramban \cite{z-Z7}, sedangkan ESP32 menulis satu catatan riwayat setiap 60~s ke Realtime Database. Dengan cara ini peramban tidak perlu menyimpan data, dan riwayat tetap tersedia walaupun tidak ada peramban yang terbuka. Alternatif \textit{polling} HTTP ke server tidak dipilih karena menambah lalu lintas dan jeda. Jeda kendali 0,09~s dan grafik riwayat per menit (Subbab~\ref{sec:5.1.8} dan \ref{sec:5.1.9}) merupakan hasil penerapan konsep ini.
+
+\subsection{Integrasi Numerik Energi dari Daya Terukur}\label{subsec:c601-k3}
+
+Energi yang dialihkan ke beban dihitung dengan integrasi numerik daya terhadap waktu, $E = \sum_k \bar{P}_k \, \Delta t$, dengan $\bar{P}_k$ rata-rata daya AC terukur PZEM-004T pada menit ke-$k$ dan $\Delta t$ = 60~s. Pendekatan rating beban dikalikan lama nyala tidak dipilih karena daya nyata dapat berbeda jauh dari label. Sebagai contoh, pemanas berlabel 25~W tercatat menarik daya jauh lebih besar pada uji fungsi. \textit{Commit} \texttt{fdb7a00} dan \texttt{888c044} (Bukti B2) memuat perubahan ini.
+
+\subsection{Pengukuran Latensi dengan Cap Waktu}\label{subsec:c601-k4}
+
+Latensi satu arah diukur sebagai selisih antara waktu terima di peramban dan cap waktu kirim dari ESP32. Selisih ini hanya bermakna apabila kedua jam tersinkron, karena galat jam ikut terbaca sebagai latensi. Oleh karena itu, cap waktu \textit{firmware} memakai jam NTP dengan resolusi milidetik, dan keterbatasan ini dituliskan pada kartu Latensi Data (\textit{commit} \texttt{f3df98a}).
+
+\subsection{Ekonomi Teknik dan Matriks Keputusan}\label{subsec:c601-k5}
+
+Analisis alternatif memakai waktu balik modal sederhana dan terdiskonto serta NPV (Persamaan~\ref{eq:c601-pb} dan \ref{eq:c601-npv}) dengan suku bunga acuan sebagai biaya peluang modal \cite{h-BI,c6-GB}. Karena kurtailmen hanya teramati pada data satu bulan, penulis menambahkan analisis sensitivitas jumlah bulan kurtailmen per tahun dan menurunkan batas layaknya, alih-alih menyajikan satu angka tahunan. Pemilihan solusi dan platform memakai matriks keputusan berbobot (Persamaan~\ref{eq:c601-wsm}) dengan rubrik skor tertulis agar setiap skor dapat diperiksa ulang \cite{c6-MCA}. Sebagai pembanding alternatif S6, penulis memakai uraian cara kerja \textit{diverter} PV komersial yang mengalirkan surplus ke pemanas air secara otomatis \cite{c6-GN}.
+
+\subsection{Pengujian Kotak Hitam per Peran dan Aksesibilitas}\label{subsec:c601-k6}
+
+Pengujian \textit{dashboard} memakai metode kotak hitam dengan kriteria kesesuaian fungsional ISO/IEC 25010 \cite{a-A47}. Setiap fitur diuji untuk setiap peran agar terbukti bahwa peran yang tidak berhak ditolak. Tampilan dirancang dengan kontras teks minimal 4,5:1 sesuai WCAG 2.1 \cite{a-A39} (\textit{commit} \texttt{5940017}).

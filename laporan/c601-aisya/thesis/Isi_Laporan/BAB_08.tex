@@ -1,0 +1,22 @@
+\section{Kesimpulan}\label{sec:c601-8.1}
+
+Dokumen ini melaporkan kontribusi penulis pada sistem \textit{load shifting} otomatis Kelompok A-02, yaitu analisis ekonomi alternatif solusi, pemilihan platform data, \textit{dashboard} web pemantauan dan kendali, serta rancangan anggaran biaya. Kesimpulan yang diperoleh adalah sebagai berikut.
+\begin{enumerate}
+	\item Dari enam alternatif solusi kurtailmen, pengalihan beban berbasis IoT (S5) memperoleh skor matriks keputusan berbobot tertinggi, yaitu 4,30. Modul kendali tiga kanal untuk rumah studi kasus membutuhkan investasi Rp1.001.910 dan diproyeksikan balik modal dalam 21 bulan bila kurtailmen terjadi sepanjang tahun (22,3 bulan bila didiskonto). Alternatif ini layak dalam umur pakai modul bila kurtailmen terjadi paling sedikit sekitar 3,1 bulan per tahun.
+	\item Firebase dengan \textit{dashboard} web kustom dipilih sebagai platform penyimpanan dan tampilan dengan skor 4,60, lebih tinggi daripada Node-RED (3,15) dan ThingSpeak (2,75), karena keamanannya dapat diatur per jalur data di server, biayanya nol pada skala purwarupa, dan tidak memerlukan server yang dirawat.
+	\item \textit{Dashboard} web telah diimplementasikan dan dapat dibuka di \texttt{lsh-a02.vercel.app}. Data langsung mengalir melalui MQTT-over-WebSocket dengan TLS, riwayat per menit dan log kejadian tersimpan di Realtime Database, dan hak akses admin, anggota, dan tamu ditegakkan oleh \textit{Security Rules}. Jeda dari tombol \textit{dashboard} sampai relai berbunyi tercatat 0,09~s, di bawah target 2~s.
+	\item Uji kotak hitam per peran menunjukkan fitur \textit{dashboard} berfungsi untuk peran yang berhak, dan peran yang tidak berhak ditolak. Riwayat dan unduhan CSV dengan kolom \texttt{limit} dan \texttt{kuras} menjadi sumber data uji \textit{before--after} kelompok.
+	\item Biaya realisasi purwarupa adalah Rp2.994.562, masih di bawah batas Rp3.000.000, dan layanan \textit{cloud} yang dipakai \textit{dashboard} tidak menambah biaya bulanan.
+	\item Secara individu, penulis berperan sebagai pengembang \textit{dashboard} dan lapisan data, analis ekonomi dan anggaran, PIC Bab 4 dan Lampiran, penyusun naskah LaTeX gabungan, serta pengelola repositori proyek. Kontribusi ini didukung 161 \textit{commit} akun penulis dan dokumen pembagian tugas yang disusun penulis.
+\end{enumerate}
+
+\section{Saran}\label{sec:c601-8.2}
+
+Saran untuk pengembangan bagian kerja penulis adalah sebagai berikut.
+\begin{enumerate}
+	\item \textbf{Uji \textit{uptime} jangka panjang.} Riwayat Firebase dapat dipakai untuk menghitung persentase waktu daring selama minimal 24 jam terus-menerus, termasuk penyambungan ulang Wi-Fi dan MQTT.
+	\item \textbf{Data kurtailmen yang lebih panjang.} Analisis ekonomi sebaiknya diperbarui dengan data inverter beberapa bulan agar jumlah bulan kurtailmen per tahun tidak lagi berupa asumsi sensitivitas.
+	\item \textbf{Sertifikat CA dan notifikasi.} Sisi ESP32 perlu memverifikasi sertifikat \textit{broker} dan Firebase. \textit{Dashboard} dapat ditambah notifikasi ke ponsel ketika proteksi aki aktif atau alat terputus.
+	\item \textbf{Banyak rumah.} Struktur data dan aturan akses dapat diperluas menjadi satu simpul per rumah dengan pemilik masing-masing, sehingga \textit{dashboard} dapat dipakai lebih dari satu pengguna PLTS tanpa saling membaca data.
+	\item \textbf{Pembagian kerja sejak awal.} Untuk proyek tim berikutnya, pembagian tugas, pemegang pekerjaan lintas bagian, dan kontrak data antarsubsistem sebaiknya ditulis sejak minggu pertama.
+\end{enumerate}

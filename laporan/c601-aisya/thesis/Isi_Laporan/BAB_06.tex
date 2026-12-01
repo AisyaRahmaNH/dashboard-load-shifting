@@ -1,0 +1,68 @@
+Bab ini membahas dampak solusi bila diadopsi lebih luas, dari sudut bagian kerja penulis: nilai ekonomi modul kendali bagi pemilik rumah, keamanan akses jarak jauh yang dibuka oleh \textit{dashboard}, dan pengaruh tampilan data terhadap perilaku pengguna. Dampak keselamatan kelistrikan dan lingkungan secara lengkap diuraikan pada Bab 6 dokumen C-501.
+
+\section{Dampak Ekonomi}\label{sec:c601-6.1}
+
+Biaya purwarupa C-501 adalah Rp2.994.562, masih di bawah batas Rp3.000.000 (Subbab~\ref{sec:4.4.2}). Untuk rumah yang sudah memiliki PLTS dan baterai, yang perlu ditambahkan hanya modul kendali tiga kanal dengan investasi Rp1.001.910 (Subbab~\ref{sec:4.4.3}). Layanan \textit{cloud} yang dipakai \textit{dashboard} tidak menambah biaya bulanan pada skala satu rumah.
+
+\subsection{Manfaat Ekonomi pada Rumah Studi Kasus}\label{sec:6.1.2}
+
+Semua angka ekonomi rumah studi kasus dinyatakan per bulan dengan basis Juli 2026, satu-satunya bulan data DESS yang dipakai. Pada bulan tersebut energi PV terbuang 36,19 kWh, dengan tarif Rp1.444,70/kWh nilainya Rp52.283. Simulasi \textit{replay} logika firmware pada data DESS Juli 2026 memperlihatkan tiga beban menyerap 96,2 \% surplus, sehingga surplus terserap $\pm$34,8 kWh/bulan. Simulasi tersebut menggunakan ambang lepas 98 \%, sesuai dengan firmware yang terpakai, tetapi tidak memodelkan syarat V \textless{} 12,7 V (log H9). Setelah dikurangi biaya daya modul sendiri (2,5 W, 1,86 kWh atau Rp2.687 per bulan), manfaat bersihnya $\pm$Rp47.609/bulan.
+
+Asumsi keuangan mengikuti kondisi November 2026: diskonto 6 \%/tahun (0,487 \%/bulan), sedikit di atas BI-Rate 5,75 \% \cite{h-BI}, tanpa eskalasi tarif karena tarif triwulan IV 2026 tidak berubah \cite{a-A3}. Dengan investasi Rp1.001.910, modul diproyeksikan kembali modal dalam 21,0 bulan (terdiskonto 22,3 bulan), dengan NPV 96 bulan $\pm$Rp2.642.349, IRR $\pm$4,69 \%/bulan, dan rasio B/C 3,64. Modul kembali modal jauh sebelum umur pakainya habis, jauh dari klaim C-251 (\textit{payback} 10,8 bulan, NPV Rp7,01 juta), dan memenuhi kriteria ekonomi C-251 (\textit{payback} $\leq$ 24 bulan) bila kurtailmen terjadi sedikitnya $\pm$10,6 bulan per tahun (Subbab~\ref{sec:1.5.5}).
+
+Angka ekonomi rumah studi kasus dirangkum pada Tabel~\ref{tab:h-6-1}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4096\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3641\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2262\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Ringkasan ekonomi Pengalih beban berbasis IoT pada rumah studi kasus (basis Juli 2026, per bulan)}\label{tab:h-6-1}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Besaran} & \textbf{Nilai} & \textbf{Asal} \\ \hline
+\endhead
+Kurtailmen Juli 2026 & 36,19 kWh/bulan (5,2 \% potensi PV) & Lampiran A dokumen C-501 R5 \\ \hline
+Nilai energi terbuang & Rp52.283/bulan & 36,19 $\times$ Rp1.444,70 \\ \hline
+Surplus terserap (rasio simulasi 96,2 \%) & $\pm$34,8 kWh/bulan & R8 \\ \hline
+Biaya daya modul sendiri (2,5 W) & 1,86 kWh = Rp2.687/bulan & R10 \\ \hline
+Manfaat bersih & $\pm$Rp47.609/bulan & R13 \\ \hline
+Investasi modul kendali dan material & Rp1.001.910 & R9; Subbab~\ref{sec:4.4.3} \\ \hline
+\textit{Payback} sederhana; terdiskonto & 21,0 bulan; 22,3 bulan & Subbab~\ref{sec:1.5.5} \\ \hline
+$\mathrm{NPV}_{96}$; IRR; rasio B/C & $\pm$Rp2.642.349; $\pm$4,69 \%/bulan; 3,64 & Subbab~\ref{sec:1.5.5} \\ \hline
+Kurtailmen rata-rata minimum agar kembali modal dalam 96 bulan & $\pm$9,4 kWh/bulan ($\pm$3,1 bulan kurtailmen per tahun) & Subbab~\ref{sec:1.5.5} \\ \hline
+Manfaat untuk kriteria C-251 (\textit{payback} $\leq$ 24 bulan) & Rp41.746/bulan; tercapai bila kurtailmen $\geq$ $\pm$10,6 bulan per tahun & Subbab~\ref{sec:1.5.5} \\ \hline
+Tambahan impor PLN akibat beban AUTO & $\pm$1,8 kWh/bulan (basis replay 15,9 kWh); $\pm$4,1 kWh/bulan bila diskalakan ke 36,19 kWh (kasar) & Simulasi Juli 2026; R14 \\ \hline
+\end{longtable}
+\endgroup
+Karena skenario dasar menganggap kurtailmen terjadi sepanjang tahun dengan intensitas Juli 2026, angka-angka ini adalah proyeksi kondisi terbaik bagi Pengalih beban berbasis IoT (S5). Bila kurtailmen hanya terjadi pada sebagian bulan, \textit{payback} memanjang; modal tidak kembali dalam umur modul bila kurtailmen kurang dari $\pm$3,1 bulan per tahun (Subbab~\ref{sec:1.5.5}). Selain itu, sebagian energi beban AUTO dipinjam dari aki dan baru diganti pada malam hari. Simulasi Juli 2026 dengan ambang 98 \% memperkirakan tambahan impor PLN $\pm$1,8 kWh/bulan pada basis kurtailmen simulasi 15,9 kWh; bila diskalakan sebanding ke 36,19 kWh, nilainya $\pm$4,1 kWh/bulan. Uji lapangan 14 November 2026 (0,53 kWh dalam 25 menit) tidak dapat diubah menjadi angka bulanan.
+
+Kesimpulannya, dari sisi tagihan listrik sistem \textit{load shifting} di rumah studi kasus layak: kembali modal dalam $\pm$21 bulan pada skenario dasar, dan tetap kembali dalam umur modul bila kurtailmen terjadi sedikitnya $\pm$3,1 bulan per tahun. Penyebabnya bukan hanya biaya alat, tetapi juga masalahnya yang tidak besar: produksi PV Juli 2026 rata-rata 21,3 kWh/hari, sedangkan beban AC rumah rata-rata 16,7 kWh/hari dan beban malam ditanggung aki, sehingga sebagian besar produksi siang terpakai untuk mengisi ulang aki dan aki hanya penuh pada 13 dari 31 hari. Manfaat lain yang tidak tercermin di tarif adalah air terpompa dan air hangat dari energi yang semula terbuang, serta aki yang tidak lagi tertahan penuh berjam-jam di tegangan tinggi.
+
+
+
+\subsection{Relevansi Ekonomi pada PLTS Off-grid}\label{sec:6.1.3}
+
+Pada PLTS \textit{off-grid}, surplus siang tidak dapat disalurkan ke jaringan, dan sistemnya sengaja dirancang berlebih agar tetap cukup pada bulan dengan produksi PV rendah, sehingga pada hari dengan produksi tinggi surplus lebih sering terbuang. Energi pengganti di daerah terpencil juga mahal. Menurut IEEFA, biaya produksi listrik PLTD naik dari Rp4.746/kWh pada 2020 menjadi Rp8.748/kWh pada 2023 \cite{h-H14}, dan biaya pokok penyediaan di wilayah yang belum terinterkoneksi disebut berkisar Rp2.500--3.000/kWh \cite{h-H14}.
+
+Sebagai ilustrasi, agar modul kendali (Rp1.001.910) kembali modal dalam umur 96 bulan, manfaat bersihnya harus Rp10.437 per bulan. Bila setiap kWh surplus yang dimanfaatkan menggantikan listrik diesel, kebutuhan itu setara dengan
+
+\begin{equation}\label{eq:h-6-1}
+\begin{gathered} E_\mathrm{impas} = \frac{10.437}{8.748} \approx 1{,}2\ \text{kWh/bulan} \\ (\text{atau } 3{,}5\text{--}4{,}2\ \text{kWh/bulan pada Rp}2.500\text{--}3.000/\text{kWh}) \end{gathered}
+\end{equation}
+jauh lebih kecil daripada $\pm$9,4 kWh/bulan pada rumah yang membayar tarif PLN (Subbab~\ref{sec:1.5.5}). Ilustrasi ini hanya berlaku bila surplus benar-benar menggantikan energi yang jika tidak akan disuplai genset atau PLTD. Pada PLTS desa yang murni surya, nilai surplus lebih tepat diukur dari kegiatan produktif baru yang dimungkinkannya, misalnya memompa air bersih atau mengeringkan hasil panen, yang belum dapat dirupiahkan tanpa data desa nyata.
+
+\section{Keamanan Akses Jarak Jauh dan Privasi Data}\label{sec:c601-6.2}
+
+Karena beban 220 V dapat dinyalakan dari internet, keamanan akses adalah bagian dari keselamatan. Sistem memakai akun berperan (tamu hanya melihat), \textit{Security Rules} Firebase, dan MQTT ber-TLS. Dua kelemahan masih ada: verifikasi sertifikat server belum diaktifkan, baik untuk broker MQTT maupun untuk penulisan Firebase lewat HTTPS (setInsecure()), sehingga koneksi rentan disadap oleh pihak yang berada di tengah jalur; dan kredensial masih tertulis di kode sumber. Kode sumber karena itu tidak boleh dipublikasikan apa adanya, dan pemasangan sertifikat CA (opsi PAKAI\_CA\_EMQX sudah tersedia) menjadi saran.
+
+Dari sisi privasi, riwayat per menit memperlihatkan pola pemakaian listrik rumah, misalnya kapan penghuni berada di rumah. Karena itu riwayat hanya dapat dibaca pengguna yang masuk, akun dibuat oleh admin, dan berkas olahan data inverter rumah tidak memuat identitas pemilik. Bila sistem dipasang di banyak rumah, setiap rumah perlu simpul data dan aturan akses tersendiri agar penghuni satu rumah tidak dapat membaca data rumah lain.
+
+\section{Dampak Sosial dan Pengguna}\label{sec:c601-6.3}
+
+\textit{Dashboard} membuat manfaat alat terlihat oleh pemilik rumah. Kartu Kinerja dan ringkasan harian menampilkan energi yang telah dialihkan ke beban, sehingga pengguna dapat menilai sendiri apakah alat bermanfaat. Kendali manual memberi rasa aman, karena penghuni tetap dapat menyalakan atau mematikan beban ketika kebutuhan rumah berbeda dari keputusan otomatis, sementara proteksi aki tetap dijalankan \textit{firmware}. Pemisahan peran juga memungkinkan anggota keluarga atau tamu melihat data tanpa dapat mengubah pengaturan.
+
+Tampilan yang mudah dipahami penting karena pengguna PLTS rumah tangga umumnya bukan teknisi. Untuk itu teks memakai kontras minimal 4,5:1 \cite{a-A39}, angka diberi satuan, dan istilah teknis seperti SoC disertai penjelasan singkat. Halaman dapat dibuka dari ponsel tanpa memasang aplikasi.
+
+\section{Kontribusi terhadap Tujuan Pembangunan Berkelanjutan}\label{sec:c601-6.4}
+
+Bagian kerja penulis paling dekat dengan tiga tujuan pembangunan berkelanjutan \cite{h-H17}. Pertama, SDG 7 (energi bersih dan terjangkau), karena analisis ekonomi menunjukkan pada kondisi apa modul kendali layak secara finansial, sehingga pemilik PLTS dapat memanfaatkan energi surya yang sebelumnya terbuang. Kedua, SDG 9 (industri, inovasi, dan infrastruktur), melalui pemanfaatan layanan IoT terkelola berbiaya rendah untuk pemantauan energi rumah. Ketiga, SDG 12 (konsumsi dan produksi yang bertanggung jawab), karena data pemakaian yang terlihat membantu penghuni menggeser konsumsi ke jam surplus.

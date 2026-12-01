@@ -1,0 +1,112 @@
+\section{Pengujian dan Pembahasan}\label{sec:pengujian}
+
+Pengujian pada bab ini bertujuan memastikan bahwa \textit{dashboard} dan lapisan datanya memenuhi spesifikasi pada Tabel~\ref{tab:c601-spek}. Bagian yang diuji adalah jalur data langsung (MQTT-over-WebSocket), jalur riwayat (Firebase Realtime Database), pembatasan hak akses, dan setiap fitur halaman untuk ketiga peran. Pengujian dilakukan pada purwarupa yang menyala dan terhubung ke \textit{broker} EMQX Cloud, dengan ESP32 asli, terutama pada 18 November 2026. Pengujian sensor, catu daya, relai, dan algoritme kendali dilakukan anggota tim lain dan dilaporkan pada Bab 5 dokumen C-501.
+
+\subsection{Pengujian Latensi Komunikasi}\label{sec:5.1.8}
+
+Tujuan pengujian ini adalah mengetahui apakah jalur \textit{dashboard} cukup cepat untuk pemantauan dan kendali manual. Pesan perintah dari \textit{dashboard} melewati peramban, \textit{broker} EMQX Cloud dengan TLS, lalu ESP32, dan balasan status kanal kembali melalui jalur yang sama. Jeda dari tombol kanal ditekan sampai relai berbunyi klik diukur dengan \textit{timer} dan tercatat 0,09~s, jauh di bawah target 2~s.
+
+Untuk arah sebaliknya, penulis menambahkan kartu Latensi Data di Beranda. \textit{Firmware} menyertakan cap waktu \texttt{ts} beresolusi milidetik pada setiap paket telemetri, dan \textit{dashboard} mengurangkannya dari waktu paket diterima peramban. Selisih ini memuat latensi jaringan ditambah selisih jam ESP32 dan jam perangkat penonton, sehingga jam ESP32 disinkronkan dengan NTP. Selama uji, tampilan Beranda diperbarui pada setiap paket telemetri 2~s. Nilai latensi yang terbaca pada kartu tersebut dapat dilihat pada Gambar~\ref{fig:c601-latensi}.
+
+\begin{figure}[!tbp]
+\centering
+\tempatgambar{Tangkapan layar kartu \textbf{Latensi Data} di Beranda saat terhubung ke ESP32 asli (\texttt{lsh-a02.vercel.app}, login akun Aisya). Usahakan nama akun di pojok kanan atas ikut terlihat.}
+\caption{Kartu Latensi Data di Beranda saat terhubung ke ESP32 asli}\label{fig:c601-latensi}
+\end{figure}
+
+Hasil ini menunjukkan bahwa \textit{broker} terkelola di Asia Tenggara cukup cepat untuk kendali manual. Latensi tidak memengaruhi keselamatan alat karena keputusan AUTO dan proteksi diambil di ESP32, bukan di \textit{dashboard}.
+
+\subsection{Pengujian Fungsionalitas Dashboard}\label{sec:5.1.9}
+
+Pengujian ini bertujuan memastikan bahwa setiap fitur \textit{dashboard} bekerja sesuai rancangan pada Subbab~4.3.5 untuk setiap peran pengguna. Pengujian menggunakan metode kotak hitam (\textit{black-box}), yaitu penguji memberi masukan melalui antarmuka dan membandingkan keluarannya dengan hasil yang diharapkan tanpa melihat kode \cite{a-A47}. Kriteria yang diuji adalah kesesuaian fungsional (\textit{functional suitability}) menurut ISO/IEC 25010 \cite{a-A47}. Pengujian dilakukan pada peramban Chrome di laptop (1366 $\times$ 768) dan ponsel, dengan akun admin, anggota, dan tamu, terhadap purwarupa yang menyala dan terhubung ke \textit{broker}. Seluruh fitur diuji pada 18 November 2026 dengan ESP32 asli, dan hasil uji selama pengembangan (Oktober--November 2026) dicatat pada dokumen spesifikasi proyek. Hasil pengujian disajikan pada Tabel~\ref{tab:a-5-1}.
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2100\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Hasil pengujian fungsionalitas \textit{dashboard}}\label{tab:a-5-1}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Halaman atau fitur} & \centering\arraybackslash \textbf{Peran} & \centering\arraybackslash \textbf{Hasil yang diharapkan} & \centering\arraybackslash \textbf{Hasil} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Halaman atau fitur} & \centering\arraybackslash \textbf{Peran} & \centering\arraybackslash \textbf{Hasil yang diharapkan} & \centering\arraybackslash \textbf{Hasil} \\ \hline
+\endhead
+1 & Masuk dengan surel dan kata sandi & Semua & Masuk ke Beranda; pesan galat berbahasa Indonesia bila salah & Berhasil \\ \hline
+2 & Penolakan akun perangkat & Perangkat & Muncul pesan bahwa akun perangkat (ESP32) tidak dapat dipakai & Berhasil \\ \hline
+3 & Lupa kata sandi & Semua & Surel pengaturan ulang terkirim & Berhasil \\ \hline
+4 & Beranda: kartu sensor dan alur energi & Semua & Nilai tegangan, arus, tingkat pengisian aki, dan daya arus bolak-balik sama dengan Serial Monitor ESP32 & Berhasil \\ \hline
+5 & Beranda: grafik \textit{Realtime} 30 menit & Admin, anggota & Titik baru setiap 2~s dari telemetri MQTT & Berhasil \\ \hline
+6 & Banner proteksi tegangan rendah & Semua & Banner merah muncul saat firmware mengirim status proteksi aktif & Berhasil \\ \hline
+7 & Lapisan ``Alat terputus'' & Semua & Muncul paling lama sekitar 60~s setelah ESP32 dicabut & Berhasil \\ \hline
+8 & Header Langsung dan Riwayat & Semua & Grafik berganti ke tanggal pilihan; kartu tetap menampilkan kondisi alat & Berhasil \\ \hline
+9 & Kontrol beban: MANUAL ON dan OFF & Admin, anggota & Relai berubah; status balasan tampil; kejadian tercatat beserta identitas pengguna & Berhasil; 691 MANUAL ON dan 847 MANUAL OFF tercatat di Firebase pada 28 Oktober--7 November 2026 \\ \hline
+10 & Kontrol beban: kembali ke AUTO & Admin, anggota & Mode AUTO; relai mengikuti firmware & Berhasil; 321 kejadian kembali ke AUTO tercatat pada 28 Oktober--7 November 2026 \\ \hline
+11 & Kontrol beban oleh tamu & Tamu & Tombol nonaktif dengan label ``Mode lihat saja'' & Berhasil \\ \hline
+12 & MANUAL ON saat proteksi aktif & Admin & Kanal AUTO dilepas; kanal MANUAL ON tetap menyala (diputus bila $\leq$ 11,5~V selama 20~s); banner menampilkan penyebab proteksi & Berhasil \\ \hline
+13 & Riwayat Data: grafik tegangan--arus dan diagram kanal & Semua & Sesuai riwayat Firebase pada tanggal tersebut & Berhasil \\ \hline
+14 & Riwayat Data: log kejadian dan unduhan CSV & Semua & Log berurutan menurut waktu; CSV terunduh dan terbaca di Excel & Berhasil; 1.882 kejadian tampil berurutan (28 Oktober--7 November 2026) \\ \hline
+15 & Pengaturan: ubah tarif & Admin & Tarif tersimpan; nilai rupiah di Beranda berubah & Berhasil \\ \hline
+16 & Aturan keamanan: nilai pengaturan salah & Admin (permintaan langsung ke basis data) & Ditolak dengan kode HTTP 401; data tidak berubah & Berhasil (6 kasus uji) \\ \hline
+17 & Aturan keamanan: tamu menulis pengaturan & Tamu (permintaan langsung ke basis data) & Ditolak & Berhasil \\ \hline
+18 & Riwayat menerima kunci baru ac\_w, ac\_kwh, ac\_n, dan on1--on3 & Perangkat & Serial menulis ``[FB] Riwayat tersimpan.''; kunci tampil pada konsol & Berhasil \\ \hline
+19 & Simulasi Beban (demonstrasi sidang) & Admin, anggota & Urutan penyalaan dan pelepasan tampil; relai purwarupa ikut bergerak bila diizinkan & Berhasil \\ \hline
+20 & Menu Rumah 4,95~kWp & Semua & Grafik beban dan aki tampil & Berhasil \\ \hline
+21 & Tampilan responsif dan mode gelap & Semua & Isi tidak meluber pada 1366 $\times$ 768, 1536 $\times$ 730, dan ponsel; kontras $\geq$ 4,5 : 1 \cite{a-A39} & Berhasil \\ \hline
+22 & Penayangan melalui Vercel & --- & Perubahan yang dikirim ke cabang utama memperbarui situs; pembangunan yang gagal tidak menimpa versi sebelumnya & Berhasil \\ \hline
+\end{longtable}
+\endgroup
+Seluruh 22 fitur berhasil pada pengujian 18 November 2026. Bukti fitur 9, 10, dan 14 diambil dari log kejadian Realtime Database (rumah/rumah1/kejadian), yang mencatat setiap perintah dari \textit{dashboard} beserta identitas pengirim dan setiap pelepasan otomatis dari firmware. Ringkasan log per hari ditunjukkan pada Tabel~\ref{tab:a-5-2}.
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2352\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1764\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1882\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1180\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Ringkasan log kejadian Firebase, 28 Oktober--7 November 2026}\label{tab:a-5-2}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{MANUAL ON} & \centering\arraybackslash \textbf{MANUAL OFF} & \centering\arraybackslash \textbf{Kembali ke AUTO} & \centering\arraybackslash \textbf{AUTO OFF (firmware)} & \centering\arraybackslash \textbf{Jumlah} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Tanggal} & \centering\arraybackslash \textbf{MANUAL ON} & \centering\arraybackslash \textbf{MANUAL OFF} & \centering\arraybackslash \textbf{Kembali ke AUTO} & \centering\arraybackslash \textbf{AUTO OFF (firmware)} & \centering\arraybackslash \textbf{Jumlah} \\ \hline
+\endhead
+28 Okt & 41 & 36 & 44 & 0 & 121 \\ \hline
+29 Okt & 84 & 82 & 8 & 0 & 174 \\ \hline
+30 Okt & 80 & 66 & 6 & 0 & 152 \\ \hline
+3 Nov & 65 & 71 & 20 & 0 & 156 \\ \hline
+4 Nov (uji alat) & 183 & 235 & 69 & 0 & 487 \\ \hline
+5 Nov & 66 & 87 & 31 & 0 & 184 \\ \hline
+6 Nov (expo) & 101 & 179 & 89 & 7 & 376 \\ \hline
+7 Nov (expo) & 71 & 91 & 54 & 16 & 232 \\ \hline
+\textbf{Jumlah} & \textbf{691} & \textbf{847} & \textbf{321} & \textbf{23} & \textbf{1.882} \\ \hline
+\end{longtable}
+\endgroup
+Log ini menunjukkan bahwa perintah kendali dari \textit{dashboard} terkirim dan tercatat beserta pengirimnya, dan bahwa firmware menulis 23 kejadian pelepasan otomatis ke Firebase selama expo (6--7 November). Perpindahan relai yang sebenarnya dipastikan melalui status balasan ESP32 pada pengujian 18 November 2026.
+
+\subsection{Dukungan Data untuk Pengujian \textit{Before--After}}\label{sec:c601-5.1.3}
+
+Pada uji \textit{before--after}, porsi penulis adalah menyediakan dan mengolah data riwayat. Penulis menambahkan unduhan CSV riwayat untuk rentang tanggal tertentu, termasuk kolom \texttt{limit} (syarat tambah beban terpenuhi) dan \texttt{kuras} (syarat lepas beban terpenuhi) yang dikirim \textit{firmware}. Dengan dua kolom ini, setiap menit riwayat dapat digolongkan menjadi menit ketika aki penuh dan beban AUTO boleh menyala, atau menit ketika beban harus dilepas. Lama nyala setiap kanal dan rata-rata daya AC per menit juga dibaca langsung dari riwayat Firebase, sehingga energi yang dialihkan dihitung dari daya terukur PZEM-004T, bukan dari rating beban dikalikan lama nyala.
+
+Hasil uji lapangan kelompok di rumah studi kasus menunjukkan bahwa tanpa alat aki tertahan penuh sekitar 3,2 jam dengan PV terpangkas (8 November 2026), sedangkan dengan alat keadaan terpangkas hanya sekitar 5 menit dan beban menyerap sekitar 0,53~kWh dalam 25 menit dengan arus buang aki 0~A (14 November 2026). Uraian lengkap dan keterbatasannya, terutama karena dua hari uji tidak sepenuhnya setara, terdapat pada Subbab 5.1.10 dokumen C-501.
+
+\section{\textit{Improvement}}\label{sec:c601-5.2}
+
+Subbab ini menjelaskan perubahan rancangan \textit{dashboard} dari C-251 yang dikerjakan penulis, beserta alasan dan buktinya. Perubahan subsistem lain (sensor INA226, skala aki, beban penyerap, \textit{broker}, dan CSTC v2) diuraikan pada Subbab 5.2 dokumen C-501.
+
+\subsection{Penambahan Dashboard Berbasis Firebase dan Simulasi Beban}\label{sec:5.2.6}
+
+Rancangan C-251 menempatkan \textit{dashboard} sebagai pelanggan \textit{broker} melalui MQTT-over-WebSocket saja. Evaluasi terhadap rancangan ini menemukan enam kelemahan, yang dijawab tim dengan membangun \textit{dashboard} berbasis Firebase. Perubahan tersebut disajikan pada Tabel~\ref{tab:5-2-6}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.16\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.24\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.32\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.28\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Perubahan \textit{dashboard} dari rancangan C-251 menjadi \textit{dashboard} berbasis Firebase}\label{tab:5-2-6}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{Rancangan C-251} & \textbf{Perubahan} & \textbf{Alasan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{Rancangan C-251} & \textbf{Perubahan} & \textbf{Alasan} \\ \hline
+\endhead
+Penyimpanan riwayat & Sistem berkas SPIFFS pada ESP32, rekap lima menit untuk sekitar 88 hari & ESP32 menulis riwayat ke Firebase Realtime Database setiap 60~s, disusun per tanggal, dan dapat diekspor dalam format JSON maupun CSV & Riwayat pada SPIFFS sulit diakses dan diekspor, serta hilang bila memori rusak; \textit{dashboard} yang tertutup tidak meninggalkan catatan \\ \hline
+Akses pengguna & Semua orang yang mengetahui alamat \textit{dashboard} dapat mengendalikan relai & Akses dibatasi melalui akun berperan dengan Firebase Authentication dan Security Rules & Relai yang mencatu beban 220~V tidak boleh dapat dikendalikan oleh sembarang orang \\ \hline
+Parameter kendali & Dapat diubah dari \textit{dashboard} dan dari firmware & Logika dan konstanta kendali hanya berada pada firmware; halaman Pengaturan hanya menampilkan status logika dan tarif listrik; tingkat pengisian aki dan pengaturan disimpan pada memori nonvolatil ESP32 & Dua tempat pengubahan menimbulkan dua sumber kebenaran dengan nilai yang dapat berbeda \\ \hline
+Panel kendali manual & Panel relai manual tanpa batas & \textit{Dashboard} menampilkan banner penyebab proteksi yang dikirim firmware (logika proteksi pada Subbab~5.2.7) & Beban manual dapat menguras aki tanpa peringatan kepada pengguna \\ \hline
+Data riwayat & Tidak menyimpan daya arus bolak-balik & Ditambahkan kunci ac\_w, ac\_kwh, ac\_n, dan on1--on3 (status nyala tiap kanal) & PZEM-004T hanya mengukur total beban, sehingga energi per kanal dihitung dengan skrip dari status nyala tiap kanal \\ \hline
+Demonstrasi sidang & Lampu halogen sebagai pengganti matahari & Halaman Simulasi Beban memutar satu hari data inverter rumah yang terukur dan dapat menggerakkan relai asli purwarupa & Sidang berlangsung di ruang tertutup, sehingga aki tidak dapat penuh untuk didemonstrasikan \\ \hline
+\end{longtable}
+\endgroup
+
+Hasil pengujian fungsionalitas \textit{dashboard} hasil perubahan ini disajikan pada Subbab~5.1.9.

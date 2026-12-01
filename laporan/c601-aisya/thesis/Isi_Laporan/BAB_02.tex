@@ -1,0 +1,76 @@
+Bab ini menguraikan teori yang dipakai langsung pada bagian kerja penulis. Uraian dimulai dari masalah energi yang dijawab sistem, dilanjutkan ke jalur komunikasi dan lapisan data yang menjadi dasar \textit{dashboard}, lalu ke alat analisis yang dipakai untuk membandingkan alternatif solusi dan menguji perangkat lunak. Teori subsistem lain (PLTS, aki, sensor, dan \textit{firmware}) telah diuraikan pada Bab 2 dokumen C-501 dan tidak diulang di sini.
+
+\section{Kurtailmen dan \textit{Load Shifting}}\label{sec:c601-2.1}
+
+Energi PV yang terbuang selama baterai penuh dapat dinyatakan sebagai
+\begin{equation}
+E_\mathrm{terbuang} = \int_{T_\mathrm{penuh}} \left( P_\mathrm{potensi}(t) - P_\mathrm{PV}(t) \right) dt ,
+\label{eq:c601-kurtail}
+\end{equation}
+dengan $P_\mathrm{potensi}$ daya yang sebenarnya dapat dihasilkan panel, $P_\mathrm{PV}$ daya yang terekam, dan $T_\mathrm{penuh}$ selang waktu ketika pengisian dibatasi. Energi ini dapat dikurangi dengan menaikkan konsumsi sendiri (\textit{self-consumption}), yaitu menggeser pemakaian beban yang fleksibel ke jam surplus \cite{z-Z14}. Cara ini termasuk manajemen sisi permintaan aktif (\textit{active demand side management}) \cite{z-Z16}. Beban yang cocok digeser adalah beban yang energinya dapat disimpan dalam bentuk lain atau waktunya tidak kaku, misalnya pompa yang mengisi tandon atau pemanas air. Pada pasar PLTS rumah tangga, prinsip ini dipakai oleh \textit{solar power diverter} komersial, yaitu alat yang mendeteksi saat produksi PV melebihi pemakaian rumah, lalu mengalirkan kelebihannya ke pemanas air atau peralatan lain secara otomatis tanpa campur tangan penghuni \cite{c6-GN}.
+
+Pada sistem kelompok, keputusan menggeser beban diambil oleh ESP32 dari kondisi aki. \textit{Dashboard} tidak ikut memutuskan. Perannya adalah menampilkan kondisi aki dan beban, menyimpan riwayat, menghitung energi yang telah dialihkan, dan memberi jalur kendali manual.
+
+\section{Komunikasi \textit{Publish--Subscribe} dan WebSocket}\label{sec:c601-2.2}
+
+MQTT adalah protokol \textit{publish--subscribe} yang ringan: klien menerbitkan pesan ke sebuah topik di \textit{broker}, dan \textit{broker} meneruskannya ke semua klien yang berlangganan topik tersebut \cite{z-Z7,z-Z9}. Pengirim dan penerima tidak perlu saling mengenal alamat, sehingga satu paket telemetri dari ESP32 dapat diterima beberapa peramban sekaligus. Tingkat layanan (\textit{Quality of Service}, QoS) 0, 1, dan 2 menentukan jaminan pengiriman, sedangkan bendera \textit{retain} membuat \textit{broker} menyimpan pesan terakhir sebuah topik untuk klien yang baru tersambung \cite{z-Z7}.
+
+Peramban tidak dapat membuka koneksi TCP mentah, sehingga \textit{dashboard} tersambung ke \textit{broker} melalui MQTT di atas WebSocket. WebSocket membuka kanal dua arah yang tetap terbuka di atas satu koneksi HTTP yang ditingkatkan (\textit{upgrade}) \cite{c6-WS}. Bila dibungkus TLS (WSS), isi pesan dan kredensial terenkripsi selama perjalanan \cite{z-Z13}. \textit{Broker} terkelola seperti EMQX Cloud menyediakan titik akhir WSS beserta autentikasi akun klien, sehingga tim tidak perlu merawat server sendiri \cite{z-Z10}.
+
+\section{\textit{Firebase Authentication} dan \textit{Realtime Database}}\label{sec:2.9.3}
+
+Pada C-251 Subbab 2.9.3 hanya menyebutkan Grafana, Node-RED, dan \textit{dashboard} kustom yang membaca broker melalui MQTT-over-WebSocket, tanpa lapisan penyimpanan maupun akun pengguna. Pada C-501, penyimpanan riwayat dan akun dipindahkan ke Firebase. Firebase adalah \textit{platform} \textit{backend-as-a-service} milik Google yang menyediakan layanan siap pakai bagi aplikasi web dan seluler, sehingga pengembang tidak perlu membangun dan merawat server sendiri \cite{a-A13}. Dua layanan yang dipakai adalah Firebase \textit{Authentication} dan Firebase \textit{Realtime Database}.
+
+\textbf{Firebase \textit{Authentication}} mengelola akun pengguna dan proses masuk. Untuk metode surel dan kata sandi, aplikasi mengirim kredensial ke layanan \textit{Authentication}. Bila benar, layanan mengembalikan \textit{ID token} berformat JSON Web Token (JWT) \cite{a-A13} yang memuat identitas unik pengguna (uid). Token berlaku satu jam dan diperbarui otomatis oleh SDK selama sesi masih aktif \cite{a-A13}. Token ini kemudian dikirim pada setiap permintaan ke \textit{Realtime Database}, sehingga server dapat mengetahui siapa yang meminta data.
+
+\textbf{Firebase Realtime Database} adalah basis data NoSQL yang menyimpan data sebagai satu pohon JSON. Setiap klien yang berlangganan pada suatu jalur (\textit{path}) menerima perubahan data secara langsung melalui koneksi yang tetap terbuka, tanpa perlu meminta ulang (\textit{polling}). Selain melalui SDK, basis data dapat diakses lewat REST API: menambahkan akhiran.json pada alamat jalur dan menyertakan \textit{ID token} sebagai parameter \textit{authentication}. Jalur REST ini cocok untuk mikrokontroler yang tidak menjalankan SDK, misalnya ESP32 yang cukup mengirim permintaan HTTPS PUT atau POST.
+
+Hak akses ditetapkan dengan \textbf{Firebase Realtime Database Security Rules}, yaitu aturan deklaratif berbentuk JSON yang dievaluasi di server untuk setiap baca dan tulis \cite{a-A13}. Aturan.read dan.write menentukan siapa yang boleh membaca atau menulis sebuah jalur, sedangkan .validate memeriksa bentuk dan rentang nilai data yang akan ditulis. Di dalam aturan tersedia variabel auth (uid pengguna yang masuk), \textit{root} dan data (isi basis data saat ini), serta newData (data yang akan ditulis). Aturan .read dan .write berlaku turun ke seluruh anak jalur, sedangkan .validate tidak. Karena dievaluasi di server, aturan ini tetap berlaku walaupun seseorang memanggil basis data langsung tanpa melalui tampilan aplikasi.
+
+Paket gratis Spark membatasi \textit{Realtime Database} pada 100 koneksi serentak, 1 GB data tersimpan, dan 10 GB unduhan per bulan \cite{a-A15}; batas 100 koneksi tidak dapat dinaikkan, dan bila batas penyimpanan atau unduhan terlampaui basis data dimatikan sampai periode berikutnya \cite{a-A15}.
+
+Dalam sistem \textit{load shifting}, Firebase Authentication dipakai untuk akun anggota rumah dan akun perangkat ESP32, sedangkan \textit{Realtime Database} menyimpan riwayat telemetri per menit, log kejadian AUTO/MANUAL, pengaturan, dan peran pengguna; riwayat pada C-251 direncanakan disimpan di memori SPIFFS ESP32 (rekap 5 menit, sekitar 88 hari).
+
+
+
+\section{Aplikasi Web \textit{Dashboard} dan \textit{Hosting} Vercel}\label{sec:2.9.4}
+
+\textit{Dashboard} Sistem \textit{load shifting} dibangun sebagai aplikasi web halaman tunggal (\textit{single-page application}, SPA): seluruh tampilan dimuat sekali, lalu berpindah halaman dan memperbarui data di dalam peramban tanpa memuat ulang halaman. Teknologi penyusunnya adalah sebagai berikut.
+
+\begin{itemize}
+\item \textbf{React} adalah pustaka JavaScript untuk membangun antarmuka dari komponen-komponen yang dapat dipakai ulang. Pengembang menuliskan tampilan sebagai fungsi dari data (\textit{state}); ketika data berubah, React menghitung bagian tampilan yang perlu diperbarui dan hanya mengubah bagian itu \cite{a-A17}.
+\item \textbf{TypeScript} menambahkan tipe statis pada JavaScript sehingga kesalahan bentuk data, misalnya nama kolom payload MQTT yang salah tulis, terdeteksi saat kompilasi \cite{a-A17}.
+\item \textbf{Vite} adalah perkakas pengembangan dan \textit{bundler} yang menyediakan server lokal dengan pembaruan instan saat kode diubah, lalu membangun berkas statis teroptimasi untuk produksi \cite{a-A17}.
+\item \textbf{Tailwind CSS} adalah kerangka CSS berbasis kelas utilitas, sehingga gaya tampilan ditulis langsung pada komponen \cite{a-A17}. \textbf{Recharts} dipakai untuk grafik berbasis SVG \cite{a-A17}.
+\item \textbf{MQTT.js} adalah klien MQTT untuk peramban. Peramban tidak dapat membuka koneksi TCP biasa, sehingga MQTT dijalankan di atas WebSocket \cite{a-A17}; dengan TLS koneksinya menjadi WebSocket Secure (WSS) \cite{a-A17}.
+\end{itemize}
+Karena seluruh logika tampilan berjalan di peramban, hasil \textit{build} hanya berupa berkas statis (HTML, JavaScript, CSS, dan data CSV) yang dapat disajikan oleh layanan \textit{hosting} statis. \textbf{Vercel} adalah platform \textit{hosting} yang menyajikan berkas statis melalui jaringan pengiriman konten (CDN) global dan terhubung langsung ke repositori Git: setiap \textit{push} ke cabang utama memicu \textit{build} dan \textit{deploy} otomatis, sedangkan \textit{build} yang gagal tidak menggantikan versi yang sedang berjalan. Paket Hobby gratis untuk proyek pribadi nonkomersial \cite{a-A24}.
+
+Dalam sistem ini, aplikasi web dipakai untuk memantau purwarupa secara langsung, melihat riwayat, mengendalikan kanal secara manual, dan menampilkan data rumah studi kasus. Aplikasi di-\textit{hosting} di Vercel pada alamat lsh-a02.vercel.app. C-251 Subbab 9.2 merencanakan \textit{hosting dashboard} statis tanpa menyebut layanan tertentu.
+
+\section{Analisis Ekonomi Teknik}\label{sec:c601-2.5}
+
+Kelayakan ekonomi alternatif solusi dinilai dari investasi awal $C_0$, manfaat bersih per periode $A$, dan umur pakai $N$. Waktu balik modal sederhana (\textit{simple payback}) adalah
+\begin{equation}
+n_\mathrm{pb} = \frac{C_0}{A} ,
+\label{eq:c601-pb}
+\end{equation}
+yaitu lama manfaat bersih menutup modal tanpa memperhitungkan nilai waktu uang. Karena uang yang diterima di masa depan bernilai lebih kecil daripada uang hari ini, arus kas didiskonto dengan tingkat bunga $i$ per periode. Nilai kini bersih (\textit{net present value}) adalah
+\begin{equation}
+\mathrm{NPV} = -C_0 + \sum_{t=1}^{N} \frac{A_t}{(1+i)^t} ,
+\label{eq:c601-npv}
+\end{equation}
+dan waktu balik modal terdiskonto adalah periode terkecil $n$ ketika jumlah $A_t/(1+i)^t$ dari $t=1$ sampai $n$ mencapai $C_0$ \cite{c6-GB}. Bila perhitungan dilakukan per bulan dari suku bunga tahunan $i_\mathrm{th}$, tingkat bunga bulanan adalah $i = (1+i_\mathrm{th})^{1/12} - 1$. Pada analisis ini $i_\mathrm{th}$ diambil dari suku bunga acuan Bank Indonesia sebagai biaya peluang modal rumah tangga \cite{h-BI}. Suatu alternatif dinyatakan layak bila waktu balik modalnya lebih pendek daripada umur pakai alat.
+
+\section{Matriks Keputusan Berbobot}\label{sec:c601-2.6}
+
+Matriks keputusan berbobot (\textit{weighted sum model}) membandingkan beberapa pilihan terhadap kriteria yang tidak sama satuannya. Setiap pilihan $j$ diberi skor $s_{jk}$ pada skala yang sama (pada laporan ini 1--5, dengan rubrik tertulis) untuk setiap kriteria $k$, lalu dijumlahkan dengan bobot $w_k$:
+\begin{equation}
+S_j = \sum_{k} w_k \, s_{jk}, \qquad \sum_k w_k = 1 .
+\label{eq:c601-wsm}
+\end{equation}
+Pilihan dengan $S_j$ tertinggi dipilih. Cara ini mudah diperiksa ulang karena bobot dan dasar setiap skor ditulis terbuka, tetapi hasilnya peka terhadap bobot. Karena itu bobot perlu dijelaskan alasannya dan, bila perlu, diuji sensitivitasnya \cite{c6-MCA}.
+
+\section{Pengujian Perangkat Lunak}\label{sec:c601-2.7}
+
+Pengujian kotak hitam (\textit{black-box} atau \textit{specification-based testing}) membuat kasus uji hanya dari perilaku masukan dan keluaran yang dijanjikan, tanpa melihat kode program \cite{a-A47}. Kriteria yang dipakai pada laporan ini adalah kesesuaian fungsional (\textit{functional suitability}) dalam model kualitas produk ISO/IEC 25010, yaitu sejauh mana fungsi yang tersedia lengkap, benar, dan sesuai untuk tugas pengguna \cite{a-A47}. Untuk aplikasi dengan beberapa peran, setiap fungsi diuji untuk setiap peran agar terlihat bahwa peran yang tidak berhak benar-benar ditolak, bukan hanya disembunyikan dari tampilan. Keterbacaan tampilan mengacu pada pedoman WCAG 2.1, misalnya rasio kontras teks minimal 4,5:1 \cite{a-A39}.

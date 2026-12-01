@@ -1,0 +1,513 @@
+\section{Luaran \textit{Capstone Project} beserta Spesifikasinya}\label{sec:c601-4.1}
+
+Luaran keseluruhan Kelompok A-02 adalah purwarupa sistem \textit{load shifting} 12~V beserta \textit{firmware}, layanan data, dan \textit{dashboard}. Tabel~\ref{tab:c601-luaran} memuat luaran yang dikerjakan penulis.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2600\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Luaran yang dikerjakan penulis}\label{tab:c601-luaran}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Jenis luaran} & \centering\arraybackslash \textbf{Deskripsi} & \centering\arraybackslash \textbf{Bukti} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Jenis luaran} & \centering\arraybackslash \textbf{Deskripsi} & \centering\arraybackslash \textbf{Bukti} \\ \hline
+\endhead
+1 & Sistem informasi (\textit{dashboard} web) & Aplikasi React--TypeScript di Vercel: Beranda, Riwayat Data, Kontrol Beban, Pengaturan, Simulasi Beban, dan halaman Rumah 4,95~kWp; akun berperan admin, anggota, dan tamu & Subbab~\ref{sec:4.3.5}, Gambar pada Subbab~\ref{sec:c601-7.3} \\ \hline
+2 & Layanan dan pengolah data & Firebase Authentication dan Realtime Database (riwayat per menit, log kejadian, pengaturan) beserta \textit{Security Rules}; akun klien \textit{dashboard} di \textit{broker} EMQX Cloud; unduhan CSV riwayat & Subbab~\ref{sec:4.3.5.3} \\ \hline
+3 & Dokumen ekonomi & Analisis enam alternatif solusi, matriks keputusan berbobot, arus kas dan waktu balik modal S5, serta sensitivitas & Subbab~\ref{sec:c601-3.1} \\ \hline
+4 & Dokumen anggaran & RAB rencana C-251, realisasi C-501, dan RAB modul kendali tiga kanal untuk rumah studi kasus & Subbab~\ref{sec:4.4} \\ \hline
+\end{longtable}
+\endgroup
+
+Spesifikasi luaran \textit{dashboard} dan layanan data dirangkum pada Tabel~\ref{tab:c601-spek}. Spesifikasi ini merupakan bagian dari Tabel Spesifikasi Luaran dokumen C-501 yang berkaitan dengan bagian kerja penulis, ditambah dua spesifikasi pendukung (hak akses dan biaya layanan).
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2400\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1400\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Spesifikasi luaran \textit{dashboard} dan layanan data}\label{tab:c601-spek}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Spesifikasi} & \centering\arraybackslash \textbf{Target} & \centering\arraybackslash \textbf{Metode} & \centering\arraybackslash \textbf{Uji} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Spesifikasi} & \centering\arraybackslash \textbf{Target} & \centering\arraybackslash \textbf{Metode} & \centering\arraybackslash \textbf{Uji} \\ \hline
+\endhead
+1 & Latensi \textit{dashboard} ke relai & $\leq$ 2~s & \textit{Timer}, tombol ditekan sampai relai berbunyi & \ref{sec:5.1.8} \\ \hline
+2 & Pembaruan data langsung & Mengikuti setiap paket telemetri ESP32 (2~s) & Pengamatan Beranda dan kartu Latensi Data & \ref{sec:5.1.8} \\ \hline
+3 & Riwayat data & Satu catatan per 60~s (1.440 catatan per hari) tersimpan dan dapat diunduh sebagai CSV & Firebase Console dan unduhan CSV & \ref{sec:5.1.9} \\ \hline
+4 & Hak akses per peran & Tamu tidak dapat mengubah pengaturan maupun mengendalikan kanal; penolakan terjadi di server & Uji REST API dan uji per peran & \ref{sec:5.1.9} \\ \hline
+5 & Fungsionalitas \textit{dashboard} & Semua fitur pada Tabel~\ref{tab:a-5-1} berhasil untuk peran yang berhak & Uji kotak hitam per peran & \ref{sec:5.1.9} \\ \hline
+6 & Keterbacaan tampilan & Rasio kontras teks $\geq$ 4,5:1 (WCAG 2.1) & Pemeriksaan warna token tampilan & \ref{sec:5.1.9} \\ \hline
+7 & Biaya layanan & Rp0 per bulan pada skala purwarupa & Paket Firebase Spark, Vercel Hobby, EMQX Serverless & \ref{sec:4.4} \\ \hline
+\end{longtable}
+\endgroup
+
+\section{Batasan Masalah}\label{sec:c601-4.2}
+
+Bagian kerja penulis dibatasi sebagai berikut.
+\begin{enumerate}
+	\item \textbf{\textit{Dashboard} tidak menjalankan logika kendali.} Keputusan menyalakan dan melepas beban AUTO sepenuhnya dibuat \textit{firmware} ESP32. \textit{Dashboard} hanya menampilkan status, menulis pengaturan yang diizinkan, dan mengirim perintah kanal MANUAL.
+	\item \textbf{Satu alat dan satu rumah.} Struktur data memakai satu simpul rumah (\texttt{rumah1}). Banyak rumah dapat ditambahkan dengan simpul baru, tetapi tidak diuji.
+	\item \textbf{Bergantung pada internet.} Tanpa koneksi, \textit{dashboard} tidak menerima data dan tidak dapat mengirim perintah. Purwarupa tetap bekerja karena logika berjalan di ESP32.
+	\item \textbf{Data rumah studi kasus berupa berkas olahan.} Halaman Rumah menampilkan data inverter Juli 2026 yang telah diolah menjadi CSV, bukan sambungan langsung ke inverter rumah.
+	\item \textbf{Keamanan minimum purwarupa.} Akun pengguna dibuat oleh admin, tanpa pendaftaran mandiri. Kredensial perangkat disimpan di berkas terpisah yang tidak diunggah ke repositori.
+	\item \textbf{Analisis ekonomi berbasis satu bulan data.} Angka kurtailmen memakai data Juli 2026, sehingga hasilnya disajikan bersama analisis sensitivitas jumlah bulan kurtailmen per tahun.
+	\item \textbf{\textit{Uptime} jangka panjang belum diuji.} Pengamatan dilakukan selama uji fungsi, demonstrasi, dan uji lapangan, bukan pemantauan terus-menerus berhari-hari.
+\end{enumerate}
+
+\section{Detail Rancangan: Implementasi \textit{Dashboard} Web}\label{sec:4.3.5}
+
+\textit{Dashboard} sistem \textit{load shifting} adalah aplikasi web untuk memantau purwarupa, melihat riwayat, mengendalikan kanal beban secara manual, dan menampilkan data rumah studi kasus. Aplikasi dapat dibuka di lsh-a02.vercel.app dari laptop maupun ponsel. C-251 Subbab 4.8 dan 8.3 merancang \textit{dashboard} yang hanya berlangganan broker melalui MQTT-over-WebSocket (lapisan presentasi), tanpa akun pengguna dan dengan riwayat disimpan di ESP32. Implementasi C-501 menambahkan menu akun berperan, penyimpanan riwayat di Firebase, mode historis, dan halaman Simulasi Beban untuk demo.
+
+
+
+\subsection{Arsitektur Frontend dan Backend}\label{sec:4.3.5.1}
+
+Arsitektur perangkat lunak ditunjukkan pada Gambar~\ref{fig:a-4-1}. Logika kendali tetap berjalan di ESP32, sehingga purwarupa bekerja penuh walaupun internet atau \textit{dashboard} tidak tersedia. \textit{Dashboard} menerima data melalui dua jalur:
+
+\begin{itemize}
+\item \textbf{Jalur langsung (MQTT).} ESP32 menerbitkan telemetri tiap 2 detik dan status kanal setiap kali berubah ke broker EMQX Cloud. Peramban berlangganan topik yang sama melalui WebSocket Secure, sehingga angka dan status relai bergerak tanpa memuat ulang halaman. Jalur yang sama dipakai untuk mengirim perintah kanal dari \textit{dashboard} ke ESP32. Broker HiveMQ pada C-251 diganti EMQX Cloud Serverless (Subbab 5.2.5 dokumen C-501).
+\item \textbf{Jalur riwayat (Firebase).} Tiap 60 detik ESP32 menulis satu catatan riwayat dan setiap pergantian AUTO dicatat sebagai kejadian, langsung ke Realtime Database melalui REST API. \textit{Dashboard} membaca riwayat ini untuk grafik harian, energi teralihkan, dan log kejadian.
+\end{itemize}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_03.png}
+\caption{Arsitektur perangkat lunak sistem \textit{load shifting}: ESP32, EMQX Cloud, Firebase, dashboard web, dan Vercel}\label{fig:a-4-1}
+\end{figure}
+Sistem tidak memiliki server \textit{backend} milik sendiri. Peran \textit{backend} dijalankan tiga layanan terkelola: Firebase (akun, penyimpanan, aturan akses), EMQX Cloud (pertukaran pesan langsung), dan Vercel (penyajian halaman). Teknologi yang dipakai dirangkum pada Tabel~\ref{tab:a-4-1}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3720\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4421\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Teknologi penyusun dashboard}\label{tab:a-4-1}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Lapisan} & \centering\arraybackslash \textbf{Teknologi (versi)} & \centering\arraybackslash \textbf{Kegunaan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Lapisan} & \centering\arraybackslash \textbf{Teknologi (versi)} & \centering\arraybackslash \textbf{Kegunaan} \\ \hline
+\endhead
+Antarmuka & React 19, TypeScript 5.7 & Komponen halaman dan kartu; tipe data payload \\ \hline
+Build \& gaya & Vite 8, Tailwind CSS 4 & Server pengembangan, build statis, gaya tampilan \\ \hline
+Grafik \& ikon & Recharts 3, lucide-react & Grafik tegangan, arus, daya, energi; ikon \\ \hline
+Data langsung & MQTT.js 5 $\rightarrow$ EMQX Cloud (WSS) & Telemetri 2 s, status kanal, perintah \\ \hline
+Akun \& riwayat & Firebase JS SDK 13 (Auth + Realtime Database) & Login, peran, riwayat per menit, kejadian, pengaturan \\ \hline
+Hosting & Vercel (Hobby) & Build dan deploy otomatis dari GitHub \\ \hline
+Data rumah & CSV hasil olah data DESS (Python) & Grafik rumah studi kasus dan profil PV untuk Simulasi Beban \\ \hline
+\end{longtable}
+\endgroup
+Kode disusun per tanggung jawab: folder pages berisi halaman (Beranda, Kontrol Beban, Riwayat Data, Simulasi Beban, Pengaturan, Rumah, dan Login), components berisi kartu dan grafik, services berisi pengambilan data (MQTT, Firebase, CSV) dan perhitungan, serta lib berisi inisialisasi Firebase. Semua sumber data dikumpulkan di services dengan bentuk data yang sama dengan payload MQTT, sehingga komponen tampilan tidak perlu tahu apakah data berasal dari pesan MQTT langsung atau riwayat Firebase.
+
+Header Beranda menyediakan pilihan waktu \textbf{Langsung} dan \textbf{History}. Pada mode Langsung, grafik menampilkan hari ini menurut jam alat. Pada mode History, pengguna memilih tanggal dan grafik menampilkan riwayat alat pada tanggal itu, sedangkan kartu status dan tombol kendali tetap menunjukkan kondisi alat saat ini. Sumber data selalu ditulis pada keterangan grafik.
+
+
+
+\subsection{Autentikasi dan Hak Akses per Peran}\label{sec:4.3.5.2}
+
+Fitur ini baru di C-501; C-251 hanya menyebut kredensial unik per perangkat di broker (Subbab 2.9.4 C-251). Akun dibuat oleh admin rumah di Firebase Authentication; tidak ada pendaftaran mandiri. Peran tidak disimpan di Authentication, melainkan di Realtime Database pada jalur rumah/rumah1/anggota/\textless{}uid\textgreater{}/peran. Alurnya ditunjukkan pada Gambar~\ref{fig:a-4-2} dan hak tiap peran pada Tabel~\ref{tab:a-4-2}.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_04.png}
+\caption{Alur masuk dan penentuan hak akses dashboard}\label{fig:a-4-2}
+\end{figure}
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3809\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1904\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1670\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Hak akses tiap peran}\label{tab:a-4-2}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Hak} & \centering\arraybackslash \textbf{admin} & \centering\arraybackslash \textbf{anggota} & \centering\arraybackslash \textbf{tamu} & \centering\arraybackslash \textbf{perangkat} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Hak} & \centering\arraybackslash \textbf{admin} & \centering\arraybackslash \textbf{anggota} & \centering\arraybackslash \textbf{tamu} & \centering\arraybackslash \textbf{perangkat} \\ \hline
+\endhead
+Melihat Beranda, Riwayat, Rumah & Ya & Ya & Ya (dari Firebase) & Tidak \\ \hline
+Data langsung MQTT & Ya & Ya & Tidak & -- \\ \hline
+Kendali kanal AUTO/MANUAL & Ya & Ya & Tidak (lihat saja) & -- \\ \hline
+Mengubah pengaturan (tarif, dsb.) & Ya & Tidak & Tidak & -- \\ \hline
+Menghapus riwayat/kejadian & Ya & Tidak & Tidak & -- \\ \hline
+Menulis telemetri \& kejadian AUTO & Tidak & Tidak & Tidak & Ya (ESP32) \\ \hline
+Masuk ke dashboard & Ya & Ya & Ya & Ditolak \\ \hline
+\end{longtable}
+\endgroup
+Kredensial broker MQTT untuk peramban tidak disimpan di kode atau berkas lingkungan, tetapi di jalur rahasia/mqtt yang hanya dapat dibaca admin dan anggota. Dengan demikian tamu tidak pernah memperoleh akses ke broker. Konfigurasi Firebase untuk aplikasi web disimpan di variabel lingkungan VITE\_FB\_* (lokal di.env.local, di produksi di pengaturan Vercel).
+
+
+
+\subsection{Struktur Realtime Database dan Rules}\label{sec:4.3.5.3}
+
+Struktur data ditunjukkan pada Gambar~\ref{fig:a-4-3}. Satu rumah (rumah1) menampung data akun, rahasia broker, pengaturan, riwayat telemetri per tanggal, dan log kejadian. Kunci riwayat berupa detik Unix sehingga data terurut menurut waktu dan satu tanggal dapat dibaca atau diekspor sekaligus.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_05.png}
+\caption{Struktur Firebase Realtime Database sistem \textit{load shifting}}\label{fig:a-4-3}
+\end{figure}
+Gambar~\ref{fig:a-4-4} menunjukkan satu catatan riwayat yang ditulis ESP32 asli pada 18 November 2026 di Firebase Console.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_06.png}
+\caption{Satu catatan riwayat ESP32 di Firebase Console, rumah/rumah1/telemetri/2026-11-18/1794985526 (kiri: awal catatan, kanan: lanjutan setelah digulir)}\label{fig:a-4-4}
+\end{figure}
+Isi satu catatan riwayat dijelaskan pada Tabel~\ref{tab:a-4-3}. Sejak firmware 14 November 2026, catatan riwayat ditambah data AC (ac\_w, ac\_kwh, ac\_n) dan porsi waktu nyala tiap kanal (on1--on3) agar energi per kanal dan energi surplus terserap dapat dihitung walaupun hanya ada satu PZEM-004T. Aturan telemetri tidak memvalidasi per kunci, sehingga kunci baru ini diterima tanpa mengubah Rules.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2558\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.7442\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Isi satu catatan riwayat telemetri (tiap 60 detik)}\label{tab:a-4-3}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kunci} & \centering\arraybackslash \textbf{Arti} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kunci} & \centering\arraybackslash \textbf{Arti} \\ \hline
+\endhead
+v, i, p & Tegangan (V), arus (A, positif = mengisi), daya aki (W), rata-rata 1 menit (INA226) \\ \hline
+soc & SoC aki (\%) hasil \textit{Coulomb counting} saat ditulis \\ \hline
+limit, kuras & Aki penuh dan tegangan ditahan SCC (ada surplus); syarat lepas beban terpenuhi \\ \hline
+proteksi & Proteksi tegangan rendah aktif (kanal AUTO dilepas; kanal MANUAL tetap mengikuti pengguna sampai batas putus keras 11,5 V) \\ \hline
+ch1--ch3, m1--m3 & Status relai dan mode AUTO/MANUAL tiap kanal saat ditulis \\ \hline
+on1--on3 & Porsi waktu ON tiap kanal dalam menit itu (0--1) \\ \hline
+ac\_w, ac\_kwh, ac\_n & Rata-rata daya AC 1 menit, register energi PZEM-004T, jumlah sampel PZEM valid (idealnya 30) \\ \hline
+\end{longtable}
+\endgroup
+Rules disimpan di repositori (firebase/database.rules.json) lalu ditempel ke konsol. Ringkasannya pada Tabel~\ref{tab:a-4-4}. Jalur tanpa aturan tulis otomatis ditolak oleh Firebase untuk semua akun aplikasi; isinya hanya dapat diubah pemilik proyek melalui konsol.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1839\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1724\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2988\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3449\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Ringkasan Security Rules}\label{tab:a-4-4}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Jalur} & \centering\arraybackslash \textbf{Baca} & \centering\arraybackslash \textbf{Tulis} & \centering\arraybackslash \textbf{Validasi} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Jalur} & \centering\arraybackslash \textbf{Baca} & \centering\arraybackslash \textbf{Tulis} & \centering\arraybackslash \textbf{Validasi} \\ \hline
+\endhead
+pengguna/\textless{}uid\textgreater{} & Pemilik uid & Ditolak untuk semua akun (diisi pemilik proyek lewat konsol Firebase) & Tidak ada \\ \hline
+anggota, nama & Anggota rumah & Ditolak untuk semua akun (diatur pemilik proyek lewat konsol) & Tidak ada \\ \hline
+rahasia & Admin, anggota & Ditolak untuk semua akun (diatur pemilik proyek lewat konsol) & Tidak ada \\ \hline
+pengaturan & Anggota rumah & Admin & Float 12,5--15 V dan \textgreater{} proteksi + 0,5 V; proteksi 10,5--12,5 V (aturan Firebase; firmware sendiri hanya menerima 10,8--12,6 V); tunggu 5--3.600 s bilangan bulat; prioritas 3 kanal berbeda; kolom lain ditolak \\ \hline
+telemetri & Anggota rumah & Perangkat; admin hanya boleh menghapus & Tidak divalidasi per kunci, sehingga kunci baru dari firmware langsung diterima \\ \hline
+kejadian & Anggota rumah & Perangkat (sumber Otomatis); admin/anggota atas nama uid sendiri (sumber Pengguna); admin boleh menghapus & ts angka, jenis teks, sumber Otomatis/Pengguna \\ \hline
+\end{longtable}
+\endgroup
+Validasi pengaturan diuji pada 19 Oktober 2026 melalui REST API dengan akun admin: enam nilai salah ditolak (HTTP 401) dan nilai benar diterima (HTTP 200) tanpa mengubah data lain. Rules Playground di konsol tidak dapat dipakai untuk aturan ini, sehingga pengujian dilakukan lewat REST dan \textit{dashboard}.
+
+
+
+\subsection{Halaman Beranda}\label{sec:4.3.5.4}
+
+Beranda adalah halaman utama yang menampilkan kondisi purwarupa saat ini. Isinya dari atas ke bawah:
+
+\begin{itemize}
+\item kartu bacaan sensor: tegangan dan SoC aki, arus aki (positif mengisi, negatif menyuplai), dan daya beban dari PZEM-004T;
+\item alur energi beranimasi dari panel, SCC, aki, hingga beban;
+\item ringkasan hari ini: energi yang dialihkan ke beban saat aki penuh dan nilai rupiahnya menurut tarif di Pengaturan;
+\item kartu pengisian aki dan pengukuran listrik sisi DC (INA226) dan sisi AC (PZEM-004T);
+\item grafik daya aki dan konsumsi dengan tab \textit{Realtime} 30 menit (telemetri ESP32) dan Hari ini 24 jam (riwayat Firebase).
+\end{itemize}
+Keadaan khusus ditampilkan secara mencolok: banner merah saat proteksi tegangan rendah aktif (dikirim firmware sejak 14 November 2026; sebelumnya firmware selalu mengirim proteksi = false), lapisan ``Alat terputus'' saat pesan online dari ESP32 bernilai 0 (LWT), dan kerangka pemuatan saat data belum tiba.
+
+Gambar~\ref{fig:a-4-5} dan Gambar~\ref{fig:a-4-6} memperlihatkan Beranda saat terhubung ke ESP32 asli pada 18 November 2026 pukul 14.09 WIB. Aki tidak sedang diisi panel (ruang tertutup), sehingga arus aki negatif dan kartu Pengisian Aki menunjukkan ``Mengosongkan''. PZEM-004T membaca 230 V; dua lonjakan daya pada grafik pukul 14.02--14.03 berasal dari uji MANUAL beban.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_07.png}
+\caption{Tampilan Beranda saat terhubung ke ESP32 asli: kartu SoC, arus aki, beban, alur energi, ringkasan hari ini, dan pengisian aki (18 November 2026)}\label{fig:a-4-5}
+\end{figure}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_08.png}
+\caption{Kartu Pengukuran Listrik (sisi DC INA226 dan sisi AC PZEM-004T) dan grafik daya aki \& konsumsi realtime dari ESP32 asli (18 November 2026)}\label{fig:a-4-6}
+\end{figure}
+
+
+\subsection{Halaman Riwayat Data dan Rumah Studi Kasus}\label{sec:4.3.5.5}
+
+Halaman Riwayat Data menampilkan data purwarupa untuk tanggal yang dipilih: grafik tegangan dan arus aki, diagram nyala tiap kanal, energi teralihkan per hari, dan log kejadian AUTO/MANUAL. Lama menyala tiap beban dihitung sampai detik dari log kejadian. Log kejadian dan data sensor dapat diunduh sebagai CSV untuk pengolahan di Excel. Grafik riwayat hanya memakai data ESP32 alat asli.
+
+Data rumah studi kasus (PLTS 4,95 kWp, inverter 48 V) dipisah ke menu Rumah agar tidak tercampur dengan data purwarupa. Menu ini menampilkan identitas rumah, rata-rata beban dan aki per jam dari data DESS Juli 2026, dan proyeksi per bulan dengan basis Juli 2026 (Subbab~ef{sec:c601-3.1}).
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_09.png}
+\caption{Halaman Riwayat Data, rentang Hari ini (18 November 2026): grafik tegangan dan arus aki dari riwayat Firebase per menit, diagram nyala kanal, energi teralihkan, dan rincian per hari}\label{fig:a-4-7}
+\end{figure}
+
+
+\subsection{Halaman Pengaturan dan Kendali Manual}\label{sec:4.3.5.6}
+
+Kendali manual dijanjikan pada C-251 Subbab 8.5.1. Halaman \textbf{Kontrol Beban} menyediakan tiga tombol untuk setiap kanal (CH1 pompa, CH2 pemanas, CH3 LED): AUTO, MANUAL ON, dan MANUAL OFF. Saat tombol ditekan, \textit{dashboard} mengirim perintah ke topik cmd/ch1--ch3, menunggu status balasan dari ESP32, lalu mencatat kejadian MANUAL ON, MANUAL OFF, atau Kembali ke AUTO beserta uid pengirim di Realtime Database. Status yang ditampilkan adalah status relai aktual dari ESP32, bukan sekadar tombol yang terakhir ditekan.
+
+C-251 menjanjikan pemutusan saat SoC rendah juga pada moda manual. Setelah diuji, aturan ini diubah pada 18 November 2026 menjadi dua lapis. Lapis pertama adalah proteksi tegangan rendah: bila tegangan aki $\leq$ 11,9 V (bacaan mentah dan terfilter sama-sama rendah) atau SoC \textless{} 50 \% selama 6 detik, semua kanal AUTO dilepas dan penambahan beban otomatis dihentikan; kanal pulih bila tegangan $\geq$ 12,2 V dan SoC $\geq$ 55 \% selama 60 detik. Kanal MANUAL tidak dikunci oleh lapis ini, karena pengguna sengaja menyalakannya dan lonjakan bacaan sesaat sempat mengunci kendali manual saat uji. Lapis kedua adalah batas putus keras: kanal MANUAL dimatikan bila tegangan $\leq$ 11,5 V selama 20 detik, di atas LVD inverter (sekitar 10,5 V) yang terlalu dalam untuk aki VRLA. Bacaan INA226 di luar 9--16,5 V dibuang agar glitch tidak memicu proteksi. Saat proteksi aktif, firmware mengirim penyebab (tegangan atau SoC) dan syarat pulihnya di pesan status, dan \textit{dashboard} menampilkannya pada banner merah.
+
+Halaman \textbf{Pengaturan} dirombak pada 5 November 2026 karena logika kendali sepenuhnya dipindah ke firmware. Isinya: urutan prioritas kanal (hanya ditampilkan, milik firmware), tarif listrik untuk perhitungan rupiah, status logika SoC empat langkah sesuai firmware, serta rumus dan perhitungan SoC. Parameter kendali yang dulu dapat diubah dari \textit{dashboard} (ambang, jendela waktu) dihapus agar tidak ada dua sumber kebenaran. Dashboard tidak lagi mengirim pesan ke topik config; perintah yang dikirim hanya cmd/ch1--ch3, cmd/soc, dan cmd/uji. Dengan demikian ambang proteksi (protV = 11,9 V) hanya ditentukan firmware.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_10.png}
+\caption{Halaman Kontrol Beban saat terhubung ke ESP32 asli: tiga kanal dalam mode AUTO, status relai dari balasan ESP32, lama menyala hari ini, dan waktu perubahan terakhir (18 November 2026)}\label{fig:a-4-8}
+\end{figure}
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_11.png}
+\caption[Kartu Status Logika (SoC) di halaman Pengaturan saat terhubung ke ESP32 asli]{Kartu Status Logika (SoC) di halaman Pengaturan saat terhubung ke ESP32 asli: langkah 3 (syarat lepas beban kanal AUTO, bukan proteksi tegangan rendah) aktif karena tegangan aki turun ke 11,69 V ketika beban MANUAL menyala (18 November 2026); proteksi baru aktif bila tegangan mentah dan terfilter sama-sama $\leq$ protV selama 3 sampel berturut-turut}\label{fig:a-4-9}
+\end{figure}
+
+
+\subsection{Simulasi Beban untuk Demonstrasi}\label{sec:4.3.5.7}
+
+Sidang dan pameran dilakukan di ruang tertutup tanpa sinar matahari, sehingga aki purwarupa tidak dapat mencapai status penuh dan mode otomatis tidak dapat diperlihatkan secara langsung. Halaman Simulasi Beban dibuat untuk keperluan ini dan tidak ada di C-251. Halaman ini memutar \textbf{satu hari data inverter rumah studi kasus yang terukur} (tiap 5 menit, 1 Juli 2026), diskalakan 1 : 99 ke purwarupa 50 Wp, lalu menjalankan aturan simulasi: beban dinyalakan bertahap (pompa $\rightarrow$ pemanas $\rightarrow$ LED) saat aki penuh; begitu SoC \textless{} 98 \% beban dilepas mulai LED lalu pemanas, dan pompa sebagai beban yang paling sering dipakai dipertahankan sampai SoC \textless{} 90 \%. Bila diizinkan, relai purwarupa ikut digerakkan lewat MQTT sehingga penguji dapat melihat beban asli menyala dan mati sesuai simulasi. Grafik simulasi selalu diberi label ``simulasi'' dan tidak dipakai sebagai hasil uji pada Bab 5. Sejak 17 November 2026 aturan lepas ini juga dipakai firmware alat.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_12.png}
+\caption{Halaman Simulasi Beban pada jam simulasi 14.30: relai nyata, grafik PV, beban rumah, dan load shifting skala purwarupa, SoC aki purwarupa, serta keputusan relai sesuai logika firmware}\label{fig:a-4-10}
+\end{figure}
+
+\subjudul{Alasan pompa sebagai prioritas 1}
+
+Pada simulasi maupun firmware, beban dinyalakan berurutan pompa $\rightarrow$ pemanas $\rightarrow$ LED dan dilepas dengan urutan terbalik; kanal yang disisakan sampai SoC \textless{} 90 \% adalah kanal prioritas 1. Urutan ini disimpan di NVS ESP32 dan hanya dapat diubah melalui pesan MQTT \textit{config}, tetapi pompa ditetapkan sebagai prioritas 1 karena alasan berikut.
+
+\begin{enumerate}
+\item \textbf{Paling hemat aki saat surplus hilang.} Di rentang SoC 98 $\rightarrow$ 90 \% beban mulai memakai isi aki, yaitu 8 \% $\times$ 27 Ah $\approx$ 2,2 Ah. Dengan pompa saja jatah ini habis dalam sekitar 2 jam, sedangkan bila pemanas ikut menyala hanya sekitar 17 menit (Tabel~\ref{tab:a-4-5}). Energi pinjaman dipakai perlahan, sehingga bila surplus hilang sebentar aki masih sempat penuh kembali tanpa beban dimatikan-dinyalakan.
+\item \textbf{Paling muat di surplus kecil.} Surplus pada purwarupa 50 Wp umumnya hanya puluhan watt. Pompa (label 25 W) paling mungkin tertutup surplus, sedangkan pemanas (terukur sekitar 70 W saat uji) hampir selalu ikut menarik energi aki.
+\item \textbf{Hasilnya tersimpan dan produktif.} Air yang dipompa ke tandon atau untuk menyiram tetap bernilai setelah listriknya habis, sesuai saran narasumber agar surplus dialihkan ke beban produktif (Lampiran B dokumen C-501).
+\item \textbf{Waktu kebutuhan bersamaan dengan surplus.} Penyiraman dilakukan pada siang hari dan tidak memerlukan operator, berbeda dengan setrika atau mesin cuci yang bergantung pada kehadiran penghuni (Subbab 1.5.7 dokumen C-251).
+\item \textbf{Perlindungan relai dan motor.} Pompa adalah beban motor dengan arus asut besar; mempertahankannya tetap menyala lebih baik daripada menyalakan dan mematikannya berulang kali.
+\end{enumerate}
+Urutan berikutnya, pemanas sebelum LED, mengikuti beban rumah yang diwakilinya, bukan daya beban akuarium. LED 10 W mewakili pengisi daya kendaraan listrik, sedangkan pemanas mewakili pemanas air. Pemanas air selalu tersedia dan menyimpan surplus sebagai panas (probabilitas ketersediaan 1,00 menurut dokumen C-251), sedangkan kendaraan belum tentu sedang di rumah pada siang hari (0,70), sehingga pengisi daya kendaraan ditempatkan paling akhir dan dilepas paling dulu.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4000\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2749\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.3251\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Arus aki terukur dan lama jatah SoC 98 $\rightarrow$ 90 \% (aki 27 Ah)}\label{tab:a-4-5}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Beban AUTO yang menyala} & \centering\arraybackslash \textbf{Arus aki terukur} & \centering\arraybackslash \textbf{Jatah 2,2 Ah habis dalam} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Beban AUTO yang menyala} & \centering\arraybackslash \textbf{Arus aki terukur} & \centering\arraybackslash \textbf{Jatah 2,2 Ah habis dalam} \\ \hline
+\endhead
+Pompa saja & $\approx$1,1 A & $\approx$2 jam \\ \hline
+Pompa + pemanas & $\approx$7,6 A & $\approx$17 menit \\ \hline
+Pompa + pemanas + LED & $\approx$10 A & $\approx$13 menit \\ \hline
+\end{longtable}
+\endgroup
+Arus dua baris pertama berasal dari uji fungsi 4 November 2026. Baris ketiga memakai arus aki terukur saat ketiga beban menyala, sekitar 10 A (Subbab 4.3.2.1 dokumen C-501). Tambahan arus karena LED, sekitar 2,5 A, jauh di atas perkiraan dari labelnya (10 W $\div$ 12 V $\div$ 0,85 $\approx$ 1,0 A) dan sejalan dengan pengukuran pada Subbab 5.1.4 dokumen C-501, sehingga arus terukur yang dipakai. Kombinasi lain, seperti pompa + LED atau pemanas saja, tidak muncul pada mode AUTO karena firmware menyalakan beban bertingkat menurut prioritas (pompa $\rightarrow$ pemanas $\rightarrow$ LED) dan melepasnya dalam urutan terbalik, sehingga kanal prioritas lebih rendah tidak pernah menyala tanpa kanal di atasnya. Kombinasi seperti itu hanya terjadi bila pengguna menyalakan kanal secara MANUAL. Urutan prioritas disimpan di firmware; dashboard hanya menampilkannya. Kekurangannya perlu dinyatakan terbuka: di rentang 98--90 \% pompa sebagian memakai isi aki, bukan murni surplus. Batas 90 \% membatasi pinjaman itu paling banyak 10 \% kapasitas aki (sekitar 32 Wh) per kejadian.
+
+\subjudul{Taksiran Potensi PV untuk Halaman Simulasi Beban}
+Halaman Simulasi Beban memerlukan potensi PV rumah per 15 menit. Kesulitannya terletak pada jam-jam saat aki rumah sudah penuh. Pada saat itu inverter memotong daya PV, sehingga daya yang terekam lebih kecil daripada yang sebenarnya dapat dihasilkan panel. Energi yang terbuang adalah selisih antara \textbf{potensi PV} dan PV terukur, padahal potensi tidak terukur. Potensi ditaksir dari profil PV acuan dan indeks produksi PV berikut.
+
+
+\subjudul{Perhitungan Indeks Produksi PV}
+
+Indeks yang dipakai adalah \textbf{indeks produksi PV}, yaitu perbandingan daya PV terukur terhadap daya PV acuan di jam dan bulan yang sama \cite{a-A32}. Perhitungannya bukan regresi linear maupun EMA, melainkan rasio terhadap selubung atas data inverter sendiri, dengan langkah berikut. Indeks ini hanya dipakai untuk halaman Simulasi Beban, yang memerlukan potensi PV per 15 menit untuk setiap hari. Angka kurtailmen laporan tetap memakai metode hari referensi pada Subbab 1.1.2 dokumen C-501; bentuk kurva kedua cara serupa pada 1 Juli 2026 (Gambar 1.2 dokumen C-501 dan Gambar~\ref{fig:a-4-11}), tetapi angka energi tidak diambil dari simulasi ini.
+
+\begin{enumerate}
+\item \textbf{Pembersihan data.} Data inverter 1--31 Juli 2026 (8.590 sampel, sekitar 5 menit) dikelompokkan per slot 15 menit. Sampel saat aki penuh (tegangan aki $\geq$ 52,3 V, yaitu 0,2 V di bawah setelan 52,5 V agar sampel menjelang penuh ikut dikeluarkan, dan PV \textgreater{} 0) dibuang dari perhitungan profil acuan karena dayanya sedang dipotong inverter.
+\item \textbf{Profil PV acuan.} Untuk setiap slot s, daya acuan $P_\mathrm{acuan}$(s) adalah \textbf{persentil ke-90} daya PV semua hari Juli 2026 pada slot itu (minimal 10 hari). Persentil 90 dipakai, bukan nilai maksimum, agar lonjakan sesaat dan derau sensor tidak ikut menjadi acuan.
+\item \textbf{Indeks per slot.} k(t) = $P_\mathrm{PV}$(t) $\div$ $P_\mathrm{acuan}$(s), dibatasi 0--1,5 dan hanya dihitung saat siang ($P_\mathrm{acuan}$ $\geq$ 20 W/kWp) dan aki tidak penuh. Nilai k $\approx$ 1 berarti daya PV mendekati profil acuan. Hasilnya dirata-rata per slot 15 menit per hari.
+\item \textbf{Slot saat aki penuh.} Pada slot yang dipotong inverter, k diisi dengan \textbf{interpolasi linear} dari slot tak terpotong sebelum dan sesudahnya. Potensi PV = $P_\mathrm{acuan}$(s) $\times$ k.
+\end{enumerate}
+\begin{equation}\label{eq:a-4-1}
+k(t) = \frac{P_\mathrm{PV}(t)}{P_\mathrm{acuan}(s)}, \qquad P_\mathrm{potensi}(t) = P_\mathrm{acuan}(s) \times k_\mathrm{isi}(t)
+\end{equation}
+Gambar~\ref{fig:a-4-11} memperlihatkan hasilnya pada hari referensi 1 Juli 2026: garis putus-putus mengikuti PV terukur saat aki belum penuh, lalu menunjukkan PV yang terpotong setelah aki penuh pukul sekitar 13.00.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_13.png}
+\caption{Potensi PV hasil profil PV acuan $\times$ indeks produksi PV dibandingkan PV terukur inverter rumah, 1 Juli 2026 (data rumah, bukan uji alat)}\label{fig:a-4-11}
+\end{figure}
+
+\subsection{Deployment di Vercel}\label{sec:4.3.5.8}
+
+Proyek Vercel lsh-a02 diimpor dari repositori GitHub cabang main dengan preset Vite (perintah build npm run build, keluaran dist). Lima variabel VITE\_FB\_* diisi di pengaturan Environment Variables, dan domain lsh-a02.vercel.app ditambahkan ke daftar \textit{authorized domains} Firebase Authentication agar login diizinkan. Setiap \textit{push} ke main membangun versi baru; bila \textit{build} gagal, situs tetap memakai versi terakhir yang berhasil. Berkas robots.txt melarang mesin pencari mengindeks situs. Seluruh layanan memakai paket gratis, sesuai rencana C-251 Subbab 9.2 (broker dan \textit{hosting} Rp0).
+
+\section{Rancangan Anggaran Biaya (RAB)}\label{sec:4.4}
+
+Subbab ini ditambahkan untuk menjelaskan spesifikasi rancangan anggaran biaya purwarupa.
+
+
+\subsection{Rencana Estimasi RAB}\label{sec:4.4.1}
+
+Berikut adalah RAB yang sebelumnya telah dibuat pada dokumen C-251 (Tabel 9.1 dokumen C-251). Baris berwarna merah adalah komponen yang pada akhirnya diganti atau tidak dibeli.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.0652\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4782\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1195\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1629\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1742\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Rencana estimasi RAB pada C-251}\label{tab:a-4-6}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Barang} & \centering\arraybackslash \textbf{Jumlah} & \centering\arraybackslash \textbf{Harga Satuan} & \centering\arraybackslash \textbf{Total Harga} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{No} & \centering\arraybackslash \textbf{Barang} & \centering\arraybackslash \textbf{Jumlah} & \centering\arraybackslash \textbf{Harga Satuan} & \centering\arraybackslash \textbf{Total Harga} \\ \hline
+\endhead
+ & \textbf{A. Infrastruktur PLTS miniatur} &  &  &  \\ \hline
+1 & Panel surya monokristalin 50 Wp & 1 buah & Rp300.000 & Rp300.000 \\ \hline
+2 & Baterai VRLA deep cycle 12 V 7 Ah & 1 buah & Rp175.000 & Rp175.000 \\ \hline
+3 & Solar Charge Controller MPPT 20 A & 1 buah & Rp120.000 & Rp120.000 \\ \hline
+4 & Inverter DC-AC 500 W & 1 buah & Rp220.000 & Rp220.000 \\ \hline
+ & \textbf{B. Kendali dan instrumentasi} &  &  &  \\ \hline
+5 & ESP32 DevKitC V4 WROOM-32D & 1 buah & Rp80.000 & Rp80.000 \\ \hline
+6 & Modul relai 4 kanal optocoupler & 1 buah & Rp25.000 & Rp25.000 \\ \hline
+7 & PZEM-004T v3.0 dengan CT coil & 1 buah & Rp140.000 & Rp140.000 \\ \hline
+8 & Kabel data micro-USB & 1 buah & Rp12.000 & Rp12.000 \\ \hline
+ & \textbf{C. Mekanik, pengkabelan, dan pengaman} &  &  &  \\ \hline
+9 & Kotak panel enclosure ABS & 1 buah & Rp100.000 & Rp100.000 \\ \hline
+10 & Kotak kontak arde & 3 buah & Rp9.000 & Rp27.000 \\ \hline
+11 & Steker arde & 4 buah & Rp8.500 & Rp34.000 \\ \hline
+12 & Kabel NYMHY 2$\times$0,75 & 3 meter & Rp14.000 & Rp42.000 \\ \hline
+13 & Kabel jumper M-F dan M-M & 80 buah & Rp425 & Rp34.000 \\ \hline
+14 & MCB DC 12--100 V & 2 buah & Rp45.000 & Rp90.000 \\ \hline
+15 & MCB AC 220 V & 1 buah & Rp35.000 & Rp35.000 \\ \hline
+16 & Adaptor AC-DC 5 V & 1 buah & Rp50.000 & Rp50.000 \\ \hline
+17 & Fitting plafon & 1 buah & Rp7.000 & Rp7.000 \\ \hline
+ & \textbf{D. Beban simulasi} &  &  &  \\ \hline
+18 & Lampu pijar 220 V & 2 buah & Rp15.000 & Rp30.000 \\ \hline
+19 & Pompa air celup AC mini & 1 buah & Rp65.000 & Rp65.000 \\ \hline
+20 & Pemanas air mini 400 W & 1 buah & Rp120.000 & Rp120.000 \\ \hline
+ & \textbf{E. Deployment dan operasional} &  &  &  \\ \hline
+21 & Broker MQTT (tingkatan gratis) & 1 tahun & Rp0 & Rp0 \\ \hline
+22 & Hosting dashboard statis & 1 tahun & Rp0 & Rp0 \\ \hline
+23 & Kuota data internet pengujian & 1 paket & Rp150.000 & Rp150.000 \\ \hline
+ & \textbf{F. Capstone Expo dan dokumentasi} &  &  &  \\ \hline
+24 & Lampu halogen 500 W dengan dimmer & 1 set & Rp180.000 & Rp180.000 \\ \hline
+25 & Meja demo dan akrilik display & 1 set & Rp150.000 & Rp150.000 \\ \hline
+26 & X-Banner Capstone Expo & 1 buah & Rp120.000 & Rp120.000 \\ \hline
+27 & Poster infografis A1 & 1 buah & Rp80.000 & Rp80.000 \\ \hline
+28 & Pencetakan dokumen dan laporan & 1 paket & Rp300.000 & Rp300.000 \\ \hline
+ & \textbf{TOTAL} &  &  & \textbf{Rp2.686.000} \\ \hline
+\end{longtable}
+\endgroup
+
+
+\subsection{Realisasi RAB}\label{sec:4.4.2}
+
+Realisasi RAB disusun sesuai lampiran pengajuan \textit{reimbursement} dan dipisah menurut sumber dana: dana DTETI FT UGM (Tabel~\ref{tab:a-4-7}) dan dana lainnya dari anggota kelompok (Tabel~\ref{tab:a-4-8}). Setiap tabel dikelompokkan menurut bagian sistem.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.5555\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1780\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Rincian anggaran sumber dana DTETI FT UGM}\label{tab:a-4-7}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Qty} & \centering\arraybackslash \textbf{Satuan (Rp)} & \centering\arraybackslash \textbf{Total (Rp)} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Qty} & \centering\arraybackslash \textbf{Satuan (Rp)} & \centering\arraybackslash \textbf{Total (Rp)} \\ \hline
+\endhead
+\textbf{A. Infrastruktur PLTS miniatur} &  &  &  \\ \hline
+Panel surya 50 Wp monokristalin & 1 & 308.800 & 308.800 \\ \hline
+VOZ \textit{Power Inverter} 300 W DC 12 V ke AC 220 V \textit{modified sine wave} & 1 & 451.850 & 451.850 \\ \hline
+Aki 12 V 9 Ah Baole & 1 & 150.985 & 150.985 \\ \hline
+Mitsuyama \textit{Solar Charge Controller} 30 A & 1 & 80.500 & 80.500 \\ \hline
+Konektor MC4 & 1 & 12.000 & 12.000 \\ \hline
+\textbf{B. Kendali dan instrumentasi} &  &  &  \\ \hline
+ESP32 DevKitC V4 ESP32-WROOM & 1 & 80.000 & 80.000 \\ \hline
+Modul relai 4 kanal & 1 & 25.000 & 25.000 \\ \hline
+Sensor arus dan tegangan AC PZEM-004T & 1 & 140.000 & 140.000 \\ \hline
+Sensor arus dua arah INA226 $I^2$C & 1 & 28.326 & 28.326 \\ \hline
+Peacefair PZEM-015 50 A tampilan LCD & 1 & 193.000 & 193.000 \\ \hline
+PCB 6 $\times$ 10 cm Spectra & 1 & 182.000 & 182.000 \\ \hline
+Terminal blok PCB KF301 2 pin & 1 & 600 & 600 \\ \hline
+\textbf{C. Mekanik, pengkabelan, dan pengaman} &  &  &  \\ \hline
+\textit{Box} panel \textit{indoor} PD 40 $\times$ 30 $\times$ 18 & 1 & 169.340 & 169.340 \\ \hline
+Stop kontak arde & 3 & 9.000 & 27.000 \\ \hline
+Steker arde Visalux & 4 & 8.500 & 34.000 \\ \hline
+Sekring gepeng (besar) & 3 & 1.000 & 3.000 \\ \hline
+Sekring kaca 5 $\times$ 20 mm 1 A 250 V & 2 & 1.000 & 2.000 \\ \hline
+Skun O 1,25-4 & 4 & 500 & 2.000 \\ \hline
+Baut 4 $\times$ 20 & 12 & 200 & 2.400 \\ \hline
+Mur M4 & 12 & 100 & 1.200 \\ \hline
+\textbf{D. Beban akuarium} &  &  &  \\ \hline
+Pompa air & 1 & 65.999 & 65.999 \\ \hline
+Lampu LED Valescom 10 W & 1 & 20.000 & 20.000 \\ \hline
+\textit{Fitting} lampu gantung beserta kabel 5 m & 1 & 20.000 & 20.000 \\ \hline
+ &  & \textbf{Total} & \textbf{2.000.000} \\ \hline
+\end{longtable}
+\endgroup
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.5555\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1666\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1780\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Rincian anggaran sumber dana lainnya}\label{tab:a-4-8}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Qty} & \centering\arraybackslash \textbf{Satuan (Rp)} & \centering\arraybackslash \textbf{Total (Rp)} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Qty} & \centering\arraybackslash \textbf{Satuan (Rp)} & \centering\arraybackslash \textbf{Total (Rp)} \\ \hline
+\endhead
+\textbf{A. Infrastruktur PLTS miniatur} &  &  &  \\ \hline
+Aki 12 V 9 Ah Baole & 1 & 157.530 & 157.530 \\ \hline
+Charger aki 12 V & 1 & 59.999 & 59.999 \\ \hline
+\textbf{B. Mekanik, pengkabelan, dan pengaman} &  &  &  \\ \hline
+Las dudukan panel surya & 1 & 300.000 & 300.000 \\ \hline
+Kabel NYAF 1 $\times$ 4 mm\textsuperscript{2} & 8 m & 20.000 & 160.000 \\ \hline
+Kabel NYAF 1 $\times$ 6 mm\textsuperscript{2} & 2 m & 28.000 & 56.000 \\ \hline
+Terminal blok besar 2 $\times$ 6 beserta pelindung & 4 & 12.000 & 48.000 \\ \hline
+\textbf{C. Beban akuarium} &  &  &  \\ \hline
+Pemanas air akuarium \textit{stainless steel} 25 W & 1 & 73.033 & 73.033 \\ \hline
+\textbf{D. Capstone Expo} &  &  &  \\ \hline
+Cetak \textit{banner} UV & 1 & 140.000 & 140.000 \\ \hline
+ &  & \textbf{Total} & \textbf{994.562} \\ \hline
+\end{longtable}
+\endgroup
+Total realisasi \textbf{Rp2.994.562} terdiri atas dana DTETI FT UGM Rp2.000.000 (diajukan sebagai \textit{reimbursement}) dan dana lainnya Rp994.562, atau Rp308.562 (11,5 \%) di atas rencana C-251, tetapi masih Rp5.438 di bawah plafon Rp3.000.000. Aki ketiga adalah milik anggota yang dipinjamkan, sedangkan broker EMQX Cloud, Firebase, dan Vercel dipakai pada paket gratis, sehingga ketiganya tidak menambah biaya. Perbandingan per kelompok ditunjukkan pada Gambar~\ref{fig:a-4-13}.
+
+\begin{figure}[!tbp]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_15.png}
+\caption{Rencana C-251 dan realisasi C-501 per kelompok biaya}\label{fig:a-4-13}
+\end{figure}
+Selisih terbesar dan alasannya dirangkum pada Tabel~\ref{tab:a-4-9}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1511\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2209\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2558\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3722\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Penyebab selisih rencana dan realisasi}\label{tab:a-4-9}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Pos} & \centering\arraybackslash \textbf{Rencana} & \centering\arraybackslash \textbf{Realisasi} & \centering\arraybackslash \textbf{Alasan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Pos} & \centering\arraybackslash \textbf{Rencana} & \centering\arraybackslash \textbf{Realisasi} & \centering\arraybackslash \textbf{Alasan} \\ \hline
+\endhead
+Aki & 7 Ah: 175.000 & 2 $\times$ 9 Ah: 308.515 (+1 aki pribadi) & Aki 7 Ah diganti aki 9 Ah agar beban dapat menyala lebih lama sebelum batas DoD 50 \% (Subbab 5.2.2 dokumen C-501) \\ \hline
+Inverter & 500 W: 220.000 & 300 W: 451.850 & Harga pasar inverter yang tersedia lebih tinggi daripada estimasi \\ \hline
+SCC & MPPT 20 A: 120.000 & PWM 30 A: 80.500 & SCC PWM; justru menjadi mekanisme kurtailmen yang dideteksi alat \\ \hline
+Sensor \& PCB & -- & INA226 28.326; PZEM-015 193.000; PCB 182.000 & Keputusan kendali pindah ke sisi DC (INA226); PZEM-015 sebagai meter tampilan; PCB buatan sendiri \\ \hline
+Box \& dudukan & ABS: 100.000 & Box besi 169.340; las dudukan 300.000 & Panel 50 Wp dipasang di atas rangka las bersama box \\ \hline
+Pengaman & MCB DC \& AC: 125.000; adaptor 50.000 & Sekring 5.000; charger aki 59.999 & Tanpa MCB, hanya fuse; catu 5 V dari aki lewat regulator di PCB \\ \hline
+Beban \& expo & Lampu pijar, pemanas 400 W, halogen 180.000 & Pemanas akuarium 25 W, LED 10 W; banner 140.000 & Beban akuarium; halogen tidak dipakai \\ \hline
+Internet & Kuota 150.000 & -- & Memakai hotspot pribadi; tidak diajukan \\ \hline
+\end{longtable}
+\endgroup
+
+
+\subsection{RAB Modul Kendali untuk Rumah Studi Kasus}\label{sec:4.4.3}
+
+Alternatif S5 (Subbab~ef{sec:c601-3.1}) menilai modul kendali yang benar-benar dipasang pada PLTS rumah studi kasus, bukan purwarupa 12 V. Investasinya disusun serendah mungkin dalam konteks Indonesia, November 2026: hanya perangkat kendali dan material pemasangan, tanpa jasa tukang dan tanpa cadangan biaya, karena modul dipasang sendiri oleh tim. Panel surya, inverter, aki, dan beban (pompa, pemanas air, pengisi EV) tidak dihitung karena sudah terpasang di rumah. Dasar harga adalah harga beli komponen purwarupa pada lampiran pengajuan dana (RAB asli kelompok) dan harga pasar daring November 2026 untuk komponen yang belum dibeli.
+
+Modul memakai PCB, ESP32, dan firmware yang sama dengan purwarupa, dengan dua penyesuaian untuk menekan biaya. Pertama, tegangan dan arus aki 48 V tidak diukur sensor tambahan, tetapi dibaca dari data inverter seperti pada uji lapangan 14 November 2026 (Subbab 4.3.3.5 dokumen C-501), karena INA226 hanya sampai 36 V. Kedua, kontaktor (harga pasar daring November 2026 sekitar Rp300 ribu per kanal) diganti modul relai 30 A 250 V AC berisolasi optokopler (sekitar Rp62 ribu per kanal). Beban terbesar, pemanas air 1,5 kW, menarik sekitar 6,5 A, sehingga rating 30 A masih memberi cadangan lebih dari empat kali; pompa 0,25 kW (sekitar 1,1 A) dan pengisi EV 0,8 kW (sekitar 3,5 A) jauh lebih kecil. Sirkuit beban tetap dilindungi MCB yang sudah ada di panel rumah, dan sisi 5 V dipisahkan dari sisi 230 V oleh optokopler serta dipasang dalam box tertutup sesuai PUIL 2011.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4386\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.0701\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1315\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2283\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{RAB modul kendali sistem \textit{load shifting} tiga kanal untuk rumah studi kasus (harga November 2026)}\label{tab:a-4-10}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Qty} & \centering\arraybackslash \textbf{Satuan (Rp)} & \centering\arraybackslash \textbf{Total (Rp)} & \centering\arraybackslash \textbf{Sumber harga} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Qty} & \centering\arraybackslash \textbf{Satuan (Rp)} & \centering\arraybackslash \textbf{Total (Rp)} & \centering\arraybackslash \textbf{Sumber harga} \\ \hline
+\endhead
+\textbf{A. Pengendali (PCB modul kendali)} &  &  &  &  \\ \hline
+ESP32 DevKitC V4 ESP32-WROOM & 1 & 80.000 & 80.000 & RAB asli no. 84 \\ \hline
+PCB 6 $\times$ 10 cm Spectra & 1 & 182.000 & 182.000 & RAB asli no. 82 \\ \hline
+Regulator LM1117 3,3 V & 2 & 6.500 & 13.000 & RAB asli no. 40 \\ \hline
+Pin header female 1 $\times$ 40 & 3 & 1.500 & 4.500 & RAB asli no. 38 \\ \hline
+Pin header male 1 $\times$ 40 & 1 & 800 & 800 & RAB asli no. 39 \\ \hline
+Terminal blok PCB KF301 2 pin & 1 & 600 & 600 & RAB asli no. 41 \\ \hline
+Spacer M3 10 mm & 8 & 2.000 & 16.000 & RAB asli no. 37 \\ \hline
+Kabel data micro-USB & 1 & 12.000 & 12.000 & RAB asli no. 90 \\ \hline
+Adaptor AC--DC 12 V 1 A (catu PCB) & 1 & 50.000 & 50.000 & Harga pasar, taksiran \\ \hline
+\textbf{B. Sensor dan aktuator} &  &  &  &  \\ \hline
+Modul relai 1 kanal 30 A 250 V AC, koil 5 V, optokopler & 3 & 62.490 & 187.470 & Harga pasar daring Nov 2026 \\ \hline
+Sensor AC PZEM-004T dengan CT & 1 & 140.000 & 140.000 & RAB asli no. 89 \\ \hline
+\textbf{C. Pengaman dan box} &  &  &  &  \\ \hline
+Rumah sekring 5 $\times$ 20 mm & 2 & 4.000 & 8.000 & RAB asli no. 44 \\ \hline
+Sekring kaca 5 $\times$ 20 mm 1 A & 2 & 1.000 & 2.000 & RAB asli no. 43 \\ \hline
+Sekring keramik 5 $\times$ 20 mm 3 A & 2 & 5.000 & 10.000 & RAB asli no. 42 \\ \hline
+Terminal block 2512 & 1 & 15.000 & 15.000 & RAB asli no. 16 \\ \hline
+Box panel indoor PD 40 $\times$ 30 $\times$ 18 & 1 & 169.340 & 169.340 & RAB asli no. 2 \\ \hline
+ &  & \textbf{Subtotal perangkat} & \textbf{890.710} &  \\ \hline
+\textbf{D. Material pemasangan} &  &  &  &  \\ \hline
+Kabel NYM 3 $\times$ 2,5 mm\textsuperscript{2} dari box ke tiga sirkuit beban (box di samping panel rumah) & 3 m & 30.400 & 91.200 & Harga pasar daring Nov 2026 \\ \hline
+Skun, klem, dan selongsong kabel & 1 set & 20.000 & 20.000 & Harga pasar, taksiran \\ \hline
+ &  & \textbf{Total} & \textbf{1.001.910} &  \\ \hline
+\end{longtable}
+\endgroup
+Total investasi modul kendali tiga kanal adalah Rp1.001.910, atau sekitar Rp1,0 juta (Lampiran A dokumen C-501, R9), hampir sama dengan Rp1.050.000 pada dokumen C-251 tetapi kini disusun dari komponen tiga kanal yang terinci. Penghematan terbesar berasal dari penggantian kontaktor dengan modul relai 30 A (dari Rp900.000 menjadi Rp187.470) dan dari pembacaan tegangan aki melalui inverter, sehingga sensor DC PZEM-017 (harga pasar sekitar Rp287.200) tidak dibeli. Konsekuensinya ada dua. Pertama, modul bergantung pada data inverter untuk keputusan aki penuh; bila koneksi ke inverter putus, kanal AUTO dipadamkan oleh \textit{fail-safe} sensor hilang (Subbab 4.2.3 dokumen C-501; fungsi ini belum diuji pada varian rumah). Kedua, kontak relai modul lebih cepat aus daripada kontaktor untuk beban induktif seperti pompa; dengan jumlah operasi yang dibatasi waktu kunci 10 menit, umur elektrik $10^{5}$ operasi tetap jauh di atas kebutuhan (Subbab 5.1.6 dokumen C-501). Dengan investasi Rp1.001.910, payback S5 adalah 1.001.910 $\div$ 47.609 = 21,0 bulan pada skenario dasar (Subbab~\ref{sec:1.5.5}).

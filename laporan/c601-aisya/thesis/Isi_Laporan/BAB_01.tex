@@ -1,0 +1,25 @@
+Dokumen C-601 ini merupakan laporan individu yang melanjutkan dokumen C-501 Kelompok A-02. Bab 1--6 disusun dari bagian C-501 yang ditulis penulis, lalu disesuaikan agar menyoroti subsistem yang menjadi tanggung jawab penulis, yaitu \textit{dashboard} web pemantauan dan kendali beserta lapisan datanya, analisis ekonomi alternatif solusi, dan rancangan anggaran biaya. Bab 7 menguraikan peran, kontribusi, dan bukti kerja penulis di dalam tim.
+
+\section{Latar Belakang}\label{sec:c601-1.1}
+
+Kebijakan Energi Nasional menargetkan porsi energi terbarukan yang terus meningkat, dan PLTS atap menjadi salah satu jalur yang paling mudah diadopsi rumah tangga \cite{z-Z1,z-Z3}. Pada PLTS hibrida ber-baterai, produksi panel memuncak pada siang hari, sedangkan konsumsi rumah memuncak pada sore dan malam hari. Ketika baterai sudah penuh dan beban siang kecil, pengendali pengisian membatasi daya panel sehingga sebagian energi surya tidak termanfaatkan. Peristiwa ini disebut kurtailmen atau \textit{excess energy} \cite{z-Z14,z-Z33}. Rumah dengan PLTS atap yang terhubung ke jaringan PLN juga tidak dapat begitu saja mengekspor kelebihan energi karena ketentuan Permen ESDM Nomor 2 Tahun 2024 \cite{i-4}.
+
+Rumah studi kasus kelompok memakai sembilan modul 550~Wp (4,95~kWp) dan baterai litium besi fosfat 48~V berkapasitas 24~kWh. Data \textit{logger} inverter Juli 2026 menunjukkan baterai mencapai penuh pada 13 dari 31 hari dan energi PV yang terbuang sekitar 36,19~kWh dalam sebulan, atau 5,2~\% dari potensi produksi bulan tersebut. Kelompok A-02 menjawab masalah ini dengan sistem \textit{load shifting} otomatis: ESP32 membaca kondisi aki, lalu menyalakan beban fleksibel (pompa, pemanas, dan beban yang mewakili pengisian kendaraan listrik) secara bertahap ketika ada surplus, dan melepasnya kembali sebelum energi aki terkuras. Konsep ini dibuktikan pada purwarupa PLTS 12~V dengan panel 50~Wp, tiga aki VRLA 12~V 9~Ah, dan tiga kanal relai.
+
+Logika kendali berjalan sepenuhnya di ESP32, tetapi sistem tetap memerlukan lapisan pemantauan. Pemilik rumah perlu melihat kondisi aki dan beban dari jarak jauh, mengambil alih kanal secara manual bila diperlukan, dan menilai apakah alat benar-benar bermanfaat. Tim juga membutuhkan riwayat data yang dapat diunduh untuk pengujian. Di sisi lain, keputusan untuk membangun alat harus dibandingkan secara adil dengan cara lain, seperti menambah baterai atau memasang \textit{timer}, dengan parameter ukur yang sama. Kedua kebutuhan ini menjadi tanggung jawab penulis di dalam tim.
+
+\section{Rumusan Masalah dan Fokus Kontribusi Individu}\label{sec:c601-1.2}
+
+Masalah yang dijawab pada bagian kerja penulis dirumuskan sebagai berikut.
+\begin{enumerate}
+	\item Bagaimana membandingkan enam alternatif solusi kurtailmen secara kuantitatif (investasi awal, biaya operasional, umur pakai, energi yang diselamatkan, dan waktu balik modal) dengan basis data rumah studi kasus, lalu memilih solusi menggunakan matriks keputusan berbobot?
+	\item Platform penyimpanan data dan \textit{dashboard} apa yang paling sesuai untuk purwarupa, dengan mempertimbangkan keamanan, biaya, dan kemudahan perawatan?
+	\item Bagaimana merancang \textit{dashboard} web yang menampilkan data langsung dari ESP32, menyimpan riwayat per menit, membatasi hak akses per peran pengguna, dan menyediakan kendali manual tanpa mengganggu logika kendali di ESP32?
+	\item Bagaimana memastikan seluruh fitur \textit{dashboard} berfungsi untuk setiap peran, dan berapa biaya nyata purwarupa serta modul kendali bila dipasang di rumah studi kasus?
+\end{enumerate}
+
+Dengan rumusan tersebut, kontribusi teknis penulis meliputi analisis alternatif solusi dan ekonomi (Subbab~\ref{sec:c601-3.1}), pemilihan platform penyimpanan dan \textit{dashboard} (Subbab~\ref{sec:3.4} dan \ref{sec:c601-3.3}), implementasi \textit{dashboard} web (Subbab~\ref{sec:4.3.5}), rancangan anggaran biaya (Subbab~\ref{sec:4.4}), serta uji fungsionalitas \textit{dashboard} (Subbab~\ref{sec:5.1.9}). Penulis juga menjadi PIC Bab 4 dan Lampiran C-501, menyusun dokumen LaTeX gabungan kelompok, dan menyimpan repositori kode proyek.
+
+\section{Susunan Dokumen C-601}\label{sec:c601-1.3}
+
+Dokumen ini tersusun atas delapan bab. Bab 2 menguraikan teori yang dipakai langsung pada bagian kerja penulis: kurtailmen dan \textit{load shifting}, komunikasi \textit{publish--subscribe}, Firebase, aplikasi web, analisis ekonomi teknik, matriks keputusan berbobot, dan pengujian perangkat lunak. Bab 3 berisi analisis alternatif solusi, studi platform penyimpanan dan \textit{dashboard}, serta pemilihan metode. Bab 4 menjelaskan luaran, batasan, rancangan \textit{dashboard} web, dan RAB. Bab 5 menyajikan pengujian latensi, uji fungsionalitas \textit{dashboard}, dukungan data untuk uji \textit{before--after}, dan \textit{improvement} dari rancangan C-251. Bab 6 membahas dampak ekonomi, keamanan akses, dan dampak bagi pengguna. Bab 7 menguraikan peran, kontribusi per tahapan, bukti kontribusi, tantangan individu, kolaborasi, dan penerapan konsep teknis. Bab 8 berisi kesimpulan dan saran.
