@@ -1,344 +1,210 @@
-Bab ini memuat dua keputusan yang dianalisis penulis. Keputusan pertama adalah solusi apa yang paling tepat untuk mengatasi kurtailmen di rumah studi kasus, dipilih dari enam alternatif dengan parameter ukur yang sama (Subbab~\ref{sec:c601-3.1}). Keputusan kedua adalah platform penyimpanan data dan \textit{dashboard} untuk sistem yang dipilih, dibandingkan dari tiga pendekatan yang umum dipakai pada sistem IoT (Subbab~\ref{sec:3.4}). Kedua keputusan diambil dengan matriks keputusan berbobot (Persamaan~\ref{eq:c601-wsm}) dengan rubrik skor 1--5 yang ditulis terbuka. Metode kendali, pengukuran daya, dan komunikasi dipilih anggota tim lain dan dibahas pada Bab 3 dokumen C-501.
+% BAB 3 -- digabung dari draf Zhafran, Ivan, Aisya, Heikmal
+Masalah utama yang ingin diselesaikan dalam proyek ini adalah energi surplus PV yang terbuang ketika baterai sudah penuh. Untuk menyelesaikannya, ada empat keputusan metode yang perlu diambil, yaitu cara mengelola energi dan mengalihkan beban, cara mengukur daya dan kondisi baterai, cara mengirim data melalui jaringan IoT, serta cara menyimpan data dan menampilkannya pada \textit{dashboard}. Bab ini juga menjelaskan alasan sistem tidak memakai peramalan, lalu ditutup dengan pemilihan metode akhir beserta alasannya.
 
-\section{Analisis Alternatif Solusi}\label{sec:c601-3.1}
-
-Salah satu acuan utama dalam menyusun alternatif adalah cara kerja \textit{diverter} PV komersial, yang mengalirkan surplus PV ke pemanas air dan cocok untuk rumah tanpa baterai \cite{c6-GN}. Pada rumah studi kasus yang sudah memiliki baterai, alat serupa (alternatif S6) dibandingkan dengan pengalihan beban berbasis IoT yang dirancang kelompok (S5).
-
-Kriteria IABEE 2 menuntut alternatif solusi disebutkan dan dievaluasi menurut parameter ukur yang sama dengan yang dipakai untuk mendefinisikan masalah. Enam alternatif dievaluasi, sama seperti pada dokumen C-251. Yang berubah adalah basis pembandingnya. C-251 memakai 7,8 kWh/hari selama 120 hari, yaitu 936 kWh/tahun senilai Rp1.352.239/tahun, hasil ekstrapolasi data \textit{logger} 10 hari Juli 2026. C-501 memakai data DESS satu bulan penuh, yaitu Juli 2026: aki penuh pada 13 hari dan energi PV yang terbuang sekitar 36,2 kWh menurut profil hari referensi 8 Juli 2026 sama dengan Subbab 1.1.2 dokumen C-501. Seluruh perhitungan ekonomi pada subbab ini dinyatakan per bulan dengan \textbf{basis Juli 2026}. Dengan tarif R-1/TR 1.300--2.200 VA sebesar Rp1.444,70/kWh, yang tidak berubah pada triwulan IV 2026 \cite{a-A3}, nilai masalah tersebut adalah
-
-\begin{equation}\label{eq:a-1-1}
-\begin{gathered} E_\mathrm{kurtail,Juli} = 36{,}2\ \text{kWh/bulan} \\ E_\mathrm{kurtail} \times \text{tarif} = 36{,}19 \times 1.444{,}70 = \text{Rp}52.283/\text{bulan} \end{gathered}
-\end{equation}
-
-Waktu pengembalian modal (\textit{payback}) dihitung dalam bulan pada skenario dasar, yaitu kurtailmen terjadi sepanjang tahun dengan intensitas Juli 2026 (36,19 kWh/bulan). Anggapan ini adalah batas atas, karena pada bulan-bulan lain produksi PV diperkirakan lebih rendah sehingga aki diperkirakan lebih jarang mencapai penuh. Pengaruh jumlah bulan kurtailmen dalam setahun diuji pada analisis sensitivitas Subbab~\ref{sec:1.5.5}.
-
-Energi diberi nilai dengan tarif PLN Rp1.444,70/kWh walaupun pada Juli 2026 hampir seluruh sampel tercatat tanpa tegangan PLN (Subbab~\ref{sec:1.5.5}). Karena itu Rp52.283/bulan dibaca sebagai nilai ekonomi energi yang terselamatkan, yaitu energi yang pada hari lain harus diambil dari aki atau diimpor dari PLN, bukan sebagai penghematan tagihan tunai.
-
-\subsection{Perbandingan Investasi Awal, Biaya Operasional, dan Umur Pakai}\label{sec:1.5.1}
-
-Tabel~\ref{tab:a-1-1} merangkum hasil perbandingan. Kolom energi diselamatkan adalah energi yang benar-benar dapat dimanfaatkan per bulan pada kondisi Juli 2026, dibatasi oleh jumlah kurtailmen yang tersedia. Tidak ada alternatif yang dapat menyelamatkan energi melebihi energi yang memang terbuang.
-
-\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2625\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.1312\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1212\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2020\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1114\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Perbandingan ekonomi enam alternatif solusi (basis Juli 2026: 36,2 kWh/bulan)}\label{tab:a-1-1}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Alternatif} & \centering\arraybackslash \textbf{Investasi awal} & \centering\arraybackslash \textbf{Biaya oper./bln} & \centering\arraybackslash \textbf{Umur pakai} & \centering\arraybackslash \textbf{Energi diselamatkan/bln} & \centering\arraybackslash \textbf{Payback} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Alternatif} & \centering\arraybackslash \textbf{Investasi awal} & \centering\arraybackslash \textbf{Biaya oper./bln} & \centering\arraybackslash \textbf{Umur pakai} & \centering\arraybackslash \textbf{Energi diselamatkan/bln} & \centering\arraybackslash \textbf{Payback} \\ \hline
-\endhead
-S0 Status quo & Rp0 & Rp0 & -- & 0 kWh & -- \\ \hline
-S1 Tambah baterai & Rp12.000.000 & Rp0 & 120 bln (kalender) & $\leq$ 36,2 kWh & $\geq$ 230 bln \\ \hline
-S2 Kurangi modul surya & Rp0 & Rp0 & -- & $-$183,6 kWh (rugi netto) & negatif \\ \hline
-S3 Ekspor ke jaringan & Rp3--6 juta & Rp0 & 240 bln & 0 kWh (Rp0) & tak berlaku \\ \hline
-S4 Timer statis & Rp225.000 & Rp100.514 & 36 bln & $\leq$ 36,2 kWh & tidak kembali \\ \hline
-S5 Pengalihan beban IoT & Rp1.001.910 & Rp2.687 & 96 bln & 34,8 kWh terserap (simulasi) & 21 bln \\ \hline
-S6 Diverter PV komersial & Rp7.500.000 & Rp1.667 & 120 bln & $\leq$ 36,2 kWh & 148 bln \\ \hline
-\end{longtable}
-\endgroup
-Dibanding C-251, \textit{payback} seluruh alternatif memanjang. Penyebabnya bukan perubahan harga perangkat, melainkan basis masalah yang ternyata jauh lebih kecil setelah dihitung dari satu bulan data penuh. Investasi S5 sendiri tetap sekitar Rp1,0 juta. Pada basis Juli 2026, hanya S5 yang modalnya kembali sebelum umur pakainya habis (21 dari 96 bulan). S1 dan S6 baru kembali modal setelah umur pakainya terlampaui, dan S4 tidak pernah kembali modal. Karena basis ini merupakan batas atas, keunggulan ekonomi S5 pun bergantung pada berapa bulan dalam setahun kurtailmen benar-benar terjadi. Konsekuensi temuan ini terhadap arah solusi dibahas pada akhir Subbab~\ref{sec:1.5.5}.
+Ada satu hal yang membuat pemilihan metode pada proyek ini berbeda dari rancangan di dokumen C-251. Pada purwarupa, daya PV, daya pengisian aki, dan daya yang dipangkas SCC \textbf{tidak dapat diukur}. Sensor yang tersedia hanya sensor arus--tegangan di sisi DC aki dan satu meter daya di sisi AC beban, dan keterbatasan ini ikut menentukan semua pilihan metode. Karena itu, selain melihat kinerjanya di literatur, setiap metode juga dinilai dari besaran yang dibutuhkannya sebagai masukan dan apakah besaran itu bisa diperoleh dari sensor yang ada.
 
 
+\setcounter{section}{0}
 
-\subsection{Turunan Perhitungan Tiap Alternatif}\label{sec:1.5.2}
+\section{Metode Manajemen Energi dan \textit{Load Shifting}}\label{sec:3.1}
 
-Subbab ini menguraikan asal-usul angka pada tabel perbandingan untuk setiap alternatif solusi, yaitu penambahan baterai (S1), pengurangan modul surya (S2), ekspor ke jaringan (S3), timer statis (S4), dan pengalihan beban berbasis IoT (S5). Seluruh alternatif dihitung terhadap basis pembanding yang sama, yaitu energi terkurtailmen Juli 2026 sebesar 36,19~kWh/bulan atau Rp52.283/bulan.
-
-\subjudul{S1 -- Tambah baterai}
-
-Penambahan satu modul 48 V 100 Ah (4,8 kWh) seharga Rp12.000.000 menurut keterangan Narasumber 1 (Lampiran A dokumen C-501, R12). Modul tambahan hanya terisi pada saat kurtailmen, sehingga energi yang dapat disimpannya paling banyak sama dengan seluruh energi terkurtailmen:
-
-\begin{equation}\label{eq:a-1-2}
-\text{Penghematan} \le 36{,}19 \times 1.444{,}70 = \text{Rp}52.283/\text{bulan}
-\end{equation}
-\begin{equation}\label{eq:a-1-3}
-\text{Payback} \ge \frac{12.000.000}{52.283} = 230\ \text{bulan} \quad (\approx 19{,}1\ \text{tahun})
-\end{equation}
-Umur baterai LiFePO4 sekitar 10 tahun (120 bulan), sehingga modul habis umur jauh sebelum modalnya kembali. Asumsi optimistis C-251 (4,8 kWh setiap hari) tidak relevan karena pada Juli 2026 aki hanya penuh 13 dari 31 hari, dengan rata-rata sekitar 2,8 kWh terbuang per hari penuh.
+Pemanfaatan sendiri (\textit{self-consumption}) energi PV pada bangunan dapat ditingkatkan dengan dua cara, yaitu menyimpan energi dan mengatur beban \cite{z-Z14}. Pada \textit{mini-grid} surya, pengaturan beban bahkan dapat mengurangi kapasitas panel dan baterai yang perlu dipasang \cite{z-Z35}. Strategi kendali untuk pengaturan beban umumnya dibagi menjadi strategi berbasis aturan (\textit{rule-based}) dan strategi berbasis optimasi. Strategi optimasi dapat memberi hasil yang lebih baik, tetapi membutuhkan model, prakiraan, dan komputasi yang lebih besar \cite{z-Z17}. Subbab ini meninjau empat kelompok metode, yaitu \textit{rule-based}, \textit{fuzzy logic}, MPC, dan \textit{reinforcement learning}.
 
 
-\subjudul{S2 -- Kurangi modul surya}
+\setcounter{subsection}{0}
 
-Melepas 3 dari 9 modul menghilangkan sepertiga produksi sepanjang hari, bukan hanya pada jam surplus. Dengan produksi PV terukur Juli 2026 sebesar 659,3 kWh (Lampiran A dokumen C-501, R6):
+\subsection{Metode \textit{Rule-Based} dengan Ambang}\label{sec:3.1.1}
 
-\begin{equation}\label{eq:a-1-4}
-\text{Produksi hilang} = 659{,}3 \times \frac{3}{9} = 219{,}8\ \text{kWh/bulan}
-\end{equation}
-\begin{equation}\label{eq:a-1-5}
-\frac{219{,}8 - 36{,}2}{36{,}2} = 5{,}1\ \text{kali nilai masalah}
-\end{equation}
-Kerugian bersihnya sekitar 183,6 kWh atau sekitar Rp265 ribu per bulan. Karena produksi dan konsumsi rumah hampir seimbang, setiap kWh produksi yang hilang harus digantikan aki atau impor PLN. Alternatif ini menyelesaikan gejala dengan merusak aset dan menurunkan ketahanan sistem pada hari berproduksi rendah. Melepas modul tidak memerlukan biaya perangkat, sehingga investasinya ditulis Rp0; nilai jual kembali tiga modul tidak diperhitungkan karena tidak ada harga bekas yang dapat diverifikasi.
+Metode \textit{rule-based} bekerja dengan aturan kondisional yang sederhana: bila suatu besaran melewati nilai ambang tertentu, sistem menjalankan tindakan yang sudah ditentukan. Contohnya, beban dinyalakan ketika tegangan baterai mencapai batas penuh dan dimatikan kembali ketika tegangan turun. Salpakari dan Lund~\cite{z-Z15} menunjukkan bahwa aturan dengan ambang yang tepat sudah mampu menaikkan pemanfaatan sendiri PV secara berarti dengan kerumitan yang rendah. Hasil serupa dilaporkan Castillo-Cagigal dkk.~\cite{z-Z16} pada sektor rumah tinggal.
 
+Ambang dapat dipasang pada dua jenis besaran:
 
-\subjudul{S3 -- Ekspor ke jaringan}
-
-Gugur secara regulasi. Peraturan Menteri ESDM Nomor 2 Tahun 2024 \cite{i-4} menetapkan bahwa kelebihan energi listrik dari PLTS Atap yang masuk ke jaringan pemegang IUPTLU tidak diperhitungkan dalam penentuan jumlah tagihan pelanggan (Pasal 13). Nilai ekonomi ekspor adalah Rp0, sementara biaya konversi ke konfigurasi \textit{on-grid} dan perizinannya tetap harus dikeluarkan.
-
-
-\subjudul{S4 -- \textit{Timer} statis}
-
-Tiga \textit{timer} mekanik seharga Rp75.000 per unit. \textit{Timer} buta terhadap kondisi aki: pada hari aki tidak penuh, beban tetap menyala dan mengambil energi dari baterai. Pada Juli 2026 terdapat 18 hari aki tidak penuh. Bila \textit{timer} menjalankan beban 3 kWh per hari (asumsi), 54 kWh/bulan diambil dari aki dan harus diganti, sedangkan biaya penurunan kualitas baterai dihitung dari harga modul dan umur siklusnya:
-
-\begin{equation}\label{eq:a-1-6}
-c_\mathrm{siklus} = \frac{12.000.000}{6.000 \times 4{,}8} = \text{Rp}416{,}67\ \text{per kWh \textit{throughput}}
-\end{equation}
-Biaya bulanannya Rp22.500 (semakin memburuk, 54 $\times$ 416,67) ditambah Rp78.014 (penggantian energi aki, 54 $\times$ 1.444,70), yaitu Rp100.514/bulan. Manfaat brutonya paling banyak Rp52.283/bulan, sehingga manfaat bersihnya negatif, sekitar $-$Rp48 ribu/bulan.
-
-
-\subjudul{S5 -- Pengalihan beban IoT (sistem \textit{load shifting})}
-sistem \textit{load shifting} adalah nama sistem manajemen energi (\textit{energy management system}, EMS) yang dikembangkan tim pada proyek ini.
-
-Investasi awal adalah modul kendali tiga kanal beserta material pemasangannya, Rp1.001.910 (Lampiran A dokumen C-501 R9). Panel, inverter, aki, dan beban tidak termasuk karena sudah ada di rumah, dan pemasangan dikerjakan sendiri tanpa jasa tukang. Biaya operasional adalah konsumsi daya modul kendali sendiri selama 31 hari:
-
-\begin{equation}\label{eq:a-1-7}
-E_\mathrm{parasit} = \frac{2{,}5\ \text{W} \times 24 \times 31}{1.000} = 1{,}86\ \text{kWh/bulan} \;\rightarrow\; \text{Rp}2.687/\text{bulan}
-\end{equation}
-Energi yang dipulihkan diambil dari simulasi \textit{replay} logika firmware pada data DESS Juli 2026: rasio serapan 96,2 \% diterapkan pada 36,19 kWh, sehingga tiga beban menyerap 34,8 kWh surplus per bulan. Angka ini estimasi untuk rumah studi kasus, bukan hasil pengukuran purwarupa. Manfaat bersihnya:
-
-\begin{equation}\label{eq:a-1-8}
-34{,}81 \times 1.444{,}70 - 2.687 = \text{Rp}47.609/\text{bulan}
-\end{equation}
-\begin{equation}\label{eq:a-1-9}
-\text{Payback} = \frac{1.001.910}{47.609} = 21{,}0\ \text{bulan} \quad (\approx 1{,}8\ \text{tahun})
-\end{equation}
-Angka ini menggantikan payback 10,8 bulan pada C-251. Investasi ini hampir sama dengan Rp1.050.000 pada tabel perbandingan alternatif dokumen C-251, tetapi kini disusun dari komponen tiga kanal yang terinci: kontaktor diganti modul relai 30 A dan tegangan aki dibaca dari inverter seperti pada uji lapangan 14 November 2026, sehingga sensor DC tidak diperlukan.
-
-
-\subjudul{S6 -- Diverter PV komersial}
-
-Perangkat \textit{PV power diverter} impor seharga sekitar Rp7,5 juta hanya melayani satu beban resistif. Walaupun diverter dapat mengatur daya secara kontinu sehingga mampu menyerap seluruh kurtailmen, manfaat bersihnya hanya Rp50.616/bulan (setelah biaya operasional sekitar Rp1.667/bulan), sehingga payback-nya 148 bulan (sekitar 12,3 tahun). Perangkat bersifat tertutup sehingga tidak dapat dipakai untuk beban jamak maupun diintegrasikan dengan pemantauan kustom.
-
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_01.png}
-\caption{Waktu pengembalian modal alternatif S1, S4, S5, dan S6 terhadap umur pakainya dalam bulan (basis Juli 2026, proyeksi)}\label{fig:a-1-1}
-\end{figure}
-
-
-\subsection{Matriks Keputusan Berbobot per Parameter Ukur}\label{sec:1.5.3}
-
-Tabel~\ref{tab:a-1-2} menilai keenam alternatif pada empat parameter ukur yang sama dengan C-251 memakai matriks keputusan berbobot dengan skor 1--5, sama dengan matriks pada Subbab 3.6 dokumen C-501. Bobot terbesar (0,30) diberikan pada efektivitas teknis karena tujuan utama adalah menyerap surplus PV; ekonomi dan keselamatan masing-masing 0,25; sosial dan kepraktisan 0,20. Skor setiap alternatif mengikuti rubrik pada Tabel~\ref{tab:a-1-2r}, sehingga setiap angka dapat ditelusuri dasarnya. Skor ekonomi diturunkan dari payback pada Tabel~\ref{tab:a-1-1}, sedangkan skor efektivitas teknis S5 memakai hasil simulasi \textit{replay}.
-
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Rubrik penilaian alternatif solusi}\label{tab:a-1-2r}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
-\endhead
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Efektivitas teknis (bobot 0,30)}} \\ \hline
-5 & Menyerap hampir seluruh kurtailmen ($\geq$ 90 \%) tanpa efek samping \\ \hline
-4 & Menyerap sebagian besar kurtailmen, tetapi bergantung pada syarat di luar alat \\ \hline
-3 & Hanya menyerap sebagian kurtailmen (satu beban) atau bergantung pada izin pihak lain \\ \hline
-2 & Mengurangi kurtailmen dengan efek samping, misalnya produksi ikut turun atau beban menyala tanpa surplus \\ \hline
-1 & Tidak mengurangi kurtailmen \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Ekonomi (bobot 0,25)}} \\ \hline
-5 & Modal kembali dalam 12 bulan atau kurang \\ \hline
-4 & Modal kembali dalam umur pakai \\ \hline
-3 & Modal kembali dalam umur pakai hanya pada skenario terbaik \\ \hline
-2 & Modal kembali setelah umur pakai habis, paling lama 1,5 kali umur pakai \\ \hline
-1 & Modal tidak kembali, manfaat bersih negatif, atau payback lebih dari 1,5 kali umur pakai \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Keselamatan (bobot 0,25)}} \\ \hline
-5 & Tidak menambah risiko listrik baru, atau perangkatnya bersertifikat \\ \hline
-4 & Menambah perangkat atau energi tersimpan baru yang dilengkapi proteksi, tetapi belum bersertifikat \\ \hline
-3 & Menambah risiko kecil yang dapat dikendalikan dengan prosedur \\ \hline
-2 & Memerlukan izin dan proteksi khusus, atau berjalan tanpa proteksi \\ \hline
-1 & Membahayakan sistem atau penghuni \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Sosial dan kepraktisan (bobot 0,20)}} \\ \hline
-5 & Tidak mengubah kebiasaan penghuni dan siap pakai \\ \hline
-4 & Praktis, tetapi penghuni perlu mengenal fitur atau prosedur baru \\ \hline
-3 & Mengurangi kenyamanan atau kemampuan sistem \\ \hline
-2 & Perlu penyetelan ulang manual secara berkala \\ \hline
-1 & Tidak dapat diterima penghuni \\ \hline
-\end{longtable}
-\endgroup
-
-\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1200\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Matriks keputusan berbobot alternatif solusi menurut parameter ukur}\label{tab:a-1-2}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{S1 Tambah baterai} & \centering\arraybackslash \textbf{S2 Kurangi modul surya} & \centering\arraybackslash \textbf{S3 Ekspor ke jaringan} & \centering\arraybackslash \textbf{S4 Timer statis} & \centering\arraybackslash \textbf{S5 Pengalihan beban IoT} & \centering\arraybackslash \textbf{S6 Diverter PV komersial} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{S1 Tambah baterai} & \centering\arraybackslash \textbf{S2 Kurangi modul surya} & \centering\arraybackslash \textbf{S3 Ekspor ke jaringan} & \centering\arraybackslash \textbf{S4 Timer statis} & \centering\arraybackslash \textbf{S5 Pengalihan beban IoT} & \centering\arraybackslash \textbf{S6 Diverter PV komersial} \\ \hline
-\endhead
-Efektivitas teknis (0,30) & 5 & 2 & 3 & 2 & 5 & 3 \\ \hline
-Ekonomi (0,25) & 1 & 1 & 1 & 1 & 4 & 2 \\ \hline
-Keselamatan (0,25) & 4 & 5 & 2 & 2 & 4 & 5 \\ \hline
-Sosial dan kepraktisan (0,20) & 5 & 3 & 4 & 2 & 4 & 5 \\ \hline
-\textbf{Skor terbobot} & \textbf{3,75} & \textbf{2,70} & \textbf{2,45} & \textbf{1,75} & \textbf{4,30} & \textbf{3,65} \\ \hline
-\end{longtable}
-\endgroup
-\begin{equation}\label{eq:a-1-13}
-(0{,}30 \times 5) + (0{,}25 \times 4) + (0{,}25 \times 4) + (0{,}20 \times 4) = 4{,}30
-\end{equation}
-S5 memperoleh skor terbobot tertinggi (4,30), disusul S1 (3,75) dan S6 (3,65). Dasar skornya sebagai berikut.
 \begin{itemize}
-\item \textbf{Efektivitas teknis.} S1 dan S5 bernilai 5 karena dapat menyerap hampir seluruh kurtailmen (S5: 34,8 dari 36,2 kWh/bulan pada simulasi). S6 bernilai 3 karena hanya melayani satu beban. S3 bernilai 3 karena energi hanya tersalur bila ekspor legal dan diizinkan. S2 menurunkan puncak sekaligus produksi, dan S4 buta terhadap kondisi aki, sehingga keduanya bernilai 2.
-\item \textbf{Ekonomi.} S5 bernilai 4: modal kembali sekitar 21 bulan dan tetap dalam umur pakai 96 bulan bila kurtailmen terjadi lebih dari 3,1 bulan per tahun. S6 bernilai 2 karena payback 148 bulan melewati umur pakainya (120 bulan). S1 ($\geq$ 230 bulan, hampir dua kali umur pakai), S2 (rugi netto), S3 (tidak diperhitungkan dalam tagihan), dan S4 (biaya penggantian aki lebih besar daripada manfaat) bernilai 1.
-\item \textbf{Keselamatan.} S2 dan S6 (bersertifikat) bernilai 5. S1 bernilai 4 karena menambah bank aki walaupun tidak menambah sirkuit AC baru. S5 bernilai 4: kanal AUTO dilindungi proteksi tegangan rendah, kanal MANUAL dilindungi pemutus keras, relai 30 A berisolasi optokopler, dan sirkuit dilindungi MCB rumah sesuai PUIL 2011, tetapi modul belum bersertifikat. S3 (perlu izin dan proteksi \textit{anti-islanding}) dan S4 (tanpa proteksi) bernilai 2.
-\item \textbf{Sosial dan kepraktisan.} S1 dan S6 bernilai 5 karena tidak mengubah kebiasaan penghuni dan siap pakai. S3 bernilai 4 karena memerlukan pengurusan izin. S5 bernilai 4 karena tersedia kendali manual dan pemantauan dari jarak jauh, tetapi penghuni perlu mengenal \textit{dashboard}. S2 bernilai 3 karena mengurangi kemampuan sistem pada hari berproduksi rendah, dan S4 bernilai 2 karena jadwalnya harus disetel ulang secara manual.
+\item \textbf{Daya surplus}, yaitu $S(t) = P_\mathrm{PV} - P_\mathrm{beban} - P_\mathrm{isi}$. Cara ini dipakai pada rancangan C-251 dan menuntut pengukuran daya PV, daya beban, dan daya pengisian baterai.
+\item \textbf{Kondisi baterai}, yaitu tegangan atau SoC. Masukannya cukup tegangan dan arus baterai. Beberapa inverter \textit{off-grid} kelas atas sudah menyediakan fitur ini, tetapi harganya mahal dan terikat pada satu merek \cite{z-Z18}.
 \end{itemize}
-S5 juga satu-satunya alternatif yang dapat dikembangkan untuk beban jamak serta dipantau dari jarak jauh. Namun, keunggulannya tidak bersandar pada penghematan tagihan; alasannya dirinci pada Subbab~\ref{sec:1.5.5}.
+Metode ini mudah diterapkan pada mikrokontroler, perilakunya mudah diperiksa, dan tidak memerlukan data pelatihan. Kekurangannya, nilai ambang perlu disetel dan metode ini kurang adaptif terhadap perubahan kondisi dari hari ke hari. Bentuk paling sederhananya, yaitu pewaktu (\textit{timer}), memang murah tetapi tidak membaca kondisi baterai, sehingga beban bisa menyala di luar waktu surplus \cite{z-Z29}. Adapun relai yang menyala dan padam berulang kali di sekitar ambang (\textit{chattering}) dapat dicegah dengan histeresis, waktu konfirmasi, dan waktu kunci seperti yang dibahas pada Subbab~\ref{sec:2.6}.
 
 
+\setcounter{subsection}{1}
 
-\subsection{Beban Fleksibel dan Energi yang Dapat Diserap}\label{sec:1.5.4}
+\subsection{Metode Fuzzy \textit{Logic Controller}}\label{sec:3.1.2}
 
-Arah penyelesaian dikonfirmasi melalui wawancara dengan narasumber ahli, yaitu Narasumber 2, praktisi PLTS industri (wawancara 11 Agustus 2026; Lampiran B dokumen C-501). Identitas narasumber tidak dicantumkan sesuai keputusan tim 14 November 2026. Menurut narasumber, ketika kapasitas sistem sudah terlanjur ditetapkan, membongkar pemasangan bukan jalan keluar yang bijak secara ekonomi. Energi yang terbuang sebaiknya dialihkan ke perangkat produktif, yaitu perangkat yang mengubah listrik menjadi simpanan bentuk lain yang tetap bernilai: panas, air terangkat, dingin, atau muatan baterai kendaraan.
-
-C-251 menghitung energi yang dapat dipulihkan sebagai nilai terkecil antara surplus dan kapasitas serap beban, yaitu min(7,76 ; 6,93) = 6,93 kWh/hari. Kapasitas serap beban rumah (6,93 kWh/hari menurut tabel ketersediaan beban dokumen C-251) tidak berubah. Yang berubah adalah surplusnya: pada Juli 2026 energi terbuang sekitar 36,2 kWh tersebar di 13 hari aki penuh, sehingga rata-rata kurtailmen pada hari kejadian hanya sekitar 2,8 kWh dan pembatasnya kini surplus, bukan kapasitas beban.
-
-\begin{equation}\label{eq:a-1-10}
-E_\mathrm{pulih,hari} = \min\!\Big(E_\mathrm{kurtail};\ \sum_i p_i E_i\Big) = \min(2{,}8;\ 6{,}93) = 2{,}8\ \text{kWh pada hari kurtailmen}
-\end{equation}
-Karena surplus muncul dan hilang dalam hitungan menit, estimasi harian di atas tidak cukup. Tim menjalankan simulasi \textit{replay} data aktual: logika firmware \textit{load shifting} (semua beban AUTO lepas di SoC \textless{} 98 \%, sama dengan firmware 18 November 2026) dijalankan pada data DESS 5 menitan Juli 2026 saja dengan tiga beban asumsi C-251 (pompa 0,25 kW, pemanas air 1,5 kW, pengisi EV 0,8 kW). Hasilnya, 96,2 \% surplus terserap. Apabila yang tersedia hanya pompa, serapannya sekitar 26 \%. Simulasi menaksir kurtailmen dengan cara yang berbeda dari metode hari referensi, sehingga besar kurtailmennya (15,9 kWh) berbeda dari hasil Subbab 1.1.2 dokumen C-501. Yang didigunakan dari simulasi hanya rasio serapannya, lalu diterapkan pada 36,19 kWh hasil Subbab 1.1.2 dokumen C-501 sehingga surplus terserap sekitar 34,8 kWh/bulan (Lampiran A dokumen C-501, R8). Rasio ini dipakai sebagai proporsi, bukan sebagai angka energi. Kapasitas serap tiga beban (6,93 kWh/hari) jauh di atas rata-rata kurtailmen pada hari kejadian (sekitar 2,8 kWh), sehingga proporsi yang sama masih wajar diterapkan pada angka kurtailmen yang lebih besar; meskipun demikian, 34,8 kWh/bulan dibaca sebagai taksiran batas atas. Syarat lepas V \textless{} 12,7 V tidak dimodelkan. Angka ini estimasi skala rumah dari data inverter.
-
-Pada purwarupa, beban fleksibel diwakili tiga beban akuarium dengan urutan prioritas pompa (CH1) $\rightarrow$ pemanas (CH2) $\rightarrow$ LED 10 W yang mewakili pengisi daya kendaraan listrik (CH3); urutan ini disimpan di firmware dan hanya ditampilkan di \textit{dashboard}. Urutan ini kebalikan dari C-251 (EV $\rightarrow$ pemanas $\rightarrow$ pompa): beban terkecil dan produktif didahulukan supaya muat di surplus kecil.
+\textit{Fuzzy logic controller} (FLC) memakai aturan linguistik dan fungsi keanggotaan, sehingga tidak memerlukan model matematis yang presisi dan cukup tahan terhadap derau. Arcos-Aviles dkk.~\cite{z-Z19}, misalnya, memakai FLC berkompleksitas rendah untuk menghaluskan profil daya jaringan pada \textit{microgrid} residensial. FLC dapat menerima beberapa masukan sekaligus, seperti SoC dan laju perubahannya, tetapi basis aturannya perlu disetel melalui pengujian berulang dan keputusannya lebih sulit ditelusuri. Untuk keputusan biner, yaitu beban menyala atau padam, dengan pemicu yang jelas, FLC tidak memberi keunggulan berarti dibandingkan aturan ambang yang dilengkapi histeresis.
 
 
-\subjudul{Koreksi indikator \textit{self-consumption ratio}}
+\setcounter{subsection}{2}
 
-C-251 menargetkan kenaikan SCR dari 58,1 \% menjadi 95,5 \% pada hari kurtailmen dan dari 86,2 \% menjadi 98,5 \% per tahun. Pada Juli 2026, kurtailmen sekitar 5,2 \% dari potensi PV, sehingga SCR naik dari 94,8 \% menjadi sekitar 99,8 \% dengan sistem:
+\subsection{Metode Berbasis Optimasi (MPC)}\label{sec:3.1.3}
 
-\begin{equation}\label{eq:a-1-11}
-\begin{gathered} \mathrm{SCR}_\mathrm{sebelum} = \frac{659{,}3}{659{,}3 + 36{,}2} = 94{,}8\,\% \\ \mathrm{SCR}_\mathrm{sesudah} = \frac{659{,}3 + 0{,}962 \times 36{,}2}{695{,}5} = 99{,}8\,\% \end{gathered}
-\end{equation}
-Kenaikan sekitar 5,0 poin persen ini dihitung untuk kondisi Juli 2026. SCR bulan lain tidak dihitung karena data yang dipakai hanya satu bulan. Kenaikan ini juga tidak dapat diukur purwarupa 50 Wp di ruang uji. Karena itu uji \textit{before-after} C-501 dilakukan dengan memasang \textit{load shifting} langsung pada beban rumah studi kasus dan membandingkan hari tanpa dan dengan \textit{load shifting}.
+\textit{Model predictive control} (MPC) menyelesaikan persoalan optimasi pada setiap langkah kendali dengan memanfaatkan model sistem serta prakiraan produksi PV dan beban. Parisio dkk.~\cite{z-Z20} memakai MPC berbasis \textit{mixed-integer linear programming} (MILP) untuk menurunkan biaya operasi \textit{microgrid}, sedangkan Kelepouris dkk.~\cite{z-Z21} menerapkan optimasi untuk menjadwalkan baterai dan beban fleksibel rumah tangga. MPC unggul dalam kinerja jangka panjang dan dalam menangani batasan sistem. Namun, metode ini memerlukan model yang akurat, prakiraan PV dan beban, pemecah MILP yang terlalu berat untuk ESP32, serta besaran daya yang tidak terukur pada purwarupa.
 
 
+\setcounter{subsection}{3}
 
-\subsection{Rincian Perhitungan Waktu Pengembalian Modal}\label{sec:1.5.5}
+\subsection{Metode \textit{Reinforcement Learning}}\label{sec:3.1.4}
 
-Alur perhitungan waktu pengembalian modal S5 ditunjukkan pada Gambar~\ref{fig:a-1-alurpb}. Perhitungan dimulai dari basis Juli 2026, lalu berturut-turut menghitung surplus terserap, manfaat bersih, \textit{payback} sederhana, dan arus kas terdiskonto. Apabila modal kembali dalam umur modul, perhitungan dilanjutkan dengan analisis sensitivitas dan batas kritis. Semua arus kas dinyatakan per bulan. Komponennya dirangkum pada Tabel~\ref{tab:a-1-3}, arus kas terdiskonto pada Tabel~\ref{tab:a-1-4}, dan hasil sensitivitas pada Tabel~\ref{tab:a-1-5}.
-
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=0.85\linewidth,height=0.78\textheight,keepaspectratio]{a_alur_payback.png}
-\caption{Alur perhitungan waktu pengembalian modal S5}\label{fig:a-1-alurpb}
-\end{figure}
+\textit{Reinforcement learning} (RL) mempelajari kebijakan kendali dari interaksi dengan sistem atau simulatornya. Yu dkk.~\cite{z-Z22} menerapkan \textit{deep reinforcement learning} untuk manajemen energi rumah pintar. RL dapat menyesuaikan diri dengan kebiasaan penghuni, tetapi membutuhkan data atau simulator yang besar dan pelatihan yang panjang, sementara keamanan kebijakannya sulit diverifikasi. Karena itu, RL hanya disertakan sebagai pembanding.
 
 
+\setcounter{subsection}{4}
 
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.0930\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3488\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2093\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3490\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Komponen arus kas modul kendali \textit{load shifting} (S5), basis Juli 2026}\label{tab:a-1-3}\\
+\subsection{Komparasi Metode Manajemen Energi}\label{sec:3.1.5}
+
+Tabel~\ref{tab:z-3-1} merangkum perbandingan keempat metode tersebut. Metode \textit{rule-based} dibagi menjadi dua kolom sesuai besaran ambangnya, karena perbedaan inilah yang menentukan dapat tidaknya metode diwujudkan pada purwarupa.
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2104\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1713\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1717\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1530\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1525\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1411\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Komparasi metode manajemen energi \cite{z-Z14,z-Z15,z-Z16,z-Z17,z-Z18,z-Z19,z-Z20,z-Z21,z-Z22}}\label{tab:z-3-1}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{Rule-based (ambang daya)} & \textbf{Rule-based (kondisi aki)} & \textbf{Fuzzy logic} & \textbf{MPC} & \textbf{RL} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Komponen} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Sumber} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{Rule-based (ambang daya)} & \textbf{Rule-based (kondisi aki)} & \textbf{Fuzzy logic} & \textbf{MPC} & \textbf{RL} \\ \hline
 \endhead
-$C_0$ & Investasi awal: modul kendali 3 kanal dan material pemasangan & Rp1.001.910 & Subbab~\ref{sec:4.4.3}; Lampiran A dokumen C-501 R9 \\ \hline
-$E_\mathrm{s}$ & Surplus terserap per bulan & 34,8 kWh & 96,2 \% $\times$ 36,19 kWh; Lampiran A dokumen C-501 R8 \\ \hline
-B & Manfaat bruto bulanan & Rp50.296 & $E_\mathrm{s}$ $\times$ Rp1.444,70 \\ \hline
-O & Biaya operasional bulanan & Rp2.687 & Daya parasit 2,5 W selama 31 hari \\ \hline
-A & Manfaat bersih bulanan & Rp47.609 & B $-$ O \\ \hline
-$r_\mathrm{b}$ & Tingkat diskonto & 6 \%/tahun = 0,487 \%/bulan & Di atas BI-Rate 5,75 \% (Oktober 2026) \cite{h-BI} \\ \hline
-g & Eskalasi tarif & 0 \% & Tarif triwulan IV 2026 tidak berubah \cite{a-A3} \\ \hline
-n & Umur modul kendali & 96 bulan & Asumsi umur elektronik kendali 8 tahun \\ \hline
+Masukan yang dibutuhkan & $P_\mathrm{PV}$, $P_\mathrm{beban}$, $P_\mathrm{isi}$ & Tegangan dan arus aki & Bergantung rancangan (daya atau kondisi aki) & Model + prakiraan PV dan beban & Keadaan sistem + data latih \\ \hline
+Model atau prakiraan & Tidak & Tidak & Tidak (basis aturan) & Ya & Simulator/data besar \\ \hline
+Beban komputasi ESP32 & Sangat ringan & Sangat ringan & Ringan--sedang & Berat (MILP) & Berat saat latih \\ \hline
+Keterverifikasian & Tinggi & Tinggi & Sedang & Sedang & Rendah \\ \hline
+Kinerja di literatur & Baik & Baik untuk tujuan penyerapan surplus & Baik & Terbaik & Baik--terbaik \\ \hline
+Dapat diwujudkan pada purwarupa & Tidak: $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur & Ya & Ya, bila masukannya kondisi aki & Tidak & Tidak \\ \hline
 \end{longtable}
 \endgroup
 
+\setcounter{section}{1}
 
-\begin{equation}\label{eq:a-1-12}
-T = \frac{C_0}{A} = \frac{1.001.910}{47.609} = 21{,}0\ \text{bulan}
-\end{equation}
-Asumsi keuangan disesuaikan dengan kondisi saat laporan disusun (November 2026), bukan disalin dari C-251. Tingkat diskonto 6 \%/ tahun dipilih sedikit di atas BI-Rate 5,75 \% yang ditahan Bank Indonesia pada RDG 20--21 Oktober 2026 \cite{h-BI}, lalu diubah ke basis bulanan $r_\mathrm{b} = 1{,}06^{1/12} - 1 = 0{,}487\,\%$. Eskalasi tarif tidak diasumsikan karena tarif R-1 1.300--2.200 VA tetap Rp1.444,70/kWh hingga triwulan IV 2026 \cite{a-A3}, dan degradasi modul PV diabaikan karena pengaruhnya di bawah 2 \% selama umur modul kendali. Arus kas bulan ke-m adalah A, dengan nilai kini $A/(1+r_\mathrm{b})^{m}$. Tabel~\ref{tab:a-1-4} merangkumnya per 12 bulan selama umur modul 96 bulan.
+\section{Metode Pengukuran dan Sensing Daya Listrik}\label{sec:3.2}
 
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1662\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2125\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2229\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Arus kas terdiskonto S5 selama umur pakai modul kendali (basis Juli 2026, dirangkum per 12 bulan)}\label{tab:a-1-4}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Bulan ke-} & \centering\arraybackslash \textbf{Arus kas (Rp)} & \centering\arraybackslash \textbf{Jumlah faktor diskonto} & \centering\arraybackslash \textbf{Nilai kini (Rp)} & \centering\arraybackslash \textbf{Kumulatif (Rp)} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Bulan ke-} & \centering\arraybackslash \textbf{Arus kas (Rp)} & \centering\arraybackslash \textbf{Jumlah faktor diskonto} & \centering\arraybackslash \textbf{Nilai kini (Rp)} & \centering\arraybackslash \textbf{Kumulatif (Rp)} \\ \hline
-\endhead
-0 & $-$1.001.910 & 1,0000 & $-$1.001.910 & $-$1.001.910 \\ \hline
-1--12 & 571.311 & 11,629 & 553.638 & $-$448.272 \\ \hline
-13--24 & 571.311 & 10,971 & 522.300 & 74.029 \\ \hline
-25--36 & 571.311 & 10,350 & 492.736 & 566.765 \\ \hline
-37--48 & 571.311 & 9,764 & 464.846 & 1.031.611 \\ \hline
-49--60 & 571.311 & 9,211 & 438.533 & 1.470.144 \\ \hline
-61--72 & 571.311 & 8,690 & 413.711 & 1.883.855 \\ \hline
-73--84 & 571.311 & 8,198 & 390.293 & 2.274.148 \\ \hline
-85--96 & 571.311 & 7,734 & 368.201 & 2.642.349 \\ \hline
-\end{longtable}
-\endgroup
-Dengan basis Juli 2026, kumulatif nilai kini menjadi positif pada bulan ke-23 (\textit{payback} terdiskonto 22,3 bulan): $\mathrm{NPV}_{96}$ = Rp2.642.349, IRR 4,69 \%/bulan (sekitar 73 \%/tahun), dan rasio B/C = (NPV + $C_0$) $\div$ $C_0$ = 3,64. S5 layak secara ekonomi pada skenario dasar (kurtailmen sepanjang tahun). Apabila kurtailmen hanya terjadi pada sebagian bulan, \textit{payback} memanjang (Tabel~\ref{tab:a-1-5}). Hasil ini menggantikan NPV Rp7,01 juta, IRR 116,4 \%, dan B/C 7,68 pada C-251. Perhitungan tersebut belum mengurangkan tambahan impor PLN akibat beban AUTO (sekitar 4,1 kWh/bulan, Subbab~\ref{sec:6.1.2}). Bila tambahan impor itu ikut dikurangkan, manfaat bersih menjadi sekitar Rp41.686/bulan dan \textit{payback} sekitar 24,0 bulan, tepat pada batas kriteria C-251 (24 bulan); kesimpulan bahwa modal kembali dalam umur modul tidak berubah.
+Sebelum memilih sensor, perlu ditetapkan dulu \textit{besaran apa} yang dibutuhkan logika kendali. Dokumen C-251 merumuskan surplus sebagai S(t) = $P_\mathrm{PV}$(t) - $P_\mathrm{beban}$(t) - $P_\mathrm{isi}$(t) dan merencanakan satu PZEM-004T di keluaran inverter sebagai sumber datanya \cite{i-1}.
 
-
-
-Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} menunjukkan pengaruh angka kurtailmen terhadap \textit{payback}. Skenario disusun menurut jumlah bulan kurtailmen dalam setahun. Pada bulan kurtailmen, besarnya sama dengan Juli 2026 (36,19 kWh per bulan, Subbab 1.1.2 dokumen C-501). Bulan lain dianggap tanpa kurtailmen. Rasio serapan 96,2 \% diambil dari simulasi ambang 98 \% pada data Juli. Gambar~\ref{fig:a-1-2} memperlihatkan kurva yang menandai skenario kurtailmen 2, 6, dan 12 bulan per tahun beserta waktu balik modalnya.
-
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2921\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1685\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedleft\arraybackslash}p{\dimexpr 0.2022\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1350\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Sensitivitas waktu balik modal (\textit{payback}) S5 terhadap jumlah bulan kurtailmen dalam setahun}\label{tab:a-1-5}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skenario} & \centering\arraybackslash \textbf{Kurtailmen rata-rata (kWh/bln)} & \centering\arraybackslash \textbf{Surplus terserap (kWh/bln)} & \centering\arraybackslash \textbf{Manfaat bersih (Rp/bln)} & \centering\arraybackslash \textbf{Waktu balik modal} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skenario} & \centering\arraybackslash \textbf{Kurtailmen rata-rata (kWh/bln)} & \centering\arraybackslash \textbf{Surplus terserap (kWh/bln)} & \centering\arraybackslash \textbf{Manfaat bersih (Rp/bln)} & \centering\arraybackslash \textbf{Waktu balik modal} \\ \hline
-\endhead
-Kurtailmen 2 bulan/tahun & 6,0 & 5,8 & 5.696 & 176 bulan \\ \hline
-Kurtailmen 3 bulan/tahun & 9,0 & 8,7 & 9.887 & 101 bulan \\ \hline
-Kurtailmen 6 bulan/tahun & 18,1 & 17,4 & 22.461 & 45 bulan \\ \hline
-Kurtailmen 9 bulan/tahun & 27,1 & 26,1 & 35.035 & 29 bulan \\ \hline
-\textbf{Kurtailmen 12 bulan/tahun (skenario dasar)} & 36,2 & 34,8 & 47.609 & 21 bulan \\ \hline
-\end{longtable}
-\endgroup
-\begin{figure}[!tbp]
-\centering
-\includegraphics[width=0.85\linewidth,height=0.6\textheight,keepaspectratio]{a_02.png}
-\caption{Waktu balik modal (\textit{payback}) S5 terhadap jumlah bulan kurtailmen dalam setahun (basis Juli 2026)}\label{fig:a-1-2}
-\end{figure}
-Batas kritisnya dapat dihitung balik. Agar modal kembali dalam umur modul (96 bulan), manfaat bersih minimum adalah 1.001.910 $\div$ 96 = Rp10.437/bulan, setara kurtailmen rata-rata sekitar 9,4 kWh/bulan, atau kurtailmen pada sedikitnya sekitar 3,1 bulan per tahun. Bila nilai waktu uang ikut dihitung ($\mathrm{NPV}_{96}$ $\geq$ 0), syaratnya naik menjadi sekitar 11,4 kWh/bulan atau sekitar 3,8 bulan per tahun. Kriteria ekonomi C-251 (payback $\leq$ 24 bulan) membutuhkan manfaat bersih Rp41.746/bulan, sedikit di bawah manfaat bulan Juli (Rp47.609), sehingga terpenuhi bila kurtailmen terjadi sedikitnya sekitar 10,6 bulan per tahun.
-
-
-\subjudul{Alasan pemakaian bulan Juli 2026}
-
-Juli 2026 dipakai sebagai basis karena tiga alasan. Pertama, data DESS bulan ini hampir lengkap (8.590 sampel lima menit; 28 dari 31 hari memiliki data siang utuh) dan memuat hari berproduksi tinggi tanpa sampel penuh (8 Juli) yang dibutuhkan sebagai profil referensi; seluruh angka masalah pada Subbab 1.1.2 dokumen C-501 diturunkan dari bulan yang sama. Kedua, Juli termasuk bulan dengan produksi PV tinggi, ketika surplus siang paling mungkin muncul, sehingga basis ini memberi batas atas manfaat yang jelas: bila S5 tidak layak pada intensitas Juli, S5 juga tidak akan layak pada bulan dengan produksi PV lebih rendah. Ketiga, ketidakpastian jumlah bulan kurtailmen dalam setahun ditangani dengan analisis sensitivitas pada Tabel~\ref{tab:a-1-5} dan Gambar~\ref{fig:a-1-2} (2 sampai 12 bulan per tahun), sehingga kesimpulan tidak bergantung pada satu angka tahunan. Tabel~\ref{tab:a-1-6} merangkum data rumah studi kasus pada bulan tersebut.
-
-\begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3793\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2241\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3967\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Ringkasan kurtailmen rumah studi kasus, Juli 2026 (data DESS)}\label{tab:a-1-6}\\
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Keterangan} \\ \hline
-\endfirsthead
-\hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Parameter} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Keterangan} \\ \hline
-\endhead
-Hari data lengkap & 28 dari 31 hari & Hari dengan data siang utuh \\ \hline
-Hari aki penuh & 13 hari & Hari dengan $V_\mathrm{bat}$ $\geq$ 52,5 V (Subbab 1.1.2 dokumen C-501) \\ \hline
-Lama aki penuh & 22,5 jam & 270 sampel $\times$ 5 menit (Subbab 1.1.2 dokumen C-501) \\ \hline
-Produksi PV terukur & 659,3 kWh & Inverter \\ \hline
-Energi PV terbuang & \textbf{36,2 kWh} & Profil hari referensi 8 Juli 2026 (Subbab 1.1.2 dokumen C-501) \\ \hline
-Porsi terhadap potensi PV & 5,2 \% & $E_\mathrm{terbuang}$ $\div$ (produksi + $E_\mathrm{terbuang}$) \\ \hline
-Nilai energi terbuang & Rp52.283/bulan & Tarif Rp1.444,70/kWh \\ \hline
-Surplus terserap (simulasi) & 34,8 kWh/bulan & 96,2 \% $\times$ 36,2 kWh \\ \hline
-\end{longtable}
-\endgroup
-Pola bulan lain belum diketahui karena datanya tidak dipakai, dan pada bulan dengan produksi PV lebih rendah aki diperkirakan lebih jarang penuh. Juli 2026 juga bulan yang tidak biasa: 99 \% sampelnya tanpa tegangan PLN, sehingga seluruh beban malam ditanggung aki dan PV. Karena itu hasil skenario dasar dibaca sebagai potensi pada rumah yang surplusnya muncul sepanjang tahun, misalnya rumah dengan rasio PV terhadap beban lebih besar atau PLTS \textit{off-grid}, sedangkan skenario dengan bulan kurtailmen lebih sedikit pada Tabel~\ref{tab:a-1-5} menunjukkan batas bawah kelayakannya.
-
-
-\subjudul{Kedudukan alternatif S5 setelah koreksi angka}
-
-Hasil di atas tidak membatalkan pilihan S5, tetapi mengubah alasannya:
+Saat purwarupa dirakit, rumusan itu ternyata tidak dapat diwujudkan, karena tiga alasan:
 
 \begin{enumerate}
-\item \textbf{Bukti konsep deteksi dan pengalihan.} Purwarupa membuktikan bahwa kondisi aki penuh dapat dideteksi tanpa mengukur daya PV dan bahwa beban dapat dialihkan otomatis. Kemampuan ini tidak dimiliki S1, S4, maupun S6.
-\item \textbf{Perlindungan aki.} Beban AUTO mulai dilepas begitu aki tidak penuh lagi (SoC \textless{} 98 \%) dan hanya pompa yang dipertahankan sampai SoC \textless{} 90 \%, sehingga beban AUTO paling banyak meminjam 10 \% kapasitas aki per kejadian, berbeda dengan timer statis yang terus menarik energi aki. Perilaku ini dapat diamati pada uji logika purwarupa (Subbab 5.1.6--5.1.7 dokumen C-501).
-\item \textbf{Pemanfaatan produktif.} Surplus diubah menjadi kerja yang bernilai (air terpompa, air hangat), bukan sekadar dihemat dalam rupiah.
-\item \textbf{Relevansi sistem dengan surplus lebih besar.} Sistem PLTS \textit{off-grid} seperti PLTS komunal desa tidak dapat membuang kelebihan ke jaringan, sehingga kurtailmen lebih besar dan setiap kWh lebih mahal. Pada kurtailmen rata-rata $\geq$ sekitar 9,4 kWh/bulan bernilai tarif PLN, S5 sudah kembali modal dalam umurnya. Apabila energi yang digantikan berasal dari PLTD, ambangnya jauh lebih rendah.
+\item PZEM-004T di sisi AC hanya melihat daya beban, tidak melihat daya PV maupun daya pengisian baterai.
+\item Daya panel yang sedang dipangkas SCC tidak dapat diukur secara langsung oleh sensor apa pun, karena daya itu memang tidak dihasilkan.
+\item Tanda paling langsung bahwa pemangkasan terjadi justru ada di sisi DC: tegangan baterai yang ditahan SCC pada setelan \textit{float} dengan arus pengisian yang kecil (Subbab~2.2.3).
 \end{enumerate}
-Dampak ekonomi tersebut diuraikan lebih lanjut pada Bab 6.
+
+Karena itu, kebutuhan pengukuran pada C-501 adalah \textbf{tegangan dan arus baterai di sisi DC} untuk keputusan kendali, ditambah \textbf{daya AC beban} untuk pemantauan dan perhitungan energi terserap. Tiga kelompok metode ditinjau terhadap kebutuhan itu.
+
+
+\setcounter{subsection}{0}
+
+\subsection{Sensor Diskret (ZMPT101B dan ACS712/SCT-013)}\label{sec:3.2.1}
+
+Pendekatan diskret memakai sensor analog terpisah untuk tiap besaran. Modul trafo tegangan ZMPT101B dipakai untuk tegangan AC. Untuk arus, sensor efek Hall ACS712 dapat mengukur arus AC maupun DC dengan keluaran tegangan sebanding arus \cite{i-21}, sedangkan trafo arus jenis klem SCT-013 hanya untuk arus AC. Keluaran analog dibaca ADC mikrokontroler, lalu nilai efektif, daya, dan faktor daya dihitung dalam perangkat lunak.
+
+\begin{itemize}
+\item \textbf{Kelebihan}: murah dan fleksibel.
+\item \textbf{Kekurangan}: tiap kanal perlu kalibrasi, pengambilan sampel cepat, dan pengolahan sinyal sendiri. Akurasinya juga dibatasi ADC mikrokontroler, yang pada ESP32 dikenal tidak linear di ujung rentang \cite{z-Z5}. Untuk arus DC kecil di sekitar nol, \textit{offset} sensor efek Hall menjadi sumber galat yang menumpuk bila dipakai untuk \textit{Coulomb counting}.
+\end{itemize}
+
+\setcounter{subsection}{1}
+
+\subsection{Modul Arus-Tegangan Digital INA226}\label{sec:3.2.2}
+
+INA226 mengukur tegangan \textit{shunt} dan tegangan bus dengan ADC 16 bit di dalam cip, lalu mengirim hasilnya melalui $I^2$C \cite{z-Z24}. Dengan \textit{shunt} eksternal 1,5~m$\Omega$, resolusi arusnya $\pm$1,7~mA pada rentang $\pm$54,6~A (Subbab~2.8.2). Pengukuran DC tidak memerlukan sampling cepat, dan rata-rata di dalam cip menekan derau tanpa membebani mikrokontroler.
+
+\begin{itemize}
+\item \textbf{Kelebihan}: cocok untuk keputusan berbasis kondisi baterai. Tegangan diukur cukup teliti untuk membedakan tegangan \textit{float}, dan arus kecil di sekitar nol dapat dibaca untuk menentukan arus ekor dan menghitung muatan.
+\item \textbf{Kekurangan}: perlu \textit{shunt} eksternal, kabel \textit{sense} yang rapi, dan hanya mengukur DC.
+\end{itemize}
+
+\setcounter{subsection}{2}
+
+\subsection{Modul Terintegrasi PZEM-004T}\label{sec:3.2.3}
+
+PZEM-004T menggabungkan pengukuran tegangan, arus (melalui CT), daya, energi, dan faktor daya AC dalam satu modul berkomunikasi Modbus-RTU \cite{i-17}. Modul ini praktis untuk memantau konsumsi beban dan sudah banyak dipakai pada sistem pemantauan berbasis ESP32 \cite{i-1}.
+
+Keterbatasannya ada dua:
+
+\begin{itemize}
+\item Modul ini hanya melihat sisi AC.
+\item Pada daya yang jauh lebih kecil daripada rentang CT dan pada keluaran inverter gelombang sinus termodifikasi, akurasinya perlu diverifikasi. Uji 4 November 2026 mencatat pembacaan 0--15~W ketika belum ada beban terpasang \cite{i-13}.
+\end{itemize}
+
+\setcounter{subsection}{3}
+
+\subsection{Komparasi Metode Pengukuran Daya}\label{sec:3.2.4}
+
+Tabel~\ref{tab:i-3-1} membandingkan ketiga metode terhadap kebutuhan sistem A-02.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2500\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Komparasi metode pengukuran terhadap kebutuhan sistem A-02}\label{tab:i-3-1}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{Sensor diskret} & \textbf{\textbf{INA226 +} \textbf{\textit{shunt}}} & \textbf{PZEM-004T} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Kriteria} & \textbf{Sensor diskret} & \textbf{\textbf{INA226 +} \textbf{\textit{shunt}}} & \textbf{PZEM-004T} \\ \hline
+\endhead
+Besaran & AC/DC, per sensor & DC: tegangan, arus, daya & AC: V, I, P, E, PF, f \\ \hline
+Dapat menandai surplus (aki penuh) & Sebagian, perlu kalibrasi arus DC kecil & Ya: tegangan \textit{float} + arus ekor & Tidak: tidak melihat sisi DC \\ \hline
+Cocok untuk \textit{Coulomb counting} & Kurang (\textit{offset} Hall) & Ya (resolusi $\pm$1,7~mA) & Tidak \\ \hline
+Beban pengolahan di ESP32 & Tinggi (sampling, RMS) & Rendah ($I^2$C) & Rendah (UART) \\ \hline
+Kalibrasi & Per kanal & Hanya \textit{offset} arus & Tidak perlu (pabrik) \\ \hline
+\end{longtable}
+\endgroup
+
+\setcounter{section}{2}
+
+\section{Metode Komunikasi IoT}\label{sec:3.3}
+
+Metode komunikasi harus memenuhi lima kebutuhan: (1) mengirim telemetri setiap 2 s ke \textit{dashboard}; (2) menerima perintah manual dan pengaturan dari \textit{dashboard} tanpa \textit{polling}; (3) aman, karena perintah tersebut menggerakkan relai beban 220 V; (4) dapat bekerja dari jaringan Wi-Fi mana pun, karena ESP32 tidak memiliki alamat IP publik; dan (5) tanpa biaya langganan dan tanpa server yang harus dirawat tim.
+
+
+\setcounter{subsection}{0}
+
+\subsection{Broker MQTT Publik}\label{sec:3.3.1}
+
+Broker publik, seperti broker.hivemq.com, test.mosquitto.org, atau broker.emqx.io, dapat dipakai tanpa akun. Penyiapannya paling mudah dan gratis. Namun broker publik tidak memiliki autentikasi maupun pemisahan topik antarpengguna siapa pun yang mengetahui nama topik dapat membaca telemetri dan menerbitkan perintah. Pada sistem ini, artinya orang lain dapat menyalakan relai. Broker publik juga tidak menjamin ketersediaan dan hanya ditujukan untuk pengujian, sebagaimana dicatat pada C-251 \cite{i-1}.
+
+
+\setcounter{subsection}{1}
+
+\subsection{Broker MQTT Cloud}\label{sec:3.3.2}
+
+Broker terkelola disediakan penyedia layanan, lengkap dengan TLS, akun pengguna, dan ACL, sehingga tim tidak perlu merawat server. EMQX Cloud Serverless mewajibkan TLS (port 8883 dan 8084) dan memberikan kuota gratis 1 juta \textit{session minute} dan 1 GB lalu lintas per bulan; \textit{deployment} dihentikan bila kuota terlampaui \cite{z-Z10}. HiveMQ Cloud juga menyediakan paket Serverless gratis dengan TLS dan autentikasi; kuota yang tercantum di halaman harganya sekitar 100 sambungan dan 10 GB lalu lintas per bulan \cite{z-Z23}. Kelemahan kedua layanan adalah ketergantungan pada penyedia dan batas kuota paket gratis.
+
+
+\setcounter{subsection}{2}
+
+\subsection{Broker \textit{Self-Hosted} (Mosquitto)}\label{sec:3.3.3}
+
+Eclipse Mosquitto adalah broker sumber terbuka yang ringan dan dapat dijalankan di komputer lokal atau \textit{virtual private server} (VPS). Tim memegang kendali penuh atas data dan konfigurasi, tanpa batas kuota. Konsekuensinya, tim harus menyediakan server yang menyala terus, alamat publik atau domain, sertifikat TLS beserta pembaruannya, serta pembaruan keamanan. Server lokal di jaringan kampus atau rumah juga tidak dapat dijangkau dari luar tanpa \textit{port forwarding}. Untuk broker Mosquitto, VPS paling kecil (1--2 vCPU, RAM 1--2 GB) sudah cukup, dengan biaya kira-kira Rp40.000--Rp160.000 per bulan di penyedia lokal; biaya dan beban perawatan itu tidak sebanding untuk purwarupa.
+
+Sebagai pembanding tambahan, perintah dari \textit{dashboard} juga dapat dikirim tanpa MQTT, yaitu dengan HTTP: ESP32 membaca perintah dari basis data secara berkala (\textit{polling}). Cara ini tidak memerlukan broker, tetapi waktu tanggap perintah sama dengan selang \textit{polling}, dan setiap permintaan HTTPS membawa \textit{overhead} jabat tangan yang besar.
+
+
+\setcounter{subsection}{3}
+
+\subsection{Komparasi Metode Komunikasi}\label{sec:3.3.4}
+
+Tabel~\ref{tab:z-3-2} membandingkan kelima pilihan tersebut terhadap kebutuhan komunikasi sistem.
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1999\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1500\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1699\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1600\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.1503\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Komparasi metode komunikasi IoT \cite{z-Z7,z-Z10,z-Z23}}\label{tab:z-3-2}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{Broker publik} & \textbf{EMQX Cloud Serverless} & \textbf{HiveMQ Cloud Serverless} & \textbf{Mosquitto self-hosted} & \textbf{HTTP polling} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Faktor} & \textbf{Broker publik} & \textbf{EMQX Cloud Serverless} & \textbf{HiveMQ Cloud Serverless} & \textbf{Mosquitto self-hosted} & \textbf{HTTP polling} \\ \hline
+\endhead
+Enkripsi dan autentikasi & Tidak ada & TLS wajib, akun, ACL & TLS, akun & Bisa, dikonfigurasi sendiri & HTTPS + aturan basis data \\ \hline
+Biaya & Gratis & Gratis dalam kuota & Gratis dalam kuota & Biaya VPS & Gratis dalam kuota Firebase \\ \hline
+Server yang dirawat tim & Tidak & Tidak & Tidak & Ya & Tidak \\ \hline
+Batas paket gratis & Tanpa jaminan & 1 juta \textit{session minute}, 1 GB/bulan & $\pm$100 sambungan, $\pm$10 GB/bulan & Tidak ada & Kuota Firebase \\ \hline
+Perintah ke ESP32 & Didorong broker & Didorong broker & Didorong broker & Didorong broker & Menunggu selang \textit{polling} \\ \hline
+Akses dari peramban & WebSocket & WebSocket aman (8084) & WebSocket aman & Perlu dikonfigurasi & HTTPS \\ \hline
+\end{longtable}
+\endgroup
+
+\setcounter{section}{3}
 
 \section{Metode Penyimpanan Data dan Dashboard}\label{sec:3.4}
 
-Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dokumen C-501 dengan dua pilihan, yaitu ThingSpeak (\textit{cloud}) dan Node-RED (\textit{self-hosted}). Pada C-501 subbab ini dipisah dari metode komunikasi dan ditambah pilihan ketiga, yaitu Firebase dengan \textit{dashboard} web kustom. Kebutuhan yang harus dipenuhi diturunkan dari janji C-251 dan dari cara purwarupa dioperasikan:
+Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dengan dua pilihan, yaitu ThingSpeak (\textit{cloud}) dan Node-RED (\textit{self-hosted}). Pada C-501 subbab ini dipisah dari metode komunikasi dan ditambah pilihan ketiga, yaitu Firebase dengan \textit{dashboard} web kustom. Kebutuhan yang harus dipenuhi diturunkan dari janji C-251 dan dari cara purwarupa dioperasikan:
 
 \begin{enumerate}
 \item menampilkan data purwarupa secara langsung (telemetri tiap 2 detik) dan riwayatnya per menit;
@@ -348,26 +214,30 @@ Pada C-251, penyimpanan dan pemantauan tergabung di Subbab 3.3 dokumen C-501 den
 \item tampilan yang dapat menjelaskan logika sistem kepada juri Capstone Expo dan pengguna awam.
 \end{enumerate}
 
+\setcounter{subsection}{0}
 
 \subsection{\textit{Platform} Cloud (ThingSpeak)}\label{sec:3.4.1}
 
 ThingSpeak menyediakan pengumpulan, penyimpanan, dan visualisasi data mendekati \textit{real-time} \cite{a-A26}. Perangkat mengirim data melalui HTTP atau MQTT ke sebuah \textit{channel} yang berisi paling banyak delapan kolom (\textit{field}), lalu ThingSpeak menampilkan grafik setiap kolom dan dapat menjalankan analisis MATLAB. Keunggulannya adalah penyiapan yang sangat cepat dan tanpa server. Kelemahannya terletak pada lisensi gratis yang hanya untuk penggunaan nonkomersial, paling banyak 3 juta pesan per tahun dan 4 \textit{channel}, dengan selang pembaruan minimum 15 detik \cite{a-A26}, sehingga telemetri 2 detik tidak dapat diteruskan. Tampilan grafik juga baku dan tidak menyediakan kendali relai berperan.
 
 
+\setcounter{subsection}{1}
 
-\subsection{Platform \textit{Self-Hosted} (Node-RED)}\label{sec:3.4.2}
+\subsection{\textit{Platform} \textit{Self-Hosted} (Node-RED)}\label{sec:3.4.2}
 
 Node-RED adalah alat pemrograman berbasis alur (\textit{flow-based}) di atas Node.js. Logika disusun dengan menyambungkan simpul (\textit{node}) secara visual, misalnya simpul MQTT, fungsi, basis data, dan simpul \textit{dashboard} untuk grafik serta tombol \cite{a-A45}. Bila dipasang bersama broker dan basis data di server sendiri, data sepenuhnya dimiliki pengguna dan logika otomasi sangat fleksibel. Kelemahannya, harus ada server yang menyala 24 jam (VPS berbayar atau komputer mini di rumah), pengelolaan keamanan dan pembaruan menjadi tanggung jawab tim, dan pengaturan hak akses per peran memerlukan konfigurasi tambahan. Studi PV \textit{monitoring} berbasis IoT menunjukkan pola serupa: Node-RED biasanya dipasangkan dengan broker Mosquitto, InfluxDB, dan Grafana di server sendiri \cite{a-A45}.
 
 
+\setcounter{subsection}{2}
 
-\subsection{Firebase dengan Dashboard Web Kustom}\label{sec:3.4.3}
+\subsection{Firebase dengan \textit{Dashboard} Web Kustom}\label{sec:3.4.3}
 
 Pilihan ketiga menggabungkan layanan terkelola untuk akun dan penyimpanan (Firebase) dengan aplikasi web yang dibangun sendiri. Data langsung diterima \textit{dashboard} dari broker MQTT, sedangkan riwayat, log kejadian, pengaturan, dan peran pengguna disimpan di Realtime Database. Hak akses ditegakkan oleh Security Rules di server, dan aplikasi web statis di-\textit{hosting} gratis. Pola ESP32 dengan Firebase Realtime Database banyak dipakai pada sistem pemantauan dan kendali jarak jauh karena integrasinya mudah dan sinkronisasinya berlatensi rendah \cite{a-A28,a-A29}.
 
 Kelemahannya: tim harus menulis kode antarmuka sendiri, ada ketergantungan pada satu penyedia (\textit{vendor lock-in}), dan paket gratis memiliki batas koneksi dan unduhan. Batas tersebut masih jauh di atas kebutuhan purwarupa: riwayat 1 catatan per menit berukuran sekitar 240 bita (dihitung dari format JSON yang ditulis firmware, termasuk kunci waktu) menghasilkan sekitar 0,35 MB per hari atau sekitar 10 MB per bulan, sehingga kuota 1 GB baru habis setelah bertahun-tahun.
 
 
+\setcounter{subsection}{3}
 
 \subsection{Komparasi Platform Penyimpanan dan Dashboard}\label{sec:3.4.4}
 
@@ -394,96 +264,259 @@ Kepemilikan data & Pihak ketiga & Penuh di pengguna & Pihak ketiga (ekspor JSON 
 \endgroup
 Pemilihan platform penyimpanan dan \textit{dashboard} yang dipakai pada alat dibahas pada Subbab~\ref{sec:3.6.4}.
 
-\section{Pemilihan Metode}\label{sec:c601-3.3}
+\setcounter{section}{4}
 
-Pemilihan platform dibatasi oleh tiga kendala purwarupa. Pertama, biaya operasional harus nol atau sangat kecil karena seluruh anggaran C-501 dibatasi Rp3.000.000. Kedua, data alat harus tetap terlindungi walaupun \textit{dashboard} dapat dibuka dari internet, karena pengguna yang tidak berhak dapat menyalakan relai. Ketiga, tim tidak memiliki server yang dirawat terus-menerus, sehingga layanan harus tetap berjalan tanpa campur tangan selama pameran dan uji lapangan.
+\section{Penghapusan Peramalan dari Arsitektur Sistem}\label{sec:3.5}
 
-\subsection{Matriks Keputusan Platform Penyimpanan dan \textit{Dashboard}}\label{sec:3.6.4}
+Sebagian besar literatur manajemen energi menempatkan peramalan produksi PV sebagai komponen wajib. Sebelum mengikutinya, perlu diperiksa apakah tugas sistem ini memang menuntut informasi tentang masa depan, atau cukup diselesaikan oleh pengendali yang bekerja atas kondisi saat ini. Tiga argumen berikut mendasari keputusan untuk tidak memakai peramalan, dan argumen keempat menjelaskan peran baru data historis.
 
-Matriks keputusan berbobot untuk platform penyimpanan dan \textit{dashboard} disusun dengan enam kriteria yang diturunkan dari kebutuhan pada Subbab~\ref{sec:3.4} dan skor 1--5. Keamanan dan kendali manual diberi bobot terbesar (masing-masing 0,25) karena perintah dari \textit{dashboard} menggerakkan relai beban 230 V, sehingga hanya pengguna berwenang yang boleh mengendalikannya. Biaya dan kemudahan pengembangan diberi bobot 0,15 karena berkaitan dengan anggaran dan jadwal, sedangkan riwayat dan tampilan diberi bobot 0,10. Skor setiap platform mengikuti rubrik pada Tabel~\ref{tab:a-3-2r}.
+
+\setcounter{subsection}{0}
+
+\subsection{Kondisi Pemicu yang Teramati Langsung}\label{sec:3.5.1}
+
+Kurtailmen terjadi ketika aki sudah penuh dan PV masih mampu memberi daya lebih besar daripada yang diserap beban. Pada purwarupa, kedua kondisi itu tampak langsung pada aki: status PENUH hasil sinkron \textit{Coulomb counting} dan tegangan terfilter yang tertahan pada floatV $-$ 0,1 V. Begitu PV tidak lagi cukup, tegangan turun dalam hitungan detik dan syarat itu gugur dengan sendirinya. Keputusan yang benar hanya membutuhkan keadaan saat ini.
+
+Peramalan bernilai bila bertindak terlambat mahal, misalnya bila aktuator memerlukan waktu pemanasan panjang. Hal itu tidak berlaku di sini karena relai berpindah dalam orde milidetik. Kehilangan akibat sifat reaktif hanya terjadi pada jeda sebelum beban pertama menyala, yaitu $\pm$3 menit sinkron penuh ditambah waitSec 60 s. Dengan SCC PWM, daya panel yang dapat diambil paling besar sekitar $V_\mathrm{aki}$ $\times$ $I_\mathrm{mp}$ $\approx$ 13,6 V $\times$ 2,75 A $\approx$ 37 W, sehingga energi yang lepas selama jeda $\pm$4 menit paling banyak:
+
+\begin{equation}\label{eq:h-3-1}
+E_\mathrm{jeda} \le 37\ \text{W} \times \frac{4}{60}\ \text{h} \approx 2{,}5\ \text{Wh per kejadian}
+\end{equation}
+
+\setcounter{subsection}{1}
+
+\subsection{Konsekuensi Kesalahan yang Ringan dan Terbatas}\label{sec:3.5.2}
+
+Bila beban sudah menyala lalu awan datang, energi yang telanjur ditarik dari aki dibatasi oleh aturan lepas. Semua kanal AUTO dilepas begitu SoC \textless{} 98 \% atau tegangan terfilter \textless{} 12,7 V bertahan 6 s, dimulai dari kanal prioritas terendah. Energi aki yang paling banyak ``dipinjam'' per kejadian adalah
+
+\begin{equation}\label{eq:h-3-2}
+E_\mathrm{pinjam,maks} = (100\,\% - 98\,\%) \times C_\mathrm{aki}
+\end{equation}
+yaitu 0,02 $\times$ 27 Ah = 0,54 Ah atau $\pm$7 Wh pada purwarupa (12,8 V). Batas ini 48 poin persen di atas batas proteksi DoD 50 \%, sehingga kesalahan terburuk pun tidak membahayakan aki. Dalam praktik pinjaman biasanya lebih kecil, karena syarat tegangan \textless{} 12,7 V melepas beban begitu PV benar-benar hilang: OCV aki penuh hanya $\pm$12,73 V, sehingga tanpa PV tegangan berbeban segera turun di bawah ambang. Pada rumah studi kasus, uji lapangan 14 November 2026 memakai data inverter tiap $\pm$5 menit, sehingga energi yang terambil sebelum beban dilepas paling banyak satu selang: 1,44 kW $\times$ 5/60 h $\approx$ 0,12 kWh, atau $\pm$0,5 \% kapasitas 24 kWh, masih di bawah pita 2 \% (0,48 kWh) yang dirancang.
+
+Batas 2 \% ini berorde sama dengan penalti 1,04 \% pada C-251 (1,5 kW $\times$ 10 menit pada aki 24 kWh). Besarnya pinjaman ditentukan ambang yang dipilih tim, bukan ketidaktahuan tentang cuaca: ambang 98 \% dipilih dari sapuan 90--99 \% karena di bawahnya beban terlalu lama memakai isi aki, sedangkan di atasnya relai berpindah jauh lebih sering (Subbab 1.2.2). Peramalan tidak akan mengurangi pinjaman ini.
+
+
+\setcounter{subsection}{2}
+
+\subsection{Kecilnya Nilai Tambah Peramalan terhadap Kendali Reaktif}\label{sec:3.5.3}
+
+C-251 mengutip bahwa strategi \textit{persistence}, yaitu menganggap kondisi berikutnya sama dengan kondisi sekarang, hanya sekitar 4,4 \% lebih buruk dibanding peramalan sempurna. Terlepas dari angka itu, batas atas manfaat peramalan pada sistem ini dapat dihitung sendiri: peramalan sempurna paling banyak memulihkan energi yang hilang selama jeda reaktif ($\leq$ 2,5 Wh per kejadian, Persamaan 3.1) dan menghindari pinjaman aki yang memang disengaja ($\leq$ 7 Wh, Persamaan 3.2). Sebaliknya, peramalan menambah pemodelan, kebutuhan data cuaca, dan ketergantungan pada internet, padahal lintasan keputusan sistem ini dirancang tetap berjalan tanpa internet (Subbab 4.2.4). C-251 sudah menetapkan bahwa peramalan baru dipertimbangkan bila pengujian lapangan menunjukkan kehilangan akibat jeda reaktif melebihi 5 \% kurtailmen; ketentuan itu tetap dipakai.
+
+
+\setcounter{subsection}{3}
+
+\subsection{Kedudukan Baru Analisis Data Historis}\label{sec:3.5.4}
+
+Pada C-251, data historis dipakai sebagai analisis waktu perancangan untuk menurunkan konstanta pengendali: jendela waktu, ambang SoC, lebar histeresis, dan urutan prioritas. Pada C-501, konstanta diturunkan dari fisika aki dan perilaku SCC (tegangan \textit{float}, arus ekor 2 \%C, Peukert) dan sebagian dapat diatur dari \textit{dashboard} (Subbab 4.3.3.2). Data historis inverter rumah kini dipakai untuk tiga keperluan: (1) kuantifikasi masalah (Subbab 1.1.2), (2) simulasi \textit{replay} logika firmware untuk membandingkan ambang lepas dan menaksir rasio serapan surplus, dan (3) halaman Simulasi Beban untuk demonstrasi di ruang tertutup (Subbab 4.3.5.7). Tidak ada model statistik yang dijalankan di ESP32.
+
+
+\setcounter{section}{5}
+
+\section{Analisis dan Pemilihan Metode}\label{sec:3.6}
+
+\setcounter{subsection}{0}
+
+\subsection{Kendala Pemilihan}\label{sec:3.6.1}
+
+Pemilihan dilakukan dengan mempertimbangkan empat kendala: (1) masukan yang tersedia, yaitu hanya tegangan dan arus aki dari INA226 dan daya AC beban dari PZEM-004T; (2) \textbf{komputasi ESP32}, dengan siklus kendali 2 s dan target waktu eksekusi $\leq$ 100 ms; (3) \textbf{waktu pengerjaan}, karena firmware harus selesai dan diuji sebelum Capstone Expo dan tenggat C-501; serta (4) \textbf{anggaran} purwarupa paling banyak Rp3.000.000. Kendala pertama tidak ada di C-251 dan baru diketahui ketika purwarupa dirakit.
+
+
+\setcounter{subsection}{1}
+
+\subsection{Matriks Keputusan Metode Kendali}\label{sec:3.6.2}
+
+Matriks keputusan berbobot disusun dengan lima kriteria dan skor 1--5. Bobot terbesar diberikan pada ketersediaan masukan, karena metode yang masukannya tidak dapat diukur tidak dapat diwujudkan sama sekali, sebaik apa pun kinerjanya di literatur.
+
+Bobot diturunkan dari kendala pada Subbab~\ref{sec:3.6.1}. Dua kriteria yang berasal dari kendala keras, yaitu ketersediaan masukan dan kesesuaian dengan ESP32, diberi bobot terbesar, sedangkan tiga kriteria lainnya diberi bobot sama. Skor setiap metode mengikuti rubrik pada Tabel~\ref{tab:z-3-3r}, sehingga setiap angka pada matriks dapat ditelusuri dasarnya.
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
 \begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Rubrik penilaian platform penyimpanan dan \textit{dashboard}}\label{tab:a-3-2r}\\
+\caption{Rubrik penilaian metode kendali}\label{tab:z-3-3r}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Skor} & \centering\arraybackslash \textbf{Definisi} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
 \endhead
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Keamanan dan hak akses per peran (bobot 0,25)}} \\ \hline
-5 & Hak akses per peran ditegakkan di server secara bawaan \\ \hline
-4 & Hak akses per peran tersedia, tetapi perlu konfigurasi tambahan yang sudah teruji \\ \hline
-3 & Pembatasan per peran harus disusun sendiri dan belum teruji \\ \hline
-2 & Hanya kunci API atau kanal privat tanpa pemisahan peran \\ \hline
-1 & Tanpa pengamanan akses \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Kendali manual \textit{real-time} dan integrasi MQTT (bobot 0,25)}} \\ \hline
-5 & Kendali kanal dua arah langsung melalui MQTT dan dibatasi per peran \\ \hline
-4 & Kendali kanal melalui MQTT tersedia, tetapi tanpa pembatasan peran bawaan \\ \hline
-3 & Kendali tersedia, tetapi dengan jeda atau melalui perantara tambahan \\ \hline
-2 & Hanya pemantauan dengan kendali sangat terbatas \\ \hline
-1 & Tidak ada kendali kanal \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Biaya operasional (bobot 0,15)}} \\ \hline
-5 & Rp0 dalam kuota gratis yang jauh di atas kebutuhan \\ \hline
-4 & Gratis, tetapi kuotanya mendekati kebutuhan \\ \hline
-3 & Biaya berlangganan kecil \\ \hline
-2 & Memerlukan server berbayar atau perangkat yang menyala 24 jam \\ \hline
-1 & Biaya tinggi \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Kemudahan pengembangan dan pemeliharaan (bobot 0,15)}} \\ \hline
-5 & Siap pakai tanpa pemrograman dan tanpa server \\ \hline
-4 & Sedikit konfigurasi dan tanpa server \\ \hline
-3 & Aplikasi harus ditulis sendiri, tetapi tanpa server yang dirawat \\ \hline
-2 & Server, broker, dan basis data harus dirawat sendiri \\ \hline
-1 & Seluruh infrastruktur harus dikembangkan dan dirawat sendiri \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Penyimpanan riwayat (bobot 0,10)}} \\ \hline
-5 & Tanpa batas praktis karena basis datanya milik sendiri \\ \hline
-4 & Leluasa dalam kuota yang jauh di atas kebutuhan \\ \hline
-3 & Dibatasi kuota pesan atau selang minimum \\ \hline
-2 & Riwayat sangat terbatas \\ \hline
-1 & Tanpa riwayat \\ \hline
-\rowcolor[gray]{0.93} \multicolumn{2}{|c|}{\textbf{Fleksibilitas tampilan (bobot 0,10)}} \\ \hline
-5 & Tampilan dapat dirancang bebas \\ \hline
-4 & Komponen baku yang dapat dikustomisasi luas \\ \hline
-3 & Simpul \textit{dashboard} baku dengan kustomisasi terbatas \\ \hline
-2 & Grafik baku per kolom data \\ \hline
-1 & Tanpa tampilan \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Ketersediaan masukan terukur (bobot 0,30)}} \\ \hline
+5 & Semua masukan diperoleh langsung dari sensor \\ \hline
+4 & Masukan dapat diperoleh dari sensor purwarupa, tetapi bergantung pada rancangan variabel masukannya \\ \hline
+3 & Sebagian masukan harus diturunkan atau ditaksir dari besaran lain \\ \hline
+2 & Membutuhkan data latih atau simulator tambahan di luar sensor purwarupa \\ \hline
+1 & Masukan utama ($P_\mathrm{PV}$, $P_\mathrm{isi}$, atau prakiraan) tidak dapat diukur pada purwarupa \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kesesuaian \textit{embedded} ESP32 (bobot 0,25)}} \\ \hline
+5 & Tiap siklus hanya berisi perbandingan ambang dan aritmetika sederhana \\ \hline
+4 & Operasi sederhana, tetapi memerlukan tabel atau penapisan tambahan yang cukup besar \\ \hline
+3 & Tiap siklus memerlukan fuzzifikasi, evaluasi basis aturan, dan defuzzifikasi \\ \hline
+2 & Tiap siklus memerlukan perhitungan model atau optimasi ringan \\ \hline
+1 & Memerlukan pemecah MILP atau pelatihan yang tidak layak dijalankan pada ESP32 \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Keterverifikasian dan keamanan aki (bobot 0,15)}} \\ \hline
+5 & Deterministik tiap keputusan dapat ditelusuri ke satu aturan dan batas pemakaian isi aki dijamin oleh aturan lepas \\ \hline
+4 & Deterministik dan dapat ditelusuri, tetapi keamanan aki bergantung pada besaran yang tidak terukur pada purwarupa \\ \hline
+3 & Keputusan merupakan hasil interaksi banyak aturan dan fungsi keanggotaan sehingga lebih sulit ditelusuri \\ \hline
+2 & Keputusan berasal dari hasil optimasi yang bergantung pada ketepatan model \\ \hline
+1 & Kebijakan bersifat kotak hitam dan keamanannya sulit diverifikasi \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kinerja penyerapan surplus menurut literatur (bobot 0,15)}} \\ \hline
+5 & Dilaporkan optimal atau paling tinggi pada literatur \\ \hline
+4 & Dilaporkan baik untuk tujuan penyerapan surplus dengan penalaan aturan atau ambang yang tepat \\ \hline
+3 & Dilaporkan cukup, tetapi sering meleset dari waktu surplus \\ \hline
+2 & Kinerja hanya baik pada kondisi tertentu \\ \hline
+1 & Tidak ada bukti kinerja yang relevan \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Implementasi dalam waktu Capstone (bobot 0,15)}} \\ \hline
+5 & Dapat dibangun dan diuji dengan perangkat dan pengetahuan yang sudah dimiliki tim dalam hitungan hari \\ \hline
+4 & Dapat dibangun dalam waktu Capstone, tetapi membutuhkan sensor atau perangkat tambahan \\ \hline
+3 & Membutuhkan penalaan berulang yang menambah risiko jadwal \\ \hline
+2 & Membutuhkan pemodelan atau pengumpulan data yang sebagian besar berada di luar jadwal \\ \hline
+1 & Membutuhkan model, data, atau pelatihan yang tidak dapat diselesaikan dalam waktu Capstone \\ \hline
+\end{longtable}
+\endgroup
+
+\begingroup\footnotesize\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3299\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1339\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1344\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Matriks keputusan berbobot metode kendali}\label{tab:z-3-3}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{RB ambang daya} & \textbf{RB kondisi aki} & \textbf{Fuzzy} & \textbf{MPC} & \textbf{RL} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{RB ambang daya} & \textbf{RB kondisi aki} & \textbf{Fuzzy} & \textbf{MPC} & \textbf{RL} \\ \hline
+\endhead
+Ketersediaan masukan terukur (0,30) & 1 & 5 & 4 & 1 & 2 \\ \hline
+Kesesuaian embedded ESP32 (0,25) & 5 & 5 & 3 & 1 & 1 \\ \hline
+Keterverifikasian dan keamanan aki (0,15) & 4 & 5 & 3 & 2 & 1 \\ \hline
+Kinerja penyerapan surplus (0,15) & 4 & 4 & 4 & 5 & 5 \\ \hline
+Implementasi dalam waktu Capstone (0,15) & 4 & 5 & 3 & 1 & 1 \\ \hline
+\textbf{Skor terbobot} & \textbf{3,35} & \textbf{4,85} & \textbf{3,45} & \textbf{1,75} & \textbf{1,90} \\ \hline
+\end{longtable}
+\endgroup
+\begin{equation}\label{eq:z-3-1}
+(0{,}30 \times 5) + (0{,}25 \times 5) + (0{,}15 \times 5) + (0{,}15 \times 4) + (0{,}15 \times 5) = 4{,}85
+\end{equation}
+Metode \textit{rule-based} berbasis kondisi aki memperoleh skor tertinggi (4,85). Metode C-251 (ambang daya) tetap unggul dalam komputasi dan keterverifikasian, tetapi skornya turun ke 3,35 karena daya surplusnya tidak dapat diukur. FLC dengan masukan kondisi aki dapat diwujudkan (3,45), tetapi tidak memberi keunggulan berarti untuk keputusan nyala--padam yang dipicu satu sinyal yang jelas, sementara penalaannya menambah risiko jadwal. MPC dan RL tidak layak karena masukan, komputasi, dan waktu.
+
+
+\setcounter{subsection}{2}
+
+\subsection{Matriks Keputusan Metode Komunikasi}\label{sec:3.6.3}
+
+Matriks keputusan metode komunikasi disusun dengan cara yang sama. Bobot terbesar diberikan pada keamanan karena perintah dari \textit{dashboard} menggerakkan relai beban 220 V. Skor setiap pilihan mengikuti rubrik pada Tabel~\ref{tab:z-3-4r}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\centering\arraybackslash}p{\dimexpr 0.1000\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.9000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Rubrik penilaian metode komunikasi}\label{tab:z-3-4r}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Skor} & \textbf{Definisi} \\ \hline
+\endhead
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Keamanan: TLS, autentikasi, ACL (bobot 0,30)}} \\ \hline
+5 & TLS dan autentikasi pengguna tersedia bawaan dari penyedia layanan \\ \hline
+4 & Dapat diamankan dengan TLS dan autentikasi, tetapi harus dikonfigurasi dan dirawat sendiri \\ \hline
+3 & Hanya salah satu dari TLS atau autentikasi yang tersedia \\ \hline
+2 & Keamanan terbatas, misalnya autentikasi tanpa enkripsi \\ \hline
+1 & Tanpa autentikasi dan pemisahan topik, sehingga siapa pun dapat menerbitkan perintah \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Biaya (bobot 0,15)}} \\ \hline
+5 & Gratis untuk kebutuhan purwarupa \\ \hline
+4 & Gratis, tetapi berisiko berbayar bila kebutuhan sedikit bertambah \\ \hline
+3 & Biaya bulanan kecil, misalnya VPS $\pm$Rp40.000--Rp160.000 per bulan \\ \hline
+2 & Biaya bulanan menengah yang membebani anggaran \\ \hline
+1 & Biaya di luar anggaran proyek \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Tanpa server yang dirawat (bobot 0,15)}} \\ \hline
+5 & Tidak ada server yang harus dirawat tim \\ \hline
+4 & Server dikelola penyedia, tetapi tim perlu melakukan konfigurasi berkala \\ \hline
+3 & Tim merawat sebagian komponen server, misalnya sertifikat atau pembaruan \\ \hline
+2 & Tim merawat server, tetapi tidak perlu menyediakan alamat publik sendiri \\ \hline
+1 & Tim harus menyediakan dan merawat server, alamat publik, sertifikat, dan pembaruan keamanan \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Kuota dan keandalan layanan (bobot 0,20)}} \\ \hline
+5 & Kuota tidak terbatas dan keandalan dijamin penyedia \\ \hline
+4 & Kuota jauh di atas kebutuhan ($\pm$10 GB/bulan terhadap kebutuhan $\pm$0,58--1,17 GB/bulan pada Subbab 4.3.4.1) \\ \hline
+3 & Kuota cukup untuk penggunaan normal tetapi dapat terlampaui (1 GB/bulan, terlampaui bila tiga \textit{dashboard} terbuka terus), atau keandalan bergantung pada server sendiri \\ \hline
+2 & Kuota sering mendekati batas kebutuhan \\ \hline
+1 & Tanpa jaminan ketersediaan layanan \\ \hline
+\rowcolor[gray]{0.93} \multicolumn{2}{|l|}{\textbf{Risiko integrasi dan jadwal (bobot 0,20)}} \\ \hline
+5 & Sudah terintegrasi dan teruji pada purwarupa \\ \hline
+4 & Mudah diintegrasikan dan banyak contohnya, tetapi belum diuji pada purwarupa \\ \hline
+3 & Perlu integrasi ulang pada firmware dan \textit{dashboard} \\ \hline
+2 & Perlu menyiapkan server, domain, dan sertifikat sebelum dapat diintegrasikan \\ \hline
+1 & Belum ada dukungan pustaka yang memadai untuk ESP32 atau peramban \\ \hline
 \end{longtable}
 \endgroup
 
 \begingroup\small\renewcommand{\arraystretch}{1.2}
-\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.4185\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1859\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.2097\linewidth-2\tabcolsep-1.2pt\relax}|}
-\caption{Matriks keputusan berbobot platform penyimpanan dan \textit{dashboard}}\label{tab:a-3-2}\\
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3616\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1595\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1598\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Matriks keputusan berbobot metode komunikasi}\label{tab:z-3-4}\\
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{ThingSpeak} & \centering\arraybackslash \textbf{Node-RED} & \centering\arraybackslash \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{Broker publik} & \textbf{EMQX Cloud} & \textbf{HiveMQ Cloud} & \textbf{Mosquitto VPS} \\ \hline
 \endfirsthead
 \hline
-\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kriteria (bobot)} & \centering\arraybackslash \textbf{ThingSpeak} & \centering\arraybackslash \textbf{Node-RED} & \centering\arraybackslash \textbf{Firebase + kustom} \\ \hline
+\rowcolor[gray]{0.82} \textbf{Kriteria (bobot)} & \textbf{Broker publik} & \textbf{EMQX Cloud} & \textbf{HiveMQ Cloud} & \textbf{Mosquitto VPS} \\ \hline
 \endhead
-Keamanan dan hak akses per peran (0,25) & 2 & 3 & 5 \\ \hline
-Kendali manual \textit{real-time} dan integrasi MQTT (0,25) & 1 & 4 & 5 \\ \hline
-Biaya operasional (0,15) & 5 & 2 & 5 \\ \hline
-Kemudahan pengembangan dan pemeliharaan (0,15) & 5 & 2 & 3 \\ \hline
-Penyimpanan riwayat (0,10) & 3 & 5 & 4 \\ \hline
-Fleksibilitas tampilan (0,10) & 2 & 3 & 5 \\ \hline
-\textbf{Skor terbobot} & \textbf{2,75} & \textbf{3,15} & \textbf{4,60} \\ \hline
+Keamanan: TLS, autentikasi, ACL (0,30) & 1 & 5 & 5 & 4 \\ \hline
+Biaya (0,15) & 5 & 5 & 5 & 3 \\ \hline
+Tanpa server yang dirawat (0,15) & 5 & 5 & 5 & 1 \\ \hline
+Kuota dan keandalan layanan (0,20) & 1 & 3 & 4 & 3 \\ \hline
+Risiko integrasi dan jadwal (0,20) & 4 & 5 & 3 & 2 \\ \hline
+\textbf{Skor terbobot} & \textbf{2,80} & \textbf{4,60} & \textbf{4,40} & \textbf{2,80} \\ \hline
 \end{longtable}
 \endgroup
-\begin{equation}\label{eq:a-3-1}
-(0{,}25 \times 5) + (0{,}25 \times 5) + (0{,}15 \times 5) + (0{,}15 \times 3) + (0{,}10 \times 4) + (0{,}10 \times 5) = 4{,}60
-\end{equation}
-Firebase dengan \textit{dashboard} kustom memperoleh skor tertinggi (4,60), jauh di atas Node-RED (3,15) dan ThingSpeak (2,75). ThingSpeak paling mudah disiapkan dan gratis, tetapi tidak memiliki hak akses per peran maupun kendali kanal. Node-RED unggul dalam penyimpanan riwayat karena basis datanya milik sendiri, tetapi memerlukan server yang menyala 24 jam beserta biaya dan perawatannya. Firebase hanya kalah pada kemudahan pengembangan, karena aplikasi webnya harus ditulis sendiri.
+EMQX Cloud Serverless memperoleh skor tertinggi (4,60), disusul HiveMQ Cloud (4,40). Keduanya setara dalam keamanan dan biaya. HiveMQ Cloud unggul pada kuota lalu lintas, sedangkan EMQX Cloud unggul karena sudah terintegrasi dan teruji pada purwarupa sebelum Capstone Expo. Apabila kuota 1 GB/bulan terbukti terlampaui (perhitungan pada Subbab 4.3.4.1), HiveMQ Cloud menjadi alternatif pertama.
 
-\subsection{Justifikasi Pemilihan Platform}\label{sec:c601-3.3.2}
 
-Firebase dengan \textit{dashboard} web kustom dipilih dengan alasan berikut.
+\setcounter{subsection}{3}
+
+\subsection{Justifikasi Pemilihan Metode}\label{sec:3.6.4}
+
+Dengan mempertimbangkan kendala pada Subbab~\ref{sec:3.6.1}, kedua matriks keputusan, dan perbandingan pada Subbab~\ref{sec:3.1} sampai \ref{sec:3.4}, metode yang dipakai pada alat ditetapkan sebagai berikut.
+
 \begin{enumerate}
-	\item \textbf{Keamanan dapat diatur per jalur data.} \textit{Security Rules} dievaluasi di server untuk setiap baca dan tulis, sehingga pembatasan peran admin, anggota, dan tamu tidak bergantung pada tampilan di peramban \cite{a-A13}.
-	\item \textbf{Biaya nol pada skala purwarupa.} Paket Spark mencakup kebutuhan riwayat per menit dan log kejadian satu alat \cite{a-A15}, sedangkan \textit{hosting} Vercel paket Hobby tidak berbayar untuk proyek nonkomersial \cite{a-A24}.
-	\item \textbf{Tanpa server yang dirawat.} Node-RED memerlukan komputer yang menyala terus dan diperbarui sendiri \cite{a-A45}, sedangkan Firebase dan Vercel merupakan layanan terkelola.
-	\item \textbf{Tampilan dapat disesuaikan dengan kebutuhan pengguna.} ThingSpeak menyediakan grafik siap pakai, tetapi tidak menyediakan kendali kanal manual dengan pembatasan peran dan batas pesan paket gratisnya ketat \cite{a-A26}. \textit{Dashboard} kustom dapat menampilkan alur energi, status kanal dari balasan ESP32, dan unduhan CSV sesuai kebutuhan uji.
-	\item \textbf{Skor tertinggi pada matriks berbobot}, yaitu 4,60 dibandingkan Node-RED 3,15 dan ThingSpeak 2,75.
+\item \textbf{Metode kendali \textit{rule-based} berbasis kondisi aki (CSTC v2)}\\
+Alat ini memakai metode \textit{rule-based} berbasis kondisi aki yang diberi nama CSTC v2 (\textit{Cascaded SoC--Surplus Threshold Control} versi 2). Metode ini memperoleh skor tertinggi pada Tabel~\ref{tab:z-3-3} karena hanya membutuhkan besaran yang benar-benar terukur, cukup ringan untuk ESP32, dan perilakunya deterministik sehingga setiap keputusan dapat ditelusuri kembali dari log. Nama CSTC berasal dari rancangan C-251 dan tetap dipakai karena struktur utamanya tidak berubah, yaitu urutan prioritas beban yang bertingkat, batas SoC, dan histeresis. Perubahan pada versi kedua terletak pada cara mengenali surplus, yang dijelaskan pada butir berikutnya.
+
+\item \textbf{Deteksi surplus dari kondisi baterai}\\
+Ketika aki penuh, SCC PWM memotong arus panel dan menahan tegangan aki pada setelan \textit{float}. Tegangan yang tertahan pada \textit{float} dengan arus ekor yang kecil menjadi tanda langsung bahwa daya panel sedang dipangkas. Daya yang dipangkas itu sendiri tidak dapat diukur oleh sensor apa pun karena memang tidak pernah dihasilkan, dan purwarupa juga tidak memiliki sensor daya PV maupun daya pengisian. Daya PV yang benar-benar dipanen sebenarnya masih dapat ditaksir dari neraca energi, yaitu $P_\mathrm{PV} \approx P_\mathrm{aki} + P_\mathrm{AC}/\eta_\mathrm{inv} + P_\mathrm{diam}$, dan taksiran ini ditampilkan di \textit{dashboard} sebagai pv\_w. Akan tetapi, jika taksiran tersebut dimasukkan ke rumus surplus C-251, $S = P_\mathrm{PV} - P_\mathrm{beban} - P_\mathrm{isi}$, hasilnya akan selalu sama dengan daya diam inverter, karena $P_\mathrm{PV}$ dihitung dari dua besaran lainnya.
+
+\item \textbf{Sistem tanpa peramalan}\\
+Kondisi pemicu dapat diamati langsung, dan kesalahan akibat bertindak reaktif sudah dibatasi oleh ambang lepas bertingkat. Pemanas dan LED dilepas ketika SoC turun di bawah 98~\%, sehingga isi aki yang terpakai paling banyak 2~\% kapasitas, sedangkan pompa paling lambat dilepas pada SoC di bawah 90~\%, atau paling banyak 10~\% kapasitas. Argumen lengkapnya telah dibahas pada Subbab~\ref{sec:3.5}.
+
+\item \textbf{INA226 untuk keputusan kendali dan PZEM-004T untuk pemantauan}\\
+Keputusan kendali bergantung pada tegangan \textit{float}, arus ekor, dan SoC, dan ketiganya hanya dapat diperoleh dari sisi DC. Oleh karena itu, INA226 dengan \textit{shunt} 50~A/75~mV dipakai sebagai sensor utama untuk keputusan kendali (Tabel~\ref{tab:i-3-1}). PZEM-004T tetap dipasang, tetapi perannya bergeser dari masukan kendali seperti pada rencana C-251 menjadi pemantau daya AC dan pencatat energi beban. Karena hanya ada satu CT untuk semua beban, energi tiap kanal dihitung dari riwayat per menit berdasarkan porsi waktu nyala tiap kanal dan rata-rata daya AC. Sensor diskret tidak digunakan karena kebutuhan kalibrasi dan pengolahan sinyalnya tidak sebanding dengan manfaatnya pada skala purwarupa. Adapun PZEM-015 dipasang di pintu box sebagai tampilan lokal sekaligus pembanding independen bagi INA226, tanpa dibaca oleh ESP32. Kronologi perubahan dari rencana C-251 dijelaskan pada Subbab~5.2.
+
+\item \textbf{Komunikasi MQTT melalui EMQX Cloud dengan TLS}\\
+Pilihan ini memperoleh skor tertinggi pada Tabel~\ref{tab:z-3-4} karena TLS-nya wajib dan dilengkapi akun serta ACL, gratis selama masih dalam kuota, tidak memerlukan server yang dirawat tim, dan sudah teruji pada purwarupa. HTTP(S) hanya dipakai untuk mengirim riwayat per menit ke Firebase.
+
+\item \textbf{Penyimpanan data dengan Firebase dan \textit{dashboard} web kustom}\\
+Hak akses tiap peran ditegakkan di server melalui Security Rules, sehingga akun tamu tidak dapat mengendalikan kanal atau mengubah pengaturan meskipun mengakses basis data secara langsung. Telemetri 2 detik dari ESP32 diteruskan broker langsung ke peramban, sedangkan riwayat per menit disimpan sendiri oleh ESP32 melalui REST API, sehingga tidak ada server perantara yang harus menyala 24 jam. Layanan yang dipakai, yaitu Firebase Spark, Vercel Hobby, dan EMQX Serverless, tersedia gratis, sehingga tidak ada biaya operasionalnya. Tampilan \textit{dashboard} juga dapat dirancang khusus untuk menjelaskan logika sistem, seperti alur energi, status logika SoC, dan data rumah studi kasus. ThingSpeak tidak dipilih karena selang pembaruannya terlalu lambat untuk telemetri 2 detik dan tidak menyediakan kendali berbasis peran, sementara Node-RED membutuhkan server 24 jam yang harus dirawat sendiri.
+
+\item \textbf{Firmware dalam satu loop tanpa pemblokiran}\\
+Firmware disusun sebagai satu \texttt{loop()} dengan siklus 2 detik. Rancangan ini berbeda dari C-251 yang merencanakan \textit{task} FreeRTOS berprioritas tinggi pada inti kedua. Logika CSTC v2 cukup ringan untuk dijalankan dalam satu \texttt{loop()} yang dijadwalkan dengan \texttt{millis()}, sementara tumpukan Wi-Fi sudah berjalan di inti lain pada \textit{core} Arduino ESP32. Dengan susunan ini, firmware lebih mudah diuji dan di-\textit{debug}. Syaratnya, operasi jaringan tidak boleh menahan \texttt{loop()} terlalu lama.
 \end{enumerate}
 
-\section{Perbedaan dengan Rancangan C-251}\label{sec:c601-3.4}
+\setcounter{subsection}{4}
 
-Rancangan C-251 menempatkan \textit{dashboard} hanya sebagai pelanggan \textit{broker} MQTT melalui WebSocket. Rancangan tersebut tidak menyimpan riwayat, tidak memiliki akun pengguna, dan mengandalkan \textit{broker} publik. Pada implementasi C-501, penulis menambahkan tiga hal. Pertama, riwayat per menit dan log kejadian disimpan di Firebase Realtime Database sehingga grafik tetap tersedia ketika peramban ditutup. Kedua, Firebase Authentication dengan tiga peran membatasi siapa yang boleh mengubah pengaturan dan mengendalikan kanal. Ketiga, \textit{dashboard} di-\textit{deploy} ke Vercel sehingga dapat dibuka dari laptop maupun ponsel melalui satu alamat. Jalur MQTT-over-WebSocket tetap dipakai untuk data langsung, tetapi kini melalui \textit{broker} EMQX Cloud dengan TLS dan akun klien terpisah. Uraian perubahan ini beserta hasil ujinya disajikan pada Subbab~\ref{sec:5.2.6}.
+\subsection{Perbedaan Metode Terimplementasi dengan C-251}\label{sec:3.6.5}
+
+Tabel~\ref{tab:z-3-5} merangkum setiap bagian metode yang berbeda dari rancangan C-251 beserta alasannya. Rincian bukti setiap perubahan tercatat dalam log perubahan tim \cite{a-A2}. Uraian perubahan beserta hasil ujinya disajikan pada subbab \textit{Improvement}.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.1760\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2407\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2593\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3240\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Perbedaan metode C-251 dan C-501 beserta justifikasinya}\label{tab:z-3-5}\\
+\hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \textbf{Aspek} & \textbf{C-251} & \textbf{C-501 (terimplementasi)} & \textbf{Justifikasi} \\ \hline
+\endhead
+Deteksi surplus & Dihitung dari daya: S(t) = $P_\mathrm{PV}$ $-$ $P_\mathrm{beban}$ $-$ $P_\mathrm{isi}$ & Dari kondisi aki: status PENUH dan tegangan tertahan $\geq$ floatV $-$ 0,1 V selama waitSec & $P_\mathrm{PV}$ dan $P_\mathrm{isi}$ tidak terukur; tegangan tertahan adalah tanda langsung pemangkasan SCC \\ \hline
+Ambang daya per kanal & $\alpha_\mathrm{on}$ = 1,15 $P_\mathrm{rated}$; $\alpha_\mathrm{off}$ = 0,80 $\alpha_\mathrm{on}$ & Dihapus; beban ditambah satu per satu tiap waitSec selama tegangan tertahan & Tidak ada surplus dalam watt yang dapat dibandingkan \\ \hline
+Gerbang SoC & Nyala $\geq$ 95 \%; padam $\leq$ 85 \% & Tambah hanya saat PENUH (100 \% sinkron); lepas satu per satu bila SoC \textless{} 98 \% (pompa disisakan); semua lepas bila SoC \textless{} 90 \% atau V \textless{} 12,7 V; masing-masing 6 s & Pemanas dan LED hanya berjalan selama aki dianggap penuh (pinjaman $\pm$7 Wh pada purwarupa); pompa, yang menyimpan energi sebagai air, boleh berlanjut sampai SoC 90 \% ($\pm$35 Wh) \\ \hline
+Jendela waktu & 09.00--15.30 & Tidak dipakai & Tegangan hanya dapat tertahan pada \textit{float} bila ada PV, sehingga jendela waktu berlebihan \\ \hline
+Waktu tunda & Nyala minimum 10 menit per kanal & Penambahan dikunci 10 menit setelah pelepasan; jeda antarpenambahan waitSec (60 s) & Tetap melindungi relai tanpa memaksa beban menyala saat aki terkuras \\ \hline
+Urutan prioritas & EV $\rightarrow$ pemanas $\rightarrow$ pompa (r = P $\times$ t) & Pompa $\rightarrow$ pemanas $\rightarrow$ EV (LED); dapat diubah dari \textit{dashboard} & Beban terkecil dan produktif didahulukan agar muat di surplus kecil \\ \hline
+Siklus dan penapis & 10 s; rata-rata bergerak N = 6 & 2 s; EMA tegangan $\alpha$ 0,3 (keputusan) dan arus $\alpha$ 0,2 (sinkron penuh); INA226 rata-rata 256 sampel; penolak lonjakan \textgreater{} 2 V & Respons lebih cepat, tahan derau \\ \hline
+Asal konstanta & Statistik data historis (P10/P90, distribusi SoC) & Fisika aki dan SCC (\textit{float}, arus ekor 2 \%C, Peukert); dapat diatur dari \textit{dashboard} & Konstanta berbasis daya dan jendela waktu tidak dipakai lagi \\ \hline
+Proteksi aki pada mode manual & Dijanjikan berlaku di kedua mode & 14 Nov: V $\leq$ protV atau SoC \textless{} 50 \% $\rightarrow$ semua kanal OFF. 18 Nov: proteksi hanya mematikan kanal AUTO; kanal MANUAL diputus batas keras 11,5 V selama 20 s & Firmware awal tidak memutus kanal MANUAL sama sekali \\ \hline
+Arsitektur firmware & FreeRTOS dua \textit{task}, siklus 10 s & Satu loop() tanpa pemblokiran, 2 s; SoC di NVS & Lebih sederhana; logika ringan \\ \hline
+Komunikasi & Broker publik/HiveMQ; MQTT-over-WebSocket & EMQX Cloud, TLS 8883 (CA belum dipasang) dan WSS 8084; Firebase untuk riwayat & Keamanan perintah relai \\ \hline
+\end{longtable}
+\endgroup

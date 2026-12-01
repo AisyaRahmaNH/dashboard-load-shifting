@@ -1,6 +1,9 @@
 \documentclass{DTETI_CP_C601}
-
-% Penambahan Package yang akan Digunakan
+% ===================================================================
+% Laporan C-501 Kelompok A-02 -- gabungan draf Zhafran, Ivan, Aisya, Heikmal
+% Dibuat otomatis dari .docx (skrip gabung.py). Kompilasi: pdfLaTeX (Overleaf) atau Tectonic/XeLaTeX.
+% Main document = thesis/Main/main.tex
+% ===================================================================
 \usepackage{graphicx}
 \usepackage{setspace}
 \usepackage{subfigure}
@@ -12,18 +15,14 @@
 \usepackage{multicol}
 \usepackage{caption}
 \usepackage{longtable}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
 \usepackage{float}
 \usepackage{amssymb}
 \usepackage[shortlabels]{enumitem}
 \usepackage[section]{placeins}
 \usepackage{url}
-
 \bibliographystyle{plain}
 \usepackage[numbers,sort&compress]{natbib}
 
-% ---- Pengaturan tampilan (sama dengan C-501 kelompok) ----
 \setcounter{secnumdepth}{3}
 \setcounter{tocdepth}{2}
 \captionsetup{font=small,labelsep=period,justification=centering}
@@ -34,6 +33,7 @@
 \renewcommand{\textfraction}{0.07}\renewcommand{\floatpagefraction}{0.75}
 \setcounter{topnumber}{3}\setcounter{bottomnumber}{2}\setcounter{totalnumber}{4}
 \urlstyle{same}
+% Tectonic/XeLaTeX: TeX Gyre Termes (setara Times) agar huruf sama dengan pdfLaTeX + mathptmx
 \usepackage{iftex}
 \ifXeTeX
   \usepackage{fontspec}
@@ -41,87 +41,81 @@
 \fi
 \sloppy
 \emergencystretch=3em
+% Tautan daftar isi/gambar/tabel, sitasi, dan URL dapat diklik (warna hitam agar rapi saat dicetak)
 \hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue,bookmarksnumbered=true,bookmarksopen=true,pdftitle={Laporan C-601 Aisya Rahma Noor Haqiqoh}}
 
-% Subjudul tanpa nomor (dipakai bagian yang diambil dari C-501)
+% Penanda: [ISI: ...] dan [CEK: ...] = data/keputusan yang belum ada (merah tebal)
+\providecommand{\isi}[1]{\textcolor{red}{\textbf{[ISI: #1]}}}
+\newcommand{\tanda}[1]{\textcolor{red}{\textbf{#1}}}
+% Sub-judul tanpa nomor di dalam subbab (Langkah 1, Penjelasan A, ...)
 \newcommand{\subjudul}[1]{\par\medskip\noindent{\bfseries #1}\par\nopagebreak\smallskip}
+% Lampiran
+\newcommand{\lampiran}[2]{%
+  \clearpage\chapter*{LAMPIRAN #1. #2}\phantomsection\suppressfloats[t]%
+  \addcontentsline{toc}{chapter}{LAMPIRAN #1\quad #2}%
+  \setcounter{figure}{0}\setcounter{table}{0}\setcounter{equation}{0}%
+  \renewcommand{\thefigure}{#1.\arabic{figure}}%
+  \renewcommand{\thetable}{#1.\arabic{table}}%
+  \renewcommand{\theequation}{#1.\arabic{equation}}}
 
-% Kotak tempat gambar yang dimasukkan manual.
-% Cara mengganti: hapus baris \tempatgambar{...} lalu tulis
-% \includegraphics[width=0.95\linewidth]{nama_file.png} (file diletakkan di folder fig).
+% Kotak tempat gambar yang dimasukkan manual. Ganti baris \tempatgambar{...} dengan
+% \includegraphics[width=0.95\linewidth]{nama_file.png} (berkas diletakkan di folder fig).
 \newcommand{\tempatgambar}[2][5.5cm]{\fbox{\parbox[c][#1][c]{0.92\linewidth}{\centering\small
   \textbf{[TEMPAT GAMBAR: masukkan manual]}\\[6pt] #2}}}
 
-% Halaman lampiran (A.1, A.2, ...)
-\newcommand{\lampiran}[2]{%
-  \clearpage\chapter*{LAMPIRAN #1. #2}\phantomsection%
-  \addcontentsline{toc}{chapter}{LAMPIRAN #1\quad #2}%
-  \setcounter{figure}{0}\setcounter{table}{0}%
-  \renewcommand{\thefigure}{#1.\arabic{figure}}%
-  \renewcommand{\thetable}{#1.\arabic{table}}}
+% Nomor subbab dua digit (2.10-2.12) di Daftar Isi
+\dottedcontents{section}[2.25cm]{}{.95cm}{0.3pc}
 
-% ------------------------------------------------------------ %
-% Awal Dokumen
 \begin{document}
-
-% ------------------------------------------------------------ %
-% Data Capstone
 \input{Data_Capstone.tex}
-% ------------------------------------------------------------ %
-% Membuat Halaman Judul hingga Catatan Revisi Dokumen
 \maketitle
 
-% ------------------------------------------------------------ %
-% Isi Laporan
-
-% BAB 01 : Pengantar
+% BAB 01
 \chapter{\uppercase{Pengantar}}
 \label{chap:Pengantar}
 \input{../Isi_Laporan/BAB_01.tex}
 
-% BAB 02 : Dasar Teori Pendukung
+% BAB 02
 \chapter{\uppercase{Dasar Teori Pendukung}}
 \label{chap:Dasar_Teori_Pendukung}
 \input{../Isi_Laporan/BAB_02.tex}
 
-% BAB 03 : Analisis Studi Pustaka Kunci dan Pemilihan Metode
+% BAB 03
 \chapter{\uppercase{Analisis Studi Pustaka Kunci dan Pemilihan Metode}}
 \label{chap:Analisis_Studi_Pustaka_Kunci_Pemilihan_Metode}
 \input{../Isi_Laporan/BAB_03.tex}
 
-% BAB 04 : Detail Implementasi
+% BAB 04
 \chapter{\uppercase{Detail Implementasi}}
 \label{chap:Detail_Implementasi}
 \input{../Isi_Laporan/BAB_04.tex}
 
-% BAB 05 : Pengujian, Improvement, dan Pembahasan
+% BAB 05
 \chapter{\uppercase{Pengujian dan Pembahasan}}
 \label{chap:Pengujian_Improvement_dan_Pembahasan}
 \input{../Isi_Laporan/BAB_05.tex}
 
-% BAB 06 : Pengaruh solusi engineering design
-\chapter{\uppercase{Analisis Mengenai Pengaruh Solusi \textit{Engineering Design} }}
+% BAB 06
+\chapter{\uppercase{Analisis Mengenai Pengaruh Solusi \textit{Engineering Design}}}
 \label{chap:Impact_Engineering}
 \input{../Isi_Laporan/BAB_06.tex}
 
-% BAB 07 : Kontribusi dan Peran dalam Tim Capstone
+% BAB 07 (baru di C-601)
 \chapter{\uppercase{Kontribusi dan Peran dalam Tim Capstone}}
 \label{chap:Kontribusi_Peran}
 \input{../Isi_Laporan/BAB_07.tex}
 
-% BAB 08 : Kesimpulan dan Saran
+% BAB 08 (Bab 7 C-501)
 \chapter{\uppercase{Kesimpulan dan Saran}}
 \label{chap:Kesimpulan_Saran}
 \input{../Isi_Laporan/BAB_08.tex}
 
-% ------------------------------------------------------------ %
-% References
-\begin{thebibliography}{99}
-    \input{Referensi.tex}
+% Referensi
+\begin{thebibliography}{999}
+\input{Referensi.tex}
 \end{thebibliography}
 
 % Lampiran
 \input{../Isi_Laporan/LAMPIRAN.tex}
 
-% Akhir Dokumen
 \end{document}

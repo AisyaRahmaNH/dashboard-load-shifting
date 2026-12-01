@@ -1,0 +1,55 @@
+
+\subsection{Pengukuran Latensi dan Sinkronisasi Waktu}\label{sec:c601-2.9.6}
+
+Latensi satu arah sebuah pesan adalah selisih waktu terima di penerima dan waktu kirim di pengirim. Bila kedua waktu diambil dari jam perangkat yang berbeda, selisih jam ikut terbaca sebagai latensi, sehingga kedua jam harus disinkronkan. \textit{Network Time Protocol} (NTP) menyinkronkan jam klien dengan server melalui pertukaran empat cap waktu: $t_1$ saat permintaan dikirim klien, $t_2$ saat diterima server, $t_3$ saat jawaban dikirim server, dan $t_4$ saat jawaban diterima klien. Selisih jam (\textit{offset}) $\theta$ dan waktu tempuh pulang-pergi $\delta$ ditaksir sebagai \cite{c6-NTP}
+\begin{equation}
+\theta = \frac{(t_2 - t_1) + (t_3 - t_4)}{2}, \qquad \delta = (t_4 - t_1) - (t_3 - t_2) .
+\label{eq:c601-ntp}
+\end{equation}
+Cara lain yang tidak memerlukan sinkronisasi adalah mengukur waktu pulang-pergi (\textit{round-trip time}) dengan satu jam yang sama, misalnya dari saat perintah dikirim sampai balasannya diterima kembali oleh pengirim.
+
+\textbf{Dalam sistem ini}, ESP32 menyinkronkan jam dengan NTP sebelum mengirim telemetri dan menyisipkan cap waktu \texttt{ts} beresolusi milidetik, sehingga \textit{dashboard} dapat menghitung latensi sensor ke \textit{dashboard}. Pengujian latensi diuraikan pada Subbab~\ref{sec:5.1.8}.
+
+\subsection{Prinsip Hak Akses Minimum}\label{sec:c601-2.9.7}
+
+Prinsip hak akses minimum (\textit{least privilege}) menyatakan bahwa setiap program dan setiap pengguna sistem hanya boleh memiliki hak yang benar-benar diperlukan untuk menyelesaikan tugasnya \cite{c6-SS}. Prinsip ini membatasi kerusakan yang dapat ditimbulkan oleh kesalahan maupun penyalahgunaan akun. Pada aplikasi web, hak akses biasanya dikelompokkan per peran, lalu ditegakkan di sisi server pada setiap permintaan, karena pembatasan yang hanya dilakukan di tampilan peramban dapat dilewati dengan memanggil layanan secara langsung.
+
+\textbf{Dalam sistem ini}, pengguna dibagi menjadi admin, anggota, dan tamu, sedangkan ESP32 memakai akun perangkat tersendiri yang hanya boleh menulis telemetri dan kejadian. Pembatasan tersebut ditegakkan oleh \textit{Security Rules} Firebase (Subbab~\ref{sec:2.9.3}) dan dirinci pada Subbab~\ref{sec:4.3.5}.
+
+\section{Analisis Ekonomi Teknik}\label{sec:c601-2.10}
+
+Kelayakan ekonomi sebuah investasi dinilai dari investasi awal $C_0$, manfaat bersih per periode $A_t$, dan umur pakai $N$ periode. Waktu balik modal sederhana (\textit{simple payback}) adalah
+\begin{equation}
+n_\mathrm{pb} = \frac{C_0}{A} ,
+\label{eq:c601-pb}
+\end{equation}
+yaitu lama manfaat bersih menutup modal tanpa memperhitungkan nilai waktu uang. Karena uang yang diterima di masa depan bernilai lebih kecil daripada uang hari ini, arus kas didiskonto dengan tingkat diskonto $i$ per periode. Nilai kini bersih (\textit{net present value}) adalah
+\begin{equation}
+\mathrm{NPV} = -C_0 + \sum_{t=1}^{N} \frac{A_t}{(1+i)^t} .
+\label{eq:c601-npv}
+\end{equation}
+Waktu balik modal terdiskonto adalah periode terkecil $n$ ketika jumlah $A_t/(1+i)^t$ dari $t = 1$ sampai $n$ mencapai $C_0$. Tingkat pengembalian internal (IRR) adalah tingkat diskonto yang membuat NPV bernilai nol, sedangkan rasio manfaat terhadap biaya (B/C) adalah nilai kini seluruh manfaat dibagi investasi awal \cite{c6-GB}. Bila perhitungan dilakukan per bulan dari tingkat diskonto tahunan $i_\mathrm{th}$, tingkat bulanannya adalah
+\begin{equation}
+i = (1 + i_\mathrm{th})^{1/12} - 1 .
+\label{eq:c601-bunga}
+\end{equation}
+Investasi dinyatakan layak bila NPV positif, atau bila waktu balik modalnya lebih pendek daripada umur pakai alat.
+
+\textbf{Dalam sistem ini}, persamaan di atas dipakai untuk membandingkan alternatif solusi pada Subbab~\ref{sec:1.5} dan menghitung arus kas modul kendali pada Subbab~\ref{sec:1.5.5}. Tingkat diskonto 6~\%/tahun (0,487~\%/bulan menurut Persamaan~\ref{eq:c601-bunga}) dipilih sedikit di atas BI-Rate \cite{h-BI}.
+
+\section{Matriks Keputusan Berbobot}\label{sec:c601-2.11}
+
+Matriks keputusan berbobot (\textit{weighted sum model}) membandingkan beberapa pilihan terhadap kriteria yang satuannya tidak sama. Setiap pilihan $j$ diberi skor $s_{jk}$ pada skala yang sama untuk setiap kriteria $k$, lalu dijumlahkan dengan bobot $w_k$:
+\begin{equation}
+S_j = \sum_{k} w_k \, s_{jk}, \qquad \sum_k w_k = 1 .
+\label{eq:c601-wsm}
+\end{equation}
+Pilihan dengan $S_j$ tertinggi dipilih. Cara ini mudah diperiksa ulang apabila rubrik skor dan alasan bobot ditulis terbuka, tetapi hasilnya peka terhadap bobot. Oleh karena itu, bobot perlu dijelaskan alasannya dan, bila perlu, diuji sensitivitasnya \cite{c6-MCA}.
+
+\textbf{Dalam sistem ini}, matriks keputusan berbobot dengan skala 1--5 dipakai untuk memilih solusi pada Subbab~\ref{sec:1.5.3} serta metode kendali dan komunikasi pada Subbab~\ref{sec:3.6}.
+
+\section{Pengujian Perangkat Lunak}\label{sec:c601-2.12}
+
+Pengujian kotak hitam (\textit{black-box} atau \textit{specification-based testing}) membuat kasus uji hanya dari perilaku masukan dan keluaran yang dijanjikan, tanpa melihat kode program \cite{c6-SWEBOK}. Kriteria yang umum dipakai adalah kesesuaian fungsional (\textit{functional suitability}) dalam model kualitas produk ISO/IEC 25010, yaitu sejauh mana fungsi yang tersedia lengkap, benar, dan sesuai dengan tugas pengguna \cite{c6-SWEBOK}. Untuk aplikasi dengan beberapa peran, setiap fungsi perlu diuji untuk setiap peran agar terlihat bahwa peran yang tidak berhak benar-benar ditolak. Keterbacaan tampilan dapat mengacu pada pedoman WCAG 2.1, misalnya rasio kontras teks minimal 4,5:1 \cite{a-A39}.
+
+\textbf{Dalam sistem ini}, \textit{dashboard} diuji dengan metode kotak hitam untuk peran admin, anggota, dan tamu. Hasilnya disajikan pada Subbab~\ref{sec:5.1.9}.

@@ -1,39 +1,182 @@
-\lampiran{A}{TANGKAPAN LAYAR PERCAKAPAN KOORDINASI TIM}
+\lampiran{A}{DAFTAR ASUMSI, NILAI, DAN SUMBER}
+
+Kode \textbf{R} untuk rumah studi kasus, \textbf{P} untuk purwarupa, dan \textbf{D} untuk analisis dampak.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.0800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.2800\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3400\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.3000\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Daftar asumsi, nilai, dan sumber}\label{tab:h-A-1}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Besaran} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Sumber atau turunan} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Kode} & \centering\arraybackslash \textbf{Besaran} & \centering\arraybackslash \textbf{Nilai} & \centering\arraybackslash \textbf{Sumber atau turunan} \\ \hline
+\endhead
+\multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Rumah studi kasus}} \\ \hline
+R1 & Kapasitas PV & 4,95 kWp (9 $\times$ 550 Wp) & Narasumber 1 (inventaris sistem); Data DESS Juli 2026: daya PV puncak $\approx$4,7 kW, konsisten dengan kapasitas ini \\ \hline
+R2 & Kapasitas baterai & 24 kWh (5 $\times$ 48 V $\times$ 100 Ah) & Narasumber 1; Data DESS Juli 2026: \textit{Battery Rating Voltage} 48 V, \textit{Battery Type} USER (setelan manual) \\ \hline
+R3 & Setelan \textit{bulk} dan \textit{float} inverter & 52,5 V (keduanya); \textit{cut-off} 45,5 V & Data DESS Juli 2026 (\textit{Bulk Charging Voltage}, \textit{Battery Float Voltage}, \textit{Battery Cut-Off Voltage}; tetap pada 8.590 sampel); Narasumber 1 \\ \hline
+R4 & Tarif listrik R-1/TR 1.300--2.200 VA & Rp1.444,70/kWh & \cite{a-A3}; tarif triwulan IV 2026 tidak berubah \\ \hline
+R5 & Kurtailmen (energi PV terbuang) Juli 2026 & 36,19 kWh/bulan; 5,2 \% potensi PV & Data DESS Juli 2026, lembar Energi Terbuang Juli \cite{i-2}; Subbab 1.1.2. C-251: 936 kWh/tahun (gugur) \\ \hline
+R6 & Produksi PV Juli 2026 & 659,3 kWh/bulan ($\approx$21,3 kWh/hari) & Data DESS Juli 2026 (\textit{Today generation}, inverter) \\ \hline
+R7 & Hari kurtailmen Juli 2026 & 13 dari 31 hari; lama aki penuh 22,5 jam; terburuk 7,33 kWh (1 Juli) & Data DESS Juli 2026 \\ \hline
+R8 & Surplus terserap Juli 2026 & $\approx$34,8 kWh/bulan (96,2 \% $\times$ R5) & Data DESS Juli 2026; rasio serapan dari simulasi \textit{replay} firmware (ambang lepas 98 \% = firmware 18 Nov) yang dijalankan ulang khusus data Juli 2026 (19 Nov); syarat V \textless{} 12,7 V tidak dimodelkan \\ \hline
+R9 & Investasi modul kendali rumah (alat kendali 3 kanal dan material pemasangan) & Rp1.001.910 ($\approx$Rp1,0 juta); relai 30 A menggantikan kontaktor, tegangan aki dibaca dari inverter & Tabel~\ref{tab:a-4-10} Subbab 4.4.3: harga beli komponen purwarupa, harga pasar Nov 2026. Tanpa jasa pemasangan (dipasang sendiri) dan tanpa kontinjensi. Panel, inverter, aki, dan beban tidak termasuk \\ \hline
+R10 & Daya parasit modul & 2,5 W $\rightarrow$ 1,86 kWh/bulan (31 hari) $\rightarrow$ Rp2.687/bulan & Turunan P19: arus catu relai OFF $\approx$0,15 A $\times$ $\approx$13,6 V $\approx$ 2,0 W ditambah rugi adaptor; $\times$ R4 \\ \hline
+R11 & Diskonto; eskalasi tarif & 6 \%/tahun (0,487 \%/bulan); 0 \% & Diskonto sedikit di atas BI-Rate 5,75 \% (RDG 20--21 Okt 2026) \cite{h-BI}; tarif triwulan IV 2026 tidak berubah \cite{a-A3}. Degradasi PV diabaikan ($<$ 2 \% selama 96 bulan) \\ \hline
+R12 & Harga modul baterai 4,8 kWh & Rp12.000.000 & Keterangan Narasumber 1 \\ \hline
+R13 & Manfaat bersih S5; \textit{payback}; $\mathrm{NPV}_{96}$ & Rp47.609/bulan; 21,0 bulan (terdiskonto 22,3 bulan); Rp2.642.349 & R8 $\times$ R4 $-$ R10; $C_0$ = R9; skenario dasar: kurtailmen sepanjang tahun dengan intensitas Juli 2026 (batas atas); Subbab 1.5.5 \\ \hline
+R14 & Tambahan impor PLN akibat beban AUTO & $\approx$1,8 kWh/bulan pada basis kurtailmen simulasi 15,9 kWh; $\approx$4,1 kWh/bulan bila diskalakan ke R5 (kasar) & Simulasi \textit{replay} Juli 2026; Subbab 6.1.2 \\ \hline
+\multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Purwarupa}} \\ \hline
+P1 & Panel surya & 50 Wp; $V_\mathrm{mp}$ 18,24 V; $I_\mathrm{mp}$ 2,75 A; $I_\mathrm{sc}$ 2,87 A & Lembar data ST Solar SP050W-36-M \\ \hline
+P2 & Kapasitas aki & 3 $\times$ 12 V 9 Ah = 27 Ah (324 Wh pada 12 V nominal) & Firmware KAPASITAS\_AH \\ \hline
+P3 & Tegangan \textit{float}; ambang sinkron & 13,6 V; 13,5 V & Firmware floatV (dapat diubah lewat MQTT \textit{config}; \textit{dashboard} versi akhir tidak mengirimnya) \\ \hline
+P4 & Arus ekor sinkron & $\leq$ 0,54 A (2 \%C) selama 3 menit; batal \textgreater{} 0,70 A & Firmware \\ \hline
+P5 & Efisiensi cas; Peukert; \textit{deadband} & 0,90; k = 1,15 di atas 1,35 A; 0,05 A & Firmware \\ \hline
+P6 & Batas PENUH; ambang lepas & Status PENUH lepas \textless{} 98 \%; pemanas dan LED lepas bila SoC \textless{} 98 \% atau V \textless{} 12,7 V (P7), pompa bila SoC \textless{} 90 \%; satu kanal per 6 s & Firmware 18 Nov BATAS\_LEPAS\_SOC \\ \hline
+P7 & Tegangan aman & 12,7 V, 3 sampel (6 s) & Firmware TEGANGAN\_AMAN \\ \hline
+P8 & Proteksi tegangan rendah & Kanal AUTO lepas bila V $\leq$ protV 11,9 V atau SoC \textless{} 50 \%; pulih V $\geq$ protV + 0,3 V dan SoC $\geq$ 55 \% selama 60 s; kanal MANUAL diputus bila V $\leq$ 11,5 V selama 20 s & Firmware 18 Nov; Subbab~\ref{sec:4.3.3.1} \\ \hline
+P9 & Siklus; waitSec; kunci; EMA & 2 s; 60 s; 10 menit; $\alpha$ 0,3 (V), 0,2 (I) & Firmware \\ \hline
+P10 & Tabel OCV & 12,10 V = 50 \%; 12,73 V = 100 \% & Firmware (Tabel~\ref{tab:z-4-4}) \\ \hline
+P11 & Arus aki terukur & Pompa $\approx$1,1 A; pompa + pemanas $\approx$7,6 A & Uji 4 Nov \cite{i-13} \\ \hline
+P12 & Resistansi sambungan aki & $\approx$90 m$\Omega$ & Uji 4 Nov \cite{i-13} \\ \hline
+P13 & Sekring & F1 5 A; F3 15 A keramik; F4 2 A; F5 1 A; F2 dihapus & Keputusan tim 2 Nov; Tabel~\ref{tab:i-4-4} \\ \hline
+P14 & Arus PCB maksimum; disipasi LM7805 & $\approx$0,45 A; $\approx$4,2 W pada 14,4 V & Tabel~\ref{tab:h-4-5}; Persamaan~\ref{eq:h-4-1} \\ \hline
+P15 & Relai & 10 A/250 V AC; umur elektrik $10^{5}$ operasi; kumparan 71,4 mA & Lembar data SRD-05VDC-SL-C \cite{i-19} \\ \hline
+P16 & Biaya realisasi purwarupa & Rp2.994.562 (tanpa aki ketiga, pinjaman anggota $\approx$Rp151 ribu) & Subbab 4.4.2 \\ \hline
+P17 & Pemetaan relai & CH1 pompa GPIO33, CH2 pemanas GPIO25, CH3 LED GPIO26, CH4 GPIO27 (OFF); aktif-LOW & Firmware 18 Nov RELAY\_PINS; dokumen PCB awal 26/25/33/32 \\ \hline
+P18 & Mode uji (Serial) & Tambah V $\geq$ 12,5 V; lepas V \textless{} 12,2 V; tunggu 10 s; hanya di RAM & Firmware 18 Nov \\ \hline
+P19 & Arus catu PCB (perkiraan) & Relai OFF $\approx$0,15 A; 3 relai ON $\approx$0,36 A; puncak $\approx$0,48 A & Tabel~\ref{tab:h-4-5} \\ \hline
+\multicolumn{4}{|p{\dimexpr 1.0000\linewidth-2\tabcolsep-1.2pt\relax}|}{\textbf{Analisis dampak}} \\ \hline
+D1 & Faktor emisi sistem Jamali & 0,87 tCO\textsubscript{2}/MWh & \cite{h-H16} \\ \hline
+D2 & Biaya produksi PLTD 2023 & Rp8.748/kWh & IEEFA melalui \cite{h-H14} \\ \hline
+D3 & BPP wilayah non-interkoneksi & Rp2.500--3.000/kWh & \cite{h-H14} \\ \hline
+\end{longtable}
+\endgroup
+
+\lampiran{B}{INSTRUMEN DAN RINGKASAN HASIL WAWANCARA PENGGUNA}
+
+
+\subjudul{B.1 Instrumen wawancara Narasumber 1}
+
+Wawancara dilakukan dengan Narasumber 1, Nugroho Dwi Putranto, pemilik PLTS di rumah. Pertanyaan dirumuskan terbuka dan tanpa angka agar tidak menggiring jawaban.
+
+\textbf{Bagian A, validasi permasalahan:}
+
+\begin{enumerate}
+\item Ketika baterai sudah penuh pada siang hari sementara panel masih berproduksi dan energinya tidak banyak terpakai, apakah hal tersebut disadari sebagai masalah, atau dianggap wajar?
+\item Seberapa sering kondisi tersebut terjadi, dan dalam pola seperti apa? Apakah sudah ada catatan atau pengukuran sendiri?
+\item Apakah energi yang terbuang terasa merugikan, atau tidak terlalu dipikirkan dibanding total investasi PLTS?
+\end{enumerate}
+\textbf{Bagian B, validasi solusi:}
+
+\begin{enumerate}
+\item Apabila tersedia alat kecil yang menyalakan atau mematikan perangkat secara otomatis ketika surplus terdeteksi, apakah alat itu dibutuhkan?
+\item Dibandingkan menambah kapasitas baterai, apakah alat kendali otomatis seperti ini sepadan dengan biaya yang bersedia dikeluarkan?
+\item Bila alat salah menyala atau mati akibat gangguan jaringan, seberapa besar masalahnya? Apakah diperlukan kendali manual sebagai cadangan?
+\item Perangkat mana yang paling masuk akal diotomasi, dan mana yang sebaiknya tetap manual?
+\end{enumerate}
+
+\subjudul{B.2 Wawancara Narasumber 2}
+
+Wawancara dilakukan pada \textbf{11 Agustus 2026} dengan Narasumber 2, praktisi PLTS industri, Bravo Drajat Niti Totowibowo, dari PT Global Media Data Prima (GMDP). Pokok jawaban yang dipakai pada laporan ini: ketika kapasitas sistem sudah terlanjur ditetapkan, membongkar atau mengurangi pemasangan bukan jalan keluar yang masuk akal secara ekonomi, dan energi yang terbuang sebaiknya dialihkan ke perangkat produktif yang menyimpan energi dalam bentuk lain, yaitu panas, air terangkat, dingin, atau muatan baterai kendaraan (Subbab 1.5.4).
+
+
+\subjudul{B.3 Ringkasan hasil yang memengaruhi rancangan}
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.3996\linewidth-2\tabcolsep-1.2pt\relax}|>{\centering\arraybackslash}p{\dimexpr 0.1309\linewidth-2\tabcolsep-1.2pt\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.4695\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Butir wawancara yang mengubah keputusan rancangan}\label{tab:h-C-1}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Temuan} & \centering\arraybackslash \textbf{Narasumber} & \centering\arraybackslash \textbf{Konsekuensi pada rancangan C-501} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Temuan} & \centering\arraybackslash \textbf{Narasumber} & \centering\arraybackslash \textbf{Konsekuensi pada rancangan C-501} \\ \hline
+\endhead
+Harga modul baterai 4,8 kWh sekitar Rp12 juta & 1 & Dasar perhitungan alternatif S1 (Subbab 1.5) \\ \hline
+Kendali manual dinyatakan penting & 1 & Mode MANUAL per kanal sebagai luaran wajib; proteksi tetap berlaku pada mode manual \\ \hline
+Beban bernilai ekonomi lebih bermakna daripada beban simbolis & 1 & Pompa sebagai prioritas 1 (Subbab 1.5.7) \\ \hline
+Kekhawatiran kehilangan kendali atas alat & 1 & Banner status dan log kejadian; penjadwalan preferensi tetap sebagai saran \\ \hline
+Surplus sebaiknya dialihkan ke perangkat produktif, bukan dibongkar kapasitasnya & 2 & Urutan pompa $\rightarrow$ pemanas $\rightarrow$ EV; argumen manfaat Bab 6 \\ \hline
+Hasil uji lapangan 14 November dinilai baik; narasumber sangat ingin menerapkan alat ini di rumahnya & 1 & Mendukung arah penerapan modul kendali rumah (Subbab 4.4.3) dan pemasangan jangka panjang pada saran \\ \hline
+\end{longtable}
+\endgroup
+
+\lampiran{C}{PEMBAGIAN TUGAS DAN TANGGUNG JAWAB TIM}
+
+Pembagian tugas mengikuti dokumen \textit{Pembagian Penulisan Laporan C501 -- Kelompok A-02} (13 November 2026). Bagian teknis ditulis oleh pemilik subsistemnya, dan setiap anggota menjadi penanggung jawab (PIC) dua bab yang menyatukan dan merapikan tulisan pada bab tersebut. Pemeriksaan silang dilakukan berpasangan.
+
+\begingroup\small\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{\dimexpr 0.20\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.22\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.12\linewidth-2\tabcolsep\relax}|>{\raggedright\arraybackslash}p{\dimexpr 0.46\linewidth-2\tabcolsep-1.2pt\relax}|}
+\caption{Pembagian tugas dan penulisan laporan C-501}\label{tab:lamp-D-1}\\
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Anggota} & \centering\arraybackslash \textbf{Peran dalam proyek} & \centering\arraybackslash \textbf{PIC bab} & \centering\arraybackslash \textbf{Bagian yang ditulis} \\ \hline
+\endfirsthead
+\hline
+\rowcolor[gray]{0.82} \centering\arraybackslash \textbf{Anggota} & \centering\arraybackslash \textbf{Peran dalam proyek} & \centering\arraybackslash \textbf{PIC bab} & \centering\arraybackslash \textbf{Bagian yang ditulis} \\ \hline
+\endhead
+Zhafran Cikal Pinandito (ketua) & IoT, komunikasi, dan firmware CSTC & Bab 3, Bab 8 & Subbab 1.1 dan 1.1.2; teori ESP32, histeresis, dan MQTT; Bab 3 metode kendali dan komunikasi; firmware dan komunikasi (4.3.3--4.3.4); uji algoritme, histeresis, dan latensi; skenario dan simulasi \textit{before--after}; Bab 8 \\ \hline
+Aisya Rahma Noor Haqiqoh & \textit{Dashboard} web, RAB, dan alternatif solusi & Bab 4, Lampiran & Subbab 1.5--1.5.5; teori Firebase dan \textit{dashboard} web; Bab 3 metode penyimpanan data dan \textit{dashboard}; implementasi \textit{dashboard} (4.3.5); RAB (4.4); uji fungsionalitas \textit{dashboard}; data riwayat dan grafik \textit{before--after} \\ \hline
+Ivan De Guru & Perangkat keras (PLTS mini, aki, box, beban) dan IoT & Bab 2, Bab 5 & Subbab 1.1.1 dan 1.1.3; teori PLTS, SCC, aki, kurtailmen, sensor, relai, dan catu daya; Bab 3 metode pengukuran daya; implementasi perangkat keras (4.3.2); uji perangkat keras; uji alat fisik \textit{before--after}; Subbab 5.2 \\ \hline
+Heikmal Imana Mutawali & PCB, diagram blok, dan diagram alir & Bab 1, Bab 6 & Subbab 1.2--1.4 dan 1.5.6--1.5.7; alasan sistem tanpa peramalan (Bab 3); luaran, spesifikasi, dan batasan (4.1--4.2); arsitektur, diagram alir, dan PCB (4.3.1, 4.3.2.3); Bab 6; Intisari dan Ringkasan Eksekutif \\ \hline
+\end{longtable}
+\endgroup
+
+\lampiran{D}{TANGKAPAN LAYAR WEBSITE}
+
+Tangkapan layar berikut diambil dari \url{https://lsh-a02.vercel.app} saat terhubung ke ESP32 asli pada 18 November 2026 (akun admin). Halaman yang sudah dibahas di Subbab 4.3.5 tidak diulang; lampiran ini hanya memuat bukti pendukung Tabel~\ref{tab:a-5-1} (galat masuk serta log kejadian dan unduhan CSV) dan bukti koneksi ESP32 ke broker EMQX.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth,height=0.6\textheight,keepaspectratio]{a_16.png}
+\caption{Halaman Masuk menampilkan pesan galat Bahasa Indonesia saat kata sandi salah, bukti fitur 1 Tabel~\ref{tab:a-5-1} (alamat surel disamarkan) (18 November 2026)}\label{fig:a-F-1}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_18.png}
+\caption{Log Kejadian di halaman Riwayat Data dengan tombol unduh CSV data rentang dan log kejadian (18 November 2026)}\label{fig:a-F-3}
+\end{figure}
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\linewidth,height=0.6\textheight,keepaspectratio]{a_20.png}
+\caption{EMQX Cloud Console, \textit{deployment} lsh-a02 $\rightarrow$ Monitor $\rightarrow$ Clients: ESP32 (esp32-a02-000000, akun esp32-a02) dan tiga sesi \textit{dashboard} (akun \textit{dashboard}-a02) berstatus \textit{Connected}. Alamat IP disamarkan (18 November 2026)}\label{fig:a-F-5}
+\end{figure}
+
+\lampiran{E}{TANGKAPAN LAYAR PERCAKAPAN KOORDINASI TIM}
 
 Lampiran ini memuat tangkapan layar percakapan WhatsApp grup Kelompok A-02 sebagai bukti B8 (Tabel~\ref{tab:c601-bukti}). Setiap tangkapan memperlihatkan nama atau nomor penulis sebagai pengirim pesan beserta tanggalnya. Nomor telepon dan nama anggota tim lainnya dapat ditutup apabila diperlukan.
 
 \begin{figure}[H]
 \centering
 \tempatgambar[7cm]{Tangkapan layar pesan penulis yang \textbf{mengingatkan tenggat} dan kebutuhan pengumpulan dokumen (sertakan tanggal pesan).}
-\caption{Pengingat tenggat dan kelengkapan pekerjaan oleh penulis}\label{fig:lamp-a1}
+\caption{Pengingat tenggat dan kelengkapan pekerjaan oleh penulis}\label{fig:lamp-e1}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \tempatgambar[7cm]{Tangkapan layar pesan penulis yang \textbf{mengajak tim berkumpul} pada waktu dan tempat tertentu untuk perakitan atau pengujian.}
-\caption{Ajakan berkumpul untuk perakitan dan pengujian}\label{fig:lamp-a2}
+\caption{Ajakan berkumpul untuk perakitan dan pengujian}\label{fig:lamp-e2}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \tempatgambar[7cm]{Tangkapan layar percakapan tentang \textbf{pembelian komponen}, nota, atau RAB yang diurus penulis.}
-\caption{Koordinasi pembelian komponen dan nota pembelian}\label{fig:lamp-a3}
+\caption{Koordinasi pembelian komponen dan nota pembelian}\label{fig:lamp-e3}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \tempatgambar[7cm]{Tangkapan layar \textbf{notulensi masukan dosen pembimbing} yang dibagikan penulis ke grup.}
-\caption{Notulensi masukan dosen pembimbing}\label{fig:lamp-a4}
+\caption{Notulensi masukan dosen pembimbing}\label{fig:lamp-e4}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \tempatgambar[7cm]{Tangkapan layar pesan penulis yang \textbf{membagikan contoh dokumen C-251, C-501, dan HKI} dari kakak tingkat.}
-\caption{Berbagi contoh dokumen C-251, C-501, dan HKI}\label{fig:lamp-a5}
+\caption{Berbagi contoh dokumen C-251, C-501, dan HKI}\label{fig:lamp-e5}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \tempatgambar[7cm]{Tangkapan layar komunikasi penulis dengan \textbf{narasumber} atau \textbf{kelompok lain} (studi banding) untuk meluruskan hal yang diperlukan.}
-\caption{Komunikasi dengan narasumber dan kelompok lain}\label{fig:lamp-a6}
+\caption{Komunikasi dengan narasumber dan kelompok lain}\label{fig:lamp-e6}
 \end{figure}
