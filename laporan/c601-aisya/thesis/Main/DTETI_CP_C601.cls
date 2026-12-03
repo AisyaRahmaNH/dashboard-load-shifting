@@ -131,7 +131,12 @@
 \renewcommand\cftdotsep{0.3}
 \renewcommand{\cftfigleader}{\cftdotfill{\cftdotsep}}
 \renewcommand{\cfttableader}{\cftdotfill{\cftdotsep}}
-    
+
+% Baris Daftar Gambar dan Daftar Tabel dibuat dengan titletoc (sama seperti Daftar Isi).
+% Pada TeX Live baru, baris tocloft mencetak tulisan "toc/leaders/before ... after".
+\titlecontents{figure}[2.5cm]{}{\contentslabel[Gambar~\thecontentslabel]{2.5cm}}{\hspace*{-2.5cm}}{\titlerule*[0.3pc]{.}\contentspage}
+\titlecontents{table}[2.5cm]{}{\contentslabel[Tabel~\thecontentslabel]{2.5cm}}{\hspace*{-2.5cm}}{\titlerule*[0.3pc]{.}\contentspage}
+
 %% ==================================
 %% Pembuatan Command
 
