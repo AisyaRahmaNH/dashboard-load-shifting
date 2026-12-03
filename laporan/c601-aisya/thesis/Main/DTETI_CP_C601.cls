@@ -64,6 +64,7 @@
 \RequirePackage{graphicx}
 \graphicspath{ {../../fig/} }
 \usepackage[export]{adjustbox}
+\usepackage{pdfpages}	% halaman pengesahan hasil pindaian
 
 %% Numbering : Equation
 \numberwithin{equation}{chapter}
@@ -224,8 +225,12 @@
   	%% Setting Halaman Baru : Halaman Pengesahan
   	\clearpage
   	\preface
-	\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}
 	\setcounter{page}{2}%
+	% Hasil pindaian bertanda tangan (3 Desember 2026), berkas fig/Halaman_Pengesahan.pdf.
+	% Untuk kembali ke tabel LaTeX, hapus baris \includepdf dan baris \iffalse serta \fi di bawahnya.
+	\includepdf[pages=1,pagecommand={\thispagestyle{empty}\phantomsection\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}}]{Halaman_Pengesahan.pdf}%
+	\iffalse
+	\addcontentsline{toc}{chapter}{HALAMAN PENGESAHAN}
 	\begin{center}
 		\begin{small}
 			{\large {\textbf{HALAMAN PENGESAHAN}} \par}%
@@ -324,10 +329,11 @@
 				\hline
 			\end{tabular}
 			\end{center}
-			\end{table}		
+			\end{table}
 		\end{small}
 	\end{center} \par
-	
+	\fi
+
 	%% Setting Halaman Baru : Bukti Bebas Plagiasi
 	\newpage
 	\addcontentsline{toc}{chapter}{BUKTI BEBAS PLAGIASI}
