@@ -56,8 +56,8 @@ repo; tanyakan ke anggota yang bersangkutan.
 
 | Software / sumber data | Kegunaan |
 |---|---|
-| Python 3 + pandas, NumPy, openpyxl | Skrip `data/bersihkan_dess.py`, `profil_langit.py`, `beban_aki_dess.py`, `hari_dess.py`, `bandingkan_satelit.py` |
-| DESS Monitor (portal inverter hybrid rumah) | Sumber data Excel 1 Agu 2025 – 31 Agu 2026 (rumah PLTS 4,95 kWp) |
+| Python 3 + pandas, NumPy, openpyxl | Skrip olah ekspor Excel Dess Monitor menjadi CSV Juli 2026 di `data/` (skrip disimpan di laptop Aisya) |
+| DESS Monitor (portal inverter hybrid rumah) | Sumber data Excel Juli 2026 (rumah PLTS 4,95 kWp) |
 | NASA POWER (CERES SYN1deg, MERRA-2) | Validasi radiasi & hujan harian |
 | Open-Meteo (ERA5) | Validasi tutupan awan & radiasi |
 | Algoritma NOAA/NREL SPA | Elevasi matahari (Yogyakarta) untuk profil langit |

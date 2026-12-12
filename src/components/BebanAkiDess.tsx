@@ -17,7 +17,7 @@ const NAMA_BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep
 const MIN_HARI = 10;
 
 const NAMA_BULAN_PANJANG = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
-/** "2025-09-01" → "1 September 2025" */
+/** "2026-07-01" → "1 Juli 2026" */
 const tglPanjang = (t: string) => `${Number(t.slice(8, 10))} ${NAMA_BULAN_PANJANG[Number(t.slice(5, 7)) - 1]} ${t.slice(0, 4)}`;
 /** "2026-09" → "September 2026" */
 

@@ -6,7 +6,7 @@ import { Card, CardTitle, Skeleton } from "./ui";
 /**
  * Cuaca Juli 2026 (SPEC 5.3, 7.103): indeks langit `k` dari inverter Dess vs rasio cerah satelit NASA POWER (CERES) dan
  * hujan MERRA-2, per hari 1–31 Juli 2026 (data yang dipakai laporan). Sumber: data/pembanding-juli-2026.csv
- * (baris Juli dari data/pembanding-harian.csv; hanya file Juli yang dimuat dashboard).
+ * (hasil olah data Dess dan NASA POWER Juli 2026).
  */
 const DESS = "#1E88E5";
 const NASA = "#F59E0B";

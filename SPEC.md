@@ -2038,6 +2038,20 @@ Aisya: halaman Rumah cukup menampilkan data Juli 2026 yang dipakai di laporan.
   (baris Juli `pembanding-harian.csv`), jadi berkas lengkap tidak ikut dimuat dashboard.
 - Menu atas Rumah: "Cuaca Juli 2026" (jangkar `#cuaca-juli`). Keterangan halaman tidak lagi menyebut proyeksi.
 
+### 7.104 Data di repo hanya Juli 2026 (12 Des 2026)
+
+Aisya: data di GitHub cukup Juli 2026, sama dengan laporan.
+- `data/indeks-langit-15menit.csv` dan `data/profil-langit-bulanan.csv` dipangkas menjadi baris Juli 2026.
+  `pembanding-harian.csv`, `beban-aki-bulanan.csv`, `beban-aki-perjam.csv`, `ringkasan-harian.csv` dihapus (versi Juli:
+  `pembanding-juli-2026.csv`, `beban-aki-juli.csv`, `beban-aki-perjam-juli.csv`). Salinan lengkap di
+  `C:\capstonersip-data-lengkap\` (luar repo).
+- `tools/profil-langit-inti.mjs` `tanggalData`: tanggal di bulan mana pun memakai hari Juli dengan nomor tanggal terdekat
+  (dicari sampai ±6 bulan). Riwayat/replay/ESP32 palsu untuk tanggal Desember tetap jalan.
+- Disimpan di laptop saja (`.gitignore`): `data/*.py`, skrip penyusun laporan (`laporan/c501-aisya/`,
+  `laporan/*/skrip/`), `docs/analisis-waktu-tunggu.md`, `docs/analisis-data-dess.pdf`, poster 2, `docs/integrasi-sistem.pdf`,
+  zip Overleaf C-501. Gambar `a_14.png` (tidak dipakai laporan) dihapus.
+- Laporan: Tabel rumah studi kasus Bab 1 (C-501 & C-601) menulis "*Back-to-grid* diatur 49--50 V selama Juli 2026".
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2430,3 +2444,4 @@ akhir menggantikan `logo-a02*`.
 | 1 Des 2026 | Claude | C-601 Aisya versi 2: dari C-501 final zip (3)(5) (= A02_C501.pdf), Bab 1-6 & Lampiran A-D & referensi [1]-[67] tetap; teori tambahan 2.5.4, 2.9.6-2.9.7, 2.10-2.12; Bab 7 Kontribusi baru; Kesimpulan jadi Bab 8 (+kontribusi); Lampiran E WhatsApp; "Bab 7" saran -> Bab 8; 3 perbaikan kompilasi C-501 (caption Gb 4.1, jalur diagram_catu_daya, salinan ganda 4.3.5) (7.101) |
 | 1 Des 2026 | Claude | C-601: 2.5.4 Solar Power Diverter dan referensi Grid Neutral dihapus; 2.10 Analisis Ekonomi Teknik ditulis ulang dengan penurunan (deret geometri, T_d tertutup, IRR numerik) dan dicek cocok dengan angka 1.5.5; catatan revisi V.0.0/V.1.0/V.2.0 (NoRev 02); Bukti Bebas Plagiasi dibatasi 1 halaman (7.101) |
 | 12 Des 2026 | Claude | Dashboard halaman Rumah 4,95 kWp hanya Juli 2026: grafik per bulan dihapus, kartu Cuaca Juli 2026 per hari (7.103) |
+| 12 Des 2026 | Claude | Data repo hanya Juli 2026: CSV dipangkas/dihapus, skrip olah data & penyusun laporan hanya di laptop, `tanggalData` memakai Juli untuk semua bulan (7.104) |

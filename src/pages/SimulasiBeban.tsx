@@ -27,7 +27,7 @@ import { useDemo } from "../services/demoFirmware";
 export function SimulasiBeban({ sys }: { sys: SystemState }) {
   const sim = useSimulasiBeban();
   const demo = useDemo(); // SPEC 7.55: demo cara kerja alat (grafik Dess) bisa mengendalikan relai nyata
-  // Konsumsi harian di tabel skala: beban rumah hari Dess terpilih (SPEC 7.50), cadangan rata-rata setahun (RUMAH.bebanHarianKwh)
+  // Konsumsi harian di tabel skala: beban rumah hari Dess terpilih (SPEC 7.50), cadangan rata-rata harian Juli 2026 (RUMAH.bebanHarianKwh)
   const kwhRumah = sim.kurvaHari ? kwhKurva(sim.kurvaHari.w) : RUMAH.bebanHarianKwh;
   useJam(); // profil mode Sekarang ikut jam asli
   const { bisaKontrol } = useAkses();

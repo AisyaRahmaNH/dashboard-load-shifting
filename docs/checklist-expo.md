@@ -75,7 +75,7 @@ Urutan menyalakan: **hotspot → ESP32 → laptop**.
    c. Tegangan mencapai float → tahap **Penuh (float)** → CSTC menyalakan beban bergiliran (energi surplus dialihkan,
       bukan terbuang). Ini inti load shifting.
    d. (Opsional) Charger dicabut lagi = awan/malam → beban dilepas satu per satu. Pakai stopkontak bersaklar.
-6. **Cerita matahari, musim, awan (strategi B)**: Otomatis → kartu Simulator → **Mulai mode Request** → di bilah oranye pilih **Tanggal mulai** hari
+6. **Cerita matahari dan awan (strategi B)**: Otomatis → kartu Simulator → **Mulai mode Request** → di bilah oranye pilih **Tanggal mulai** hari
    cerah (mis. 12 Jul 2026) atau mendung (mis. Januari) → atur kecepatan **4×–16×**. Seluruh dashboard (kartu, alur energi,
    grafik, Otomatis → Simulator) memutar simulasi cuaca asli dengan tanggal & jam simulasi di bilah; **Kontrol Perangkat
    tetap alat asli** (label ALAT ASLI). Kembali ke **Langsung** setelah selesai.

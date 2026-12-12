@@ -1,8 +1,8 @@
 // Inti profil langit (SPEC.md 5.3, 7.7, 7.8). Murni, tanpa akses file: dipakai ESP32 palsu (Node, lewat
 // tools/profil-langit.mjs) DAN dashboard (browser, src/services/hariDess.ts). Satu rumus untuk keduanya.
 //   Daya panel = kapasitas panel × potensi langit cerah bulan itu (W/kWp) × indeks langit (awan) hari itu.
-// Data: data/profil-langit-bulanan.csv + data/indeks-langit-15menit.csv (hasil data/profil_langit.py dari data
-// Dess Monitor rumah studi kasus 1 Agu 2025 – 31 Agu 2026).
+// Data: data/profil-langit-bulanan.csv + data/indeks-langit-15menit.csv (hasil olah data Dess Monitor rumah studi
+// kasus Juli 2026). Hanya Juli 2026 yang tersedia, jadi tanggal di bulan lain memakai hari Juli terdekat.
 
 const SLOT = 15; // menit
 const N_SLOT = (24 * 60) / SLOT;
@@ -33,7 +33,7 @@ export function bagianSim(ts) {
   };
 }
 
-/** Elevasi matahari (derajat), rumus NOAA, sama dengan data/profil_langit.py. */
+/** Elevasi matahari (derajat), rumus NOAA. */
 export function elevasiMatahari(ts) {
   const { hariKe, menit } = bagianSim(ts);
   const jam = menit / 60;
@@ -79,8 +79,8 @@ export function buatProfilLangit(teksBulanan, teksIndeks) {
     if (!perBulanData.has(r.bulan)) perBulanData.set(r.bulan, new Float64Array(N_SLOT));
     perBulanData.get(r.bulan)[slotDari(r.jam)] = Number(r.potensi_w_per_kwp);
   }
-  // 2) Per nomor bulan 1–12: pakai profil yang lengkap (≥ 40 slot siang). Agu–Sep 2025 tidak lengkap; bulan
-  //    tanpa profil lengkap = rata-rata bulan sebelum & sesudahnya (posisi matahari di antara keduanya).
+  // 2) Per nomor bulan 1–12: pakai profil yang lengkap (≥ 40 slot siang); bulan tanpa profil = rata-rata bulan
+  //    sebelum & sesudahnya yang ada datanya (dengan data Juli saja, semua bulan memakai profil Juli).
   const lengkap = new Map();
   for (const [b, arr] of perBulanData) if (arr.filter((x) => x > 0).length >= 40) lengkap.set(Number(b.slice(5)), { arr, sumber: b });
   const potensi = new Map();
@@ -122,13 +122,13 @@ export function buatProfilLangit(teksBulanan, teksIndeks) {
 
 /**
  * Tanggal data untuk tanggal simulasi: tanggal yang sama bila ada; bila tidak, hari terdekat di bulan yang sama;
- * bila bulan itu tak punya data (Sep 2025), bulan terdekat (Agu/Okt).
+ * bila bulan itu tak punya data, bulan terdekat yang punya data (Juli 2026).
  */
 export function tanggalData(profil, tanggalSim) {
   if (profil.indeks.has(tanggalSim)) return tanggalSim;
   const n = Number(tanggalSim.slice(5, 7));
   const hari = Number(tanggalSim.slice(8, 10));
-  for (const j of [0, -1, 1, -2, 2, -3, 3]) {
+  for (const j of [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, 6]) {
     const daftar = profil.hariPerBulan.get(((n - 1 + j + 12) % 12) + 1);
     if (!daftar?.length) continue;
     return daftar.reduce((terbaik, t) => (Math.abs(Number(t.slice(8, 10)) - hari) < Math.abs(Number(terbaik.slice(8, 10)) - hari) ? t : terbaik), daftar[0]);

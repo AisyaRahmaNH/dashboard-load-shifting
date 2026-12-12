@@ -346,12 +346,11 @@ CH2 25 W, CH3 10 W (atau `load_w` kalau sensornya dipasang). Pakai selisih waktu
 
 Data Dess Monitor berbeda dari telemetri purwarupa: datanya **tidak bertambah sendiri**, hanya
 berubah saat kamu mengekspor Excel baru, dan hanya dipakai simulator. Jadi tidak perlu database.
-Ukurannya kecil: 2 hari = 491 baris = 32 KB CSV, setahun ±6 MB.
+Ukurannya kecil: 2 hari = 491 baris = 32 KB CSV, sebulan ±0,5 MB.
 
 Alurnya:
 1. Ekspor Excel dari Dess Monitor (makin panjang makin bagus; sampel sekarang belum pernah aki penuh).
-2. Bersihkan dengan skrip yang sudah aku siapkan,
-   [`data/bersihkan_dess.py`](data/bersihkan_dess.py):
+2. Bersihkan dengan skrip pembersih yang sudah aku siapkan (`bersihkan_dess.py`, disimpan di laptop Aisya):
    ```bash
    pip install pandas openpyxl
    python bersihkan_dess.py ekspor-okt.xlsx ekspor-nov.xlsx -o dess-2026-10.csv

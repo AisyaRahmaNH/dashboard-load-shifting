@@ -67,7 +67,7 @@ C:\capstone\
 | `SPEC.md` | **Sumber kebenaran**: hardware, logika CSTC, topik MQTT, struktur Firebase, status, keputusan, log |
 | `CLAUDE.md`, `AGENTS.md` | Aturan untuk AI: baca/perbarui SPEC, tanpa password, jelaskan perintah untuk pemula |
 | `docs/` | Rangkuman 2 (PDF), panduan dashboard, tutorial dari nol, tutorial EMQX, analisis data logger, prompt Figma Make, contoh tampilan, wiring lama, **file ini** |
-| `data/bersihkan_dess.py` | Pembersih Excel Dess Monitor → CSV 9 kolom |
+| `data/*.csv` | Data Dess Monitor Juli 2026 untuk dashboard dan ESP32 palsu |
 | `firebase/database.rules.json` | Rules Realtime Database (sama dengan yang di-Publish) |
 | `firebase/data-awal.template.json` | Template Import JSON (UID diganti `UID_*`) |
 | `src/` | Kode dashboard. Baru dari sesi ini: `lib/firebase.ts`, `services/sesi.tsx`, `pages/Login.tsx` |
@@ -100,13 +100,12 @@ C:\capstone\
 
 - **CSTC v2** sudah disepakati (SPEC 4). Sisa keputusan: nilai `waitSec` (60 s vs 300–600 s; 60 s masih membuat
   pemanas dicoba ulang ±tiap 20 menit). Perbandingan: `npm run esp32-palsu -- --bandingkan`.
-- **Data Dess Monitor**: dipakai 1 Agu 2025 – 31 Agu 2026 (ZIP di laptop Aisya, jangan ke repo). Analisis 1 tahun
-  ada di `analisis-data-dess.pdf`: "Battery Capacity %" bukan SoC, aki penuh 44 hari, kurtailmen ≤ 180 kWh/th
-  (angka proposal ±5× terlalu besar). Menunggu keputusan tim: landasan masalah, jam selesai jendela (SPEC 9).
-  Profil langit (matahari, musim, awan) untuk simulator sudah jadi di `data/` + validasi satelit (SPEC 5.3), dan
+- **Data Dess Monitor**: yang dipakai Juli 2026 (ekspor Excel di laptop Aisya, jangan ke repo). Temuan: "Battery
+  Capacity %" bukan SoC; kurtailmen Juli 2026 36,19 kWh/bulan (Subbab 1.1.2 laporan).
+  Profil langit (matahari dan awan) Juli 2026 untuk simulator sudah jadi di `data/`, dan
   sudah dipakai ESP32 palsu: `SIMULASI=profil` + `TANGGAL_SIMULASI` di `.env.esp32` (SPEC 7.7). Dashboard punya
   pilihan waktu **Langsung / Historis** di header; hari tanpa riwayat alat diisi simulasi Dess (SPEC 7.8).
-  Data mentah: `C:\capstone\data-dess\` (13 Excel, `dess-bersih.csv`, `pembanding/` NASA & Open-Meteo), di luar repo.
+  Data mentah dan skrip olahnya: `C:\capstone\data-dess\`, di luar repo.
 - `pv_w`/`load_w` belum terukur (INA226 hanya arus aki). Kontrak topik MQTT masih usulan.
 - **Zhafran**: panduan lengkap sudah di `docs/kontrak-firmware.md` (diperbarui 20 Okt 2026: PCB final, PZEM-004T,
   telemetri 2 s, `config` + NVS, **CSTC v2**; acuan kode `langkahCstcV2` di `tools/profil-langit-inti.mjs`) + folder `firmware/`. Tersisa: Aisya mengundang

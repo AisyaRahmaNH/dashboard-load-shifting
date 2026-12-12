@@ -1,5 +1,0 @@
-{
-  "type": "commonjs",
-  "private": true,
-  "description": "Pembuat draf C-501 bagian Aisya (node buat_docx.js); butuh paket docx"
-}

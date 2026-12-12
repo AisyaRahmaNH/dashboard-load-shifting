@@ -20,7 +20,7 @@ export const PURWARUPA = { panelWp: 50, akiWh: 12 * 27 };
 
 /**
  * Profil beban harian. "Rumah Dess" (bawaan, SPEC 7.97) = rata-rata `load_w` per jam (W) beban rumah terukur inverter
- * Dess 48 V/5 kVA, Juli 2026 (pola Juli dianggap berlaku setahun); titik jam h
+ * Dess 48 V/5 kVA, Juli 2026; titik jam h
  * = rata-rata h.00–h.59 ≈ pukul h.30. Kurva lain (MW) dibaca dari grafik kurva beban sistem 2014 kiriman Aisya (Hari Kerja 21 Okt, Tahun Baru,
  * HUT RI 17 Ags, Idul Fitri 28 Jul, Idul Adha 5 Okt; Natal dihapus atas permintaan Aisya 3 Nov 2026), satu titik tiap jam xx.30,
  * ketelitian ±200 MW.

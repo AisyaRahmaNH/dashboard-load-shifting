@@ -13,7 +13,7 @@
 // Telemetri tiap 2 s + kolom PZEM-004T tiruan (ac_v, ac_w, ac_kwh, ac_pf) + pv_w/load_w (SPEC 5.1). Parameter CSTC
 // dibaca dari Firebase `pengaturan` dan dari MQTT `config` (retained, dikirim dashboard saat admin Simpan).
 //
-// SIMULASI=profil (di .env.esp32): matahari, musim, dan awan dari data Dess asli (tools/profil-langit.mjs) pada
+// SIMULASI=profil (di .env.esp32): matahari dan awan dari data Dess Juli 2026 (tools/profil-langit.mjs) pada
 //   TANGGAL_SIMULASI + JAM_SIMULASI, dipercepat PERCEPAT×. Riwayat & kejadian ditulis ke hasil-simulasi/*.csv,
 //   BUKAN ke Firebase (supaya tidak tercampur data alat asli). Jam simulasi dikirim di topik MQTT `simulasi`
 //   untuk badge dashboard (SPEC 5.1); `ts` telemetri tetap jam asli.
@@ -112,7 +112,7 @@ function langkahFisika() {
 
   let pv;
   if (SIM_PROFIL) {
-    // Matahari + musim (potensi bulan itu) × awan (indeks langit hari itu) dari data Dess; tombol [a] tetap bisa
+    // Matahari (potensi langit cerah) × awan (indeks langit hari itu) dari data Dess; tombol [a] tetap bisa
     s.info = dayaPanel(profil, tsSim, PANEL_WP);
     pv = s.info.pv * (s.paksaAwan ? 0.25 : 1);
   } else {

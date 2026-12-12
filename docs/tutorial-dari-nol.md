@@ -109,8 +109,7 @@ Pasang **berurutan**. Setelah semua terpasang, **restart laptop** sekali.
    bawah, baru klik **Install Now**.
 3. Kalau muncul "Disable path length limit", klik itu juga. **Close**.
 
-Python dipakai untuk skrip pembersih Excel Dess Monitor
-([`data/bersihkan_dess.py`](data/bersihkan_dess.py)).
+Python dipakai untuk skrip pembersih Excel Dess Monitor (disimpan di laptop Aisya, tidak di repo).
 
 ### e. Asisten AI untuk ngoding (pilih satu)
 

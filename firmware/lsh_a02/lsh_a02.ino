@@ -229,7 +229,7 @@ const float MAKS_SOC_HITUNG      = 99.5;   // batas hasil hitungan sebelum sinkr
 const float BATAS_PENUH_SOC      = 98.0;   // status PENUH bertahan selama SoC >= ini
 const float BATAS_LEPAS_SOC      = 98.0;   // SoC < ini -> lepas beban AUTO (14 Nov 2026: 90 -> 98, sama dengan
                                             // BATAS_PENUH_SOC, beban AUTO hanya jalan selama aki penuh;
-                                            // simulasi data DESS: tambahan impor PLN 47 -> 10 kWh/th, serapan surplus tetap)
+                                            // simulasi data DESS: tambahan impor PLN turun, serapan surplus tetap)
                                             // 17 Nov 2026: di 90-98 % kanal prioritas 1 (pompa) disisakan
 const float BATAS_MATI_SOC       = 90.0;   // SoC < ini -> SEMUA kanal AUTO dilepas (termasuk pompa), 17 Nov 2026
 

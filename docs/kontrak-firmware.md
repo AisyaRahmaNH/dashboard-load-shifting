@@ -33,7 +33,7 @@ dan `SPEC.md` berbeda, yang benar `SPEC.md`, dan tolong kabari supaya dokumen in
 | **Kontrak** (bagian 2–4 di bawah: topik, payload, jalur Firebase) | Stabil. Dashboard sudah memakainya | Hanya lewat kesepakatan; SPEC 5 diubah dulu, lalu dikabari di chat |
 | **Logika CSTC** (bagian 5) | **CSTC v2** disepakati kelompok (20 Okt 2026) | Ditulis di SPEC 4 setelah diputuskan |
 | **Nilai ambang** (float, kuras, proteksi, waktu tunggu, jendela) | Diatur admin dari dashboard | Firmware cukup membaca ulang `pengaturan`, **tanpa flash ulang** |
-| Simulasi matahari/musim/awan | Hanya untuk ESP32 palsu di laptop | Tidak ada yang perlu dilakukan di firmware |
+| Simulasi matahari/awan | Hanya untuk ESP32 palsu di laptop | Tidak ada yang perlu dilakukan di firmware |
 
 ### Contoh lengkap yang bisa ditiru
 
@@ -180,7 +180,7 @@ setelah restart / saat offline. Pemetaan ke kolom Firebase (untuk referensi):
 | `ambang_kuras_a` | 0.5 | arus negatif yang dianggap terkuras (A) |
 | `v_proteksi` | 11.9 | di bawah/sama dengan ini semua OFF (V) |
 | `tunggu_detik` | 600 | jeda antar-keputusan CSTC (s) |
-| `jam_mulai`, `jam_selesai` | `"07:30"`, `"15:45"` | jendela operasi CSTC (WIB; rata-rata setahun data Dess, SPEC 4) |
+| `jam_mulai`, `jam_selesai` | `"07:30"`, `"15:45"` | jendela operasi CSTC (WIB; keputusan tim, SPEC 4) |
 | `prioritas` | `["ch1","ch2","ch3"]` | urutan kanal (bisa diubah admin) |
 | `mode_demo` | false | bila true, waktu tunggu boleh dipercepat untuk demo |
 | `tarif_rp_kwh` | 1444.7 | hanya untuk dashboard, abaikan |
