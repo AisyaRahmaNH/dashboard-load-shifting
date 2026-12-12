@@ -119,7 +119,7 @@ export function CuacaJuli() {
                 <BarChart data={harian} margin={{ top: 32, right: 24, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
                   <XAxis dataKey="label" {...sumbu} interval={4} />
-                  <YAxis width={40} {...sumbu} axisLine={false} />
+                  <YAxis width={40} {...sumbu} axisLine={false} tickFormatter={(v: number) => fmt(v, 1)} />
                   <Tooltip content={<Tip satuan="mm" />} cursor={{ fill: "rgba(30,136,229,0.06)" }} />
                   <Bar dataKey="hujan" name="Hujan" fill={NASA} maxBarSize={12} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
