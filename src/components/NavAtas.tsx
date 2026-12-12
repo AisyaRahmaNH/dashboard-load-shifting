@@ -114,7 +114,7 @@ const MENU_RUMAH: MenuUtama = {
   label: "Rumah 4,95 kWp",
   page: "rumah",
   ikon: Home,
-  anak: [b("Rata-rata Beban & Aki", "rumah", "beban-aki-dess"), b("Cuaca Setahun", "rumah", "cuaca-setahun")],
+  anak: [b("Rata-rata Beban & Aki", "rumah", "beban-aki-dess"), b("Cuaca Juli 2026", "rumah", "cuaca-juli")],
 };
 
 /** Halaman yang termasuk sebuah menu (untuk garis bawah menu aktif) */

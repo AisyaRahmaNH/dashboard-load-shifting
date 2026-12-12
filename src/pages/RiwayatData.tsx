@@ -389,7 +389,7 @@ export function RiwayatData({ sys, onNavigate }: { sys: SystemState; onNavigate?
       {/* SPEC 7.45: admin menghapus hari/rentang jam yang tidak terpakai, dengan konfirmasi */}
       {!demo && bisaAtur && <HapusData key={tglAkhir} tanggalAwal={tglAkhir} />}
 
-      {/* Cuaca Setahun & Rata-rata Beban & Aki rumah Dess pindah ke halaman Rumah PLTS 4,95 kWp (SPEC 7.61) */}
+      {/* Cuaca Juli 2026 & Rata-rata Beban & Aki rumah Dess pindah ke halaman Rumah PLTS 4,95 kWp (SPEC 7.61) */}
     </div>
   );
 }

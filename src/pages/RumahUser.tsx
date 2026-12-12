@@ -4,7 +4,7 @@
  */
 import { Home } from "lucide-react";
 import { BebanAkiDess } from "../components/BebanAkiDess";
-import { CuacaSetahun } from "../components/CuacaSetahun";
+import { CuacaJuli } from "../components/CuacaJuli";
 import { Card, PageHeading } from "../components/ui";
 
 const DATA = [
@@ -12,7 +12,7 @@ const DATA = [
   ["Inverter", "hybrid 48 V / 5 kVA"],
   ["Aki", "LFP 48 V (penuh ±52,5 V)"],
   ["Lokasi", "Yogyakarta"],
-  ["Data", "ekspor Dess Monitor ±5 menit, Juli 2026 (dianggap berulang setahun)"],
+  ["Data", "ekspor Dess Monitor ±5 menit, 1–31 Juli 2026"],
 ];
 
 export function RumahUser() {
@@ -20,7 +20,7 @@ export function RumahUser() {
     <div className="flex flex-col gap-5">
       <PageHeading
         title="Rumah PLTS 4,95 kWp"
-        desc="Data inverter rumah user sampel (Dess), bukan data purwarupa 50 Wp. Pola Juli 2026 dipakai sebagai acuan satu tahun (sama dengan basis Juli × 12 laporan C-501)."
+        desc="Data inverter rumah user sampel (Dess) bulan Juli 2026, bukan data purwarupa 50 Wp."
       />
       <Card>
         <div className="flex flex-wrap items-start gap-x-8 gap-y-3">
@@ -41,8 +41,8 @@ export function RumahUser() {
       <div id="beban-aki-dess" className="scroll-mt-28">
         <BebanAkiDess />
       </div>
-      <div id="cuaca-setahun" className="scroll-mt-28">
-        <CuacaSetahun />
+      <div id="cuaca-juli" className="scroll-mt-28">
+        <CuacaJuli />
       </div>
     </div>
   );

@@ -2028,6 +2028,16 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
   bergantian ≥ 20 kali per kanal (beri jeda ±2 s), catat rata-rata dan P95. Angka ini menggantikan 0,09 s (stopwatch) di
   laporan C-601 setelah diukur.
 
+### 7.103 Halaman Rumah 4,95 kWp hanya Juli 2026 (12 Des 2026)
+
+Aisya: halaman Rumah cukup menampilkan data Juli 2026 yang dipakai di laporan.
+- `BebanAkiDess`: grafik dan tabel per bulan (Jan–Des) dihapus. Tersisa angka ringkas rata-rata harian Juli 2026, grafik
+  daya per jam, dan tegangan aki per jam. Label "Juli 2026".
+- `CuacaSetahun.tsx` → `CuacaJuli.tsx`, judul **Cuaca Juli 2026: Inverter vs Satelit NASA**: kecerahan langit dan hujan
+  per hari tanggal 1–31 Juli, plus sebaran k vs rasio cerah NASA (r Pearson). Data dari `data/pembanding-juli-2026.csv`
+  (baris Juli `pembanding-harian.csv`), jadi berkas lengkap tidak ikut dimuat dashboard.
+- Menu atas Rumah: "Cuaca Juli 2026" (jangkar `#cuaca-juli`). Keterangan halaman tidak lagi menyebut proyeksi.
+
 ## 8. Keputusan penting
 
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
@@ -2419,3 +2429,4 @@ akhir menggantikan `logo-a02*`.
 | 1 Des 2026 | Claude | Dashboard: kartu Jeda Kendali Dashboard → Relai di Kontrol Beban (`jedaKendali.ts`, pulang-pergi perintah MANUAL → balasan status ESP32, rata-rata & P95); belum diukur di alat (7.102) |
 | 1 Des 2026 | Claude | C-601 Aisya versi 2: dari C-501 final zip (3)(5) (= A02_C501.pdf), Bab 1-6 & Lampiran A-D & referensi [1]-[67] tetap; teori tambahan 2.5.4, 2.9.6-2.9.7, 2.10-2.12; Bab 7 Kontribusi baru; Kesimpulan jadi Bab 8 (+kontribusi); Lampiran E WhatsApp; "Bab 7" saran -> Bab 8; 3 perbaikan kompilasi C-501 (caption Gb 4.1, jalur diagram_catu_daya, salinan ganda 4.3.5) (7.101) |
 | 1 Des 2026 | Claude | C-601: 2.5.4 Solar Power Diverter dan referensi Grid Neutral dihapus; 2.10 Analisis Ekonomi Teknik ditulis ulang dengan penurunan (deret geometri, T_d tertutup, IRR numerik) dan dicek cocok dengan angka 1.5.5; catatan revisi V.0.0/V.1.0/V.2.0 (NoRev 02); Bukti Bebas Plagiasi dibatasi 1 halaman (7.101) |
+| 12 Des 2026 | Claude | Dashboard halaman Rumah 4,95 kWp hanya Juli 2026: grafik per bulan dihapus, kartu Cuaca Juli 2026 per hari (7.103) |

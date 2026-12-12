@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis } from "recharts";
-import { fmt, fmtInt } from "../services/dataService";
+import { fmt } from "../services/dataService";
 import { Card, CardTitle, Skeleton } from "./ui";
 
 /**
- * Cuaca (SPEC 5.3, 7.97): indeks langit `k` dari inverter Dess vs rasio cerah satelit NASA POWER (CERES) dan hujan
- * MERRA-2, hanya hari Juli 2026. Sesuai basis laporan C-501, satu tahun DIANGGAP berpola seperti Juli 2026: grafik
- * per bulan memakai rata-rata Juli untuk tiap bulan (proyeksi, berlabel). Sumber: data/pembanding-harian.csv.
+ * Cuaca Juli 2026 (SPEC 5.3, 7.103): indeks langit `k` dari inverter Dess vs rasio cerah satelit NASA POWER (CERES) dan
+ * hujan MERRA-2, per hari 1–31 Juli 2026 (data yang dipakai laporan). Sumber: data/pembanding-juli-2026.csv
+ * (baris Juli dari data/pembanding-harian.csv; hanya file Juli yang dimuat dashboard).
  */
 const DESS = "#1E88E5";
 const NASA = "#F59E0B";
-const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 type Hari = { tanggal: string; lengkap: boolean; k: number | null; rasio: number | null; hujan: number | null };
-type Bulan = { label: string; dess: number | null; nasa: number | null; hujan: number | null; nDess: number };
+type Titik = { label: string; dess: number | null; nasa: number | null; hujan: number | null };
 
 const angka = (s: string) => (s === "" || s === "nan" ? null : Number(s));
 
@@ -26,8 +25,6 @@ function baca(teks: string): Hari[] {
     return { tanggal: c[i("tanggal")], lengkap: c[i("lengkap")] === "True", k: angka(c[i("k_harian")]), rasio: angka(c[i("nasa_rasio_cerah")]), hujan: angka(c[i("nasa_hujan_mm")] ?? "") };
   });
 }
-
-const rata = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
 
 function korelasi(xy: [number, number][]) {
   const n = xy.length;
@@ -46,11 +43,11 @@ function Tip({ active, payload, label, satuan }: { active?: boolean; payload?: {
   if (!active || !payload?.length) return null;
   return (
     <div className="rounded-xl bg-ink px-3.5 py-2.5 text-sm text-white shadow-xl">
-      <p className="mb-1 font-bold">{label}</p>
+      <p className="mb-1 font-bold">{label} Juli 2026</p>
       {payload.map((p) => (
         <p key={p.name} className="flex items-center gap-2">
           <span className="h-2.5 w-2.5 rounded-full" style={{ background: p.color }} />
-          {p.name}: <b>{p.value === null ? "—" : satuan === "mm" ? `${fmtInt(p.value)} mm` : fmt(p.value, 2)}</b>
+          {p.name}: <b>{p.value === null ? "—" : satuan === "mm" ? `${fmt(p.value, 1)} mm` : fmt(p.value, 2)}</b>
         </p>
       ))}
     </div>
@@ -71,68 +68,60 @@ function TipTitik({ active, payload }: { active?: boolean; payload?: { payload: 
 
 const sumbu = { tick: { fontSize: 12, fill: "#64748b" }, tickLine: false } as const;
 
-export function CuacaSetahun() {
+export function CuacaJuli() {
   const [hari, setHari] = useState<Hari[] | null>(null);
   useEffect(() => {
     let hidup = true;
-    import("../../data/pembanding-harian.csv?raw").then((m) => hidup && setHari(baca(m.default).filter((h) => h.tanggal.startsWith("2026-07"))));
+    import("../../data/pembanding-juli-2026.csv?raw").then((m) => hidup && setHari(baca(m.default).filter((h) => h.tanggal.startsWith("2026-07"))));
     return () => {
       hidup = false;
     };
   }, []);
 
-  const { bulan, titik, r, rentang } = useMemo(() => {
-    if (!hari) return { bulan: [] as Bulan[], titik: [], r: 0, rentang: "" };
-    // Proyeksi: 12 bulan dengan rata-rata Juli 2026
-    const kDess = hari.filter((h) => h.lengkap && h.k !== null).map((h) => h.k!);
-    const hujan = hari.filter((h) => h.hujan !== null).map((h) => h.hujan!);
-    const juli = {
-      dess: rata(kDess),
-      nasa: rata(hari.filter((h) => h.rasio !== null).map((h) => h.rasio!)),
-      hujan: hujan.length ? hujan.reduce((a, x) => a + x, 0) : null,
-      nDess: kDess.length,
-    };
-    const bulan: Bulan[] = BULAN.map((label) => ({ label, ...juli }));
+  const { harian, titik, r } = useMemo(() => {
+    if (!hari) return { harian: [] as Titik[], titik: [], r: 0 };
+    // Per hari Juli 2026; hari dengan data inverter < 22 jam tidak digambar untuk garis Dess
+    const harian: Titik[] = hari.map((h) => ({ label: String(Number(h.tanggal.slice(8, 10))), dess: h.lengkap ? h.k : null, nasa: h.rasio, hujan: h.hujan }));
     const titik = hari.filter((h) => h.lengkap && h.k !== null && h.rasio !== null).map((h) => ({ tanggal: h.tanggal, x: h.rasio!, y: h.k! }));
-    return { bulan, titik, r: korelasi(titik.map((t) => [t.x, t.y])), rentang: "pola Juli 2026" };
+    return { harian, titik, r: korelasi(titik.map((t) => [t.x, t.y])) };
   }, [hari]);
 
   return (
     <Card>
-      <CardTitle right={<span className="text-xs text-slate-500">{rentang} · Yogyakarta</span>}>Cuaca Setahun (Proyeksi Pola Juli 2026): Inverter vs Satelit NASA</CardTitle>
+      <CardTitle right={<span className="text-xs text-slate-500">1–31 Juli 2026 · Yogyakarta</span>}>Cuaca Juli 2026: Inverter vs Satelit NASA</CardTitle>
       {!hari ? (
         <Skeleton className="h-64 w-full" />
       ) : (
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-3">
           <div>
-            <p className="font-bold">Kecerahan langit per bulan</p>
-            <p className="mb-2 text-xs text-slate-500">Tiap bulan = rata-rata Juli 2026 · 1 = cerah penuh, &lt; 0,5 = mendung tebal</p>
+            <p className="font-bold">Kecerahan langit per hari</p>
+            <p className="mb-2 text-xs text-slate-500">Tanggal Juli 2026 · 1 = cerah penuh, &lt; 0,5 = mendung tebal</p>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={bulan} margin={{ top: 6, right: 24, left: 0, bottom: 0 }}>
+                <LineChart data={harian} margin={{ top: 6, right: 24, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
-                  <XAxis dataKey="label" {...sumbu} interval={2} />
-                  <YAxis domain={[0.4, 1]} ticks={[0.4, 0.6, 0.8, 1]} tickFormatter={(v: number) => fmt(v, 1)} width={36} {...sumbu} axisLine={false} />
+                  <XAxis dataKey="label" {...sumbu} interval={4} />
+                  <YAxis domain={[0, 1.1]} ticks={[0, 0.5, 1]} tickFormatter={(v: number) => fmt(v, 1)} width={36} {...sumbu} axisLine={false} />
                   <Tooltip content={<Tip />} cursor={{ stroke: "#94a3b8", strokeDasharray: "3 3" }} />
                   <Legend verticalAlign="top" align="right" height={26} iconType="circle" wrapperStyle={{ fontSize: 12 }} />
-                  <Line dataKey="dess" name="Inverter Dess (k)" stroke={DESS} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} isAnimationActive={false} connectNulls={false} />
-                  <Line dataKey="nasa" name="Satelit NASA" stroke={NASA} strokeWidth={2} dot={{ r: 4, strokeWidth: 2, stroke: "#fff" }} isAnimationActive={false} />
+                  <Line dataKey="dess" name="Inverter Dess (k)" stroke={DESS} strokeWidth={2} dot={{ r: 2.5, strokeWidth: 1, stroke: "#fff" }} isAnimationActive={false} connectNulls={false} />
+                  <Line dataKey="nasa" name="Satelit NASA" stroke={NASA} strokeWidth={2} dot={{ r: 2.5, strokeWidth: 1, stroke: "#fff" }} connectNulls={false} isAnimationActive={false} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
 
           <div>
-            <p className="font-bold">Curah hujan per bulan (mm)</p>
-            <p className="mb-2 text-xs text-slate-500">NASA POWER (MERRA-2) · tiap bulan = total hujan Juli 2026</p>
+            <p className="font-bold">Curah hujan per hari (mm)</p>
+            <p className="mb-2 text-xs text-slate-500">NASA POWER (MERRA-2) · tanggal Juli 2026</p>
             <div className="h-56">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={bulan} margin={{ top: 32, right: 24, left: 0, bottom: 0 }}>
+                <BarChart data={harian} margin={{ top: 32, right: 24, left: 0, bottom: 0 }}>
                   <CartesianGrid stroke="#e2e8f0" strokeDasharray="3 4" vertical={false} />
-                  <XAxis dataKey="label" {...sumbu} interval={2} />
+                  <XAxis dataKey="label" {...sumbu} interval={4} />
                   <YAxis width={40} {...sumbu} axisLine={false} />
                   <Tooltip content={<Tip satuan="mm" />} cursor={{ fill: "rgba(30,136,229,0.06)" }} />
-                  <Bar dataKey="hujan" name="Hujan" fill={NASA} maxBarSize={24} radius={[4, 4, 0, 0]} isAnimationActive={false} />
+                  <Bar dataKey="hujan" name="Hujan" fill={NASA} maxBarSize={12} radius={[4, 4, 0, 0]} isAnimationActive={false} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -159,7 +148,7 @@ export function CuacaSetahun() {
         </div>
       )}
       <p className="mt-3 text-xs text-slate-400">
-        Satu tahun dianggap berpola seperti Juli 2026 (basis Juli × 12 laporan C-501). Indeks langit k = daya panel Dess ÷ daya langit cerah (hanya hari
+        Indeks langit k = daya panel Dess ÷ daya langit cerah (hanya hari
         dengan data ≥ 22 jam). Rasio cerah NASA = radiasi nyata ÷ radiasi langit cerah satelit CERES. r = koefisien korelasi Pearson hari-hari Juli 2026: 1 = naik-turun
         persis bersamaan, 0 = tidak berhubungan.
       </p>
