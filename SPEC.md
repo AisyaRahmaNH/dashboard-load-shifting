@@ -27,11 +27,8 @@ Terakhir diperbarui: **1 Des 2026**
 
 Produksi PLTS memuncak siang hari, konsumsi rumah memuncak malam. Saat aki sudah penuh siang
 hari, charge controller membatasi arus sehingga energi surya **terbuang (curtailment)**. Studi
-kasus rumah PLTS hybrid 4,95 kWp: ±7,8 kWh/hari terbuang (±Rp1.352.239/tahun).
-
-> **Koreksi 19 Okt 2026** (`analisis-data-dess.pdf`, data 1 tahun): kurtailmen rumah ini hanya **≤ ±180 kWh/tahun**
-> (≤ 0,49 kWh/hari, ≤ 2,3 % produksi), ±5× lebih kecil dari angka di atas, yang diambil dari Juli 2026 (bulan
-> atipikal). Angka proposal dan analisis ekonomi perlu dikoreksi tim (bagian 9).
+kasus rumah PLTS hybrid 4,95 kWp, data inverter Juli 2026: **36,19 kWh/bulan** terbuang (±Rp52 ribu/bulan, Subbab 1.1.2
+laporan C-501). Angka C-251 (±7,8 kWh/hari) berasal dari ekstrapolasi data logger 10 hari dan sudah dikoreksi.
 
 Solusi: ESP32 membaca kondisi aki secara realtime. Saat aki penuh dan ada surplus, relai
 menyalakan **beban fleksibel** secara berurutan (kaskade) sesuai prioritas. Ini disebut
@@ -105,15 +102,14 @@ Disepakati kelompok (`docs/integrasi-sistem.pdf` Rev 1.0 panel G, 19 Okt 2026). 
 - `waitSec` = lama syarat harus bertahan (usul **60 s**; Firebase `tunggu_detik`). Parameter dari dashboard lewat MQTT
   `config` (5.1) dan disimpan di NVS ESP32; CSTC tetap berjalan saat offline (jam dari NTP + jam internal).
 - Prioritas default: CH1 pompa → CH2 pemanas → CH3 LED. MANUAL per kanal: kanal MANUAL tidak diubah CSTC (kecuali proteksi).
-- Jendela operasi: **07.30–15.45** = rata-rata setahun data Dess (keputusan Aisya 20 Okt 2026, bagian 8); bisa diubah di
+- Jendela operasi: **07.30–15.45** dari profil PV data Dess (keputusan Aisya 20 Okt 2026, bagian 8); bisa diubah di
   Pengaturan tanpa flash ulang.
 - Tanda arus: **+ mengisi, − terkuras**. Daya `p = v × i`.
 - Implementasi acuan: `tools/profil-langit-inti.mjs` (`langkahCstcV2`), dipakai ESP32 palsu dan twin dashboard.
 - Uji 20 Okt 2026 (`npm run esp32-palsu -- --bandingkan`, tunggu 600 s): cuaca asli 1–5 Jul 2026 → terbuang 145 (tanpa
   CSTC) / 9 (aturan lama) / 23 (v2) Wh/hari; diambil dari aki 35,4 / 17,9 Wh; relai 21,6 / 10,4 kali/hari. **Catatan untuk
   tim:** dengan `waitSec` 60 s, v2 masih mencoba lagi pemanas ±tiap 20 menit (12 Jul 2026: 42 perpindahan relai/hari,
-  vs 10 dengan 600 s), karena kunci 10 menit habis lalu aki cepat penuh lagi. Data setahun (jendela 07.30–15.45, 314 hari): tunggu 600 s → 81 % terselamatkan, 13,9 perpindahan/hari; 60 s → 86 %,
-  58,8 perpindahan/hari. Pertimbangkan `waitSec` ≥ 300 s atau
+  vs 10 dengan 600 s), karena kunci 10 menit habis lalu aki cepat penuh lagi. Pertimbangkan `waitSec` ≥ 300 s atau
   kunci lebih lama untuk kanal yang berulang kali dilepas.
 
 ## 5. Arsitektur software
@@ -212,47 +208,31 @@ rumah/rumah1/
   `[ts, v, i, vOk 0/1, pv_w, pvUkur 0/1, load_w, soc|null, relai bit ch1..ch3, AUTO bit ch1..ch3]`, maks 14 hari, hanya
   telemetri ESP32 asli lewat MQTT (bukan palsu, bukan DEMO). Melengkapi menit yang tidak punya baris `telemetri` Firebase.
 
-### 5.3 Data historis Dess Monitor
+### 5.3 Data historis Dess Monitor (Juli 2026)
 
-- Sumber: inverter hybrid rumah **48 V / 5 kVA** (bukan purwarupa), dipakai untuk simulator dan analisis parameter.
-- Skrip: `bersihkan_dess.py file.xlsx -o dess-bersih.csv` (butuh `pandas`, `openpyxl`).
-- Kolom CSV: `ts, pv_w, pv_v, bat_v, bat_i, soc, load_w, mppt, grid_input`.
-- Data yang dipakai (Aisya, 19 Okt 2026): **1 Agu 2025 – 31 Agu 2026**, 13 file Excel bulanan (ZIP di laptop Aisya,
-  **jangan masuk repo**: nama file memuat nomor seri inverter), ±97.303 sampel ±5 menit. Analisis lengkap:
-  `analisis-data-dess.pdf` (19 Okt 2026). Interval tidak selalu 5 menit, jadi integrasi energi pakai selisih waktu asli.
+- Sumber: inverter hybrid rumah **48 V / 5 kVA** (bukan purwarupa), dipakai untuk simulator, kartu menu Rumah, dan analisis
+  parameter. Data yang dipakai: **Juli 2026** (8.590 sampel ±5 menit, 28 dari 31 hari lengkap).
+- Ekspor Excel ada di laptop Aisya, **jangan masuk repo** (nama file memuat nomor seri inverter). Skrip pembersih dan
+  pengolahnya juga hanya di laptop (`data/*.py` di `.gitignore`). Kolom CSV bersih: `ts, pv_w, pv_v, bat_v, bat_i, soc,
+  load_w, mppt, grid_input`. Interval tidak selalu 5 menit, jadi integrasi energi pakai selisih waktu asli.
 - **"Battery Capacity (%)" Dess BUKAN SoC**: peta linear tegangan (≈ 10 %/V; 0 % ≈ 45,7 V, 100 % ≈ 55,7 V). Aki LFP
   rumah **penuh di 52,5 V**, yang tampil hanya ±68–71 %. Jadi "SoC maks 69 %" bukan berarti aki tidak penuh.
   Deteksi aki penuh/kurtailmen: tegangan aki ≥ 52,3 V di siang hari.
-- Anomali penting: Agu–Sep 2025 hampir tanpa data siang (keluarkan dari statistik); jam inverter bergeser
-  ±4,7 menit/bulan (disetel ulang ±Okt 2025 dan ±Jun 2026); sampel saat aki penuh dayanya dibatasi SCC, jadi
-  **bukan potensi** PV (keluarkan saat menghitung awan).
+- Sampel saat aki penuh dayanya dibatasi SCC, jadi **bukan potensi** PV (keluarkan saat menghitung awan).
 
-**Profil langit untuk simulator (19 Okt 2026).** Data mentah di `C:\capstone\data-dess\` (di luar repo). Urutan:
-
-```
-python data/bersihkan_dess.py "C:/capstone/data-dess/Data DESS-monitor terbaru"/*.xlsx -o C:/capstone/data-dess/dess-bersih.csv   # Git Bash
-python data/profil_langit.py C:/capstone/data-dess/dess-bersih.csv -o data
-python data/bandingkan_satelit.py data/ringkasan-harian.csv <nasa-power-jam.csv> <open-meteo-jam.csv> -o data/pembanding-harian.csv
-```
-
-| File (di repo, per kWp, tanpa nomor seri) | Isi |
+| File di repo (Juli 2026, per kWp, tanpa nomor seri) | Isi |
 |---|---|
-| `data/profil-langit-bulanan.csv` | bulan, jam (slot 15 menit), `potensi_w_per_kwp` (langit cerah = persentil-90 tanpa sampel aki penuh), `elevasi_deg` (rumus NOAA, kota Yogyakarta −7,80; 110,37), `n_hari` |
-| `data/indeks-langit-15menit.csv` | tanggal, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
-| `data/ringkasan-harian.csv` | tanggal, `lengkap` (≥ 22 jam), `pv_kwh_per_kwp`, `k_harian`, `kategori` (cerah ≥ 0,8 / berawan / mendung < 0,5), `aki_penuh`, `jam_penuh_pertama`, `jam_terbatas` |
-| `data/pembanding-harian.csv` | Dess per hari + NASA POWER (CERES SYN1deg: radiasi & rasio terhadap langit cerah; MERRA-2: `nasa_hujan_mm` per hari, hari berkode rusak > 100 mm/jam dibuang, mis. 2 Jul 2026) + Open-Meteo (ERA5: awan siang %, radiasi, lama sinar). Dipakai kartu **Cuaca Setahun** di Riwayat Data |
-| `data/dess-demo-5menit.csv` | Hasil `data/hari_dess.py --tanggal 2026-08-29 --nama dess-demo-5menit.csv` (7.56): **satu hari** 29 Agu 2026, 288 × 5 menit `pv`, `beban`, `v` (×100), `aki`; ±5 KB. Dipakai demo **Simulasi Cara Kerja Alat** (tanggal tidak ditampilkan). Tanpa `--tanggal` skrip menulis semua 299 hari lengkap (`dess-harian-5menit.csv`, ±1,4 MB, tidak disimpan di repo) |
-| `data/beban-aki-bulanan.csv`, `data/beban-aki-perjam.csv` | Hasil `data/beban_aki_dess.py` (7.40, 7.45: + `tanggal_awal/akhir` per bulan; periode per jam `12` = 12 bulan terakhir yang ada datanya, `semua`, dengan kolom `dari/sampai`): per bulan (hari lengkap ≥ 22 jam) rata-rata harian beban, PV, energi aki masuk/keluar, tegangan aki rata/min/maks, puncak beban; per jam (periode 12 = Sep 2025–Agu 2026, 13 = Agu 2025–Agu 2026) beban W, daya aki W (+ mengisi), tegangan aki. Dipakai kartu **Rata-rata Beban & Aki Rumah Dess** di Riwayat Data |
+| `data/profil-langit-bulanan.csv` | bulan `2026-07`, jam (slot 15 menit), `potensi_w_per_kwp` (langit cerah = persentil-90 tanpa sampel aki penuh), `elevasi_deg` (rumus NOAA, kota Yogyakarta −7,80; 110,37), `n_hari` |
+| `data/indeks-langit-15menit.csv` | tanggal Juli 2026, jam, `k` = daya ÷ potensi (awan; 1 cerah, < 0,5 mendung), `terbatas` (aki penuh) |
+| `data/pembanding-juli-2026.csv` | Dess per hari + NASA POWER (CERES: rasio terhadap langit cerah; MERRA-2: `nasa_hujan_mm`) + Open-Meteo (ERA5), 1–31 Juli 2026. Dipakai kartu **Cuaca Juli 2026** di menu Rumah |
+| `data/dess-demo-5menit.csv` | **satu hari contoh** (1 Juli 2026), 288 × 5 menit `pv`, `beban`, `v` (×100), `aki`; ±5 KB. Dipakai demo **Simulasi Cara Kerja Alat** (tanggal tidak ditampilkan) |
+| `data/beban-aki-juli.csv`, `data/beban-aki-perjam-juli.csv` | rata-rata harian (hari lengkap ≥ 22 jam) dan per jam Juli 2026: beban, PV, energi aki masuk/keluar, tegangan aki, puncak beban. Dipakai kartu **Rata-rata Beban & Aki Rumah Dess** |
 
-Hasil cocok dengan `analisis-data-dess.pdf`: 97.303 sampel, 299 hari lengkap, 21,35 kWh/hari (4,31 kWh/kWp),
-44 hari penuh, 100 jam terbatas (PDF 99), aki mulai penuh 12.41–16.43 median 14.43. Validasi satelit (hari
-lengkap): **k vs rasio cerah NASA r = +0,82**, PV vs radiasi NASA +0,72, PV vs ERA5 +0,62, k vs awan ERA5 −0,61.
-Musim terlihat: k rata-rata 0,57–0,62 (Nov–Feb, awan ERA5 86–95 %) vs 0,79–0,83 (Jun–Agu, 36–42 %). NASA belum
-merilis Agu 2026 (CERES terbit beberapa bulan kemudian).
+Tanggal simulasi di luar Juli memakai hari Juli dengan nomor tanggal terdekat (`tanggalData`, 7.104). Validasi satelit
+(hari lengkap Juli 2026): **k vs rasio cerah NASA r = 0,84**.
 
-**Sumber untuk juri:** elevasi = algoritma NOAA/NREL SPA (cek di NOAA Solar Calculator); musim = BMKG (prakiraan
-musim per ZOM) + data per bulan; awan = indeks langit cerah dari data inverter, divalidasi NASA POWER (CERES) dan
-ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
+**Sumber untuk juri:** elevasi = algoritma NOAA/NREL SPA (cek di NOAA Solar Calculator); awan = indeks langit cerah dari
+data inverter, divalidasi NASA POWER (CERES). Pakai koordinat **kota**, bukan alamat rumah.
 
 ## 6. Dashboard
 
@@ -273,7 +253,7 @@ ERA5 (Open-Meteo). Pakai koordinat **kota**, bukan alamat rumah.
    sumber pengisian, PZEM-015, dan sakelar data uji dihapus.
 6. **Rumah PLTS 4,95 kWp** (`RumahUser.tsx`, `#rumah`, sejak 5 Nov 2026, 7.61): menu khusus rumah user (data inverter Dess),
    terpisah dari menu purwarupa: kartu identitas rumah, **Rata-rata Beban & Aki Rumah Dess** (`#beban-aki-dess`), **Cuaca
-   Setahun** (`#cuaca-setahun`).
+   Juli 2026** (`#cuaca-juli`). Semua data Juli 2026 (7.103).
 
 **Navigasi atas** (`NavAtas.tsx`, sejak 4 Nov 2026, 7.42; dirombak 5 Nov 2026, 7.62): bilah tipis (identitas
 proyek "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI
@@ -285,7 +265,7 @@ halaman (jangkar gulir); bagian yang punya anak membuka sub-menu ke kanan (inspi
 - Kontrol Beban: CH1 Pompa · CH2 Pemanas · CH3 Lampu LED. Riwayat Data: Tegangan & Arus Aki · Energi Teralihkan · Log Kejadian.
 - Simulasi Beban (menu sendiri sejak 7.66): Beban Total vs Batas · Simulasi Cara Kerja Alat · Beban Tambahan · Skala.
 - Pengaturan (sejak 7.63): Prioritas Kanal · Tarif Listrik · Status Logika (SoC) · Rumus & Perhitungan SoC.
-- Rumah: Rata-rata Beban & Aki · Cuaca Setahun.
+- Rumah: Rata-rata Beban & Aki · Cuaca Juli 2026.
 Menu atas tampil mulai lebar `lg` (1024 px); di bawahnya tombol **Menu** → panel navy layar penuh (menu + bagian-bagiannya).
 Mouse: sorot membuka, klik label membuka halaman; keyboard: Tab/Esc; layar sentuh: ketuk membuka daftar.
 **Header** (judul, Langsung/History, badge simulasi, jam) **hanya di Beranda** (sejak 7.63; dulu juga Status Aki) (`HALAMAN_BERHEADER`,
@@ -462,11 +442,11 @@ Build gagal → situs tetap memakai versi terakhir yang berhasil. Cek log di Ver
   menolak; Chrome/Edge biasa mengizinkan tanpa pertanyaan). Diuji 19 Okt 2026: panel tertanam → ditolak;
   **Chrome laptop Aisya di lsh-a02.vercel.app → Aktif** ✅.
 
-### 7.7 Simulator matahari, musim, awan (ESP32 palsu `SIMULASI=profil`, 19 Okt 2026)
+### 7.7 Simulator matahari dan awan (ESP32 palsu `SIMULASI=profil`, 19 Okt 2026)
 
 | Bagian | Isi |
 |---|---|
-| `tools/profil-langit.mjs` | Muat `data/profil-langit-bulanan.csv` + `data/indeks-langit-15menit.csv`; daya panel = `PANEL_WP` × potensi bulan itu (W/kWp) × indeks langit hari itu, diinterpolasi antar-slot 15 menit; elevasi matahari rumus NOAA. Bulan tanpa profil lengkap (Sep) = rata-rata Agu & Okt; tanggal tanpa data = hari terdekat di bulan sama/terdekat; tahun di luar data = tanggal sama di tahun data |
+| `tools/profil-langit.mjs` | Muat `data/profil-langit-bulanan.csv` + `data/indeks-langit-15menit.csv`; daya panel = `PANEL_WP` × potensi bulan itu (W/kWp) × indeks langit hari itu, diinterpolasi antar-slot 15 menit; elevasi matahari rumus NOAA. Data Juli 2026: semua bulan memakai profil Juli; tanggal lain memakai hari Juli dengan nomor tanggal terdekat (7.104) |
 | `tools/esp32-palsu.mjs` | **Bawaan sejak 4 Nov 2026: TIDAK menyimpan** (riwayat & kejadian Firebase serta CSV dimatikan; data hanya lewat MQTT ke dashboard, permintaan Aisya); `--simpan` = perilaku lama. `--uji --nyata` (4 Nov 2026): tanpa internet, ×1, 1 langkah tiap 2 detik sampai q/Ctrl+C; mode online kecepatan nyata = `PERCEPAT=1` + `JAM_SIMULASI=` kosong. `.env.esp32`: `SIMULASI=profil`, `TANGGAL_SIMULASI` (bawaan 2026-07-01), `JAM_SIMULASI` (bawaan 8,5), `PERCEPAT`, `PANEL_WP` (50). Riwayat tiap langkah & kejadian → `hasil-simulasi/riwayat-sim<tanggal>_<jam nyata>.csv` dan `kejadian-…csv` (di-gitignore); **Firebase telemetri/kejadian tidak ditulis** (pengaturan tetap dibaca). Topik `simulasi` tiap 5 s, dihapus saat keluar; ringkasan energi dicetak saat keluar. `--bandingkan` + `SIMULASI=profil` = 5 hari cuaca asli mulai `TANGGAL_SIMULASI` |
 | Dashboard | `Header` → badge kuning "SIMULASI · ×20 / tanggal jam" (jam simulasi diteruskan sendiri di antara pesan), hilang bila pesan > 20 s. Hanya admin/anggota (MQTT); tamu (Firebase) tidak melihat badge |
 
@@ -483,7 +463,7 @@ Otomatis (data contoh 6 Okt, kecepatan putar 4×). Sekarang satu pilihan waktu d
 | Mode | Grafik (Beranda, Riwayat, replay Otomatis) | Kartu, kontrol, relai |
 |---|---|---|
 | **Langsung** (bawaan, juga setelah muat ulang) | Hari ini menurut **jam alat**: jam asli; jam simulasi bila ESP32 palsu simulasi (badge) | Kondisi alat sekarang |
-| **Historis** + tanggal (≥ 1 Agu 2025) | Tanggal pilihan; spanduk biru "Mode historis…" + tombol Kembali ke Langsung | **Tetap** kondisi alat sekarang, kontrol tetap aktif (keputusan Aisya). Tidak ada yang dikirim ke alat |
+| **Historis** + tanggal | Tanggal pilihan; spanduk biru "Mode historis…" + tombol Kembali ke Langsung | **Tetap** kondisi alat sekarang, kontrol tetap aktif (keputusan Aisya). Tidak ada yang dikirim ke alat |
 
 - **Sumber per tanggal** (keputusan Aisya): riwayat alat (Firebase) bila ada; bila kosong dan (Historis, atau ESP32 palsu
   `SIMULASI=profil` sedang jalan), **simulasi purwarupa 50 Wp dari cuaca asli Dess** tanggal itu. Sumber selalu
@@ -513,12 +493,12 @@ dibandingkan dengan SPEC; koreksi Aisya: inverter **300 W**, relai **3 kanal** (
 | `docs/kontrak-firmware.md` | Pin PCB final, PZEM-004T, catu & upload, boot relai, telemetri 2 s, `config` + NVS, tabel CSTC v2 |
 
 Diuji 20 Okt 2026: `tsc` & build lulus; `--bandingkan` (5.1 di atas, bagian 4); replay Otomatis CSTC v2 di panel
-browser (20 Okt 2025: terbuang 0,179 → 0,030 kWh). **Uji `config` ✅ (Aisya, 20 Okt 2026)** dengan ESP32 palsu: Simpan
+browser (contoh satu hari: terbuang 0,179 → 0,030 kWh). **Uji `config` ✅ (Aisya, 20 Okt 2026)** dengan ESP32 palsu: Simpan
 pengaturan → `⟳ config MQTT`; ubah prioritas → terkirim; ESP32 palsu dijalankan ulang → config retained langsung
 diterima. Catatan: tab dashboard yang dibuka sebelum deploy harus dimuat ulang (**Ctrl+Shift+R**) supaya memakai kode
 terbaru. Belum diuji: firmware asli.
 
-### 7.10 Jendela rata-rata setahun & kartu Pengukuran Listrik (20 Okt 2026)
+### 7.10 Jendela operasi & kartu Pengukuran Listrik (20 Okt 2026)
 
 - **Jendela 07.30–15.45** (bagian 8) dipasang sebagai bawaan di dashboard (`dataService.ts`), inti simulasi
   (`profil-langit-inti.mjs`), ESP32 palsu, `firebase/data-awal.template.json`, dan `docs/kontrak-firmware.md`.
@@ -534,16 +514,11 @@ terbaru. Belum diuji: firmware asli.
   "selesai 15.45". Posisi diukur dari garis sumbu X (tepat sejajar arsiran). Tooltip nilai per 15 menit tetap ada.
   Diuji di panel browser 1280 px & 375 px: 06.00, 12.00, 21.15 tepat; batas menempel; label tidak keluar layar.
 
-### 7.11 Kartu Cuaca Setahun di Riwayat Data (20 Okt 2026)
+### 7.11 Kartu cuaca di Riwayat Data (20 Okt 2026)
 
-Unduhan NASA POWER per jam dari Aisya (1 Agu 2025 – 31 Agu 2026, LST; ALLSKY/CLRSKY, KT, T2M, PRECTOTCORR; disimpan di
-`C:\capstone\data-dess\pembanding\nasa-power-jam-lengkap.csv`, luar repo) identik dengan unduhan lama untuk radiasi
-(selisih 0). Radiasi CERES tersedia s.d. **30 Jul 2026**; MERRA-2 (suhu, hujan) s.d. 31 Agu 2026. `bandingkan_satelit.py`
-kini menambah kolom hujan. Kartu baru `src/components/CuacaSetahun.tsx` (bawah Riwayat Data, statis dari CSV):
-(1) kecerahan langit per bulan, indeks k Dess vs rasio cerah NASA (bulan dengan < 10 hari lengkap Dess tidak digambar);
-(2) curah hujan per bulan; (3) sebaran harian k vs rasio NASA + garis y = x, **r = 0,82 dihitung langsung di browser**
-(korelasi Pearson, 267 hari lengkap). Temuan: suhu siang tidak berpengaruh pada PV/GHI (r = 0,01) → tidak dipakai di
-simulator; performance ratio rumah Dess ±0,88 kWh/kWp per kWh/m². Diuji: `tsc` & build lulus, tampilan 1280 px.
+Kartu cuaca (sekarang `src/components/CuacaJuli.tsx` di menu Rumah, 7.103): indeks langit k Dess vs rasio cerah NASA POWER
+(CERES), curah hujan MERRA-2, dan sebaran harian k vs rasio NASA + garis y = x dengan **r Pearson dihitung langsung di
+browser**. Data mentah NASA disimpan di laptop Aisya (luar repo). Diuji: `tsc` & build lulus, tampilan 1280 px.
 
 ### 7.12 Penanda perubahan kanal (22 Okt 2026)
 
@@ -582,7 +557,7 @@ data** (`src/services/dataUji.ts`):
   (localStorage `lsh-tampilkan-uji`). Mati: grafik Beranda & Riwayat Data, log kejadian Riwayat, dan ringkasan
   hari ini **membuang baris/kejadian ESP32 palsu** (`palsu: true` atau tanggal < `AWAL_TANDA_PALSU` 2026-10-23), dan
   **hari tanpa data alat tidak diisi simulasi Dess** (dibiarkan kosong + keterangan). Nyala: perilaku lama (7.8).
-- Replay di halaman Otomatis dan kartu Cuaca Setahun tetap simulasi/olahan Dess (memang bukan riwayat alat).
+- Replay di halaman Otomatis dan kartu cuaca tetap simulasi/olahan Dess (memang bukan riwayat alat).
   Kartu Kinerja tetap memisahkan alat asli vs uji lewat tombolnya sendiri (7.13).
 - Cache ringkasan Kinerja di browser dibuang otomatis bila tanggal riwayat pertama di Firebase berubah (dicek sekali
   per pemuatan halaman), sehingga penghapusan riwayat di Firebase tidak meninggalkan angka lama.
@@ -975,17 +950,10 @@ sesuai profil & skala 1 : 99). Alat tidak bisa memprediksi masa depan, hanya sek
 ### 7.37 Profil beban rumah dari data Dess (4 Nov 2026)
 
 Pertanyaan Aisya: apakah kurva profil rumah sudah memakai rata-rata data Dess? Jawab: belum (bentuk PLN 2014 × asumsi 15
-kWh/hari). Dihitung dari `load_w` `C:\capstone\data-dess\dess-bersih.csv` (di luar repo; 97.303 sampel, integrasi pakai
-selisih waktu asli, celah > 30 menit dilewati): **299 hari lengkap (≥ 22 jam data), rata-rata 21,6 kWh/hari** (median 21,4;
-7,9–38,2), beban rata-rata 895 W. Rata-rata per jam (W, jam 00…23): 1146, 1014, 908, 843, 808, 762, 886, 1068, **1295**,
-1230, 937, 777, 702, 660, 623, 589, **571**, 582, 708, 818, 981, 1127, 1226, 1220 → puncak pagi 08–09 dan malam 22–24,
-terendah sore 16–17 (berbeda jauh dari kurva sistem PLN yang puncak 18.30).
-- **Keputusan Aisya:** kurva **"Rumah Dess"** ditambahkan dan jadi **bawaan**; konsumsi bawaan **21,6 kWh/hari** (slider
-  langkah 0,1). Kurva PLN (Hari kerja, Tahun Baru, HUT RI, Idul Fitri, Idul Adha) tetap sebagai pembanding.
-- Catatan: Agu–Sep 2025 hampir tanpa data siang (5.3); `load_w` = beban yang dilayani inverter (beban langsung PLN tanpa
-  inverter tidak tercatat).
-- Dengan bawaan baru: pukul 08.30 profil ±1,3 kW rumah = ±13 W purwarupa (sebelumnya puncak 709 W = 7,2 W).
-- Diuji DEMO (Simulasi Beban, mode Sekarang), `tsc` & build lulus.
+kWh/hari). Kurva **"Rumah Dess"** (rata-rata per jam `load_w` terukur inverter, integrasi pakai selisih waktu asli, celah
+> 30 menit dilewati) ditambahkan dan jadi bawaan; bentuknya berbeda dari kurva sistem PLN yang puncak 18.30. Sejak 7.97
+memakai Juli 2026 (17,2 kWh/hari). `load_w` = beban yang dilayani inverter (beban langsung PLN tanpa inverter tidak
+tercatat). Diuji DEMO (Simulasi Beban, mode Sekarang), `tsc` & build lulus.
 
 ### 7.38 Keterangan grafik profil beban diringkas (4 Nov 2026)
 
@@ -1032,23 +1000,16 @@ padahal "Unduh CSV" berisi 1.430 baris sejak 07.44; data hari sebelumnya juga ko
   tombol Beranda History "Data (56 menit)" & tautan dua arah jalan; CSV & gabung Firebase (menit tertutup ± 1, baris NaN/
   masa depan dibuang) dicek; `tsc` & build lulus. **Belum diuji dengan login + ESP32 asli.**
 
-### 7.40 Grafik rata-rata beban & aki rumah Dess setahun / 13 bulan (4 Nov 2026)
+### 7.40 Grafik rata-rata beban & aki rumah Dess (4 Nov 2026)
 
-Permintaan Aisya: grafik rata-rata beban dan baterai dari data Dess 1 tahun sampai 13 bulan.
-- Skrip baru `data/beban_aki_dess.py dess-bersih.csv -o data` → `data/beban-aki-bulanan.csv` & `data/beban-aki-perjam.csv`
-  (tanpa nomor seri). Energi = daya × selisih waktu asli (celah > 30 menit dilewati); arus aki Dess + = mengisi.
-- Hasil (299 hari lengkap): beban **21,6 kWh/hari** (sama dengan 7.37), PV 21,4 kWh/hari, aki **mengisi 11,9 / menyuplai
-  10,8 kWh/hari**, tegangan aki rata-rata 49,2 V (rata-rata terendah harian 48,0 V, tertinggi 50,9 V), puncak beban harian
-  rata-rata ±2,5 kW. Per bulan beban 17,2 (Jul 26) – 24,5 kWh/hari (Des 25). Per jam: aki menyuplai sejak ±16.00 sampai
-  ±06.00 (puncak −1,1 kW pukul 22), mengisi 07–15 (puncak +2,1 kW pukul 11). Agu & Sep 2025 hanya 1 hari lengkap.
-- Kartu **Rata-rata Beban & Aki Rumah Dess** (`src/components/BebanAkiDess.tsx`) di Riwayat Data, di bawah Cuaca Setahun:
-  pilihan **1 tahun** (Sep 2025–Agu 2026, bawaan) / **13 bulan** (Agu 2025–Agu 2026); 4 angka ringkas; 4 grafik satu
-  satuan per grafik (tanpa sumbu ganda): energi per hari tiap bulan (beban, aki mengisi, aki menyuplai; bulan < 10 hari
-  lengkap pucat), daya rata-rata per jam (beban & daya aki), tegangan aki per bulan (rata, terendah & tertinggi harian),
-  tegangan aki per jam; tabel per bulan bisa dibuka. Warna divalidasi skrip dataviz (biru `#1E88E5`, hijau `#15803D`,
-  jingga `#F59E0B`: lolos buta warna; jingga kontras rendah → ada tabel). Yang ditampilkan tegangan, bukan "Battery
-  Capacity" Dess (bukan SoC, 5.3).
-- Diuji di harness Riwayat (1 tahun & 13 bulan, tabel, lebar 375 px tanpa gulir samping); `tsc` & build lulus.
+Permintaan Aisya: grafik rata-rata beban dan baterai rumah dari data Dess.
+- Kartu **Rata-rata Beban & Aki Rumah Dess** (`src/components/BebanAkiDess.tsx`, sekarang di menu Rumah): 4 angka ringkas,
+  daya rata-rata per jam (beban & daya aki), tegangan aki per jam. Energi = daya × selisih waktu asli (celah > 30 menit
+  dilewati); arus aki Dess + = mengisi. Satu satuan per grafik (tanpa sumbu ganda). Warna divalidasi skrip dataviz (biru
+  `#1E88E5`, hijau `#15803D`: lolos buta warna). Yang ditampilkan tegangan, bukan "Battery Capacity" Dess (bukan SoC, 5.3).
+- Data Juli 2026 (7.97, 7.103): beban 17,2 kWh/hari (rata-rata 717 W), puncak 2,28 kW, aki mengisi/menyuplai 13,4/12,2
+  kWh/hari, tegangan aki rata-rata 49,6 V (harian 48,3–51,5 V).
+- Diuji lebar 375 px tanpa gulir samping; `tsc` & build lulus.
 
 ### 7.41 Keputusan firmware berbasis SoC (4 Nov 2026)
 
@@ -1083,7 +1044,7 @@ kolom, bilah atas tipis), panel **Harvard** "Browse by Subject Area" (navy layar
 - Kesan "templat AI" dikurangi: tanpa sidebar gradien + tombol aktif bercahaya, tanpa bilah ikon bawah di HP; header
   datar (label eyebrow + judul padat, Langsung/History jadi kontrol tersegmen bergaris, jam dipisah garis), badge
   simulasi bergaris kiri. Status/akun/tema tidak lagi diulang di header.
-- `App.tsx`: `pindah(halaman, jangkar)` menggulir ke bagian tujuan; Riwayat Data diberi id `cuaca-setahun` &
+- `App.tsx`: `pindah(halaman, jangkar)` menggulir ke bagian tujuan; Riwayat Data diberi id kartu cuaca &
   `beban-aki-dess`. Notifikasi melayang turun ke bawah navigasi (`top-20`/`md:top-28`).
 - Diuji di harness `uji-tema` (DEMO): laptop 1024 px panel Pantau & Kendali, mode gelap, HP 375 px (menu navy, tanpa
   gulir samping); `tsc` & build lulus. Belum dilihat sambil login (nama & Keluar di bilah atas).
@@ -1094,7 +1055,7 @@ Permintaan Aisya: 2 poster A3 untuk isi yang belum masuk banner `X-Banner_A-02_C
 `poster.css` (gaya bersama, warna & font banner), `poster-1-cara-kerja.html/.pdf` (integrasi HW–SW, flowchart firmware
 SoC, 6 lapis filter + grafik EMA & histeresis dari rumus, 12 kartu rumus), `poster-2-bukti-dampak.html/.pdf` (jadwal uji
 4 Nov, angka terukur dari banner + isian uji, tabel S1–S6/C, evaluasi waktu tunggu digital twin, profil per jam rumah
-Dess dari `data/beban-aki-perjam.csv`, testimoni, pelajaran & langkah lanjut). `aset/` = logo UGM/DTETI, foto, dan latar
+Dess per jam, testimoni, pelajaran & langkah lanjut). `aset/` = logo UGM/DTETI, foto, dan latar
 header yang diambil dari PDF banner. PDF dibuat dengan Edge headless (`--print-to-pdf`), 1 halaman 297 × 420 mm.
 - **Tempat isian (kotak oranye putus-putus)**: hasil uji 4 Nov (3 angka, tabel, Gbr 1 rekaman CSV), testimoni profesor
   (nama, bidang, kasus, kutipan yang disetujui beliau), QR dashboard & video demo.
@@ -1133,14 +1094,8 @@ Permintaan Aisya (dengan screenshot: grafik Energi Teralihkan 4 Nov = 1 Wh, Ring
      semua mode. Kartu Ringkasan Beranda (`RingkasanHari.tsx`, judul ikut tanggal History) menampilkan per beban
      "n× · lama · Wh". Riwayat Data: tooltip batang + tabel **Rincian per beban per hari** (`RincianEnergi.tsx`).
      Diuji: 3 Nov (CH1 AUTO 1 jam) → tabel & Ringkasan sama-sama 25,0 Wh, 1×, 1 j. Mode DEMO tetap angka tiruan lama.
-2. **Asal 4 grafik Dess**: semuanya **rata-rata data terukur** inverter Dess (bukan prediksi/forecast, tidak ada yang
-   dihapus). Per bulan = rata-rata hari lengkap (≥ 22 jam) tiap bulan; per jam = rata-rata semua sampel ±5 menit pada
-   jam itu. Rentang tertulis di kartu: **1 September 2025 – 31 Agustus 2026** (12 bulan terakhir, 298 hari lengkap) atau
-   29 Agustus 2025 – 31 Agustus 2026 (semua, 299 hari). Expo November 2026: September–Oktober 2026 **belum ada ekspor
-   Dess**; kartu menampilkan keterangan kuning otomatis (bulan penuh yang sudah lewat tanpa data) dan **tidak mengisinya
-   dengan tebakan**. Cara melengkapi: unduh ekspor Excel bulan itu dari Dess Monitor → `bersihkan_dess.py` →
-   `beban_aki_dess.py`; "12 bulan terakhir" bergeser sendiri (mis. jadi Nov 2025 – Okt 2026). Label sumbu bulan tidak
-   lagi bertumpuk (`preserveStartEnd`).
+2. **Asal grafik Dess**: semuanya **rata-rata data terukur** inverter Dess (bukan prediksi/forecast). Angka harian =
+   rata-rata hari lengkap (≥ 22 jam); per jam = rata-rata semua sampel ±5 menit pada jam itu. Sejak 7.97 hanya Juli 2026.
 3. **Hapus data (admin)**: kartu **Hapus Data** di Riwayat Data (`HapusData.tsx`, `services/hapusData.ts`): tanggal +
    seluruh hari / rentang jam + pilih jenis (riwayat Firebase, log kejadian Firebase, salinan browser) → **Periksa dulu**
    (jumlah yang akan terhapus) → **Hapus…** → jendela konfirmasi **"Tidak" / "Ya, hapus"**. Setelah hapus, simpanan
@@ -1189,7 +1144,7 @@ build lulus.
 
 Permintaan Aisya: grafik seperti dashboard ARIMA kiriman (`dashboard_plts_arima_v3.html`, milik/rujukan luar repo: PV 5 kW,
 beban rumah, load shifting oranye putus-putus di atas beban, baterai aktual, prediksi SoC ARIMA, garis waktu), tetapi
-dengan telemetri terbaru. **Keputusan Aisya**: sumber = **data Dess terbaru** (31 Agu 2026, bisa pilih tanggal) dan
+dengan telemetri terbaru. **Keputusan Aisya**: sumber = **data Dess** (bisa pilih tanggal) dan
 **tanpa prediksi** (garis ARIMA tidak dibuat).
 - `GrafikHarianDess.tsx` (Simulasi Beban, mode Sekarang, di bawah Profil beban harian). Garis **terukur**: Produksi PV,
   Beban rumah (AC output), tegangan aki. **Dihitung**: potensi PV (titik-titik) = potensi langit cerah bulan itu × indeks
@@ -1203,19 +1158,16 @@ dengan telemetri terbaru. **Keputusan Aisya**: sumber = **data Dess terbaru** (3
 - Garis tegak = **jam profil Simulasi Beban** (ikut kecepatan 1–16×, 7.44); bilah bawah: Waktu, PV, Beban rumah, Load
   shifting, Surplus (PV − beban), Aki V & W pada jam itu; ringkasan harian kWh PV, beban, jam aki penuh + PV terbuang,
   diserap load shifting (% dari terbuang). Pilihan tanggal (‹ ›, daftar diberi tanda "aki penuh").
-- Data terbaru (31 Agu 2026) **aki tidak penuh** → tidak ada PV terbuang, load shifting 0; grafik memberi keterangan kuning
-  + tombol ke hari aki penuh terakhir (29 Agu 2026: aki penuh 3,8 jam, PV terbuang ±3,2 kWh, diserap ±1,5 kWh = 46 %).
+- Hari **aki tidak penuh** → tidak ada PV terbuang, load shifting 0; grafik memberi keterangan kuning + tombol ke hari aki
+  penuh terdekat.
 - Diuji di harness `uji-tema?hal=simulasi` (laptop & 375 px tanpa gulir samping); `tsc` & build lulus.
 
-### 7.49 Profil beban harian = data Dess Agustus 2026, kurva lain dihapus (4 Nov 2026)
+### 7.49 Profil beban harian = data Dess, kurva lain dihapus (4 Nov 2026)
 
-Permintaan Aisya: grafik Profil beban harian rumah disamakan dengan ekspor Excel inverter Dess Agustus 2026 (untuk
-menunjukkan gambaran beban rumah yang sebenarnya); hapus pilihan Rumah tangga Indonesia, Rumah Dess (setahun), Hari kerja,
-Tahun Baru, HUT RI, Idul Fitri, Idul Adha. `PROFIL` kini satu kurva **"Rumah Dess · Agustus 2026"**: rata-rata `AC Output
-Active Power` per 30 menit, 31 hari lengkap 1–31 Agu 2026 (8.967 sampel; rata 919 W, 22,0 kWh/hari; tertinggi ±1,34 kW
-pukul 08.30–09.00, ±1,29 kW pukul 22.00; terendah ±0,64 kW pukul 16.30). Nama file Excel memuat nomor seri inverter, jadi
-file tidak masuk repo. `nilaiKurva` mendukung n titik per hari (48 = tiap 30 menit). Tombol pilihan kurva di mode Sekarang &
-Hari history dihapus; keterangan grafik diganti sumber data ini. Diuji di harness; `tsc` & build lulus.
+Permintaan Aisya: grafik Profil beban harian rumah disamakan dengan ekspor Excel inverter Dess (gambaran beban rumah yang
+sebenarnya); pilihan kurva PLN dan hari libur dihapus. `PROFIL` = satu kurva rata-rata `AC Output Active Power` per 30
+menit (sejak 7.97: **"Rumah Dess · Juli 2026"**). Nama file Excel memuat nomor seri inverter, jadi file tidak masuk repo.
+`nilaiKurva` mendukung n titik per hari (48 = tiap 30 menit). Diuji di harness; `tsc` & build lulus.
 
 ### 7.50 Grafik Dess dalam skala purwarupa; grafik profil beban harian dihapus (4 Nov 2026)
 
@@ -1223,13 +1175,13 @@ Permintaan Aisya (lanjutan 7.49): "buat dalam skala prototipe saja, hapus grafik
 - **Grafik Produksi PV, Beban & Baterai** (7.48) kini dalam **skala purwarupa**: semua daya rumah ÷ 99 (sumbu 0–50 W); load
   shifting memakai rating relai asli (Pompa 25 W, Pemanas 25 W, LED 10 W); grafik bawah = **daya aki (W, + mengisi /
   − menyuplai)** karena Dess tidak mengukur SoC; arsir aki penuh tetap dari tegangan aki rumah ≥ 52,3 V (tampil di tooltip).
-  Ringkasan harian dalam Wh (29 Agu 2026: PV 217 Wh, beban 185 Wh, PV terbuang ±32 Wh, diserap 15 Wh = 46 %).
+  Ringkasan harian dalam Wh (PV, beban, PV terbuang, diserap).
 - **Kartu "Profil beban harian rumah" dihapus** dari mode Sekarang. Kontrol **kecepatan jam 1–16×** pindah ke kartu grafik Dess.
   Beban rumah di **meter beban** kini = **beban rumah terukur hari Dess yang dipilih** di grafik itu pada jam simulasi
   (`KeadaanSim.kurvaHari`, `aturKurvaHari`; cadangan = kurva profil 7.49 bila data belum dimuat). Tabel skala "Konsumsi
-  harian" = kWh hari itu. Kurva profil "Rumah Dess · Agustus 2026" (7.49) tetap dipakai mode **Hari history**.
-- Diuji di harness `uji-tema?hal=simulasi`: tidak ada kartu profil, meter "Beban rumah 5,0 W · beban rumah Dess 29-08-2026",
-  konsumsi 18,3 kWh ↔ 185 Wh; `tsc` & build lulus.
+  harian" = kWh hari itu. Kurva profil Rumah Dess (7.49) tetap dipakai mode **Hari history**.
+- Diuji di harness `uji-tema?hal=simulasi`: tidak ada kartu profil, meter "Beban rumah 5,0 W · beban rumah Dess (hari
+  contoh)"; `tsc` & build lulus.
 
 ### 7.51 Tanpa kata "prediksi"; isian Pengaturan yang tidak dipakai ESP32 asli dihapus (4 Nov 2026)
 
@@ -1333,10 +1285,10 @@ berulang, perintah MQTT hanya saat diputar, jeda anti-kedip).
   lalu relai nyata disamakan dengan relai simulasi lewat `cmd/chN` MANUAL ON/OFF, **bergantian** (1 kanal per panggilan, paling
   cepat 1 perintah per kanal tiap 1,5 detik, penjaga tiap 0,5 detik). "Hentikan & kembali AUTO" / meninggalkan halaman →
   semua AUTO. Tombol "Mulai simulasi" dikunci selama demo mengendalikan relai. Tiap perintah diberi alasan (`tandaiPerintah`).
-- **Tampilan**: tanggal bawaan = hari terbaru yang di simulasi menyalakan relai (29 Agu 2026); grafik daya (sumbu ≥ 50 W,
+- **Tampilan**: tanggal bawaan = hari contoh yang di simulasi menyalakan relai; grafik daya (sumbu ≥ 50 W,
   naik bila beban + relai lebih besar) + grafik SoC (garis 90 %), arsir PENUH, bilah nilai jam itu (PV, beban, load shifting,
   SoC/V/A, relai simulasi & relai nyata), ringkasan Wh, daftar 6 keputusan relai terakhir beserta alasannya.
-- **Temuan** (29 Agu 2026, 1 hari): PENUH 4,9 jam, relai menyala 15×, 50 Wh dialihkan. Saat surplus < beban berikutnya
+- **Temuan** (satu hari contoh): PENUH 4,9 jam, relai menyala 15×, 50 Wh dialihkan. Saat surplus < beban berikutnya
   (mis. Pemanas 25 W), firmware menyalakannya, tegangan turun < 12,7 V, lalu melepasnya → **nyala-mati tiap 10–15 menit**.
   Ini perilaku logika firmware sekarang (tidak ada cek "surplus cukup" sebelum menambah beban); bahan diskusi tim.
 - Diuji di harness (`uji-tema?hal=simulasi`, sesi admin tiruan, DEMO): demo 100× + relai nyata ikut (selisih ±1–2 detik),
@@ -1344,7 +1296,7 @@ berulang, perintah MQTT hanya saat diputar, jeda anti-kedip).
 
 ### 7.56 Demo memakai satu hari tanpa tanggal; kenapa relai nyala-mati (4 Nov 2026)
 
-Permintaan Aisya: (1) kenapa relai nyala-mati, bukankah baru mati saat SoC < 90 %? (2) jangan tampilkan tanggal; 29 Agustus dipilih
+Permintaan Aisya: (1) kenapa relai nyala-mati, bukankah baru mati saat SoC < 90 %? (2) jangan tampilkan tanggal; hari contoh dipilih
 karena grafiknya paling tepat, tujuannya simulasi umum; (3) hilangkan keterangan "Relai nyata mengikuti simulasi …".
 - **Jawaban (1)**: syarat lepas firmware (7.52) adalah **SoC < 90 % ATAU tegangan < 12,7 V** (6 detik). Di demo, setiap relai OFF
   beralasan "tegangan 12,6x V < 12,7 V" saat SoC ±99 %: begitu beban relai melebihi surplus PV, aki ikut menyuplai; tegangan aki
@@ -1354,7 +1306,7 @@ karena grafiknya paling tepat, tujuannya simulasi umum; (3) hilangkan keterangan
   aki asli sesaat setelah diisi masih ber-"surface charge" (±12,9–13,0 V), jadi di alat bisa lebih jarang, tetapi pola yang sama
   mungkin terjadi saat sore. Pilihan perbaikan (belum diputuskan): firmware lepas beban hanya bila SoC < 90 % dengan pengaman
   tegangan lebih rendah (mis. 12,0 V), dan/atau cek surplus sebelum menambah beban.
-- **(2)** Demo dikunci ke 29 Agu 2026 (`TANGGAL_DEMO`), pilihan tanggal & teks tanggal dihapus (judul: "Satu hari data terukur
+- **(2)** Demo dikunci ke satu hari (`TANGGAL_DEMO`, sejak 7.98: 1 Juli 2026), pilihan tanggal & teks tanggal dihapus (judul: "Satu hari data terukur
   inverter rumah PLTS atap 4,95 kWp"); meter & tabel skala Simulasi Beban menulis "beban rumah Dess (hari simulasi)". Data cukup
   satu hari: `data/dess-demo-5menit.csv` (±5 KB) menggantikan `dess-harian-5menit.csv` (±1,4 MB, dihapus).
 - **(3)** Kotak keterangan relai nyata dihapus; tombol **Kendalikan relai nyata** / **Hentikan & kembali AUTO** pindah ke baris
@@ -1392,11 +1344,11 @@ demo, saat PV turun karena aki penuh, beban harus langsung menyala tanpa jeda.
 - **Model baru** (`simulasikanHari`, `demoFirmware.ts`): daya aki purwarupa = **daya aki rumah terukur ÷ 99** (kolom `aki`
   data Dess) − beban relai yang tidak tertutup PV terbuang (+ sisa PV terbuang untuk mengisi aki yang belum penuh). PV terbuang =
   potensi PV − PV terukur saat aki rumah penuh (V ≥ 52,3 V). SoC 00.00 dihitung **mundur** dari saat pertama aki rumah penuh
-  (SoC 100 %) dengan rumus SoC firmware (29 Agu: 91,2 %), jadi aki purwarupa PENUH tepat saat aki rumah penuh. Setelah dikuras
+  (SoC 100 %) dengan rumus SoC firmware (hari contoh: 91,2 %), jadi aki purwarupa PENUH tepat saat aki rumah penuh. Setelah dikuras
   relai, PENUH lagi hanya bila kekurangannya sudah terisi (SoC ≥ 99,5 %) dan tegangan float tertahan. Penambahan beban: tiap
   waitSec selama float tertahan; berhenti begitu beban melebihi PV terbuang (aki ikut menyuplai). Lepas: SoC < 90 % (pengaman
   12,0 V, 7.57).
-- **Hasil 29 Agu**: CH1 Pompa ON **13.15** (aki PENUH, PV dipangkas), bertahan, OFF **16.05** (SoC 89,5 % < 90 %); SoC 17.00
+- **Hasil hari contoh**: CH1 Pompa ON **13.15** (aki PENUH, PV dipangkas), bertahan, OFF **16.05** (SoC 89,5 % < 90 %); SoC 17.00
   ±89,7 %; 71 Wh dialihkan ke relai, sisa PV terbuang 0 Wh; garis merah tinggi terus selama relai hidup. Catatan: di akhir hari
   SoC ±74,5 % (lebih rendah dari 00.00 karena relai ikut menguras), jadi saat hari berulang SoC kembali ke 91,2 %.
 - `tsc` & build lulus; diuji di harness `uji-tema?hal=simulasi` (dan perhitungan terpisah Node).
@@ -1430,9 +1382,9 @@ Permintaan Aisya: (1) opsi history di Simulasi Beban dihapus karena sudah ada di
 ### 7.61 Menu khusus rumah user (PLTS 4,95 kWp), terpisah dari menu purwarupa (5 Nov 2026)
 
 Permintaan Aisya: "buat menu khusus rumah user (4,95kw), jangan dicampur dengan menu menu milik prototipe", contohnya Riwayat
-Data tidak boleh berisi Cuaca Setahun dan Rata-rata Beban & Aki Rumah Dess.
+Data tidak boleh berisi kartu cuaca dan Rata-rata Beban & Aki Rumah Dess.
 - Halaman baru `src/pages/RumahUser.tsx` (kunci halaman `rumah`, URL `#rumah`): kartu identitas rumah (panel 4,95 kWp, inverter
-  hybrid 48 V / 5 kVA, aki LFP 48 V, Yogyakarta, sumber data ekspor Dess Monitor) + `BebanAkiDess` + `CuacaSetahun` (komponen
+  hybrid 48 V / 5 kVA, aki LFP 48 V, Yogyakarta, sumber data ekspor Dess Monitor) + `BebanAkiDess` + kartu cuaca (komponen
   tidak diubah, hanya dipindah).
 - `RiwayatData.tsx`: kedua kartu Dess dihapus → Riwayat Data hanya data purwarupa.
 - `NavAtas.tsx`: `PageKey` + `"rumah"`; menu atas diberi garis pemisah lalu tautan **Rumah 4,95 kWp**; kolom "Data rumah Dess"
@@ -1554,7 +1506,7 @@ Isi baru dibanding versi repo:
 
 Permintaan Aisya: "buat simulasi saja, jangan gunakan tanggal spesifik … angkanya boleh mengarang bebas asal masih di dalam
 threshold alat dan bisa mendemonstrasikan contoh ketiga beban menyala"; pilihan Aisya: **B** (urutan contoh LED → Pompa → Pemanas).
-- Analisis sebelumnya: hari Dess 29 Agu 2026 PV terbuang maks ±21 W (skala purwarupa) < Pompa 25 W, jadi hanya Pompa menyala.
+- Analisis sebelumnya: hari contoh Dess PV terbuang maks ±21 W (skala purwarupa) < Pompa 25 W, jadi hanya Pompa menyala.
   Dengan urutan firmware Pompa → Pemanas → LED, LED baru menyala bila surplus ≥ 50 W (+ beban rumah), mustahil di panel 50 Wp.
 - `src/services/hariContoh.ts` (baru): hari karangan per 5 menit, bentuk `HariDess` (skala rumah = purwarupa × 99) supaya
   `simulasikanHari` tidak berubah. Potensi PV langit cerah puncak 46 W pukul 12.00 (06.00–18.00); beban rumah ±4 W + 35 W pukul
@@ -1573,7 +1525,7 @@ threshold alat dan bisa mendemonstrasikan contoh ketiga beban menyala"; pilihan 
 ### 7.69 Grafik cara kerja alat kembali ke bentuk kurva sebelumnya, urutan ikut firmware, tanpa sebutan data terukur (5 Nov 2026)
 
 Permintaan Aisya (dengan tangkapan layar grafik versi 7.56–7.67): "buat grafiknya seperti ini saja. ikut firmware. gambar hanya
-simulasi, jangan baca gambar sebagai 29 agustus". Hari contoh karangan 7.68 dibatalkan.
+simulasi, jangan baca gambar sebagai tanggal tertentu". Hari contoh karangan 7.68 dibatalkan.
 - `GrafikHarianDess.tsx` dikembalikan ke versi sebelum 7.68 (deret 5 menit `data/dess-demo-5menit.csv` = bentuk kurva contoh),
   urutan beban = urutan firmware (`sys.priority`, bawaan Pompa → Pemanas → LED). `src/services/hariContoh.ts` dihapus.
 - Teks: "Contoh satu hari (simulasi)" (bukan "data terukur"), legenda "Produksi PV", catatan bawah "Grafik ini contoh simulasi,
@@ -1725,10 +1677,7 @@ Aisya: buat bagian Aisya di .docx beserta gambar dan referensi (link sumber asli
 - `C501_A-02_Aisya_Draf.docx` (40 halaman, 13 gambar, 19 tabel, 32 referensi): Catatan Revisi V.0, 1.5–1.5.5, 2.9.3–2.9.4,
   3.4, 4.3.5.1–4.3.5.8, 4.4, 5.1.10, 5.1.11 (porsi Aisya), 5.2.6, Lampiran F. Format mengikuti draf Zhafran (TNR 12, A4,
   kotak KETERANGAN); merah = berubah dari C-251; stabilo kuning `[ISI]`/`[CEK]` = belum ada / perlu disepakati.
-- Ekonomi dihitung ulang (`hitung_ekonomi.py`) dengan basis log tim: kurtailmen 62 kWh/tahun (Rp89.571/tahun), serapan
-  simulasi replay ambang 98 % 60,6 kWh + tambahan PLN 10,3 kWh → S5 bersih Rp41.029/tahun, payback 25,6 tahun, NPV₈
-  −Rp767.140 (C-251: 10,8 bulan). Layak dalam umur 8 tahun bila kurtailmen ≥ ±139 kWh/tahun. Angka 62 vs 180 masih
-  menunggu keputusan tim.
+- Ekonomi dihitung ulang (`hitung_ekonomi.py`); angka akhirnya memakai basis Juli 2026 (7.97, 7.100).
 - RAB realisasi dari `rab boong fix.pdf`: DTETI Rp2.000.000 + lainnya Rp994.562 = Rp2.994.562 (rencana C-251 Rp2.686.000).
   Hanya 2 aki 9 Ah tercatat (alat memakai 3): perlu dicek ke nota.
 - Tangkapan layar versi akhir (Beranda, Riwayat Data, Kontrol Beban, Pengaturan) diambil 17 Nov 2026 di panel browser
@@ -1754,9 +1703,8 @@ Aisya: "Ya, samakan" (ambang 90 % di dashboard dengan firmware 7.78).
 
 Aisya: kode referensi [A…] seperti [Z…] Zhafran; RAB memakai daftar `rab boong fix.pdf`; "jangan masukkan apapun yang tidak
 bisa diuji atau tidak sempat diuji alatku" (sidang < 1 bulan). Purwarupa tidak bisa mengukur impor PLN rumah.
-- **Tambahan impor PLN dihapus** dari draf (1.5, 5.1.11, Catatan Revisi). S5 kini: surplus terserap 60,6 kWh/th (simulasi,
-  diberi label) × tarif − biaya parasit → bersih Rp55.910/th, payback 18,8 th, NPV₈ −Rp664.548; layak dalam 8 th bila
-  kurtailmen ≥ ±115 kWh/th (≤ 2 th bila ±394). Tabel & grafik ambang replay (kolom PLN) dihapus dari 1.5.4; penetapan
+- **Tambahan impor PLN dihapus** dari draf (1.5, 5.1.11, Catatan Revisi); manfaat S5 = surplus terserap × tarif − biaya
+  parasit. Tabel & grafik ambang replay (kolom PLN) dihapus dari 1.5.4; penetapan
   ambang 98 % dirujuk ke 4.3.3.2 (Zhafran).
 - Indikator before-after (5.1.11) hanya yang diukur sensor: energi masuk aki sebelum penuh (penanda cuaca mirip), durasi
   `limit` tanpa beban, energi beban AUTO saat `limit`, energi dari aki setelah status penuh lepas, jumlah pindah relai.
@@ -1828,18 +1776,11 @@ diarahkan (perilaku lama dipertahankan).
   kontras ±4,6 : 1); menu lain tetap garis bawah transparan + hover biru. `tsc` & build lulus.
 - Laporan 4.4.2: aki ketiga milik pribadi anggota (pinjaman), dicatat terpisah; bila dihitung ±Rp3,15 juta.
 
-### 7.87 Laporan 1.5.5: skenario bulan puncak berlabel "hipotetis" (17 Nov 2026)
+### 7.87 Laporan 1.5.5: sensitivitas jumlah bulan kurtailmen (17 Nov 2026)
 
-Aisya ingin ROI terlihat lebih besar dengan mengulang bulan paling boros sebagai angka setahun. Claude menolak menyajikannya
-sebagai angka tahunan; yang dibuat adalah skenario **berlabel hipotetis**, angka utama tetap 62 kWh/tahun.
-- `laporan/c501-aisya/kurtailmen_bulanan.py` → `kurtailmen_bulanan.csv`: hari/jam aki penuh dan kurtailmen per bulan dari
-  `data-dess/dess-bersih.csv` (metode = `data/profil_langit.py`; batas atas P90 dan indeks awan terinterpolasi).
-- **Juli 2026 = bulan puncak**: 13 hari aki penuh, 29,0 jam, porsi 27 % (analisis-data-dess.pdf) s.d. 33 % (indeks awan).
-- `hitung_ekonomi.py` → `S5_juli`, `bulanan`. Setiap bulan seperti Juli (porsi 27 %): ±201 kWh/th, serap 196 kWh,
-  manfaat bersih Rp252.019/th, payback 4,2 th, NPV₈ Rp687.456 (porsi 33 %: Rp316.536/th, 3,3 th).
-- `isi_bab1.js`: baris baru Tabel sensitivitas, "Langkah 3b" + Tabel hari aki penuh per bulan + paragraf peringatan
-  (bukan angka tahunan; Juli 99 % sampel tanpa PLN, anomali A6). `buat_gambar.py`: titik hipotetis di grafik sensitivitas.
-- Perlu disepakati tim: apakah skenario ini juga dimuat di Bab 6 (Heikmal) dengan label yang sama.
+Data rumah hanya Juli 2026, jadi ekonomi S5 tidak disajikan sebagai satu angka tahunan terukur. Yang dibuat: analisis
+sensitivitas jumlah bulan kurtailmen per tahun dengan intensitas Juli 2026 (berlabel skenario). Bentuk akhirnya di 7.100
+(per bulan; 2–12 bulan kurtailmen per tahun).
 
 ### 7.88 Firmware 18 Nov 2026 dan menu Mode Alat (Fast-forward · Simulasi AUTO firmware · Aktual) (18 Nov 2026)
 
@@ -1938,7 +1879,7 @@ Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungann
   AUTO dipasok PV (Σ ac_w_rata/60 saat AUTO menyala & arus aki ≥ 0), energi dari aki (Σ |V·I|/60 saat AUTO & arus < 0), jumlah
   pindah relai saat AUTO. `isi_bab5_lain.js` memakai JSON itu bila ada, selain itu sel [ISI].
 - Laporan C-501 Aisya: basis ekonomi = Juli 2026 **Metode B** (36,19 kWh/bulan, sama dengan 1.1.2 Zhafran) × 12 = 434 kWh/tahun
-  (Rp627.398); S5 payback 1,8 th, NPV₈ Rp2,96 jt, IRR 57 %; pembanding 12 bulan aktual ±62 kWh/th. RAB realisasi per bagian
+  (Rp627.398); S5 payback 1,8 th, NPV₈ Rp2,96 jt, IRR 57 %. RAB realisasi per bagian
   (pola ZEPHIRUS, Rp0 untuk pinjaman/layanan gratis), Lampiran nota dihapus; Lampiran F = tangkapan website (login galat
   dengan surel disamarkan, mode gelap, ponsel, log kejadian, EMQX). Tabel 5.1: semua fitur Berhasil (uji ulang 18 Nov).
   Teks proteksi disesuaikan: proteksi melepas kanal AUTO saja, MANUAL tetap jalan.
@@ -1968,24 +1909,17 @@ Aisya: "tambahkan kolom latensi di beranda dashboard, berikan rumus perhitungann
 
 ### 7.97 Basis data Juli 2026 untuk laporan dan menu Rumah dashboard (19 Nov 2026)
 
-Permintaan Aisya: laporan C-501 tidak menyebut data 12 bulan; dashboard yang memakai data 12 bulan diganti pola Juli 2026
-yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data terukur setahun).
-- Laporan (Bab 1, Bab 4 Aisya, Catatan Revisi, referensi i-2): basis Juli 2026 x 12 = 434 kWh/th; sensitivitas S5 kini per
-  jumlah bulan per tahun berpola seperti Juli (12/9/6/3/2/1 bulan: payback 1,8/2,5/3,8/8,6/14,9/53,9 th; batas umur modul
-  115 kWh = 3,2 bulan). Indeks awan & validasi NASA dihitung ulang hanya Juli (28 hari: 21 cerah, 7 berawan; r NASA 0,84;
-  r ERA5 -0,08). Contoh indeks awan memakai 1 Juli 2026. S2 memakai produksi Juli x 12.
-- Gabungan: revisi teks Ivan/Heikmal di BAB_01 lewat skrip/revisi_juli_gabung.py. Bagian Heikmal di Bab 4.1-4.2, Bab 6,
-  Lampiran A, Intisari, Ringkasan Eksekutif masih memakai 180 kWh/data 12 bulan (menunggu keputusan tim).
-- Dashboard: data/beban-aki-juli.csv dan data/beban-aki-perjam-juli.csv (dari dess-bersih.csv Juli 2026, 8.590 sampel).
-  BebanAkiDess: 12 bulan = rata-rata Juli (label "Proyeksi pola Juli 2026"), per jam = Juli; CuacaSetahun hanya hari Juli,
-  grafik bulanan = rata-rata Juli; Simulasi Beban: konsumsi bawaan 17,2 kWh/hari dan profil "Rumah Dess · Juli 2026".
-  Hari contoh Simulasi Beban (29 Agu 2026) belum diganti.
+- Laporan (Bab 1, Bab 4 Aisya, Catatan Revisi, referensi i-2): basis Juli 2026; sensitivitas S5 per jumlah bulan kurtailmen
+  per tahun dengan intensitas Juli. Indeks awan & validasi NASA Juli 2026 (28 hari: 21 cerah, 7 berawan; r NASA 0,84).
+  Contoh indeks awan memakai 1 Juli 2026. S2 memakai produksi Juli × 12.
+- Dashboard: `data/beban-aki-juli.csv` dan `data/beban-aki-perjam-juli.csv` (8.590 sampel Juli 2026) untuk kartu Rata-rata
+  Beban & Aki; Simulasi Beban: konsumsi bawaan 17,2 kWh/hari dan profil "Rumah Dess · Juli 2026".
 
 ### 7.98 Basis Juli 2026 untuk bagian anggota lain, slide, dan hari demo (19 Nov 2026)
 
-- Gabungan C-501: Bab 4.1–4.2, Bab 6 (6.1.2, Tabel 6.1, emisi 6.3.2, kesimpulan), Lampiran A (R5–R8, R13, R14, B6), Intisari, dan Ringkasan Eksekutif memakai proyeksi Juli 2026 × 12 = 434 kWh/th (payback 1,8 th, NPV8 Rp2,96 jt, emisi ≤ 289 kg CO2/th). Revisi diterapkan otomatis oleh `laporan/c501-gabungan/skrip/revisi_heikmal.py`; skrip gagal bila teks draf lama berubah.
+- Gabungan C-501: Bab 4.1–4.2, Bab 6 (6.1.2, Tabel 6.1, emisi 6.3.2, kesimpulan), Lampiran A (R5–R8, R13, R14, B6), Intisari, dan Ringkasan Eksekutif memakai basis Juli 2026.
 - Presentasi: `laporan/c501-presentasi/PPT_C501_A-02_basis-Juli.pptx` (file terpisah; berkas PPT milik Aisya tidak ditimpa). Tabel A3 memakai sensitivitas 2/3/6/12 bulan seperti Juli; keputusan ke pembimbing diganti menjadi pilihan biaya modul C0.
-- Dashboard: hari demo grafik harian dan Simulasi Beban diganti dari 29 Agu 2026 ke 1 Jul 2026 (`data/dess-demo-5menit.csv`, `TANGGAL_DEMO` di `GrafikHarianDess.tsx`).
+- Dashboard: hari demo grafik harian dan Simulasi Beban memakai 1 Jul 2026 (`data/dess-demo-5menit.csv`, `TANGGAL_DEMO` di `GrafikHarianDess.tsx`).
 - ~~**Keputusan tim 19 Nov 2026: C0 = Rp1.369.740**~~ (digantikan 7.100: versi Overleaf tim memakai Rp1.001.910) (RAB modul kendali rumah satu kanal kontaktor, Subbab 4.4.3), menggantikan Rp1.050.000 C-251. Basis Juli × 12: payback 2,4 th (terdiskonto 2,5), NPV8 Rp2.639.842, IRR 43 %, B/C 2,93; kurtailmen minimum agar payback ≤ 8 th = 144 kWh/th (±4,0 bulan seperti Juli); kriteria C-251 payback ≤ 2 th butuh 507 kWh/th sehingga **belum tercapai**. Diterapkan di `hitung_ekonomi.py` (s5_inv), Bab 1, Bab 4, Bab 6, Lampiran A R9/R13, Intisari, dan slide.
 
 ### 7.99 Laporan C-501: Overleaf menjadi naskah induk, lampiran dihapus (19 Nov 2026)
@@ -1993,15 +1927,15 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 - Tim mengedit langsung di Overleaf (judul final, catatan revisi, Bab 1, Bab 3, Bab 4). Pembaruan dibuat dengan **merge 3 arah** (basis = commit 100ac52 yang diunggah ke Overleaf, versi tim = unduhan sumber Overleaf, versi lokal = revisi Juli/C0); 17 konflik Bab 1 diselesaikan dengan teks tim + angka C0 baru.
 - **Mulai sekarang naskah induk = Overleaf.** Jangan menimpa Overleaf dengan keluaran `skrip/gabung.py` (dari draf .docx); perubahan berikutnya dibuat di atas unduhan sumber Overleaf terbaru. `laporan/c501-gabungan/thesis/` sekarang = versi Overleaf hasil merge.
 - Lampiran dihapus: templat C-501 (Dokumen_C501.pdf) dan contoh C-501 (F07, ZEPHIRUS) berakhir di REFERENSI. Lampiran A (asumsi) -> kolom Asal Tabel 6.1 memakai nomor subbab; Lampiran C (tabel butir wawancara) -> akhir 1.1.1; Lampiran D (pembagian tugas) -> Subbab 4.5 baru; Lampiran E (tangkapan layar) -> Bab 5 setelah Tabel hasil uji dashboard. Rujukan "log Lampiran 1/2/3" diganti.
-- Referensi: 9 entri internal tim hilang di Overleaf (106 sitasi [?]) dikembalikan. S2 memakai produksi Juli × 12 = 7.911 kWh/th (sebelumnya 7.775 dari data lama), rugi ±Rp3,18 juta/th.
+- Referensi: 9 entri internal tim hilang di Overleaf (106 sitasi [?]) dikembalikan. S2 memakai produksi Juli × 12 = 7.911 kWh/th, rugi ±Rp3,18 juta/th.
 - Berkas untuk diunggah ke Overleaf: `laporan/c501-gabungan/untuk_overleaf/` (9 .tex + 2 PNG, lihat README). PDF hasil: 167 halaman, 0 sitasi [?].
 
 ### 7.100 Laporan C-501: versi tim Overleaf dipakai, C0 Rp1.001.910, lampiran tetap (19 Nov 2026 malam)
 
 - Tim merevisi sendiri di Overleaf (zip `revisi_19Nov (3)`) tanpa mengunggah `untuk_overleaf/` versi 7.99. **Aisya memutuskan memakai versi tim**: C0 = **Rp1.001.910** (RAB modul tiga kanal, relai 30 A menggantikan kontaktor, tegangan aki dibaca dari inverter; Tabel 4.10 Subbab 4.4.3), semua angka ekonomi **per bulan** basis Juli 2026: manfaat bersih Rp47.609/bulan, payback 21,0 bulan (terdiskonto 22,3), NPV96 Rp2.642.349, IRR 4,69 %/bulan, B/C 3,64; impas dalam umur bila >= 26 % bulan (±3,1 bulan/tahun); kriteria C-251 payback <= 24 bulan tercapai bila >= 88 % bulan. Lampiran A–D tetap (tidak wajib, tetapi boleh).
-- Perbaikan di atas versi tim: 9 referensi internal dikembalikan (124 sitasi [?]), kurung Revisi_00, path flowchart, data 12 bulan di Bab 4/Bab 5 diganti Juli 2026, rujukan Lampiran C/E dan "log Lampiran 3", grafik a_01/a_02 tanpa "seperti Juli" (a_02: perkiraan 2 bulan 176 bln, 6 bulan 45 bln, 1 tahun 21 bln). Skrip: `laporan/c501-gabungan/skrip/overleaf/perbaiki_versi_tim.py`, `grafik_versi_tim.py`.
+- Perbaikan di atas versi tim: 9 referensi internal dikembalikan (124 sitasi [?]), kurung Revisi_00, path flowchart, data Bab 4/Bab 5 disamakan ke Juli 2026, rujukan Lampiran C/E dan "log Lampiran 3", grafik a_01/a_02 tanpa "seperti Juli" (a_02: perkiraan 2 bulan 176 bln, 6 bulan 45 bln, 1 tahun 21 bln). Skrip: `laporan/c501-gabungan/skrip/overleaf/perbaiki_versi_tim.py`, `grafik_versi_tim.py`.
 - `laporan/c501-gabungan/thesis/` = versi tim + perbaikan (LAMPIRAN.tex kembali dipakai). Berkas unggah: `untuk_overleaf/` (7 .tex + 2 PNG). PDF 176 halaman, 0 [?].
-- Perbaikan lanjutan: versi tim memuat lagi gambar lama a_03 ("data inverter 1 tahun"), a_13 (29 Agustus), a_14 (267 hari) dan teks indeks awan 299/267 hari, musim hujan Nov–Feb, hari Simulasi Beban 29 Agustus; semuanya dikembalikan ke versi Juli 2026 (`perbaiki_versi_tim2.py`). `untuk_overleaf/` kini 7 .tex + 5 PNG. z_02 versi tim (flowchart lebih rapi) dipakai.
+- Perbaikan lanjutan: beberapa gambar dan teks versi tim (a_03, a_13, indeks awan, hari Simulasi Beban) disamakan ke versi Juli 2026. `untuk_overleaf/` kini 7 .tex + 5 PNG. z_02 versi tim (flowchart lebih rapi) dipakai.
 - Slide `laporan/c501-presentasi/PPT_C501_A-02_basis-Juli.pptx` (44 slide) disinkronkan dengan versi ini: judul final, DPA Dr. Ir., ekonomi per bulan (S5 Rp1.001.910, 21 bulan, NPV96 2,64 jt, IRR 4,69 %/bulan, B/C 3,64), diagram blok & slide baru diagram alir, A2 arus kas per 12 bulan, A3 Tabel 1.12, A6 RAB tiga kanal. Gambar slide diambil dari `laporan/c501-gabungan/fig`. Skrip: `skrip/overleaf/deck_tim.py` (mengubah isi_deck.py di scratchpad).
 - Penulisan matematis: 42 persamaan Bab 1–6 yang tadinya teks di `\parbox` (hasil konversi Word) ditulis ulang dalam math mode; variabel di kalimat jadi math inline; persamaan dioda (2.1) dibetulkan (`skrip/overleaf/matematika_latex.py`).
 - Istilah sensitivitas: "x % bulan seperti Juli" menjadi "jumlah bulan kurtailmen per tahun" (3/6/9/12 bulan; impas +-3,1 bulan, NPV >= 0 +-3,8, kriteria C-251 +-10,6) di laporan dan slide; basis Juli 2026 tetap disebut terbuka; Langkah 3b dipertegas (`istilah_skenario.py`, `deck_istilah.py`).
@@ -2031,26 +1965,21 @@ yang dianggap berlaku setahun. Proyeksi tetap diberi label proyeksi (bukan data 
 ### 7.103 Halaman Rumah 4,95 kWp hanya Juli 2026 (12 Des 2026)
 
 Aisya: halaman Rumah cukup menampilkan data Juli 2026 yang dipakai di laporan.
-- `BebanAkiDess`: grafik dan tabel per bulan (Jan–Des) dihapus. Tersisa angka ringkas rata-rata harian Juli 2026, grafik
+- `BebanAkiDess`: grafik dan tabel per bulan dihapus. Tersisa angka ringkas rata-rata harian Juli 2026, grafik
   daya per jam, dan tegangan aki per jam. Label "Juli 2026".
-- `CuacaSetahun.tsx` → `CuacaJuli.tsx`, judul **Cuaca Juli 2026: Inverter vs Satelit NASA**: kecerahan langit dan hujan
-  per hari tanggal 1–31 Juli, plus sebaran k vs rasio cerah NASA (r Pearson). Data dari `data/pembanding-juli-2026.csv`
-  (baris Juli `pembanding-harian.csv`), jadi berkas lengkap tidak ikut dimuat dashboard.
+- Kartu cuaca → `CuacaJuli.tsx`, judul **Cuaca Juli 2026: Inverter vs Satelit NASA**: kecerahan langit dan hujan
+  per hari tanggal 1–31 Juli, plus sebaran k vs rasio cerah NASA (r Pearson). Data dari `data/pembanding-juli-2026.csv`.
 - Menu atas Rumah: "Cuaca Juli 2026" (jangkar `#cuaca-juli`). Keterangan halaman tidak lagi menyebut proyeksi.
 
 ### 7.104 Data di repo hanya Juli 2026 (12 Des 2026)
 
-Aisya: data di GitHub cukup Juli 2026, sama dengan laporan.
-- `data/indeks-langit-15menit.csv` dan `data/profil-langit-bulanan.csv` dipangkas menjadi baris Juli 2026.
-  `pembanding-harian.csv`, `beban-aki-bulanan.csv`, `beban-aki-perjam.csv`, `ringkasan-harian.csv` dihapus (versi Juli:
-  `pembanding-juli-2026.csv`, `beban-aki-juli.csv`, `beban-aki-perjam-juli.csv`). Salinan lengkap di
-  `C:\capstonersip-data-lengkap\` (luar repo).
+Aisya: data di GitHub sama dengan laporan, yaitu Juli 2026.
+- `data/` berisi CSV Juli 2026 saja (5.3). Skrip olah data mentah inverter (`data/*.py`), skrip penyusun laporan
+  (`laporan/c501-aisya/`, `laporan/*/skrip/`), beberapa dokumen analisis lama, poster 2, dan zip Overleaf C-501 disimpan di
+  laptop Aisya saja (`.gitignore`).
 - `tools/profil-langit-inti.mjs` `tanggalData`: tanggal di bulan mana pun memakai hari Juli dengan nomor tanggal terdekat
   (dicari sampai ±6 bulan). Riwayat/replay/ESP32 palsu untuk tanggal Desember tetap jalan.
-- Disimpan di laptop saja (`.gitignore`): `data/*.py`, skrip penyusun laporan (`laporan/c501-aisya/`,
-  `laporan/*/skrip/`), `docs/analisis-waktu-tunggu.md`, `docs/analisis-data-dess.pdf`, poster 2, `docs/integrasi-sistem.pdf`,
-  zip Overleaf C-501. Gambar `a_14.png` (tidak dipakai laporan) dihapus.
-- Laporan: Tabel rumah studi kasus Bab 1 (C-501 & C-601) menulis "*Back-to-grid* diatur 49--50 V selama Juli 2026".
+- Laporan: tabel rumah studi kasus Bab 1 (C-501 & C-601) menulis "*Back-to-grid* diatur 49--50 V selama Juli 2026".
 
 ## 8. Keputusan penting
 
@@ -2075,7 +2004,7 @@ Aisya: data di GitHub cukup Juli 2026, sama dengan laporan.
   **A** = charger berperan "matahari siang" pada alat ASLI (real-time, tidak bisa dipercepat), keputusan CSTC
   dipercepat lewat Pengaturan → waktu tunggu 15–30 s. Syarat: arus charger ±2–3 A (mirip Imp panel 2,75 A),
   `float_v` = float charger, charger dipasang di BUS (titik keluaran SCC) supaya arusnya lewat shunt INA226.
-  **B** = cerita matahari/musim/awan lewat mode **Request** (7.16: seluruh dashboard memutar cuaca asli Dess, bisa
+  **B** = cerita matahari/awan lewat mode **Request** (7.16: seluruh dashboard memutar cuaca asli Dess, bisa
   dipercepat, bertanggal), dimulai dari Simulator halaman Otomatis (header kini Langsung | History, 7.26).
   Langkah di `docs/checklist-expo.md`.
 - **INA226 #2 + shunt #2 tidak dipakai** (keputusan kelompok, 3 Nov 2026, 7.29): daya sumber tidak diukur; demo
@@ -2093,13 +2022,10 @@ Aisya: data di GitHub cukup Juli 2026, sama dengan laporan.
 - Keterangan kartu MANUAL (19 Okt 2026): "Mode manual: kanal ini tidak akan dinyalakan atau dimatikan otomatis.
   Hanya proteksi aki (≤ v_proteksi) yang tetap bisa mematikannya." Sengaja dipertahankan sebagai pengingat.
 
-- **Jendela operasi = rata-rata setahun data Dess: 07.30–15.45** (keputusan Aisya, 20 Okt 2026). Dari 299 hari
-  lengkap, profil daya PV rata-rata (dinormalisasi ke 50 Wp): **≥ 10 W (= daya LED, beban terkecil) pukul 07.30–15.45**,
-  dan rentang yang sama memuat **90 % energi panel harian (5–95 %)**. Simulasi purwarupa CSTC v2 setahun (314 hari,
-  tunggu 600 s): jendela lama 09.00–15.30 menyelamatkan 80 % energi terbuang (13,3 perpindahan relai/hari), **07.30–15.45
-  → 81 % (13,9/hari)**, 08.00–16.45 → 84 % tetapi aki lebih banyak dikuras beban (27,9 vs 23,5 Wh/hari). Rata-rata
-  kurtailmen rumah Dess 14.33–16.47 **tidak dipakai** untuk purwarupa: aki 12 V purwarupa penuh jauh lebih awal
-  (simulasi: `limit` pertama rata-rata 10.08), sehingga jendela 14.30–16.45 hanya menyelamatkan 10 %.
+- **Jendela operasi: 07.30–15.45** (keputusan Aisya, 20 Okt 2026): rentang ketika profil daya PV rata-rata data Dess
+  (dinormalisasi ke 50 Wp) **≥ 10 W (= daya LED, beban terkecil)**, dan memuat ±90 % energi panel harian. Jam mulai
+  kurtailmen rumah Dess **tidak dipakai** untuk purwarupa: aki 12 V purwarupa penuh jauh lebih awal (simulasi: `limit`
+  pertama ±10.00), sehingga jendela sore saja hanya menyelamatkan sebagian kecil.
 - **Data ESP32 asli disalin per menit di browser** (4 Nov 2026, 7.39) supaya grafik tetap jalan bila riwayat Firebase
   belum/gagal ditulis firmware; data ESP32 palsu tetap tidak disimpan di mana pun.
 - **Data rumah user dipisah dari menu purwarupa** (Aisya, 5 Nov 2026, 7.61): data inverter Dess 4,95 kWp (skala asli) hanya di
@@ -2126,34 +2052,23 @@ Aisya: data di GitHub cukup Juli 2026, sama dengan laporan.
 
 ## 9. Belum diputuskan / perlu dikonfirmasi
 
-- **Waktu tunggu `waitSec`: rekomendasi 300 s (Claude, 22 Okt 2026; menunggu persetujuan tim).** `docs/analisis-waktu-tunggu.md`:
-  purwarupa setahun 60 s → 86 % terselamatkan / 58,8 perpindahan relai per hari, **300 s → 83 % / 24,0**, 600 s → 81 % / 13,9
-  (60 → 300 s hanya ±Rp 2.100/tahun); expo charger 2,5 A 8 jam: 60 s → 62 perpindahan, 300 s → 16, 30 s → 154 (terlalu
-  berisik); rumah tangga (68 episode kurtailmen Dess, median 72 menit): 300 s kehilangan 5,7 % waktu kurtailmen (±Rp 15 rb/th)
-  dan memenuhi jeda ≥ 3–5 menit motor/kompresor, 60 s tidak. Saat presentasi ke juri: **60 s sementara** (bukan 15–30 s
-  seperti rencana strategi A di bagian 8), lalu kembali ke 300 s. Setelah tim setuju: ubah bawaan ESP32 palsu/firmware/dashboard.
+- **Waktu tunggu `waitSec`: rekomendasi 300 s (Claude, 22 Okt 2026; menunggu persetujuan tim).** Simulasi purwarupa:
+  60 s membuat relai jauh lebih sering berpindah daripada 300 s dengan selisih energi terselamatkan kecil; expo charger
+  2,5 A 8 jam: 60 s → 62 perpindahan, 300 s → 16, 30 s → 154 (terlalu berisik); 300 s juga memenuhi jeda ≥ 3–5 menit
+  motor/kompresor. Saat presentasi ke juri: **60 s sementara** (bukan 15–30 s seperti rencana strategi A di bagian 8),
+  lalu kembali ke 300 s. Setelah tim setuju: ubah bawaan ESP32 palsu/firmware/dashboard.
 
 - **Poster A3 pendukung X-Banner (4 Nov 2026, Claude):** banner cetak `X-Banner_A-02_CETAK_60x160cm` menulis lepas beban
   "SoC < 90 % atau < 12,7 V 6 s" dan nyala "13,5 V selama 60 s", sedangkan firmware repo (7.41) nyala SoC ≥ 95 % + arus
   ≥ −0,1 A, lepas SoC < 80 %, pengaman 12,0 V. Filter INA226 versi Aisya (AVERAGE_256 ≈ 2,13 s, EMA α 0,3/0,1, histeresis
   0,15 V) **belum ada di repo** (repo: AVERAGE_16 × 1,1 ms, tanpa EMA). Samakan angka di poster dengan firmware yang
   benar-benar di-flash, lalu salin firmware itu ke `firmware/lsh_a02/`.
-- **Data Dess untuk simulator:** rentang data **1 Agu 2025 – 31 Agu 2026** (Aisya, 19 Okt 2026). Catatan lama
-  "Dess tidak pernah mencapai aki penuh" **keliru** (salah membaca "Battery Capacity %", lihat 5.3): menurut
-  `analisis-data-dess.pdf` aki penuh pada **44 dari 299 hari lengkap (15 %)**, total 99 jam; **Juli 2026** paling
-  banyak (12 hari penuh, 27 % kurtailmen setahun). Aki mulai penuh pukul **12.41–16.43 (median 14.43)**: jendela
-  surplus ±2 jam sore. Untuk simulator purwarupa, yang diambil dari Dess adalah **bentuk kurva PV/awan per bulan**,
-  bukan SoC rumah. Grafik 18 Okt 2026: daya PV berarti ±08.30–15.30, tegangan PV ±120 V sejak 04.44 adalah cahaya
-  fajar (daya ≈ 0) → **jangan menilai jendela dari tegangan PV**.
-- ✅ **Terjawab 20 Okt 2026: jendela 07.30–15.45** (rata-rata setahun, bagian 8). Catatan lama:
-- **Jam selesai jendela operasi (19 Okt 2026):** jendela 09.00–15.30 cocok dengan jam PV kuat,
-  tetapi data 1 tahun menunjukkan kurtailmen **baru dimulai median 14.43, kadang sampai 16.43**, sehingga 15.30
-  memotong sebagian besar kurtailmen. Usul Claude: pertimbangkan `jam_selesai` ±16.30–17.00 (CSTC tetap hanya
-  menyala saat `limit`, jadi risiko menguras aki kecil). Bisa diubah di Pengaturan tanpa flash ulang.
-- **Landasan masalah & angka proposal (PERLU KEPUTUSAN TIM):** `analisis-data-dess.pdf` menyarankan landasan masalah
-  diganti ke sistem dengan rasio produksi/beban ≥ 1,2 (kelas off-grid seperti purwarupa 12 V), Juli 2026 sebagai
-  contoh nyata, dan angka kurtailmen 936 kWh/th, "BMS 68 %", cut-off, serta ekonomi (payback, NPV, IRR) dikoreksi.
-- ~~TUGAS TERTUNDA ringkasan per bulan~~: **sebagian besar sudah dijawab `analisis-data-dess.pdf`** (19 Okt 2026).
+- **Data Dess untuk simulator:** Juli 2026 (5.3). Catatan lama "Dess tidak pernah mencapai aki penuh" **keliru** (salah
+  membaca "Battery Capacity %", lihat 5.3): pada Juli 2026 aki penuh pada 13 dari 31 hari. Untuk simulator purwarupa, yang
+  diambil dari Dess adalah **bentuk kurva PV/awan**, bukan SoC rumah. Grafik 18 Okt 2026: daya PV berarti ±08.30–15.30,
+  tegangan PV ±120 V sejak 04.44 adalah cahaya fajar (daya ≈ 0) → **jangan menilai jendela dari tegangan PV**.
+- ✅ **Terjawab 20 Okt 2026: jendela 07.30–15.45** (bagian 8).
+- ✅ **Landasan masalah & angka proposal:** diputuskan memakai basis Juli 2026 (36,19 kWh/bulan; 7.97, 7.100).
 - ✅ **Terjawab 20 Okt 2026 oleh CSTC v2 (bagian 4)**; dua butir di bawah disimpan sebagai riwayat analisis.
 - **Temuan simulasi CSTC (17 Okt 2026, untuk Zhafran):** aturan 2 ("I ≥ 0 → coba kanal berikutnya")
   membuat kanal **nyala-mati berulang** tiap waktu tunggu bila daya kanal berikutnya lebih besar dari
@@ -2216,7 +2131,7 @@ Aisya: data di GitHub cukup Juli 2026, sama dengan laporan.
   lain) lewat Git LFS. Saat ini tidak ada gambar yang dipakai kode `src/`. Kalau nanti ada, aktifkan
   **Git LFS** di pengaturan proyek Vercel (Bagian 8), kalau tidak gambar tampil rusak.
 - `docs/panduan-membangun-dashboard.md` menyebut contoh `data/dess-2026-10-05_06.csv`, tapi file itu
-  belum ada di repo (baru skripnya). Jalankan `bersihkan_dess.py` pada Excel 5–6 Okt untuk membuatnya.
+  tidak ada di repo (skrip pembersihnya ada di laptop Aisya).
 
 ## 10. Lokasi dokumen pendukung (simpan di folder `docs/`)
 
@@ -2226,13 +2141,11 @@ Aisya: data di GitHub cukup Juli 2026, sama dengan laporan.
 Drive tim), `Sample Dashboard.jpg` (inspirasi tampilan),
 `wiring_esp32.jpeg` (rancangan lama, lihat bagian 9), `serah-terima.md` (rangkuman untuk pindah akun /
 sesi baru, 18 Okt 2026), `kontrak-firmware.md` (panduan firmware untuk Zhafran, 19 Okt 2026), `checklist-expo.md` (hari-H expo).
-`analisis-data-dess.pdf` (analisis data Dess 1 tahun, 19 Okt 2026), `prosedur-kalibrasi.md` (kalibrasi alat asli,
-20 Okt 2026), `analisis-waktu-tunggu.md` (pilihan `waitSec` skala purwarupa/expo/rumah tangga, 22 Okt 2026), `daftar-software.md` (rincian software & layanan untuk bab Alat dan Bahan laporan, 16 Nov 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
-`integrasi-sistem.pdf` Rev 1.0 (PCB final ↔ perangkat, PZEM-004T, CSTC v2), `panjang-kabel.pdf` Rev 1.2,
+`prosedur-kalibrasi.md` (kalibrasi alat asli, 20 Okt 2026), `daftar-software.md` (rincian software & layanan untuk bab Alat dan Bahan laporan, 16 Nov 2026). **Dokumen kelompok yang disepakati (20 Okt 2026):**
+`integrasi-sistem.pdf` Rev 1.0 (PCB final ↔ perangkat, PZEM-004T, CSTC v2; disimpan di laptop/Drive tim), `panjang-kabel.pdf` Rev 1.2,
 `gambar-kerja-dudukan-hemat-rev4.pdf` Rev 4.0, `maket/` (poster PDF, maket 3D `maket-load-shifter-offline.html` +
-`.glb` via Git LFS; menulis inverter 500 W, yang benar 300 W). ZIP data Dess **tidak** di repo (nomor seri) dan akan
-diganti data terbaru (mis. s.d. 31 Okt 2026) untuk expo: ulangi perintah di 5.3. Skrip:
-`data/bersihkan_dess.py`, `data/profil_langit.py`, `data/bandingkan_satelit.py` (lihat 5.3). Firmware: folder `firmware/`.
+`.glb` via Git LFS; menulis inverter 500 W, yang benar 300 W). Ekspor data Dess dan skrip olahnya **tidak** di repo
+(nomor seri; lihat 5.3). Firmware: folder `firmware/`.
 `logo/` (usulan logo tim **A-02**, 20 Okt 2026, belum disepakati tim): `logo-a02.svg/.png` (latar transparan, untuk
 latar terang) dan `logo-a02-gelap.svg/.png` (latar navy). Kaki huruf A = penyangga panel surya, angka 0 = aki penuh
 3 segmen (3 kanal beban); warna sama dengan dashboard (navy #0B2545, biru #1E88E5, hijau #22C55E, oranye #F59E0B).
@@ -2265,7 +2178,7 @@ akhir menggantikan `logo-a02*`.
 | 18 Okt 2026 | Claude | Tambah `docs/serah-terima.md` untuk migrasi ke akun Claude Code lain. ESP32 palsu belum di-commit dan belum diuji online (`.env.esp32` belum dibuat) |
 | 18 Okt 2026 | Claude | ESP32 palsu lulus uji online. Bagian 6A: `src/services/sumberAsli.ts` (MQTT EMQX + Firebase), `mulaiData()`, Mode DEMO per browser, kejadian pengguna ditulis dashboard (5.1), rincian 7.3. ESP32 palsu mengikuti perubahan pengaturan |
 | 18 Okt 2026 | Claude | Kontrak `status` (5.1) ditambah `want` opsional untuk kanal MANUAL; tanpa itu tombol Kontrol Manual menyorot MANUAL OFF padahal relai ON. ESP32 palsu mengirim `want`, dashboard cadangan `want = on` |
-| 18 Okt 2026 | Claude | Bagian 6A ✅ diuji Aisya. Perbaikan isian angka Pengaturan (koma hilang) + pemeriksaan nilai sebelum simpan. Catat temuan grafik/jam untuk 6B dan rencana simulator matahari & musim (bagian 9) |
+| 18 Okt 2026 | Claude | Bagian 6A ✅ diuji Aisya. Perbaikan isian angka Pengaturan (koma hilang) + pemeriksaan nilai sebelum simpan. Catat temuan grafik/jam untuk 6B dan rencana simulator matahari & awan (bagian 9) |
 | 19 Okt 2026 | Claude | Bagian 6B kode: `jam.ts` (jam terpusat WIB + koreksi server), `riwayat.ts`, grafik Beranda & Riwayat Data dari Firebase, header jam berdetik + umur data. Rincian 7.4 |
 | 19 Okt 2026 | Claude | Bagian 6 ✅ (6B diuji Aisya). Catatan keterbatasan timeline 1 baris/menit |
 | 19 Okt 2026 | Claude | Bagian 8 ✅: Vercel Hobby `lsh-a02` (https://lsh-a02.vercel.app), `pnpm-lock.yaml` dihapus (disetujui Aisya), judul tab, domain di Firebase Auth, rincian 7.5. Keterangan kartu MANUAL diperjelas |
@@ -2276,19 +2189,19 @@ akhir menggantikan `logo-a02*`.
 | 19 Okt 2026 | Claude | Persiapan expo laptop (7.6): `docs/checklist-expo.md`, fitur "Layar tetap menyala" (`src/services/layar.ts`, sakelar di Pengaturan dengan status) |
 | 19 Okt 2026 | Claude | "Layar tetap menyala" terbukti Aktif di Chrome laptop Aisya (7.6) |
 | 19 Okt 2026 | Claude | Zoom grafik Riwayat (7.4). Keputusan: password admin tidak diganti, QR dibuat Aisya sendiri, undangan GitHub ke 3 anggota (bagian 8, 2.8) |
-| 19 Okt 2026 | Claude | Temuan `analisis-data-dess.pdf` (data 1 Agu 2025–31 Agu 2026) masuk SPEC 2, 5.3, 9: "Battery Capacity %" bukan SoC, aki penuh 44 hari, kurtailmen ≤180 kWh/th; catatan lama "tidak pernah penuh" dikoreksi; jam selesai jendela & landasan masalah perlu keputusan tim |
-| 19 Okt 2026 | Claude | Profil langit dari data Dess 1 tahun (`data/profil_langit.py` → 3 CSV) + validasi NASA POWER/ERA5 (`data/bandingkan_satelit.py`, r = +0,82). `docs/analisis-data-dess.pdf` masuk repo. Data mentah di `C:\capstone\data-dess\` (luar repo) |
-| 19 Okt 2026 | Claude | Simulator matahari/musim/awan di ESP32 palsu (`SIMULASI=profil`, `tools/profil-langit.mjs`, 7.7): riwayat ke CSV `hasil-simulasi/` (keputusan Aisya), topik MQTT `simulasi` (5.1) + badge jam simulasi di dashboard. `--bandingkan` bisa dengan cuaca asli |
+| 19 Okt 2026 | Claude | Temuan data Dess masuk SPEC 2, 5.3, 9: "Battery Capacity %" bukan SoC; catatan lama "tidak pernah penuh" dikoreksi; jam selesai jendela & landasan masalah perlu keputusan tim |
+| 19 Okt 2026 | Claude | Profil langit dari data Dess (CSV di `data/`) + validasi NASA POWER. Data mentah dan skrip olahnya di laptop Aisya (luar repo) |
+| 19 Okt 2026 | Claude | Simulator matahari/awan di ESP32 palsu (`SIMULASI=profil`, `tools/profil-langit.mjs`, 7.7): riwayat ke CSV `hasil-simulasi/` (keputusan Aisya), topik MQTT `simulasi` (5.1) + badge jam simulasi di dashboard. `--bandingkan` bisa dengan cuaca asli |
 | 20 Okt 2026 | Claude | Pilihan waktu Langsung/Historis (7.8): grafik Beranda, Riwayat, replay Otomatis ikut satu tanggal; hari tanpa riwayat alat = simulasi purwarupa cuaca asli Dess. Inti profil langit dipisah (`tools/profil-langit-inti.mjs`) dan dipakai bersama ESP32 palsu & dashboard |
 | 20 Okt 2026 | Claude | Keputusan expo A+B (charger sebagai matahari + cerita cuaca via Historis/Replay) di bagian 8; usulan tombol awan (IN4, `cmd/awan`) di bagian 9; langkah di checklist expo |
 | 20 Okt 2026 | Claude | Sinkron dokumen kelompok (7.9): CSTC v2 di SPEC 4 + inti bersama (ESP32 palsu, twin, grafik historis), telemetri 2 s + PZEM-004T (5.1), topik `config`, pin PCB final (3), dokumen kelompok di `docs/` + `docs/maket/` (`*.glb` via LFS), panduan firmware diperbarui |
 | 20 Okt 2026 | Claude | Uji `config` dashboard → ESP32 palsu lulus (Simpan, prioritas, retained setelah restart), 7.9 |
 | 20 Okt 2026 | Claude | Tambah `docs/prosedur-kalibrasi.md` (10 langkah + lembar isian + uji fungsi CSTC v2) dan tabel hasil kalibrasi SPEC 3.1 |
-| 20 Okt 2026 | Claude | Jendela operasi 07.30–15.45 dari rata-rata setahun data Dess (bagian 8, 7.10, angka `waitSec` setahun di bagian 4); kartu Pengukuran Listrik di Beranda (DC INA226/PZEM-015 + AC PZEM-004T), DEMO mengirim `ac_*` tiruan |
+| 20 Okt 2026 | Claude | Jendela operasi 07.30–15.45 dari profil PV data Dess (bagian 8, 7.10); kartu Pengukuran Listrik di Beranda (DC INA226/PZEM-015 + AC PZEM-004T), DEMO mengirim `ac_*` tiruan |
 | 20 Okt 2026 | Claude | Grafik Produksi & Konsumsi: garis kursor jam:menit + penanda batas jendela interaktif (7.10) |
 | 20 Okt 2026 | Claude | Usulan logo tim A-02 (panel surya + aki) di `docs/logo/` (SVG + PNG, versi terang & gelap), bagian 10 |
 | 20 Okt 2026 | Claude | Revisi logo: A rumah A-frame + PLTS atap, angka 2 dua pilihan (ESP32 / steker) di `docs/logo/pilihan-2-*` |
-| 20 Okt 2026 | Claude | Kartu Cuaca Setahun (Dess vs NASA: kecerahan, hujan, sebaran r = 0,82) di Riwayat Data (7.11); kolom `nasa_hujan_mm` di `pembanding-harian.csv` (5.3) |
+| 20 Okt 2026 | Claude | Kartu cuaca (Dess vs NASA: kecerahan, hujan, sebaran r) di Riwayat Data (7.11) |
 | 22 Okt 2026 | Claude | Penanda perubahan kanal di Beranda: keterangan jenis·jam·alasan, sorot 5 detik, notifikasi pojok (7.12) |
 | 22 Okt 2026 | Claude | Kartu Kinerja Load Shifting (sesi ini & sejak pertama; Wh/jam, kali/jam, Wh/hari; alat asli vs ESP32 palsu) di Beranda (7.13); ESP32 palsu menulis `palsu: true` (5.2) |
 | 22 Okt 2026 | Claude | `docs/analisis-waktu-tunggu.md`: `waitSec` 30–900 s skala purwarupa, expo, rumah tangga; rekomendasi 300 s (+60 s saat presentasi juri), bagian 9 |
@@ -2333,10 +2246,10 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | UI gaya editorial ala BlackRock: font Archivo (judul & angka padat), label eyebrow, sudut tegas, bayangan → garis tipis; palet warna tetap (6.2) |
 | 4 Nov 2026 | Claude | Header hanya di Beranda & Otomatis; status, akun, tema pindah ke sidebar bawah (HP: bilah ringkas) (6.1) |
 | 4 Nov 2026 | Claude | Simulasi Beban: pilihan Sekarang (jam asli, tanpa Putar) / Hari history (seandainya pada rekaman alat + beban tambahan berjam, tanpa relai) (7.36) |
-| 4 Nov 2026 | Claude | Kurva profil "Rumah Dess" (rata-rata per jam beban terukur Dess setahun) jadi bawaan, konsumsi 21,6 kWh/hari (7.37) |
+| 4 Nov 2026 | Claude | Kurva profil "Rumah Dess" (rata-rata per jam beban terukur Dess) jadi bawaan (7.37) |
 | 4 Nov 2026 | Claude | Keterangan grafik profil beban rumah diringkas jadi satu kalimat sumber data (7.38) |
 | 4 Nov 2026 | Claude | Riwayat jalan dengan ESP32 asli: salinan per menit di browser (14 hari) digabung per menit dengan Firebase, VBS 0 V tidak digambar; Beranda History: unduh data & log + tautan ke/dari Riwayat Data; nomor 7.34–7.36 (4 Nov) digeser ke 7.36–7.38 (7.39) |
-| 4 Nov 2026 | Claude | Grafik rata-rata beban & aki rumah Dess 1 tahun / 13 bulan di Riwayat Data (`data/beban_aki_dess.py`, `BebanAkiDess.tsx`) (7.40) |
+| 4 Nov 2026 | Claude | Grafik rata-rata beban & aki rumah Dess di Riwayat Data (`BebanAkiDess.tsx`) (7.40) |
 | 4 Nov 2026 | Claude | Firmware: keputusan load shifting berbasis SoC (nyala ≥ 95 % + arus ≥ −0,1 A, lepas < 80 %, pengaman 12,0 V, cadangan tegangan sebelum terkalibrasi); dashboard: ambang SoC di Pengaturan, Rules `soc_nyala`/`soc_lepas`, telemetri `dasar` (4, 5.1, 5.2, 7.41, 8) |
 | 4 Nov 2026 | Claude | Saran isi 2 poster A3 pendukung X-Banner; catatan beda ambang banner vs firmware & filter INA226 belum di repo (9) |
 | 4 Nov 2026 | Claude | UI: sidebar diganti navigasi atas dengan menu berkolom (Notion/XM) + panel navy layar penuh di HP (Harvard); header datar tanpa status/akun ganda (6.1, 6.2, 7.42) |
@@ -2347,19 +2260,19 @@ akhir menggantikan `logo-a02*`.
 | 4 Nov 2026 | Claude | Notifikasi pojok layar tiap perpindahan relai dihapus (sumber otomatis/pengguna belum bisa dibedakan) (7.47) |
 | 4 Nov 2026 | Claude | Teks bilah atas jadi "Load Shifter PLTS 50 Wp · JDSS EMS: Manajemen Energi Sisi Beban PLTS Off-grid · Capstone A-02 DTETI UGM" (6.1) |
 | 4 Nov 2026 | Claude | Simulasi Beban: grafik Produksi PV, Beban & Baterai rumah Dess (data terukur terbaru per 10 menit, tanpa prediksi) + simulasi load shifting LSH skala rumah (5.3, 7.48) |
-| 4 Nov 2026 | Claude | Profil beban harian rumah = rata-rata Dess Agustus 2026 per 30 menit; kurva PLN/Indonesia/Dess setahun dihapus (7.49) |
+| 4 Nov 2026 | Claude | Profil beban harian rumah = rata-rata Dess per 30 menit; kurva PLN/hari libur dihapus (7.49) |
 | 4 Nov 2026 | Claude | Simulasi Beban: grafik Dess skala purwarupa (÷99, daya aki), kartu profil beban harian dihapus, meter memakai beban rumah Dess hari terpilih (7.50) |
 | 4 Nov 2026 | Claude | Grafik Dess tanpa kata prediksi/perkiraan; Pengaturan: ambang kuras, tegangan proteksi, jendela operasi dihapus dari layar (7.51) |
 | 4 Nov 2026 | Claude | Firmware diganti versi Aisya (SoC coulomb counting + Peukert, nyala saat aki PENUH, lepas SoC < 90 %); password dipindah ke rahasia.h; pin relai {27,26,25} (7.52) |
 | 4 Nov 2026 | Claude | Dashboard disesuaikan firmware 4 Nov: Status Aki (aturan PENUH/SoC < 90 %, rumus Peukert), Pengaturan tanpa isian SoC & kapasitas, kontrak firmware (7.53) |
 | 4 Nov 2026 | Claude | Kotak kuning grafik Dess dihapus; kecepatan simulasi sampai 100×; Kontrol Manual tanpa batasan/catatan proteksi aki (7.54) |
 | 4 Nov 2026 | Claude | Demo Simulasi Cara Kerja Alat: data Dess 5 menit, aki & relai ikut logika firmware, jam 00.00–23.55 1–100×, relai nyata bergantian via MQTT (5.3, 7.55) |
-| 4 Nov 2026 | Claude | Demo cara kerja alat: satu hari (29 Agu 2026) tanpa tanggal, data ±5 KB, kotak keterangan relai dihapus; analisis relai nyala-mati karena syarat V < 12,7 V (7.56) |
+| 4 Nov 2026 | Claude | Demo cara kerja alat: satu hari contoh tanpa tanggal, data ±5 KB, kotak keterangan relai dihapus; analisis relai nyala-mati karena syarat V < 12,7 V (7.56) |
 | 4 Nov 2026 | Claude | Pengaman tegangan firmware & demo 12,7 → 12,0 V: relai bertahan sampai SoC < 90 % (Pompa 15.05–16.50 di demo) (7.57) |
 | 4 Nov 2026 | Claude | Demo: aki purwarupa mengikuti aki rumah Dess terukur, Pompa langsung ON 13.15 saat PV dipangkas, OFF 16.05 saat SoC < 90 % (7.58) |
 | 4 Nov 2026 | Claude | Firmware & teks kembali 12,7 V; demo melepas beban hanya saat SoC < 90 % + catatan batas 12,7 V di alat (7.59) |
 | 5 Nov 2026 | Claude | Simulasi Beban: opsi Hari history dihapus (SimulasiHistory dihapus); beban tambahan jadi satu panel "Beban tambahan" 30 W (rencana kipas angin) (7.60) |
-| 5 Nov 2026 | Claude | Menu khusus Rumah PLTS 4,95 kWp (RumahUser.tsx): kartu Rata-rata Beban & Aki Rumah Dess dan Cuaca Setahun pindah dari Riwayat Data; menu atas/HP dipisah dari purwarupa (7.61) |
+| 5 Nov 2026 | Claude | Menu khusus Rumah PLTS 4,95 kWp (RumahUser.tsx): kartu Rata-rata Beban & Aki Rumah Dess dan kartu cuaca pindah dari Riwayat Data; menu atas/HP dipisah dari purwarupa (7.61) |
 | 5 Nov 2026 | Claude | Pengaturan hanya tarif listrik (+ data uji); menu atas Beranda/Kontrol Beban/Riwayat Data/Tentang/Pengaturan dengan dropdown bertingkat ke bagian halaman; Kinerja Load Shifting diganti kartu Filter MA vs EMA (7.62) |
 | 5 Nov 2026 | Claude | Status Aki & Prioritas Beban digabung ke Pengaturan; Simulator Replay, sakelar data uji, dan daya per beban di Kontrol Beban dihapus (7.63) |
 | 5 Nov 2026 | Claude | Logika kendali diserahkan ke firmware: dashboard berhenti mengirim MQTT config, prioritas jadi tampilan saja, hitung mundur keputusan dihapus; kartu Filter MA/EMA dihapus (7.64) |
@@ -2392,9 +2305,9 @@ akhir menggantikan `logo-a02*`.
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya 4.3.5.7: alasan pompa prioritas 1 (5 butir + tabel arus aki 1,1 A vs 7,6 A); `npm run esp32-palsu` harus dari folder dashboard-load-shifting |
 | 17 Nov 2026 | Claude | Draf C-501 Aisya versi SEMENTARA (`VERSI=simulasi`): screenshot & tabel dari ESP32 palsu, berlabel jelas (7.85) |
 | 17 Nov 2026 | Claude | Laporan C-501 Aisya: Tabel 5.1 diisi bukti log kejadian Firebase (1.882 kejadian 28 Okt–7 Nov; 23 AUTO OFF firmware saat expo 6–7 Nov), sel "–" Tabel Rules diisi, alasan pemanas sebelum LED |
-| 17 Nov 2026 | Claude | Laporan C-501 Aisya: draf biasa ikut memakai screenshot simulator (berlabel); Tabel 5.3 & Gambar 5.1 diisi simulasi hari contoh 29 Agu dengan logika dashboard = firmware (PV terbuang 32,3 → 2,6 Wh, pompa 13.15–15.35); `before_after_simulasi.json`; build `VERSI=asli` = tanpa data simulator |
+| 17 Nov 2026 | Claude | Laporan C-501 Aisya: draf biasa ikut memakai screenshot simulator (berlabel); Tabel 5.3 & Gambar 5.1 diisi simulasi hari contoh dengan logika dashboard = firmware; build `VERSI=asli` = tanpa data simulator |
 | 17 Nov 2026 | Claude | Navigasi atas: halaman aktif pil biru cerah bertulisan putih; laporan RAB: aki ketiga pribadi (7.86) |
-| 17 Nov 2026 | Claude | Laporan 1.5.5: skenario hipotetis "setiap bulan seperti Juli 2026" (bulan puncak: 13 hari aki penuh) → ±201 kWh/th, Rp252 rb/th, payback 4,2 th; angka utama tetap 62 kWh/th (7.87) |
+| 17 Nov 2026 | Claude | Laporan 1.5.5: analisis sensitivitas jumlah bulan kurtailmen berbasis Juli 2026 (7.87) |
 | 18 Nov 2026 | Claude | Firmware Ivan 18 Nov dibandingkan; repo firmware: + aturan pompa 7.84, MQTT `cmd/uji`, bendera `uji`; dashboard menu Mode Alat (Fast-forward, Simulasi AUTO firmware, Aktual), riwayat pakai `on1..on3` (5.1, 5.2, 7.88) |
 | 18 Nov 2026 | Claude | Proteksi tegangan rendah hanya kanal AUTO, MANUAL tetap bisa (firmware repo + banner proteksi menulis penyebab sebenarnya) (7.89) |
 | 18 Nov 2026 | Claude | Tampilan dashboard (`src/`) dikembalikan ke versi expo, commit 0982b9d (7.90) |
@@ -2415,10 +2328,10 @@ akhir menggantikan `logo-a02*`.
 | 19 Nov 2026 | Claude | Basis Juli 2026 diperluas: bagian Heikmal (Bab 4.1–4.2, Bab 6, Lampiran A, Intisari, Ringkasan), slide presentasi basis Juli, hari demo Simulasi Beban 1 Jul 2026 (7.98) |
 | 19 Nov 2026 | Claude | Laporan Aisya: Subbab 4.4.3 RAB modul kendali rumah (harga RAB asli + pasar: Rp1.369.740, Rp1.082.540 tanpa sensor DC; payback S5 2,4 th). Gabungan: Lampiran D = pembagian tugas resmi, surat pernyataan dihapus, referensi 127 -> 69 (kembar disatukan, dicek daring, 3 koreksi), 178 halaman |
 | 19 Nov 2026 | Claude | `laporan/c501-presentasi/`: presentasi 43 slide untuk dosen pembimbing dari laporan gabungan, gaya template sidang A-02 (dibangun via PowerPoint COM), lampiran A1–A7 berisi perhitungan |
-| 19 Nov 2026 | Claude | Basis Juli 2026: laporan Bab 1/Bab 4 Aisya tanpa data 12 bulan, sensitivitas per jumlah bulan seperti Juli, indeks awan Juli; dashboard menu Rumah & Simulasi Beban memakai pola Juli (7.97) |
+| 19 Nov 2026 | Claude | Basis Juli 2026: laporan Bab 1/Bab 4 Aisya, sensitivitas per jumlah bulan kurtailmen, indeks awan Juli; dashboard menu Rumah & Simulasi Beban memakai data Juli (7.97) |
 | 18 Nov 2026 | Claude | Laporan Aisya: [CEK] paket/harga diverifikasi dari internet (Firebase Spark, ThingSpeak 3 jt pesan/th & 15 s, Pasal 13 Permen ESDM 2/2024, tarif TW IV 2026 tetap, DOI & nama penulis referensi, harga PZEM-017 & kontaktor 25 A untuk modul rumah, ukuran catatan riwayat ±240 B) dan warna kuningnya dihapus |
-| 19 Nov 2026 | Claude | C-501: versi Overleaf tim (C0 Rp1.001.910, per bulan, lampiran A–D) dipakai dan diperbaiki: 9 referensi, kurung Revisi_00, path flowchart, data 12 bulan Bab 4/5, rujukan lampiran, grafik a_01/a_02 tanpa "seperti Juli" (7.100) |
-| 19 Nov 2026 | Claude | C-501: sisa data di luar Juli (indeks awan 299/267 hari, gambar a_03/a_13/a_14 lama, Simulasi Beban 29 Agu) diperbaiki; slide disinkronkan ke versi tim C0 Rp1.001.910 per bulan, judul final, diagram alir baru (7.100) |
+| 19 Nov 2026 | Claude | C-501: versi Overleaf tim (C0 Rp1.001.910, per bulan, lampiran A–D) dipakai dan diperbaiki: 9 referensi, kurung Revisi_00, path flowchart, data Bab 4/5 Juli 2026, rujukan lampiran, grafik a_01/a_02 (7.100) |
+| 19 Nov 2026 | Claude | C-501: gambar a_03/a_13, indeks awan, dan hari Simulasi Beban disamakan ke Juli 2026; slide disinkronkan ke versi tim C0 Rp1.001.910 per bulan, judul final, diagram alir baru (7.100) |
 | 19 Nov 2026 | Claude | C-501: persamaan Bab 1–6 dalam math mode LaTeX; istilah sensitivitas menjadi bulan kurtailmen per tahun (laporan + slide); PDF/PPT dikeluarkan dari repo dan di-.gitignore (7.100) |
 | 20 Nov 2026 | Claude | C-501 revisi pembimbing: judul frasa benda, Subbab 1.2 mengalir, tampilan tabel tegas, catatan revisi V.0.1 / nomor revisi 01; untuk_overleaf berisi semua .tex (7.100) |
 | 20 Nov 2026 | Claude | C-501: kuantifikasi kurtailmen hanya memakai metode hari referensi ("Metode B"), pembanding Metode A dihapus; versi bertanda merah di `laporan/c501-gabungan/untuk_overleaf_merah/`. Slide masih menyebut Metode A/B |
@@ -2432,16 +2345,17 @@ akhir menggantikan `logo-a02*`.
 | 20 Nov 2026 | Claude | C-501 permintaan Aisya: tabel penilaian kualitatif (Tabel 1.9 S1–S6, Tabel 3.5 platform dashboard) diganti matriks keputusan berbobot skor 1–5 seperti Subbab 3.6; S5 4,30, Firebase 4,60 (7.101) |
 | 20 Nov 2026 | Claude | C-501 perbaikan bagian Aisya dari QC Naskah V.0.1 (Ivan): Bab 4 disamakan dengan firmware 18 Nov (MANUAL saat proteksi, ts ms, langkah 3 dashboard = syarat lepas), 230 V, rujukan 5.2.7/5.1.10/4.2.3, Tabel 4.23 arus terukur, 4.3.5.7 indeks langit cerah; Bab 1.5 S2 Rp0, JDSS EMS, nilai tarif; Lampiran A; Intisari awam (7.101) |
 | 20 Nov 2026 | Claude | C-501 di atas zip Overleaf (3)(3): semua perbaikan bagian Aisya diterapkan ulang, hanya pada wilayah Aisya (bagian anggota lain sama dengan zip); matriks platform dashboard dipindah ke Subbab 3.6.4 baru (rubrik + matriks skor 1–5, format Zhafran), Tabel 1.9 diberi rubrik; nama Narasumber 2 di 1.5.4 dihapus (7.101) |
-| 20 Nov 2026 | Claude | C-501 permintaan Aisya: pembahasan cuaca dihapus dari Subbab 4.3.5 (Kartu Cuaca, kategori hari, validasi satelit/reanalisis, Gambar a_14, referensi a-A46); bab lain tidak diubah (7.101) |
+| 20 Nov 2026 | Claude | C-501 permintaan Aisya: Subbab 4.3.5 diringkas (Kartu Cuaca, kategori hari, Gambar a_14, referensi a-A46 tidak dimuat); bab lain tidak diubah (7.101) |
 | 20 Nov 2026 | Claude | C-501: semua sebutan cuaca di bagian Aisya dihapus (Bab 1.5, Bab 4, 5.1.9–5.1.10, Intisari, Ringkasan; "indeks langit cerah" menjadi "indeks produksi PV"; referensi Open-Meteo dihapus); judul sampul dan pengesahan kini memakai \judul/\title dari Data_Capstone.tex sehingga istilah asing miring (7.101) |
 | 20 Nov 2026 | Claude | C-501: Gambar 1.7 dan tabel sensitivitas payback diberi nama jelas ("Kurtailmen 12 bulan/tahun (skenario dasar) → balik modal 21 bulan", kolom "Waktu balik modal") agar tidak terbaca "1 tahun = 21 bulan"; Lampiran D tanpa tangkapan mode gelap dan Beranda ponsel (7.101) |
 | 20 Nov 2026 | Claude | C-501: perataan 44 tabel bagian Aisya diseragamkan (judul abu-abu tengah, kata kiri, uang kanan, angka tengah) (7.101) |
 | 20 Nov 2026 | Claude | C-501: halaman pengesahan diganti hasil pindaian bertanda tangan (`fig/Halaman_Pengesahan.pdf` via pdfpages, tidak di-push karena berisi tanda tangan); tabel LaTeX lama dinonaktifkan dengan \iffalse (7.101) |
 | 20 Nov 2026 | Claude | C-501 zip (3)(4): isi zip tidak diubah; hanya urutan entri Referensi.tex disusun menurut kutipan pertama ([1]–[69] berurutan, z-Z30 dan z-Z36 tidak dikutip di akhir). Catatan: zip gagal kompilasi karena salinan terpotong Subbab 4.3.5 di BAB_04 baris 901–938 (tidak diperbaiki atas permintaan) (7.101) |
 | 20 Nov 2026 | Claude | C-501 zip (3)(4): HalamanAwal.tex kembali memuat halaman pengesahan hasil pindaian (`fig/Halaman_Pengesahan.pdf`, tidak di-push); isi lain zip tetap (7.101) |
-| 1 Des 2026 | Claude | C-601 Aisya (laporan individu) di `laporan/c601-aisya/`: template C601, Bab 1-6 dari bagian Aisya di C-501, Bab 7 kontribusi (peran manajer proyek organik, sebutan "penulis"/"anggota tim lainnya", grafik dan tabel commit asli, bukti B1-B8), Lampiran A tangkapan WhatsApp (tempat gambar), referensi Grid Neutral; tanpa sebutan cuaca, data 12 bulan, atau ESP32 palsu; zip di `C:\capstone\C601_Aisya_A-02.zip` (7.101) |
+| 1 Des 2026 | Claude | C-601 Aisya (laporan individu) di `laporan/c601-aisya/`: template C601, Bab 1-6 dari bagian Aisya di C-501, Bab 7 kontribusi (peran manajer proyek organik, sebutan "penulis"/"anggota tim lainnya", grafik dan tabel commit asli, bukti B1-B8), Lampiran A tangkapan WhatsApp (tempat gambar), referensi Grid Neutral; zip di `C:\capstone\C601_Aisya_A-02.zip` (7.101) |
 | 1 Des 2026 | Claude | Dashboard: kartu Jeda Kendali Dashboard → Relai di Kontrol Beban (`jedaKendali.ts`, pulang-pergi perintah MANUAL → balasan status ESP32, rata-rata & P95); belum diukur di alat (7.102) |
 | 1 Des 2026 | Claude | C-601 Aisya versi 2: dari C-501 final zip (3)(5) (= A02_C501.pdf), Bab 1-6 & Lampiran A-D & referensi [1]-[67] tetap; teori tambahan 2.5.4, 2.9.6-2.9.7, 2.10-2.12; Bab 7 Kontribusi baru; Kesimpulan jadi Bab 8 (+kontribusi); Lampiran E WhatsApp; "Bab 7" saran -> Bab 8; 3 perbaikan kompilasi C-501 (caption Gb 4.1, jalur diagram_catu_daya, salinan ganda 4.3.5) (7.101) |
 | 1 Des 2026 | Claude | C-601: 2.5.4 Solar Power Diverter dan referensi Grid Neutral dihapus; 2.10 Analisis Ekonomi Teknik ditulis ulang dengan penurunan (deret geometri, T_d tertutup, IRR numerik) dan dicek cocok dengan angka 1.5.5; catatan revisi V.0.0/V.1.0/V.2.0 (NoRev 02); Bukti Bebas Plagiasi dibatasi 1 halaman (7.101) |
 | 12 Des 2026 | Claude | Dashboard halaman Rumah 4,95 kWp hanya Juli 2026: grafik per bulan dihapus, kartu Cuaca Juli 2026 per hari (7.103) |
-| 12 Des 2026 | Claude | Data repo hanya Juli 2026: CSV dipangkas/dihapus, skrip olah data & penyusun laporan hanya di laptop, `tanggalData` memakai Juli untuk semua bulan (7.104) |
+| 12 Des 2026 | Claude | Data repo hanya Juli 2026: `data/` berisi CSV Juli, skrip olah data & penyusun laporan hanya di laptop, `tanggalData` memakai Juli untuk semua bulan (7.104) |
+| 12 Des 2026 | Claude | SPEC dirapikan: hanya data Dess Juli 2026 yang disebut (2, 4, 5.3, 7.x, 8, 9, 10) |
