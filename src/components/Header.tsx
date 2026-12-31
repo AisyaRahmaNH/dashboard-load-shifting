@@ -40,7 +40,7 @@ function PilihanWaktu() {
   return (
     <div className="flex items-stretch divide-x divide-slate-300 overflow-hidden rounded-md border border-slate-300 bg-white" role="group" aria-label="Mode tampilan">
       <button
-        className={tombol(!request && w.mode === "langsung", "bg-brand")}
+        className={tombol(!request && w.mode === "langsung", "bg-ok")}
         onClick={() => {
           keLangsung();
           setModeWaktu("langsung");
@@ -49,7 +49,7 @@ function PilihanWaktu() {
         <Radio className="h-4 w-4" /> Langsung
       </button>
       <button
-        className={tombol(!request && w.mode === "historis", "bg-ok")}
+        className={tombol(!request && w.mode === "historis", "bg-brand")}
         onClick={() => {
           keLangsung();
           setModeWaktu("historis", w.mode === "historis" ? w.tanggal : tanggalWIB(sekarang() - 86_400_000));
