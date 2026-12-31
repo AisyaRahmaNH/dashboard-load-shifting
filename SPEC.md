@@ -8,7 +8,7 @@
 > **Jangan pernah menulis password, API key rahasia, atau isi file `.env` di sini.** Repo ini
 > bisa dibaca anggota tim dan AI. Cukup tulis *nama* variabelnya.
 
-Terakhir diperbarui: **1 Des 2026**
+Terakhir diperbarui: **31 Des 2026**
 
 ---
 
@@ -1981,8 +1981,13 @@ Aisya: data di GitHub sama dengan laporan, yaitu Juli 2026.
   (dicari sampai ±6 bulan). Riwayat/replay/ESP32 palsu untuk tanggal Desember tetap jalan.
 - Laporan: tabel rumah studi kasus Bab 1 (C-501 & C-601) menulis "*Back-to-grid* diatur 49--50 V selama Juli 2026".
 
+### 7.105 Penataan berkas repositori (31 Des 2026)
+
+Folder laporan dan berkas konfigurasi asisten dikeluarkan dari pelacakan Git. Konfigurasi Figma Make tetap dipakai oleh Vite.
+
 ## 8. Keputusan penting
 
+- Simpan laporan dan petunjuk asisten di luar GitHub. Aturan di `.gitignore` mencegah berkas lokal tersebut ikut diunggah kembali.
 - Dokumen acuan terbaru: **Rangkuman 2 (6 Okt 2026)** dan panduan dashboard v2. Roadmap lama (10 Sep 2026: PZEM-004T, Blynk, sistem 48 V) **sudah tidak dipakai**.
 - Tanpa Supabase. Firebase Realtime Database, bukan Firestore.
 - `docs/Progress.pdf` (±25 MB) tidak diunggah ke GitHub; dibagikan lewat Google Drive (13 Okt 2026).
@@ -2359,3 +2364,4 @@ akhir menggantikan `logo-a02*`.
 | 12 Des 2026 | Claude | Dashboard halaman Rumah 4,95 kWp hanya Juli 2026: grafik per bulan dihapus, kartu Cuaca Juli 2026 per hari (7.103) |
 | 12 Des 2026 | Claude | Data repo hanya Juli 2026: `data/` berisi CSV Juli, skrip olah data & penyusun laporan hanya di laptop, `tanggalData` memakai Juli untuk semua bulan (7.104) |
 | 12 Des 2026 | Claude | SPEC dirapikan: hanya data Dess Juli 2026 yang disebut (2, 4, 5.3, 7.x, 8, 9, 10) |
+| 31 Des 2026 | Pemeliharaan repositori | Berkas laporan dan konfigurasi asisten disimpan secara lokal (7.105). |

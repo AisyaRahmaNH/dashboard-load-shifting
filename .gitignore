@@ -39,10 +39,11 @@ docs/Progress.pdf
 
 # Data awal Firebase yang sudah berisi UID asli (template-nya boleh di-commit)
 firebase/data-awal.json
-# PDF dan PPT laporan/presentasi tidak di-push ke GitHub (keputusan Aisya 19 Nov 2026);
-# file tetap ada di laptop. Logo_UGM.pdf tetap di-commit karena dipakai LaTeX.
-laporan/**/*.pdf
-!laporan/c501-gabungan/fig/Logo_UGM.pdf
+# Simpan laporan dan konfigurasi lokal di luar GitHub.
+/laporan/
+/.claude/
+/AGENTS.md
+/CLAUDE.md
 *.pptx
 ~$*.pptx
 
@@ -52,10 +53,5 @@ laporan/**/*.pdf
 /docs/analisis-waktu-tunggu.md
 /docs/analisis-data-dess.pdf
 /docs/poster/poster-2-bukti-dampak.html
-/laporan/c501-aisya/
-/laporan/c501-gabungan/skrip/
-/laporan/c501-presentasi/skrip/
-/laporan/c601-aisya/skrip/
 /docs/poster/poster-2-bukti-dampak.pdf
 /docs/integrasi-sistem.pdf
-/laporan/c501-gabungan/C501_A-02_Gabungan_Overleaf.zip
